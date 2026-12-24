@@ -1,7 +1,7 @@
 // The build and the publication check take query names from the same page registry.
 import { readFileSync } from "node:fs";
 import { readPageRegistry } from "./read-page-registry.mjs";
-import { isRecord } from "./is-record.mjs";
+import { isRecord } from "../is-record.mjs";
 
 export const readRegisteredQueries = (file, read = readFileSync) => {
 	try {

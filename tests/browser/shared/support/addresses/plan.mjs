@@ -9,9 +9,13 @@ import {
 } from "../../../../../scripts/shared/testing/roots.mjs";
 
 const ADDRESS_OBSERVATION = "address observation: ";
+
 const ADDRESS_VIEW = "registered view";
+
 const NARROW_VIEW = "Balloon narrow view";
+
 const SUNSET_ADDRESS = "Sunset address check";
+
 const SCRIPTS_OFF = "scripts off";
 
 const observationAt = ({
@@ -134,6 +138,7 @@ export const addressIdentity = ({
 }) => {
 	return JSON.stringify([product, address, width, height, action]);
 };
+
 export const planAddresses = async (
 	scope,
 	{ root = ROOT, selection = [], tab = {}, page = {} } = {},
@@ -143,9 +148,8 @@ export const planAddresses = async (
 	);
 	const { stateSelector } = await import("../selection.mjs");
 	const { viewsOf } = await import("../browser-session.mjs");
-	const { reachedState, registeredAddresses } = await import(
-		"./registered.mjs"
-	);
+	const { reachedState } = await import("./registered.mjs");
+	const { registeredAddresses } = await import("./registered-addresses.mjs");
 	const { registeredViewPlan } = await import("../family-rules/visit.mjs");
 	const { pageKeyCases } = await import("./page-keys.mjs");
 	const { planInterfaceWordVisits } = await import("./interface-words/run.mjs");

@@ -1,18 +1,22 @@
-import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import {
 	forest,
 	ruleBook,
 } from "../../../../src/cloudforest/build/content/page-data.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../../src/cloudforest/config/checkpoint.mjs";
 import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { ladderGame as ladder } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { flashGame as flash } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 
 const engines = { "last-card": lastCardGame, collect, ladder, flash };
 
 const forestEngine = (game) => {
 	return tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		game: engines[game],
 		rule: ruleBook.games[game],
 		shared: ruleBook.shared,

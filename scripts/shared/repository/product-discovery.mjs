@@ -10,6 +10,9 @@ import { readSourcePopulation } from "../../../src/shared/build/source-files.mjs
 import { isUnignoredSourceFolder } from "./repository-scratch.mjs";
 import { calculateTextOrder } from "./calculate-text-order.mjs";
 
+const readDirectories = (folder) =>
+	existsSync(folder) ? readdirSync(folder, { withFileTypes: true }) : [];
+
 export const requireBuildManifest = (root, manifestFile) => {
 	const manifest = join(root, manifestFile);
 
@@ -17,30 +20,6 @@ export const requireBuildManifest = (root, manifestFile) => {
 	if (!statSync(manifest, { throwIfNoEntry: false })?.isFile())
 		throw new Error(`${manifest}: missing build manifest`);
 };
-
-export const listDiscoveredProducts = (
-	root,
-	settings,
-	population = readSourcePopulation(root),
-) => {
-	return readProductsInFolders(root, settings, {
-		includesSourceDirectory:
-			population &&
-			((path) =>
-				population.directories.has(path) ||
-				isUnignoredSourceFolder(root, path, settings.scratch)),
-	});
-};
-
-export const listCheckProducts = (root, settings, files) => {
-	return readProductsInFolders(root, settings, {
-		...files,
-		includesSourceDirectory: (path) => files.includes(path, true),
-	});
-};
-
-const readDirectories = (folder) =>
-	existsSync(folder) ? readdirSync(folder, { withFileTypes: true }) : [];
 
 export const readProductsInFolders = (
 	root,
@@ -83,4 +62,25 @@ export const readProductsInFolders = (
 		.map((entry) => entry.name);
 
 	return [...new Set([...products, ...built])].sort(calculateTextOrder);
+};
+
+export const listDiscoveredProducts = (
+	root,
+	settings,
+	population = readSourcePopulation(root),
+) => {
+	return readProductsInFolders(root, settings, {
+		includesSourceDirectory:
+			population &&
+			((path) =>
+				population.directories.has(path) ||
+				isUnignoredSourceFolder(root, path, settings.scratch)),
+	});
+};
+
+export const listCheckProducts = (root, settings, files) => {
+	return readProductsInFolders(root, settings, {
+		...files,
+		includesSourceDirectory: (path) => files.includes(path, true),
+	});
 };

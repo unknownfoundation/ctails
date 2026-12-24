@@ -1,9 +1,9 @@
 // Reconcile every dealt face with its page, deck indexes and rule projection.
 import deck from "../../../src/cloudforest/config/deck.mjs";
-import { buildRankFactsFromBands as ranksFromBands } from "../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
+import { buildRankFactsFromBands as ranksFromBands } from "../../../src/cloudforest/engine/card-facts.mjs";
 import { checkThread } from "./check-thread.mjs";
 import { checkForestReview } from "./check-forest-review.mjs";
-import { isRecord } from "../../../src/shared/build/is-record.mjs";
+import { isRecord } from "../../../src/shared/is-record.mjs";
 import { calculateTextOrder } from "../../shared/repository/calculate-text-order.mjs";
 
 const WHITESPACE_SEPARATOR = /\s+/;

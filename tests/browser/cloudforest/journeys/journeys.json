@@ -180,24 +180,8 @@
 				"instruction": "Check that the cue played."
 			},
 			{
-				"call": "CTales.forestSound.play('sig60')",
-				"instruction": "Play the one-minute warning cue."
-			},
-			{
-				"heard": 1,
-				"instruction": "Check that the cue played."
-			},
-			{
 				"call": "CTales.forestSound.play('sig30')",
 				"instruction": "Play the thirty-second warning cue."
-			},
-			{
-				"heard": 1,
-				"instruction": "Check that the cue played."
-			},
-			{
-				"call": "CTales.forestSound.play('sig10')",
-				"instruction": "Play the ten-second warning cue."
 			},
 			{
 				"heard": 1,

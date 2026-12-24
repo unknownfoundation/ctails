@@ -11,7 +11,6 @@ const kinds = ["elements", "pages", "journeys", "motion"];
 
 const baseURL = `http://127.0.0.1:${PREVIEW_PORT}`;
 
-// Selects the Playwright session in tests/browser/shared/support/browser-session.mjs over the DevTools launcher the review tools use.
 process.env.CTALES_PLAYWRIGHT = "1";
 
 export default defineConfig({
@@ -20,7 +19,7 @@ export default defineConfig({
 	outputDir: "./reports/browser/artifacts",
 	forbidOnly: true,
 	retries: 0,
-	workers: 1,
+	workers: 2,
 	// A guard against a test that hangs, never a budget: a slow test is read from the report's durations, and only a test
 	// that stands still for two minutes is stopped.
 	timeout: 120_000,
@@ -37,7 +36,6 @@ export default defineConfig({
 		browserName: "chromium",
 		launchOptions: {
 			ignoreDefaultArgs: ["--hide-scrollbars"],
-			...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}),
 		},
 		trace: "retain-on-failure",
 	},

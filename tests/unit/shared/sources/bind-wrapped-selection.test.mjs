@@ -4,7 +4,9 @@ import { bindWrappedSelection } from "../../../../src/shared/sources/bind-wrappe
 import { installBrowserGlobals } from "../../../support/shared/install-browser-globals.mjs";
 
 const FIRST_LINE = { left: 18, top: 24, width: 42, height: 7 };
+
 const SECOND_LINE = { left: 12, top: 40, width: 27, height: 7 };
+
 const EMPTY_FRAGMENT = { left: 81, top: 24, width: 0, height: 7 };
 
 const bindSelectionFixture = (test, lines, bounds) => {

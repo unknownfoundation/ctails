@@ -1,73 +1,101 @@
 // assigns the same second-place beat to a shared podium group.
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { startBoardPage } from "../../../../../../src/cloudforest/adapters/board-page.mjs";
+import { bindSoundCues } from "../../../../../../src/cloudforest/adapters/sound-cues.mjs";
 import {
-	calculateEndAwardTiming,
-	selectAwardBeat,
+	startEndCeremony,
+	stopEndCeremonyTimers,
 } from "../../../../../../src/cloudforest/features/ending/managers/award-timing.mjs";
-import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
-
-it("assigns the same second-place beat to a shared podium group", () => {
-	const timing = calculateEndAwardTiming([
-		{ place: 1, seats: ["p1"] },
-		{ place: 2, seats: ["p2", "p3"] },
-		{ place: 4, seats: ["p4"] },
-	]);
-	assert.deepEqual(timing, [0, 9, 19, 36, 48]);
-	assert.deepEqual(selectAwardBeat(timing, 1), { at: 9, length: 10 });
-});
+import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 const AWARD_UNIT_MS = 100;
+
 const WINNER_MOMENT_MS = 700;
 
-const probeCeremony = ({
-	stacked = false,
-	shown = true,
-	reduced = false,
-} = {}) => {
+const probeCeremony = (
+	test,
+	{ stacked = false, shown = true, reduced = false } = {},
+) => {
 	const calls = [];
 	const tasks = [];
-	const sandbox = {
-		end: { name: "end" },
-		main: { name: "main" },
-		stackedArrangement: { matches: stacked },
-		gameData: { shared: { awards: { durationMs: 2000 } } },
-		awardTimingsTenths: { 2: [0, 5, 10] },
-		sharedSecondAwardsTenths: [0, 1, 2, 3, 4],
-		SOLO_AWARDS_WAVE_TENTHS: 6,
-		THREE_AWARD_PLACES_COUNT: 3,
-		readMilliseconds: (name) =>
-			({ "--award-unit": AWARD_UNIT_MS, "--winner-moment": WINNER_MOMENT_MS })[
-				name
-			],
-		schedulePageTask: (callback, milliseconds) => {
+	const lengths = new Map();
+	const end = {
+		style: {
+			setProperty(name, value) {
+				lengths.set(name, value);
+				if (name === "--award-all-length")
+					calls.push(["length", "end", lengths.get("--award-all-at"), value]);
+			},
+		},
+		classList: { add: () => calls.push(["started", "end"]) },
+	};
+	const main = { dataset: { screen: shown ? "end" : "setup" } };
+	test.after(() => {
+		stopEndCeremonyTimers();
+		Reflect.deleteProperty(globalThis, "document");
+		Reflect.deleteProperty(globalThis, "window");
+		Reflect.deleteProperty(globalThis, "getComputedStyle");
+	});
+	const sound = builtDocument(
+		'<button class="fam-sound">Sound</button>',
+	).querySelector(".fam-sound");
+	globalThis.document = {
+		documentElement: {},
+		getElementById: (id) =>
+			({
+				end,
+				main,
+				table: {},
+				"game-data": {
+					textContent:
+						'{"layout":{"screenClasses":{"phone":{"arrangement":"stacked"}}}}',
+				},
+			})[id],
+		querySelector: (selector) => (selector === ".fam-sound" ? sound : null),
+		querySelectorAll: () => [],
+	};
+	globalThis.window = {
+		addEventListener: () => undefined,
+		setTimeout(callback, milliseconds) {
 			tasks.push({ callback, milliseconds });
 			return tasks.length;
 		},
-		clearPageTask: (id) => calls.push(["cleared", id]),
-		play: (name) => calls.push(["played", name]),
-		paintAwardMotionStart: (screen) => calls.push(["started", screen.name]),
-		paintAwardLength: (screen, at, length) =>
-			calls.push(["length", screen.name, at, length]),
-		isEndingScreenShown: (page) => shown && page.name === "main",
-		readReducedMotion: () => reduced,
+		clearTimeout: (id) => calls.push(["cleared", id]),
+		CTales: {
+			forestSound: {
+				isOn: () => true,
+				play: (name) => calls.push(["played", name]),
+			},
+		},
 	};
-	const ceremony = runForestModules({
-		paths: ["features/ending/managers/award-timing.mjs"],
-		source:
-			"({ startEndCeremony, stopEndCeremonyTimers, calculateEndAwardTiming })",
-		sandbox,
+	globalThis.getComputedStyle = () => ({
+		getPropertyValue: (name) =>
+			({
+				"--award-unit": `${AWARD_UNIT_MS}ms`,
+				"--winner-moment": `${WINNER_MOMENT_MS}ms`,
+				"--motion-preference": reduced ? "reduce" : "full",
+			})[name],
 	});
+	startBoardPage({ params: {} });
+	bindSoundCues();
+	const ceremony = {
+		startEndCeremony: (options) =>
+			startEndCeremony({ ...options, isStacked: stacked }),
+		stopEndCeremonyTimers,
+	};
 	return { ceremony, calls, tasks };
 };
 
 const TIMING = [0, 4, 9, 20, 30];
+
 const PLACES = 2;
 
-it("reduced motion presents the settled podium and plays the winner cue without a ceremony timer", () => {
-	const { ceremony, calls, tasks } = probeCeremony({ reduced: true });
+it("reduced motion presents the settled podium and plays the winner cue without a ceremony timer", (test) => {
+	const { ceremony, calls, tasks } = probeCeremony(test, { reduced: true });
 	ceremony.startEndCeremony({
 		timing: TIMING,
+		unit: AWARD_UNIT_MS,
 		placeCount: PLACES,
 		hasWinner: true,
 		stopEndCeremony: () => calls.push(["stopped"]),
@@ -76,12 +104,13 @@ it("reduced motion presents the settled podium and plays the winner cue without 
 	assert.deepEqual(tasks, []);
 });
 
-it("starts the ceremony at the length the places leave, ends it when the beats finish and cheers at the last place", () => {
-	const { ceremony, calls, tasks } = probeCeremony();
+it("starts the ceremony at the length the places leave, ends it when the beats finish and cheers at the last place", (test) => {
+	const { ceremony, calls, tasks } = probeCeremony(test);
 	const stop = () => calls.push(["stopped"]);
 
 	ceremony.startEndCeremony({
 		timing: TIMING,
+		unit: AWARD_UNIT_MS,
 		placeCount: PLACES,
 		hasWinner: true,
 		stopEndCeremony: stop,
@@ -100,11 +129,12 @@ it("starts the ceremony at the length the places leave, ends it when the beats f
 	assert.deepEqual(calls.at(-1), ["played", "win"]);
 });
 
-it("keeps the ceremony to the winner's moment where the table is stacked, and cheers at once", () => {
-	const { ceremony, tasks } = probeCeremony({ stacked: true });
+it("keeps the ceremony to the winner's moment where the table is stacked, and cheers at once", (test) => {
+	const { ceremony, tasks } = probeCeremony(test, { stacked: true });
 
 	ceremony.startEndCeremony({
 		timing: TIMING,
+		unit: AWARD_UNIT_MS,
 		placeCount: PLACES,
 		hasWinner: true,
 		stopEndCeremony: () => undefined,
@@ -116,19 +146,22 @@ it("keeps the ceremony to the winner's moment where the table is stacked, and ch
 	);
 });
 
-it("cheers only for a winner and only while the ending screen is still shown", () => {
-	const noWinner = probeCeremony();
+it("cheers only for a winner and only while the ending screen is still shown", (test) => {
+	const noWinner = probeCeremony(test);
 	noWinner.ceremony.startEndCeremony({
 		timing: TIMING,
+		unit: AWARD_UNIT_MS,
 		placeCount: PLACES,
 		hasWinner: false,
 		stopEndCeremony: () => undefined,
 	});
 	assert.equal(noWinner.tasks.length, 1);
 
-	const left = probeCeremony({ shown: false });
+	noWinner.ceremony.stopEndCeremonyTimers();
+	const left = probeCeremony(test, { shown: false });
 	left.ceremony.startEndCeremony({
 		timing: TIMING,
+		unit: AWARD_UNIT_MS,
 		placeCount: PLACES,
 		hasWinner: true,
 		stopEndCeremony: () => undefined,
@@ -140,10 +173,11 @@ it("cheers only for a winner and only while the ending screen is still shown", (
 	);
 });
 
-it("stops both ceremony timers once, and a stop with nothing running clears nothing", () => {
-	const { ceremony, calls } = probeCeremony();
+it("stops both ceremony timers once, and a stop with nothing running clears nothing", (test) => {
+	const { ceremony, calls } = probeCeremony(test);
 	ceremony.startEndCeremony({
 		timing: TIMING,
+		unit: AWARD_UNIT_MS,
 		placeCount: PLACES,
 		hasWinner: true,
 		stopEndCeremony: () => undefined,
@@ -160,20 +194,4 @@ it("stops both ceremony timers once, and a stop with nothing running clears noth
 
 	ceremony.stopEndCeremonyTimers();
 	assert.equal(calls.filter(([name]) => name === "cleared").length, 2);
-});
-
-it("times a single winning place by the award duration, ending its wave early, and other tables by their place count", () => {
-	const { ceremony } = probeCeremony();
-
-	const times = (groups) =>
-		Array.from(ceremony.calculateEndAwardTiming(groups));
-
-	assert.deepEqual(times([{ place: 1, seats: ["p1"] }]), [0, 14, 20]);
-	assert.deepEqual(
-		times([
-			{ place: 1, seats: ["p1"] },
-			{ place: 2, seats: ["p2"] },
-		]),
-		[0, 5, 10],
-	);
 });

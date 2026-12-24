@@ -1,13 +1,12 @@
 // Rooted input records share path and JSON validation.
 import { readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
+import { isRecord } from "../../../src/shared/is-record.mjs";
 
 export const JAVASCRIPT = /\.[cm]?js$/;
 
-/** @param {unknown} value @returns {value is Record<string, unknown>} */
-export const isRecord = (value) => {
-	return value !== null && typeof value === "object" && !Array.isArray(value);
-};
+/** @param {string} path */
+const readFileText = (path) => readFileSync(path, "utf8");
 
 /** @param {string} path @param {(path: string) => string} [readText] */
 export const readRecord = (path, readText = readFileText) => {
@@ -25,9 +24,6 @@ export const readRecord = (path, readText = readFileText) => {
 
 	return value;
 };
-
-/** @param {string} path */
-const readFileText = (path) => readFileSync(path, "utf8");
 
 /** @param {string} root @param {string} path */
 export const readRootRecord = (

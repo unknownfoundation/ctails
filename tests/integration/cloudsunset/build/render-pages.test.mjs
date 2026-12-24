@@ -12,49 +12,69 @@ import {
 	listMarkupNodes,
 } from "../../../../src/shared/build/html.mjs";
 import { buildSourceFileReader } from "../../../../src/shared/build/source-files.mjs";
+import { readFixtureProductRecord } from "../../../../scripts/shared/testing/roots.mjs";
 
 const DATE_LABEL_CLIP_PATH_PATTERN = /\.date-label[^{}]*\{[^}]*clip-path/;
+
 const ENDS_PATTERN = /^ends-/;
+
 const UNOFFICIAL_NOT_AFFILIATED_AMAZON_PATTERN =
 	/^Unofficial, not affiliated with Amazon Web Services$/;
+
 const ENTRY_LINKS_PAGE_WHERE_PATTERN =
 	/an entry links its page where it is known/;
+
 const EACH_CARD_ENTRY_LINKS_PATTERN =
 	/each card or entry links the page it rests on/i;
+
 const MOST_AWS_ACCOUNTS_PATTERN = /most AWS accounts/i;
+
 const DEADLINE_VERSION_PATTERN = /deadline.*version|version.*deadline/i;
+
 const GLOSSARY_PATTERN = /glossary/i;
+
 const READ_TEXT_CONTENT_PATTERN = /^\d+$/;
+
 const CELL_PATTERN = /^cell\b/;
+
 const GONE_SHUT_DOWN_PATTERN = /gone|shut down/i;
 
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
+
 const BUILT = "dist/cloudsunset/index.html";
+
 const MONTHS = Object.values(
 	readSourceRecord(
 		buildSourceFileReader(ROOT).read("src/shared/locales/month.mjs", "utf8"),
 	),
 );
+
 // a row's date: what happens, the day (day, short month, year), and, for an end still ahead, the days left
 const ROW_DATE =
 	/^(?:Ends|Ended|Closed to new customers|Renamed|Announced) \d{1,2} [A-Z][a-z]{2} \d{4}(?: (?:in \d+ days|tomorrow))?$/;
+
 // the marks a range of months is written with: between its two months, an en dash held by invisible word joiners
 const EN_DASH = "–";
+
 const WORD_JOINER = "⁠";
-const data = (name) =>
-	JSON.parse(
-		buildSourceFileReader(ROOT).read(join("data/cloudsunset", `${name}.json`)),
-	);
+
+const data = (name) => readFixtureProductRecord("cloudsunset", `${name}.json`);
+
 const about = data("about/site");
+
 const retirements = [
 	...data("register/entries"),
 	...data("register/versions"),
 ].map((entry) => entry.record);
+
 const nodes = [
 	...listMarkupNodes(parseHtml(readFileSync(join(ROOT, BUILT), "utf8"))),
 ].filter((n) => n.type === "element");
+
 const byId = (id) => nodes.find((n) => n.attributes.id === id);
+
 const marked = (key) => nodes.find((n) => n.attributes["data-label"] === key);
+
 const inCard = (id) =>
 	[...listMarkupNodes(byId(`${id}-card`))].filter((n) => n.type === "element");
 

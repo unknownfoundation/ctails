@@ -8,11 +8,8 @@ import {
 } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { buildCheckFileReader } from "../../shared/repository/build-check-file-reader.mjs";
-import {
-	isRecord,
-	JAVASCRIPT,
-	resolveRelativePath,
-} from "./read-root-inputs.mjs";
+import { JAVASCRIPT, resolveRelativePath } from "./read-root-inputs.mjs";
+import { isRecord } from "../../../src/shared/is-record.mjs";
 import { findSourceRecordModule } from "../../shared/records/find-source-record.mjs";
 
 /** @typedef {"node" | "dom"} Environment */
@@ -30,7 +27,9 @@ const sourceFiles = {
 };
 
 const COMPILER_ROOT_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 const TYPE_INPUT_EXTENSION = /\.(?:[cm]?js|json)$/;
+
 /** @param {unknown} value @param {string} name @param {string[]} findings */
 const readPaths = (value, name, findings) => {
 	if (!(Array.isArray(value) && value.length)) {
@@ -72,7 +71,7 @@ const resolveSourceAlias = (root, file, readLink) => {
 	return target;
 };
 
-/** @param {string} root @param {string} name @param {ReturnType<typeof openCheckFiles>} checkFiles @param {Set<string>} declaredSources @param {string[]} findings */
+/** @param {string} root @param {string} name @param {{checkFiles: ReturnType<typeof buildCheckFileReader>, declaredSources: Set<string>, findings: string[], files: typeof sourceFiles}} inputs */
 const readSourceFolder = (
 	root,
 	name,
@@ -120,7 +119,31 @@ const isToolTestInput = (source, layout) =>
 		source.includes("/fixtures/") ||
 		source.startsWith("scripts/shared/testing/"));
 
-/** @param {string} root @param {string[]} findings @param {Set<string>} declaredSources */
+/** @param {string} root @param {Set<string>} files @param {{aliases: Map<string, string>, findings: string[], realPath: typeof realpathSync}} inputs */
+const checkSourceAliases = (root, files, { aliases, findings, realPath }) => {
+	for (const [source, target] of aliases) {
+		try {
+			if (
+				files.has(target) &&
+				realPath(join(root, source)) === join(root, target)
+			)
+				continue;
+			findings.push(
+				"Symbolic link " +
+					source +
+					" must target a discovered JavaScript file: " +
+					target,
+			);
+		} catch (error) {
+			findings.push(`Cannot read symbolic link ${source}: ${error}`);
+		}
+		aliases.delete(source);
+	}
+
+	return { files: new Set([...files, ...aliases.keys()]), aliases };
+};
+
+/** @param {string} root @param {{directories: string[], findings: string[], declaredSources: Set<string>, configurationFile: string, layout: {toolFolder: string, siteTestPrefix: string}, checkFiles: ReturnType<typeof buildCheckFileReader>, fileSystem: typeof sourceFiles}} inputs */
 const readSources = (
 	root,
 	{
@@ -174,72 +197,14 @@ const readSources = (
 	});
 };
 
-/** @param {string} root @param {Set<string>} files @param {Map<string, string>} aliases @param {string[]} findings */
-const checkSourceAliases = (root, files, { aliases, findings, realPath }) => {
-	for (const [source, target] of aliases) {
-		try {
-			if (
-				files.has(target) &&
-				realPath(join(root, source)) === join(root, target)
-			)
-				continue;
-			findings.push(
-				"Symbolic link " +
-					source +
-					" must target a discovered JavaScript file: " +
-					target,
-			);
-		} catch (error) {
-			findings.push(`Cannot read symbolic link ${source}: ${error}`);
-		}
-		aliases.delete(source);
-	}
-
-	return { files: new Set([...files, ...aliases.keys()]), aliases };
-};
-
-/** @param {unknown} value @param {string[]} findings @param {Set<string>} unassessed */
-const readRoots = (value, configurationFile, { findings, unassessed }) => {
-	/** @type {CompilerRoot[]} */
-	const roots = [];
-
-	if (!(Array.isArray(value) && value.length)) {
-		findings.push("Type scope must contain a nonempty list of roots");
-		unassessed.add("all compiler roots");
-
-		return roots;
-	}
-
-	const names = new Set();
-
-	for (const [index, entry] of value.entries()) {
-		const label = `root ${index + 1}`;
-		const before = findings.length;
-		const compilerRoot = parseCompilerRoot(entry, label, {
-			configurationFile,
-			findings,
-		});
-		const name = compilerRoot?.name ?? label;
-		if (names.has(name))
-			findings.push(
-				`Repeated compiler root name in ${configurationFile}: ${name}`,
-			);
-		if (findings.length !== before) unassessed.add(name);
-		names.add(name);
-		if (compilerRoot) roots.push(compilerRoot);
-	}
-
-	return roots;
-};
-
-/** @param {Record<string, unknown>} entry @param {string} key @param {string} label @param {string[]} findings */
+/** @param {Record<string, unknown>} entry @param {string} key @param {{label: string, findings: string[]}} inputs */
 const readOptionalPaths = (entry, key, { label, findings }) => {
 	return Object.hasOwn(entry, key)
 		? readPaths(entry[key], `${label} ${key}`, findings)
 		: [];
 };
 
-/** @param {unknown} entry @param {string} label @param {string[]} findings @returns {CompilerRoot | undefined} */
+/** @param {unknown} entry @param {string} label @param {{configurationFile: string, findings: string[]}} inputs @returns {CompilerRoot | undefined} */
 const parseCompilerRoot = (entry, label, { configurationFile, findings }) => {
 	if (!isRecord(entry)) {
 		findings.push(`${label} in ${configurationFile} must be an object`);
@@ -307,7 +272,41 @@ const parseCompilerRoot = (entry, label, { configurationFile, findings }) => {
 	};
 };
 
-/** @param {string} root @param {CompilerRoot} compilerRoot @param {ReturnType<typeof readSources>} sources @param {string[]} findings */
+/** @param {unknown} value @param {string} configurationFile @param {{findings: string[], unassessed: Set<string>}} inputs */
+const readRoots = (value, configurationFile, { findings, unassessed }) => {
+	/** @type {CompilerRoot[]} */
+	const roots = [];
+
+	if (!(Array.isArray(value) && value.length)) {
+		findings.push("Type scope must contain a nonempty list of roots");
+		unassessed.add("all compiler roots");
+
+		return roots;
+	}
+
+	const names = new Set();
+
+	for (const [index, entry] of value.entries()) {
+		const label = `root ${index + 1}`;
+		const before = findings.length;
+		const compilerRoot = parseCompilerRoot(entry, label, {
+			configurationFile,
+			findings,
+		});
+		const name = compilerRoot?.name ?? label;
+		if (names.has(name))
+			findings.push(
+				`Repeated compiler root name in ${configurationFile}: ${name}`,
+			);
+		if (findings.length !== before) unassessed.add(name);
+		names.add(name);
+		if (compilerRoot) roots.push(compilerRoot);
+	}
+
+	return roots;
+};
+
+/** @param {string} root @param {CompilerRoot} compilerRoot @param {{sources: ReturnType<typeof readSources>, findings: string[], packages: string, files: typeof sourceFiles}} inputs */
 const checkRootFiles = (
 	root,
 	compilerRoot,
@@ -360,6 +359,28 @@ const writeSourceRecordInputs = (
 			findSourceRecordModule(readText(join(root, source)))
 		)
 			recordRoot.files.push(source);
+	}
+};
+
+/** @param {CompilerRoot} root @param {Scope["owners"]} owners @param {{findings: string[], unassessed: Set<string>}} inputs */
+const checkOwners = (root, owners, { findings, unassessed }) => {
+	const { name, environment, files, imported } = root;
+	const paths = owners[environment];
+
+	for (const path of [...files, ...imported]) {
+		const owner = paths.get(path);
+		if (owner) {
+			findings.push(
+				path +
+					" has two " +
+					environment +
+					" owners: " +
+					owner.name +
+					", " +
+					name,
+			);
+			unassessed.add(owner.name);
+		} else paths.set(path, root);
 	}
 };
 
@@ -471,26 +492,4 @@ export const readScope = (
 		findings,
 		unassessed: unassessedRoots,
 	};
-};
-
-/** @param {CompilerRoot} root @param {Scope["owners"]} owners @param {string[]} findings @param {Set<string>} unassessed */
-const checkOwners = (root, owners, { findings, unassessed }) => {
-	const { name, environment, files, imported } = root;
-	const paths = owners[environment];
-
-	for (const path of [...files, ...imported]) {
-		const owner = paths.get(path);
-		if (owner) {
-			findings.push(
-				path +
-					" has two " +
-					environment +
-					" owners: " +
-					owner.name +
-					", " +
-					name,
-			);
-			unassessed.add(owner.name);
-		} else paths.set(path, root);
-	}
 };

@@ -1,13 +1,14 @@
 // Keep each record finding attached to its product, file and field.
 import {
 	readSourceRecord,
+	resolveProductRecordPath,
 	resolveSourceRecordPath,
 } from "../../../src/shared/build/source-record.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { requireServiceIconAsset } from "../../../src/shared/build/service-icon.mjs";
-import { readJsonFile } from "./read-record-files.mjs";
-import { isRecord } from "../../../src/shared/build/is-record.mjs";
+import { readRecordFile } from "./read-record-files.mjs";
+import { isRecord } from "../../../src/shared/is-record.mjs";
 import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 
 const readConfigModule = (sources, file, { findings, isPageRegistry }) => {
@@ -123,12 +124,12 @@ export const checkRelations = (
 	};
 
 	const checkProductFile = (product, file) =>
-		checkPath(`${settings.dataPrefix + product}/${file}`);
+		checkPath(
+			resolveProductRecordPath(product, file, { exists: sources.hasPath }),
+		);
 
 	const checkConfig = (product, file, checkShape) => {
-		const path = file.startsWith(settings.contentPrefix)
-			? `${settings.dataPrefix + product}/${file}`
-			: `${settings.sourcePrefix + product}/${file}`;
+		const path = `${settings.sourcePrefix + product}/${file}`;
 
 		if (!configs.has(path)) {
 			const source = resolveSourceRecordPath(path, sources.exists);
@@ -137,7 +138,7 @@ export const checkRelations = (
 						findings,
 						isPageRegistry: file === settings.pageRegistry,
 					})
-				: readJsonFile(sources, source, findings);
+				: readRecordFile(sources, source, findings);
 			const valid =
 				value !== undefined &&
 				(!checkShape || checkShape(value, checkPath(source)));

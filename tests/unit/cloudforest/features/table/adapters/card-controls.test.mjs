@@ -11,6 +11,7 @@ import {
 import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 const visible = (control) => !control.hidden;
+
 const selectAll = (selector, scope) => scope.querySelectorAll(selector);
 
 it("ignores a click inside a pick and dispatches a click outside it", async () => {

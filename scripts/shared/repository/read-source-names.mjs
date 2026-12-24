@@ -5,7 +5,7 @@ import {
 	buildModuleBindings,
 	listConstantStrings,
 } from "../browser-bundles/read-module-bindings.mjs";
-import { readSourceRole } from "./read-source-inventory.mjs";
+import { readSourceRole } from "./read-source-role.mjs";
 import {
 	readMarkupClassNames,
 	readSelectorClassNames,
@@ -18,20 +18,29 @@ import {
 } from "../syntax/read-program.mjs";
 
 const SCRIPT = /\.m?js$/;
+
 const SETTINGS = /\/config\/|\/(?:[^/]+-)?(?:settings|config)\.mjs$/;
+
 const PROPERTY_NAME = /--[a-zA-Z][\w-]*/g;
+
 const EVENT_METHODS = new Set(["addEventListener", "removeEventListener"]);
+
 const EVENT_CONSTRUCTORS = new Set(["Event", "CustomEvent"]);
+
 const CALLABLE =
 	/FunctionExpression|ArrowFunctionExpression|FunctionDeclaration/;
+
 const STYLE_COMMENT = /\/\*[\s\S]*?\*\//g;
+
 const LANGUAGE_METHODS = new Set([
 	"constructor",
 	"toString",
 	"toJSON",
 	"valueOf",
 ]);
+
 const STORAGE_METHODS = ["getItem", "setItem", "removeItem", "key"];
+
 const PATH_STRING_OPERATIONS = new Set([
 	"resolve",
 	"dirname",

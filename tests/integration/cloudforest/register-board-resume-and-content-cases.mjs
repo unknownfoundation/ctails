@@ -1,15 +1,17 @@
-import { dist, part, views } from "../../support/cloudforest/built-board.mjs";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { it } from "node:test";
-import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
-import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { resolveSelectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
 import { ruleBook } from "../../../src/cloudforest/build/content/page-data.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { resolveSelectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
 import { storeFixture } from "../../fixtures/cloudforest/table-fixtures.mjs";
+import { dist, part, views } from "../../support/cloudforest/built-board.mjs";
 
 const checkPrepareStore = async ({
 	session,
@@ -122,7 +124,13 @@ const prepareStore = async ({
 	const groups = nodes.get(".end-places").children;
 	const items = groups.flatMap((group) => group.children[0].children);
 	assert.deepEqual(
-		items.map((row) => ({ ...row.dataset })),
+		items.map(({ dataset }) => ({
+			seat: dataset.seat,
+			place: Number(dataset.place),
+			score: Number(dataset.score),
+			animal: dataset.animal,
+			right: Number(dataset.right),
+		})),
 		Array.from(table.report.places, ({ seat, place, keys }) => ({
 			seat,
 			place,
@@ -147,7 +155,12 @@ const checkItemItemsSeatAnimalPlace = ({
 	caseClassSourceLinksPattern,
 }) => {
 	for (const item of items) {
-		const { seat, animal, place, score, right } = item.dataset;
+		const { seat, animal } = item.dataset;
+		const [place, score, right] = [
+			item.dataset.place,
+			item.dataset.score,
+			item.dataset.right,
+		].map(Number);
 		assert.match(item.innerHTML, new RegExp(`href="#podium-${animal}-head"`));
 		for (const [, id] of item.innerHTML.matchAll(/href="#(w-[^"]+)"/g))
 			assert.ok(animalParts.has(id), id);
@@ -187,7 +200,7 @@ const checkItemItemsSeatAnimalPlace = ({
 		assert.ok(
 			miss.children.some((node) => node.className === "end-miss-answer"),
 		);
-		assert.match(miss.children.at(-1), caseClassSourceLinksPattern);
+		assert.match(miss.children.at(-1).outerHTML, caseClassSourceLinksPattern);
 	}
 };
 
@@ -319,7 +332,7 @@ const registerRecordsConfirmedAnswerAnotherTabCases = ({
 		const id = other.table.question.id;
 		const area = cards.find((card) => card.id === id).area;
 
-		const opening = restored.loadPlayCheckpoint();
+		const opening = restored.applyPlayingCheckpointRecovery();
 		supplyHistory(history);
 		assert.equal(await opening, true);
 		await restored.applyPlayAction({ type: "resume" });

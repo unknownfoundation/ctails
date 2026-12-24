@@ -1,30 +1,32 @@
+// The shared turn cycle deals, moves turns, and manages the finishing round.
 import {
-	prepareCollectListBeforeDraw,
 	playCollectToDraw,
+	prepareCollectListBeforeDraw,
 } from "../../../../../fixtures/cloudforest/collect-finishing-fixture.mjs";
-// Both hand games expose a deck action on a turn whose hand offers no play.
 
 import assert from "node:assert/strict";
-import { it, describe } from "node:test";
+import { describe, it } from "node:test";
+import { calculateTextOrder } from "../../../../../../scripts/shared/repository/calculate-text-order.mjs";
 import {
 	ladderGame as ladder,
 	lastCardGame,
-} from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { listCycleActions } from "../../../../../../src/cloudforest/features/table/engine/table-cycle.mjs";
+} from "../../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { resolveQuestionCardEffect } from "../../../../../../src/cloudforest/features/table/engine/games/last-card-effect.mjs";
 import { formatHandZone } from "../../../../../../src/cloudforest/features/table/engine/hands.mjs";
-import {
-	buildCheckpointStore,
-	card,
-	storeFixture,
-} from "../../../../../fixtures/cloudforest/table-fixtures.mjs";
+import { listCycleActions } from "../../../../../../src/cloudforest/features/table/engine/table-cycle.mjs";
 import { startBoardGame } from "../../../../../fixtures/cloudforest/board-game-position.mjs";
 import {
 	game,
 	hand,
 	ladderCards,
 	lastCardTable,
+	rule,
 } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
-import { compareAsText } from "../../../../../support/compare-as-text.mjs";
+import {
+	buildCheckpointStore,
+	card,
+	storeFixture,
+} from "../../../../../fixtures/cloudforest/table-fixtures.mjs";
 
 const registerDealsSuitedRankOnceBindsCases = () => {
 	for (const [id, size] of [
@@ -47,7 +49,7 @@ const registerDealsSuitedRankOnceBindsCases = () => {
 				hand(table, targetId),
 			);
 			assert.deepEqual(
-				Object.keys(table.cardQuestions).sort(compareAsText),
+				Object.keys(table.cardQuestions).sort(calculateTextOrder),
 				hands.sort(),
 			);
 			assert.equal(table.zones.deck.length, size - hands.length);
@@ -71,7 +73,6 @@ const registerDealsSuitedRankOnceBindsCases = () => {
 			const bound = match.table.cardQuestions[choice.id];
 			match.press(choice);
 			assert.equal(match.table.question.id, bound);
-			assert.equal(match.table.question.owner, "pile");
 			assert.equal(match.table.zones.pile.at(-1), choice.id);
 			for (const type of ["show", "mark", "next"]) {
 				assert.ok(
@@ -85,44 +86,6 @@ const registerDealsSuitedRankOnceBindsCases = () => {
 				);
 			}
 		}
-	});
-
-	it("a Collect miss keeps the played card in the hand and burns the deck's top", () => {
-		const match = game({ id: "collect", seats: 2 });
-		const readTableTurnSeat = match.table.turnSeat;
-		const played = match.actions("play")[0];
-		const [top, ...deck] = match.table.zones.deck;
-		match.press(played);
-		match.answer("wrong");
-		match.choose("next");
-		assert.deepEqual(match.table.zones.pile, [top]);
-		assert.deepEqual(match.table.zones.deck, deck);
-		assert.ok(
-			match.events.some(
-				(event) => event.type === "discarded" && event.id === top,
-			),
-		);
-		assert.ok(hand(match.table, readTableTurnSeat).includes(played.id));
-		assert.notEqual(match.table.turnSeat, readTableTurnSeat);
-		assert.ok(match.engine.isCheckpointValid(match.table));
-	});
-	it("Collect sends a card answered right to the pile and takes the deck's top only on draw", () => {
-		const match = game({ id: "collect", seats: 2 });
-		const readTableTurnSeat = match.table.turnSeat;
-		const played = match.actions("play")[0];
-		const top = match.table.zones.deck[0];
-		match.press(played);
-		match.answer("right");
-		match.choose("next");
-		assert.equal(match.table.phase, "owing");
-		assert.equal(match.table.zones.pile.at(-1), played.id);
-		assert.ok(!hand(match.table, readTableTurnSeat).includes(top));
-		assert.ok(match.engine.isCheckpointValid(match.table));
-		match.choose("draw");
-		// the draw is the turn's last step, so the turn passes at once
-		assert.notEqual(match.table.turnSeat, readTableTurnSeat);
-		assert.equal(hand(match.table, readTableTurnSeat).at(-1), top);
-		assert.ok(match.engine.isCheckpointValid(match.table));
 	});
 };
 
@@ -145,42 +108,37 @@ const registerLastCardRanksAllFinishersCases = () => {
 		["ladder", 16],
 		["collect", 15],
 	]) {
-		it(
-			id +
-				" retires the previous snapshot and prunes its orphan beside a valid v17 save",
-			() => {
-				const match = game({ id, seats: 2, length: 5 });
-				const store = storeFixture(),
-					pointer = "cloudforest.current-table-key";
-				const retired = `cloudforest.game.v${oldVersion}.${id}`,
-					current = `cloudforest.table-checkpoint.${id}`;
-				const body = JSON.stringify({ ...match.table, v: oldVersion });
-				store.setItem(retired, body);
-				store.setItem(pointer, retired);
-				const keeper = buildCheckpointStore({
-					store,
-					exclusive: (run) => run(),
-					isCheckpointValid: match.engine.isCheckpointValid,
-				});
-				assert.equal(keeper.loadPlayCheckpoint().table, null);
-				assert.equal(store.getItem(retired), null);
-				assert.equal(store.getItem(pointer), null);
-				keeper.saveCheckpointTransition(null, {
-					table: match.table,
-					events: [],
-				});
-				assert.equal(store.getItem(pointer), current);
-				store.setItem(retired, body);
-				assert.deepEqual(keeper.loadPlayCheckpoint().table?.covers, ["pause"]);
-				assert.equal(store.getItem(retired), null);
-				assert.equal(JSON.parse(store.getItem(current)).v, 18);
-			},
-		);
+		it(`${id} prunes an orphaned previous snapshot beside a valid v19 save`, () => {
+			const match = game({ id, seats: 2, length: 5 });
+			const store = storeFixture(),
+				pointer = "cloudforest.current-table-key";
+			const retired = `cloudforest.game.v${oldVersion}.${id}`,
+				current = `cloudforest.table-checkpoint.${id}`;
+			const body = JSON.stringify({ ...match.table, v: oldVersion });
+			store.setItem(retired, body);
+			const keeper = buildCheckpointStore({
+				store,
+				exclusive: (run) => run(),
+				validate: match.engine.isCheckpointValid,
+			});
+			assert.equal(keeper.loadPlayCheckpoint().table, null);
+			assert.equal(store.getItem(retired), null);
+			assert.equal(store.getItem(pointer), null);
+			keeper.saveCheckpointTransition(null, {
+				table: match.table,
+				events: [],
+			});
+			assert.equal(store.getItem(pointer), current);
+			store.setItem(retired, body);
+			assert.deepEqual(keeper.loadPlayCheckpoint().table?.covers, ["pause"]);
+			assert.equal(store.getItem(retired), null);
+			assert.equal(JSON.parse(store.getItem(current)).v, 20);
+		});
 	}
 	it("Collect offers one, two or three decks with two selected", () => {
 		const { rules } = game({ id: "collect", seats: 2 }).table;
 		assert.deepEqual(rules.game.deckChoices, [1, 2, 3]);
-		assert.equal(rules.game.deckRebuildLimit, 2);
+		assert.equal(rules.game.deckCount, 2);
 	});
 };
 
@@ -209,17 +167,19 @@ it("offers a deck press when there is no playable card", () => {
 });
 
 const OPENING_HAND_SIZE = 6;
+
 const HEIGHT = 5;
+
 const ANSWER_MS = 45_000;
 
-function lastCard(position, outcome) {
+const lastCard = (position, outcome) => {
 	// The deck is pressed between the verdict and the next playable hand.
 	while (position.actions("draw").length) position.act("draw");
 	position.act("play");
 	position.act("show", {}, ANSWER_MS);
 	position.act("mark", { outcome });
 	position.act("next");
-}
+};
 
 const opening = Array.from({ length: OPENING_HAND_SIZE }, (_, index) =>
 	card(`card-${index}`, { band: index === 0 ? "ace" : "low" }),
@@ -282,8 +242,8 @@ it("a Collect miss burns the last top before rebuilding the whole pile", () => {
 	assert.deepEqual(hand(match.table, readTableTurnSeat), held);
 	assert.deepEqual(match.table.zones.pile, []);
 	assert.deepEqual(
-		match.table.zones.deck.toSorted(compareAsText),
-		[last, ...earlier].sort(compareAsText),
+		match.table.zones.deck.toSorted(calculateTextOrder),
+		[last, ...earlier].sort(calculateTextOrder),
 	);
 	assert.deepEqual(
 		match.events.map((e) => e.type),
@@ -304,7 +264,7 @@ it("a list filled by the last draw wins before deck exhaustion", () => {
 	assert.ok(last >= 0);
 	[deck[0], deck[last]] = [deck[last], deck[0]];
 	table.zones.pile.push(...deck.splice(1));
-	table.rebuilds = table.rules.game.deckRebuildLimit - 1;
+	table.rebuilds = table.rules.game.deckCount - 1;
 	playCollectToDraw(match, listed);
 	assert.equal(match.table.phase, "owing");
 	match.choose("draw");
@@ -322,7 +282,8 @@ it("a list filled by the last draw wins before deck exhaustion", () => {
 
 const cone = ["number", "cone"],
 	leaf = ["number", "leaf"];
-function winningPosition(size, index, _kind = "number") {
+
+const winningPosition = (size, index, _kind = "number") => {
 	const match = lastCardTable({ seats: size });
 	const seats = match.arrange({
 		hands: Array.from({ length: size }, (_, i) =>
@@ -332,13 +293,16 @@ function winningPosition(size, index, _kind = "number") {
 	});
 	match.table.turnSeat = seats[index];
 	match.table.starter = seats[0];
+	match.table.lastCard.playedSeats = seats.slice(0, index + 1);
 	return { match, seats };
-}
-function playRight(match) {
+};
+
+const playRight = (match) => {
 	match.press("play");
 	match.judge("right");
 	match.press("next");
-}
+};
+
 describe("The finishing round", () => {
 	for (const size of [2, 3, 4])
 		for (let index = 0; index < size; index++) {
@@ -365,27 +329,84 @@ describe("The finishing round", () => {
 				},
 			);
 		}
-	for (const kind of ["jack", "ace", "king"])
-		it(`a finishing ${kind} keeps the fixed order`, () => {
-			const match = lastCardTable({ seats: 4 });
+	for (const [size, kind, expectedEffect] of [
+		[2, "jack", { kind: "playAgain" }],
+		[2, "ace", { kind: "playAgain" }],
+		[2, "number", null],
+		[3, "jack", null],
+		[3, "ace", null],
+		[4, "jack", null],
+		[4, "ace", null],
+		[4, "king", { kind: "king", count: 2 }],
+	]) {
+		it(`finishing ${kind} at ${size} seats obeys the finishing turn order`, () => {
+			const match = lastCardTable({ seats: size });
 			const seats = match.arrange({
-				hands: [[cone], [[kind, "cone"], leaf], [cone, leaf], [cone, leaf]],
+				hands: [
+					[cone],
+					[[kind, "cone"], cone],
+					...Array.from({ length: size - 2 }, () => [cone, leaf]),
+				],
 				stock: [cone, leaf, cone],
 			});
 			match.table.starter = seats[0];
+			match.table.lastCard.playedSeats = [seats[0]];
 			playRight(match);
-			playRight(match);
+			match.press("play");
+			match.judge("right");
+			assert.deepEqual(
+				resolveQuestionCardEffect(match.table, "right"),
+				expectedEffect,
+			);
+			match.press("next");
+			assert.equal(match.table.lastCard.direction, 1);
+			if (size === 2 && kind === "number") {
+				assert.equal(match.table.endReason, "empty-hand");
+				assert.deepEqual(
+					match.table.report.places.map(({ place }) => place),
+					[1, 2],
+				);
+				return;
+			}
+			const remaining = seats.slice(size === 2 ? 1 : 2);
 			assert.deepEqual(match.table.finishingRound, {
 				reached: [seats[0]],
-				toPlay: seats.slice(2),
+				toPlay: remaining,
 			});
-			assert.equal(match.table.turnSeat, seats[2]);
+			assert.equal(match.table.turnSeat, remaining[0]);
+			assert.equal(match.table.endReason, null);
 			assert.deepEqual(
-				match.table.owed[seats[2]],
+				match.table.owed[remaining[0]],
 				kind === "king" ? [{ reason: "king", count: 2 }] : [],
 			);
-			if (kind === "ace") assert.equal(match.table.lastCard.direction, -1);
+			assert.equal(match.engine.isCheckpointValid(match.table), true);
+			if (size === 2) {
+				playRight(match);
+				assert.equal(match.table.endReason, "empty-hand");
+				assert.deepEqual(match.table.finishingRound.reached, seats);
+			}
 		});
+	}
+	it("the configured three-seat replay leaves the acting seat owing its next turn", () => {
+		const match = lastCardTable({
+			seats: 3,
+			gameRules: { ...rule("last-card"), aceReplaySeatCount: 3 },
+		});
+		const seats = match.arrange({
+			hands: [[cone], [["ace", "cone"], cone], [cone, leaf]],
+			stock: [cone, leaf, cone],
+		});
+		match.table.starter = seats[0];
+		match.table.lastCard.playedSeats = [seats[0]];
+		playRight(match);
+		playRight(match);
+		assert.equal(match.table.turnSeat, "seat-1");
+		assert.deepEqual(match.table.finishingRound.toPlay, ["seat-1", "seat-2"]);
+		assert.equal(match.table.endReason, null);
+		assert.equal(match.engine.isCheckpointValid(match.table), true);
+		playRight(match);
+		assert.equal(match.table.turnSeat, "seat-2");
+	});
 	it("every later finisher remains first and the final turn closes the round", () => {
 		const match = lastCardTable({ seats: 3 });
 		const seats = match.arrange({
@@ -393,6 +414,7 @@ describe("The finishing round", () => {
 			stock: [leaf],
 		});
 		match.table.starter = seats[0];
+		match.table.lastCard.playedSeats = [seats[0]];
 		for (const seat of seats) {
 			assert.equal(match.table.turnSeat, seat);
 			playRight(match);
@@ -451,6 +473,7 @@ describe("The king’s turn", () => {
 					["played", "questionOpened"],
 				);
 				const before = hand(match.table, receiver).length;
+				const top = match.table.zones.deck.slice(0, 2);
 				if (outcome === "late")
 					match.press(match.actions("clock")[0], match.table.answerMs);
 				else match.answer(outcome);
@@ -460,15 +483,17 @@ describe("The king’s turn", () => {
 					assert.equal(match.table.phase, "owing");
 					assert.equal(match.table.turnSeat, receiver);
 					assert.deepEqual(match.table.owed[receiver], [
-						{ reason: "king", count },
+						{ reason: outcome === "right" ? "king" : "missedKing", count },
 					]);
 					assert.equal(match.table.question, null);
 					assert.equal(match.table.answerLeftMs, null);
 					assert.ok(match.engine.isCheckpointValid(match.table));
 					match.choose("draw");
 					assert.equal(hand(match.table, receiver).length, before + 3 - count);
+					assert.equal(hand(match.table, receiver).at(-1), top[2 - count]);
 				}
 				assert.equal(match.table.zones.pile.at(-1), king.id);
+				assert.ok(match.engine.isCheckpointValid(match.table));
 			},
 		);
 	}

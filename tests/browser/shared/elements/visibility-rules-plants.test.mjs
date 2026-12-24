@@ -1,14 +1,13 @@
-import { registerPlantBrowser } from "./plant-browser.mjs";
 // Browser plants for the visibility gate's samples: each page gives a finding the gate must report beside a page it must
 // not, so a gate that finds nothing and a gate that finds everything both end red.
 // Usage:
+import { registerPlantBrowser } from "./plant-browser.mjs";
 
 import { test } from "../support/register-case.mjs";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-
 import { measureVisibility } from "../support/family-rules/measure.mjs";
 import { findVisibilityFindings } from "../support/family-rules/rules.mjs";
 
@@ -204,28 +203,46 @@ const registerFindsLinkTallFixedBarCases = () => {
 const PORT = Number(
 	process.env.GATE_BROWSER_PORT ?? process.env.LOOK_BROWSER_PORT ?? 9727,
 );
+
 const VIEW = { width: 360, height: 740, mobile: true };
+
 const BAR_HEIGHT = 52;
+
 const SHORT_BAR_HEIGHT = 20;
+
 // a bar this tall leaves a strip of the view free that holds a link of one line (24px); a taller one leaves too little
 const TALL_BAR_HEIGHT = 700;
+
 const BAR_LEAVING_NO_ROOM = 735;
+
 // a link fixed this far from the top lies under a bar taller than its place
 const STUCK_TOP = 10;
+
 // the page is longer than the view, and the planted link lies far down it so that an address can scroll the page to it
 const LINK_TOP = 1000;
+
 const PAGE_HEIGHT = 2400;
+
 // the blank after a link is about one space wide: a pull of a few pixels covers only it, a longer pull covers letters
 const BLANK_PULL = 3;
+
 const LETTER_PULL = 30;
+
 // a planted bar or layer paints above the page's own content
 const ABOVE_CONTENT = 5;
+
 const SCROLL_BOX_HEIGHT = 200;
+
 const BUTTON_HEIGHT = 40;
+
 const OVERFLOWING_BOX_BUTTONS = 8;
+
 const FITTING_BOX_BUTTONS = 4;
+
 const SIDEWAYS_BOX_BUTTONS = 6;
+
 const LONG_PAGE_BUTTONS = 40;
+
 const STYLE = `*{margin:0}body{font:16px/24px serif;height:${PAGE_HEIGHT}px}
 .bar{position:fixed;inset:0 0 auto;background:#ccc;z-index:${ABOVE_CONTENT}}
 .bar.foot{inset:auto 0 0}
@@ -315,6 +332,6 @@ test("finds a margin that collapses differently between repeated headings and th
 		`<section><h2 style="margin-bottom:8px">${heading}</h2><p style="margin-top:${margin}px">${text}</p></section>`;
 	const clean = `<article id="series">${line("First", "Some text", 8)}${line("Second", "More text", 8)}</article>`;
 	const plant = `<article id="series">${line("First", "Some text", 8)}${line("Second", "More text", 24)}</article>`;
-	assert.deepEqual(await findingsOf("FR.24", clean), []);
-	assert.deepEqual(await findingsOf("FR.24", plant), ["#series"]);
+	assert.deepEqual(await findingsOf("equal-heading-gaps", clean), []);
+	assert.deepEqual(await findingsOf("equal-heading-gaps", plant), ["#series"]);
 });

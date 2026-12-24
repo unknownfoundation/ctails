@@ -2,6 +2,10 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
+	bindGameChoiceListener,
+	bindPlayerNameListeners,
+	bindPortraitChoiceListeners,
+	bindSetupFieldListeners,
 	isBlockingDialogOpen,
 	isSetupHidden,
 	isSetupOpenerAvailable,
@@ -20,10 +24,6 @@ import {
 	readSetupSeatCount,
 	readSetupWays,
 	readSuggestedNames,
-	bindGameChoiceListener,
-	bindPlayerNameListeners,
-	bindPortraitChoiceListeners,
-	bindSetupFieldListeners,
 } from "../../../../../../src/cloudforest/features/setup/adapters/setup-controls.mjs";
 import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
@@ -70,6 +70,7 @@ const setupPage = () =>
 	`);
 
 const select = (selector, scope) => scope.querySelector(selector);
+
 const selectAll = (selector, scope) => scope.querySelectorAll(selector);
 
 it("reads the mounted setup controls, selected settings and current heading", () => {
@@ -105,8 +106,6 @@ it("reads the mounted setup controls, selected settings and current heading", ()
 	dialog.hidden = true;
 	assert.equal(isSetupHidden(dialog), true);
 	assert.equal(isBlockingDialogOpen(dialog), false);
-	portraits.remove();
-	assert.deepEqual(readSetupControls(page, selectAll).options, []);
 });
 
 it("finds the requested game card and reads the connected opener's portrait", () => {

@@ -5,7 +5,6 @@ import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
 import { join, resolve } from "node:path";
 import { parseDocument } from "yaml";
 import { ROOT } from "../../../src/shared/build/source-files.mjs";
-
 import { BUILT_EVIDENCE } from "../built-evidence/settings.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import {
@@ -24,26 +23,45 @@ import { checkStaticLaws, checkDelivered } from "./check-laws.mjs";
 import { PLANTS, DELIVERY_PLANTS } from "./build-finding-plants.mjs";
 
 const check = "laws";
+
 const PAGES_WORKFLOW = ".github/workflows/pages.yml";
-const REMOVE_INVENTORY = "npm run release:remove-build-inventory";
+
+const RELEASE_COMMANDS = [
+	"npm ci",
+	'npm run release:version-raised -- "$PREVIOUS_COMMIT"',
+	"npm run check",
+	"npm run build",
+	"npm run check:review-build",
+	"npm run build",
+];
+
 const UPLOAD_PAGES = "actions/upload-pages-artifact@";
+
 const ACTION_REVISION = /@[a-f\d]{40}$/;
+
 const ACTION_VERSION_COMMENT = /^\s*v\d+\.\d+\.\d+\s*$/;
 
-export const checkPagesWorkflow = (source, distributionFolder) => {
-	const workflow = parseDocument(source);
-	if (workflow.errors.length)
-		return workflow.errors.map(
-			({ message }) => `${PAGES_WORKFLOW}: ${message}`,
-		);
-	const { jobs } = workflow.toJS() ?? {};
-	const findings = [];
+const formatLawsFailure = (error) => {
+	try {
+		return String(error instanceof Error ? error.message : error);
+	} catch {
+		const failureReason = "the thrown value could not be formatted";
+
+		return failureReason;
+	}
+};
+
+const checkWorkflowSteps = (workflow, jobs, findings) => {
 	for (const [job, configuration] of Object.entries(jobs ?? {})) {
 		if (!Array.isArray(configuration?.steps)) {
 			findings.push(`${PAGES_WORKFLOW}: ${job} needs a list of steps`);
 			continue;
 		}
 		for (const [index, step] of configuration.steps.entries()) {
+			if (typeof step?.name !== "string" || !step.name.trim())
+				findings.push(
+					`${PAGES_WORKFLOW}: ${job} step ${index + 1} needs a name`,
+				);
 			if (step?.uses === undefined) continue;
 			const scalar = workflow.getIn(
 				["jobs", job, "steps", index, "uses"],
@@ -59,25 +77,46 @@ export const checkPagesWorkflow = (source, distributionFolder) => {
 				);
 		}
 	}
+};
+
+export const checkPagesWorkflow = (source, distributionFolder) => {
+	const workflow = parseDocument(source);
+	if (workflow.errors.length)
+		return workflow.errors.map(
+			({ message }) => `${PAGES_WORKFLOW}: ${message}`,
+		);
+	const { jobs } = workflow.toJS() ?? {};
+	const findings = [];
+	checkWorkflowSteps(workflow, jobs, findings);
 	const steps = Array.isArray(jobs?.build?.steps) ? jobs.build.steps : [];
-	const checkAt = steps.findIndex((step) => step?.run === "npm run check");
 	const uploadAt = steps.findIndex(
 		(step) =>
 			typeof step?.uses === "string" && step.uses.startsWith(UPLOAD_PAGES),
 	);
-	const testAt = checkAt + 1;
-	const removalAt = testAt + 1;
+	const releaseSteps = steps.slice(
+		uploadAt - RELEASE_COMMANDS.length,
+		uploadAt,
+	);
+	const reviewBuild = releaseSteps.find(
+		(step) => step?.run === "npm run build",
+	);
+	const reviewChecks = releaseSteps.find(
+		(step) => step?.run === "npm run check:review-build",
+	);
 	const checksBeforeUpload =
-		checkAt > 0 &&
-		uploadAt === removalAt + 1 &&
-		steps[checkAt - 1]?.run === "npm test" &&
-		steps[testAt]?.run === "npm run test:scripts" &&
-		steps[removalAt]?.run === REMOVE_INVENTORY &&
-		steps[removalAt]?.if === "github.event_name != 'pull_request'";
+		uploadAt === steps.length - 1 &&
+		steps.filter((step) => step?.run !== undefined).length ===
+			RELEASE_COMMANDS.length &&
+		RELEASE_COMMANDS.every(
+			(command, index) => releaseSteps[index]?.run === command,
+		) &&
+		reviewBuild?.env?.SITE_REVIEW_ADDRESSES === "1" &&
+		reviewChecks?.env?.SITE_REVIEW_ADDRESSES === "1" &&
+		releaseSteps.at(-1)?.env?.SITE_REVIEW_ADDRESSES === "0";
 	if (!checksBeforeUpload)
 		findings.push(
 			PAGES_WORKFLOW +
-				": run the check and both test suites, then remove the private build inventory before uploading",
+				": run the ordinary checks, review build, review checks and a plain build in order before uploading",
 		);
 	if (steps[uploadAt]?.with?.path !== distributionFolder)
 		findings.push(
@@ -86,52 +125,6 @@ export const checkPagesWorkflow = (source, distributionFolder) => {
 				distributionFolder,
 		);
 	return findings;
-};
-
-export const runLaws = (
-	args,
-	{ readContext = buildCheckContext, readSettings, judgeLaws = checkLaws } = {},
-) => {
-	const checkContext = readContext(args, {
-		...CHECK_CONTEXT,
-		evidence: BUILT_EVIDENCE,
-	});
-	const consumers = BUILT_EVIDENCE.laws.deferredScriptConsumers;
-	const result = readCheckBuildSettings(checkContext, {
-		readSettings,
-		readRequirements(product) {
-			const consumer = consumers[product];
-
-			return {
-				requiresParts: Boolean(consumer),
-				requiresDeferredScript: consumer?.boardViews,
-			};
-		},
-	});
-
-	if ("failure" in result)
-		return buildSettingsFailureReport(check, result.failure);
-
-	try {
-		return judgeLaws(args, checkContext, result.settingsByProduct);
-	} catch (error) {
-		const reason = formatLawsFailure(error);
-
-		return {
-			lines: [`laws: check could not finish: ${reason}`, "laws: 1 finding"],
-			code: 1,
-		};
-	}
-};
-
-const formatLawsFailure = (error) => {
-	try {
-		return String(error instanceof Error ? error.message : error);
-	} catch {
-		const failureReason = "the thrown value could not be formatted";
-
-		return failureReason;
-	}
 };
 
 const checkLaws = (args, checkContext, settingsByProduct) => {
@@ -185,6 +178,42 @@ const checkLaws = (args, checkContext, settingsByProduct) => {
 			["targets"],
 		],
 	});
+};
+
+export const runLaws = (
+	args,
+	{ readContext = buildCheckContext, readSettings, judgeLaws = checkLaws } = {},
+) => {
+	const checkContext = readContext(args, {
+		...CHECK_CONTEXT,
+		evidence: BUILT_EVIDENCE,
+	});
+	const consumers = BUILT_EVIDENCE.laws.deferredScriptConsumers;
+	const result = readCheckBuildSettings(checkContext, {
+		readSettings,
+		readRequirements(product) {
+			const consumer = consumers[product];
+
+			return {
+				requiresParts: Boolean(consumer),
+				requiresDeferredScript: consumer?.boardViews,
+			};
+		},
+	});
+
+	if ("failure" in result)
+		return buildSettingsFailureReport(check, result.failure);
+
+	try {
+		return judgeLaws(args, checkContext, result.settingsByProduct);
+	} catch (error) {
+		const reason = formatLawsFailure(error);
+
+		return {
+			lines: [`laws: check could not finish: ${reason}`, "laws: 1 finding"],
+			code: 1,
+		};
+	}
 };
 
 if (import.meta.main)

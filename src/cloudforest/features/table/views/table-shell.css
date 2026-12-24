@@ -5,7 +5,7 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	grid-template-rows: repeat(8, auto) 1fr;
-	grid-template-areas: "head tools" "prompt prompt" "centre centre" "me me" "o1 o1" "o2 o2" "o3 o3" "creatures creatures" ". .";
+	grid-template-areas: "head tools" "prompt prompt" "centre centre" "me me" "o1 o1" "o2 o2" "o3 o3" "critters critters" ". .";
 	--table-tools-slot: tools;
 	--table-tools-inset: 0;
 	--table-tools-gap: var(--space-2);

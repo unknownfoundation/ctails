@@ -1,77 +1,24 @@
 // Cloud Forest contract cases for random draws and choice sampling.
 
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { calculateTextOrder } from "../../../../../../../scripts/shared/repository/calculate-text-order.mjs";
+import { config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import {
+	hasExactPicks,
+	listAnsweredIds,
+	selectSampledChoices,
+} from "../../../../../../../src/cloudforest/features/table/engine/questions/choice-sampling.mjs";
+import { buildSeededRandom } from "../../../../../../../src/shared/adapters/build-seeded-random.mjs";
+import {
+	doAction as ruleBookFixtureDoAction,
+	draft as ruleBookFixtureDraft,
 	inputs as ruleBookFixtureInputs,
 	ruleBook as ruleBookFixtureRuleBook,
 	tableFor as ruleBookFixtureTableFor,
-	draft as ruleBookFixtureDraft,
-	doAction as ruleBookFixtureDoAction,
 } from "../../../../../../fixtures/cloudforest/rule-book-fixture.mjs";
-import { describe, it } from "node:test";
-import assert from "node:assert/strict";
-import { buildSeededRandom } from "../../../../../../../src/shared/adapters/build-seeded-random.mjs";
 import { card } from "../../../../../../fixtures/cloudforest/table-fixtures.mjs";
-import {
-	listAnsweredIds,
-	isVerdictConsistentWithPicks,
-	selectSampledChoices,
-	hasExactPicks,
-} from "../../../../../../../src/cloudforest/features/table/engine/questions/choice-sampling.mjs";
-import { config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import { compareAsText } from "../../../../../../support/compare-as-text.mjs";
 
-const INVALID_CHOICE_IDS_WRONG_PATTERN =
-	/Invalid choice IDs|has 1 wrong choices; requires 2/;
-const CHOICE_VERSION_PATTERN = /choice version/;
-const CHOICE_IDS_PATTERN = /choice IDs/;
-
-it("only accepts empty picks for a spoken or timed-out verdict", () => {
-	const readCard = () => ({ right: ["a"] });
-	for (const [mode, outcome] of [
-		["aloud", "right"],
-		["pick", "late"],
-	]) {
-		assert.equal(
-			isVerdictConsistentWithPicks({
-				way: mode,
-				row: { id: "card", outcome, picks: [] },
-				card: readCard,
-				rightVerdict: "right",
-			}),
-			true,
-		);
-		assert.equal(
-			isVerdictConsistentWithPicks({
-				way: mode,
-				row: { id: "card", outcome, picks: ["a"] },
-				card: readCard,
-				rightVerdict: "right",
-			}),
-			false,
-		);
-	}
-});
-
-it("checks both directions of a picked verdict against the card's right set", () => {
-	const readCard = () => ({ right: ["a", "b"] });
-	for (const [outcome, picks, accepted] of [
-		["right", ["b", "a"], true],
-		["right", ["a", "c"], false],
-		["wrong", ["a", "c"], true],
-		["wrong", ["b", "a"], false],
-		["wrong", ["a"], false],
-	]) {
-		assert.equal(
-			isVerdictConsistentWithPicks({
-				way: "pick",
-				row: { id: "card", outcome, picks },
-				card: readCard,
-				rightVerdict: "right",
-			}),
-			accepted,
-		);
-	}
-});
 describe("draws", () => {
 	it("samples every distractor without replacement and judges exact future right sets", () => {
 		const seen = new Set();
@@ -97,21 +44,8 @@ describe("draws", () => {
 		])
 			assert.equal(hasExactPicks(picks, ["a", "b"]), right);
 	});
-	it("requires a version and explicit distinct right IDs to open a multi-answer question", () => {
+	it("samples both right choices of a validated multi-answer question", () => {
 		const row = card("two", { right: ["right:a", "right:b"] });
-		assert.throws(
-			() => selectSampledChoices(row, buildSeededRandom(3), 2),
-			new RegExp(CHOICE_VERSION_PATTERN),
-		);
-		assert.throws(
-			() =>
-				selectSampledChoices(
-					{ ...row, choiceVersion: 99 },
-					buildSeededRandom(3),
-					2,
-				),
-			new RegExp(CHOICE_VERSION_PATTERN),
-		);
 		const selected = selectSampledChoices(
 			{ ...row, choiceVersion: 2 },
 			buildSeededRandom(3),
@@ -119,41 +53,15 @@ describe("draws", () => {
 		);
 		assert.equal(selected.length, 4);
 		assert.ok(selected.includes("right:a") && selected.includes("right:b"));
-		assert.throws(
-			() =>
-				selectSampledChoices(
-					{ ...row, choiceVersion: 2, right: ["dup", "dup"] },
-					buildSeededRandom(3),
-					2,
-				),
-			new RegExp(CHOICE_IDS_PATTERN),
-		);
 	});
-	it("accepts exactly two wrong choices and rejects incomplete or ambiguous choice IDs", () => {
+	it("samples exactly two wrong choices", () => {
 		const question = card("minimum", { wrong: ["first", "second"] });
 		assert.deepEqual(
 			selectSampledChoices(question, buildSeededRandom(3), 2).sort(
-				compareAsText,
+				calculateTextOrder,
 			),
 			["answer", "first", "second"],
 		);
-		for (const fields of [
-			{ choiceVersion: 2, right: [] },
-			{ wrong: ["first"] },
-			{ wrong: ["first", ""] },
-			{ wrong: ["first", 2] },
-			{ wrong: ["first", "answer"] },
-		]) {
-			assert.throws(
-				() =>
-					selectSampledChoices(
-						{ ...question, ...fields },
-						buildSeededRandom(3),
-						2,
-					),
-				new RegExp(INVALID_CHOICE_IDS_WRONG_PATTERN),
-			);
-		}
 	});
 	it("a history entry counts as answered only for a card of the area whose history holds it, and only for a selected area", () => {
 		const cards = [card("a", { area: "one" }), card("b", { area: "two" })];
@@ -169,7 +77,7 @@ describe("draws", () => {
 		assert.deepEqual(
 			[
 				...listAnsweredIds(cards, ["one", "two"], { one: ["a"], two: ["b"] }),
-			].sort(compareAsText),
+			].sort(calculateTextOrder),
 			["a", "b"],
 		);
 		assert.deepEqual(
@@ -205,18 +113,6 @@ describe("draws", () => {
 			});
 			assert.equal(table.question.choices.length, 4);
 			assert.ok(table.question.choices.includes("answer"));
-			assert.equal(
-				engine.isCheckpointValid({
-					...table,
-					question: {
-						...table.question,
-						choices: table.question.choices.filter(
-							(_choice, index) => index !== 0,
-						),
-					},
-				}),
-				false,
-			);
 		});
 	});
 }

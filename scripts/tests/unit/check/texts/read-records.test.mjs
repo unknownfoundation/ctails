@@ -43,6 +43,7 @@ const openRecords = (
 	const sources = {
 		readFile,
 		read: readFile,
+		hasPath: fixture.hasPath,
 		exists: (file) =>
 			fixture.exists(file) ||
 			(useForestSettings && local.exists(configuration(file))),
@@ -195,7 +196,7 @@ it("reads the Sunset date, schedule, rename and note from their own field addres
 	}
 });
 
-it("resolves the Forest deck counts, player names and cards using synthetic records", () => {
+it("resolves the Forest deck counts and cards using synthetic records", () => {
 	const rankBands = "rank_bands";
 	const offered = "is_offered";
 	const read = openRecords(
@@ -227,7 +228,6 @@ it("resolves the Forest deck counts, player names and cards using synthetic reco
 		{ useForestSettings: true },
 	);
 	for (const [field, value] of [
-		["cloudforest/names.json#names[0]", "Pip"],
 		["cloudforest/deck.json#card_count", 1],
 		["cloudforest/deck.json#cards[id=card].service.name", "Example"],
 		["cloudsoup/index.json#areas[id=storage].name", "Storage"],

@@ -1,265 +1,21 @@
 // Starts and advances a single shared-screen game using injected services.
-import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
-import {
-	VERDICT_RIGHT,
-	VERDICT_WRONG,
-	VERDICT_LATE,
-	GAME,
-	ANSWERS_PICK,
-	ACTION_PAUSE,
-	ACTION_HIDE,
-	ACTION_SLEEP,
-	ACTION_VISIBLE,
-	ACTION_WAKE,
-	ACTION_RESUME,
-} from "../../../consts/game-vocabulary.mjs";
-import { resolveCollectListRule } from "./games/collect-list-rule.mjs";
-import { buildPositionRandom } from "./deck/random-draws.mjs";
-import { requireWrongChoices } from "./questions/choice-supply.mjs";
-import { selectSampledChoices } from "./questions/choice-sampling.mjs";
-import {
-	isTableCheckpointValid,
-	resolveCheckpointRules,
-} from "./table-checkpoint.mjs";
-import { findCheckpointVersion } from "../../../engine/checkpoint-version.mjs";
-import { applyCycleAction } from "./table-cycle.mjs";
-import { readCardSuit } from "../../../engine/deck/deck-vocabulary.mjs";
 
-import { buildTablePlayContext } from "./build-table-play-context.mjs";
+import { GAME } from "../../../consts/game-vocabulary.mjs";
+import { CHECKPOINT_VERSION } from "../../../engine/checkpoint-version.mjs";
+import { resolveSelectedOffer } from "../../../engine/offer.mjs";
+import {
+	buildPositionCopy,
+	buildTableActions,
+} from "./build-table-actions.mjs";
 import { buildTableOpening } from "./build-table-opening.mjs";
-import { buildTableActions } from "./build-table-actions.mjs";
+import { buildTablePlayContext } from "./build-table-play-context.mjs";
+import { calculateRuleFingerprint } from "./calculate-rule-fingerprint.mjs";
+import { resolveCollectListRule } from "./games/collect-list-rule.mjs";
+import { isUniqueList } from "./is-unique-list.mjs";
+import { isWholeNumber } from "./is-whole-number.mjs";
+import { applyCycleAction } from "./table-cycle.mjs";
 
-export const ABANDON = "abandon";
-export const answerSecondsOf = (milliseconds) =>
-	milliseconds / MILLISECONDS_PER_SECOND;
-const SEED_RANGE = 4294967296;
-const outcomes = [VERDICT_RIGHT, VERDICT_WRONG, VERDICT_LATE];
-export const coverActions = [
-	ACTION_PAUSE,
-	ACTION_HIDE,
-	ACTION_SLEEP,
-	ACTION_VISIBLE,
-	ACTION_WAKE,
-	ACTION_RESUME,
-];
-
-const isUniqueList = (list) =>
-	Array.isArray(list) && new Set(list).size === list.length;
-const isWholeNumber = (count) => Number.isSafeInteger(count) && count >= 0;
-
-export function buildTableEngine({
-	cards,
-	areaOrder,
-	game,
-	rule,
-	shared,
-	seeded,
-	fingerprint,
-}) {
-	if (game.id !== rule.id) throw new Error("Game and effective rules disagree");
-	const fixedBoard = game.id === GAME.flash;
-	const usesPlaces = !fixedBoard;
-	const { buildConfiguredRules, playRules, checkpointRules } = buildTableRules(
-		game,
-		rule,
-		{ shared, fixedBoard },
-	);
-	const { ruleFingerprint } = checkpointRules;
-	const { portraits } = shared;
-	const ledgerRules = {
-		bands: rule.answerBandsByType,
-		accepts: game.acceptsQuestion,
-	};
-	if (rule.ways.includes(ANSWERS_PICK)) {
-		for (const card of cards)
-			requireWrongChoices(card, shared.wrongChoiceCount);
-	}
-	const version = findCheckpointVersion(game.id);
-	const { lastTicks } = shared.timer;
-	const records = new Map(
-		structuredClone(cards).map((cardRecord) => [cardRecord.id, cardRecord]),
-	);
-	const candidateTables = new WeakSet();
-
-	const requireCard = (id) => {
-		if (!records.has(id)) throw new Error(`Unknown play card ${id}`);
-		return records.get(id);
-	};
-
-	const requirePlace = (tablePosition, id) => {
-		if (!Object.hasOwn(tablePosition.cardPlaces, id))
-			throw new Error(`Unknown physical place ${id}`);
-		return tablePosition.cardPlaces[id];
-	};
-	const listQuestionCandidates = (tablePosition, id) =>
-		game.questionFor(tablePosition, id, ledgerRules.bands);
-	const isPlaceReady = (tablePosition, id) =>
-		game.questionFor
-			? listQuestionCandidates(tablePosition, id).length > 0
-			: Object.hasOwn(tablePosition.cardQuestions, id);
-	const advance = (tablePosition, action, api) =>
-		usesPlaces
-			? applyCycleAction({
-					table: tablePosition,
-					action,
-					rule: game,
-					play: api,
-				})
-			: game.applyTableAction(tablePosition, action, api);
-
-	const operations = {
-		seeded,
-		usesPlaces,
-		isPlaceReady,
-		requireCard,
-		requirePlace,
-		listQuestionCandidates,
-		ledgerRules,
-		shared,
-		game,
-		advance,
-		isUniqueList,
-		outcomes,
-	};
-	const buildPlayContext = buildTablePlayContext(operations);
-
-	const {
-		resolveTableOffer,
-		isValidSetup,
-		buildOpeningPosition,
-		buildOpeningReplay,
-	} = buildTableOpening({
-		...operations,
-		rule,
-		areaOrder,
-		records,
-		isValidSeat,
-		fingerprint,
-		ruleFingerprint,
-		version,
-		buildConfiguredRules,
-		buildPlayContext,
-		acceptCandidate: (table) => candidateTables.add(table),
-		isWholeNumber,
-		seedRange: SEED_RANGE,
-		answerSecondsOf,
-	});
-
-	const { listLegalActions, applyTableAction } = buildTableActions({
-		...operations,
-		buildPlayContext,
-		coverActions,
-		abandon: ABANDON,
-	});
-	function isValidSeat(seat) {
-		return isTableSeatValid(seat, portraits);
-	}
-
-	const isCheckpointValid = buildCheckpointValidator({
-		version,
-		fingerprint,
-		ruleFingerprint,
-		game,
-		rule,
-		shared,
-		areaOrder,
-		records,
-		playRules,
-		resolveTableOffer,
-		isValidSetup,
-		requireCard,
-		isValidSeat,
-		checkpointRules,
-		buildConfiguredRules,
-		lastTicks,
-		buildOpeningReplay,
-		seeded,
-		usesPlaces,
-		requirePlace,
-		isPlaceReady,
-	});
-	return {
-		start: (draft, inputs) => buildOpeningPosition(draft, inputs),
-		startCandidate: (draft, inputs) =>
-			buildOpeningPosition(draft, inputs, { candidate: true }),
-		applyTableAction: (table, action, answerStartsAt) =>
-			applyTableAction(table, action, { answerStartsAt }),
-		listLegalActions,
-		isCheckpointValid,
-		areas: [...areaOrder],
-		advanceCandidate(table, action) {
-			if (!candidateTables.has(table))
-				throw new Error("A candidate trial must own its table");
-			return applyTableAction(table, action, { ownedCandidate: true });
-		},
-	};
-}
-
-function buildCheckpointValidator({
-	version,
-	fingerprint,
-	ruleFingerprint,
-	game,
-	rule,
-	shared,
-	areaOrder,
-	records,
-	playRules,
-	resolveTableOffer,
-	isValidSetup,
-	requireCard,
-	isValidSeat,
-	checkpointRules,
-	buildConfiguredRules,
-	lastTicks,
-	buildOpeningReplay,
-	seeded,
-	usesPlaces,
-	requirePlace,
-	isPlaceReady,
-}) {
-	return (table) =>
-		isTableCheckpointValid(table, {
-			version,
-			fingerprint,
-			ruleFingerprint,
-			game,
-			rule,
-			shared,
-			areaOrder,
-			records,
-			playRules,
-			resolveTableOffer,
-			isValidSetup,
-			requireCard,
-			isValidSeat,
-			...checkpointRules,
-			buildConfiguredRules,
-			isWholeNumber,
-			isUniqueList: isUniqueList,
-			readCardSuit,
-			seedRange: SEED_RANGE,
-			outcomes: outcomes,
-			answerSecondsOf,
-			lastTicks,
-			buildOpeningReplay: () => buildOpeningReplay(table),
-			buildReplayChoices: (opened) => {
-				const random = buildPositionRandom(opened, seeded);
-				return (id) =>
-					selectSampledChoices(
-						requireCard(id),
-						random,
-						shared.wrongChoiceCount,
-					);
-			},
-			...(usesPlaces && {
-				requirePlace: (id) => requirePlace(table, id),
-				isPlaceAskable: (id) => isPlaceReady(table, id),
-			}),
-		});
-}
-
-function isTableSeatValid(seat, portraits) {
+const isTableSeatValid = (seat, portraits) => {
 	return (
 		seat &&
 		typeof seat.id === "string" &&
@@ -277,9 +33,9 @@ function isTableSeatValid(seat, portraits) {
 				(!portraits || portraits.includes(animal)),
 		)
 	);
-}
+};
 
-function buildTableRules(game, rule, { shared, fixedBoard }) {
+const buildTableRules = (rule, { shared, fixedBoard }) => {
 	const { keepScreenAwake, owlVariants, portraits, ...sharedPlay } = shared;
 	const {
 		dataGame,
@@ -300,12 +56,127 @@ function buildTableRules(game, rule, { shared, fixedBoard }) {
 	const playRules = buildConfiguredRules(
 		rule.listKits ? rule.listKits.at(-1).services : undefined,
 	);
-	const checkpointRules = resolveCheckpointRules({
+	return {
+		buildConfiguredRules,
+		ruleFingerprint: calculateRuleFingerprint(playRules),
+	};
+};
+
+const requirePlace = (tablePosition, id) => {
+	if (!Object.hasOwn(tablePosition.cardPlaces, id))
+		throw new Error(`Unknown physical place ${id}`);
+	return tablePosition.cardPlaces[id];
+};
+
+export const buildTableOperations = (
+	{
+		cards,
+		areaOrder,
 		game,
 		rule,
-		gamePlay,
-		playRules,
+		shared,
+		seeded,
+		fingerprint,
+		checkpointIntervalMs,
+	},
+	resolveOffer,
+) => {
+	const fixedBoard = game.id === GAME.flash;
+	const usesPlaces = !fixedBoard;
+	const { buildConfiguredRules, ruleFingerprint } = buildTableRules(rule, {
+		shared,
 		fixedBoard,
 	});
-	return { buildConfiguredRules, playRules, checkpointRules };
-}
+	const { portraits } = shared;
+	const records = new Map(
+		structuredClone(cards).map((cardRecord) => [cardRecord.id, cardRecord]),
+	);
+	const requireCard = (id) => {
+		if (!records.has(id)) throw new Error(`Unknown play card ${id}`);
+		return records.get(id);
+	};
+	const listQuestionCandidates = (tablePosition, id) =>
+		game.questionFor(tablePosition, id, rule.answerBandsByType);
+	const isPlaceReady = (tablePosition, id) =>
+		game.questionFor
+			? listQuestionCandidates(tablePosition, id).length > 0
+			: Object.hasOwn(tablePosition.cardQuestions, id);
+	const advance = (tablePosition, action, api) =>
+		usesPlaces
+			? applyCycleAction({
+					tablePosition,
+					action,
+					rule: game,
+					play: api,
+				})
+			: game.applyTableAction(tablePosition, action, api);
+	const operations = {
+		seeded,
+		usesPlaces,
+		isPlaceReady,
+		requireCard,
+		requirePlace,
+		listQuestionCandidates,
+		shared,
+		game,
+		advance,
+	};
+	const buildPlayContext = buildTablePlayContext(operations);
+	const isValidSeats = (seats) => {
+		return (
+			seats.every((seat) => isTableSeatValid(seat, portraits)) &&
+			isUniqueList(seats.map(({ id }) => id)) &&
+			isUniqueList(seats.flatMap(({ slots }) => slots)) &&
+			seats.every(
+				({ slots, animals }) => slots.length === 1 && animals.length === 1,
+			) &&
+			isUniqueList(seats.flatMap(({ animals }) => animals))
+		);
+	};
+	const { buildOpeningPosition } = buildTableOpening({
+		...operations,
+		rule,
+		areaOrder,
+		records,
+		isValidSeats,
+		fingerprint,
+		ruleFingerprint,
+		version: CHECKPOINT_VERSION,
+		buildConfiguredRules,
+		buildPlayContext,
+		resolveOffer,
+	});
+	const { listLegalActions, applyTableAction } = buildTableActions({
+		...operations,
+		buildPlayContext,
+		checkpointIntervalMs,
+	});
+	// The played-games runner and build reviews call the engine directly, so it checks the saved identity too.
+	const isCheckpointValid = (tablePosition) =>
+		tablePosition.v === CHECKPOINT_VERSION &&
+		tablePosition.fingerprint === fingerprint &&
+		tablePosition.game === game.id &&
+		ruleFingerprint === tablePosition.ruleFingerprint;
+	return {
+		start: (draft, inputs) => buildOpeningPosition(draft, inputs),
+		applyTableAction,
+		listLegalActions,
+		isCheckpointValid,
+		areas: [...areaOrder],
+	};
+};
+
+export const buildTableEngine = (inputs) => {
+	const { applyTableAction, ...engine } = buildTableOperations(
+		inputs,
+		resolveSelectedOffer,
+	);
+	return {
+		...engine,
+		applyTableAction: (position, action, answerStartsAt) =>
+			applyTableAction(position, action, {
+				answerStartsAt,
+				copyPosition: buildPositionCopy,
+			}),
+	};
+};

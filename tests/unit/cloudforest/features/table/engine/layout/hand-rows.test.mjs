@@ -1,33 +1,34 @@
 // A hand scrolls at the minimum step so the visible card marks remain readable.
 
-import {
-	SEATED_GAMES as desktopLayoutSeatedGames,
-	expectedRow as desktopLayoutExpectedRow,
-	AXIS_PLACES as desktopLayoutAxisPlaces,
-	near as desktopLayoutNear,
-	eachTable as desktopLayoutEachTable,
-	lay as desktopLayoutLay,
-} from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import assert from "node:assert/strict";
-import { it, describe } from "node:test";
+import { describe, it } from "node:test";
+import {
+	tableLayoutSettings as config,
+	tableLayoutSettings as tableLayout,
+} from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { readPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
 	calculateHandRow,
 	calculateLeastHandStep as leastHandStep,
 } from "../../../../../../../src/cloudforest/features/table/engine/layout/hand-rows.mjs";
-import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
-	tableLayout,
-	tableLayout as config,
-} from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
+	calculateTableLayout,
+	AXIS_PLACES as desktopLayoutAxisPlaces,
+	eachTable as desktopLayoutEachTable,
+	expectedRow as desktopLayoutExpectedRow,
+	lay as desktopLayoutLay,
+	near as desktopLayoutNear,
+	SEATED_GAMES as desktopLayoutSeatedGames,
+} from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
+import { proofBoxes } from "../../../../../../fixtures/cloudforest/table-proof-boxes.mjs";
 import { combinations } from "../../../../../../support/cloudforest/combinations.mjs";
-import { registerHandRowSweepCases } from "./register-hand-row-sweep-cases.mjs";
 import {
 	checkFitting,
 	checkLayout,
-	prepareLayout,
 	checkOtherLayoutSeatsOtherSeat,
+	prepareLayout,
 } from "./hand-row-checks.mjs";
+import { registerHandRowSweepCases } from "./register-hand-row-sweep-cases.mjs";
 
 const assertHandWidth = ({ seat, layout, count, label }) => {
 	if (!seat.lane) return;
@@ -127,6 +128,17 @@ const registerLaysHandTurnLiesWaitingCases = ({ turnLayout, tall }) => {
 				);
 			}
 		}
+		desktopLayoutEachTable(({ label, tables }) => {
+			for (const { count, layout } of tables)
+				for (const seat of layout.seats.filter((targetSeat) =>
+					desktopLayoutAxisPlaces.includes(targetSeat.at),
+				)) {
+					assert.ok(
+						desktopLayoutNear(seat.row.x + seat.row.width / 2, seat.anchor.x),
+						`${label}, ${count} cards: ${seat.at} row off its place`,
+					);
+				}
+		});
 	});
 
 	it("uses the bark revealed by a smaller card to keep the top Collect hand in sight at 1440", () => {
@@ -289,7 +301,7 @@ it("keeps the minimum card step when the hand outgrows its lane", () => {
 	);
 });
 
-startPageInputs();
+readPageInputs();
 
 it("the three hand games use the same laid tilt under overlap", () => {
 	const hands = [["outer", "interior", "last"], ["waiting"]];
@@ -330,7 +342,7 @@ registerHandRowSweepCases({
 		];
 		const input = {
 			game: "last-card",
-			box: config.proofBoxes[0],
+			box: proofBoxes[0],
 			seatCount: 2,
 			counts: [3, 3],
 			hands,
@@ -367,7 +379,7 @@ registerHandRowSweepCases({
 		const table = calculateTableLayout(tight, {
 			game: "last-card",
 			seatCount: 1,
-			box: config.proofBoxes[0],
+			box: proofBoxes[0],
 			turn: 0,
 			counts: [1],
 		});
@@ -381,7 +393,7 @@ registerHandRowSweepCases({
 	it("scrolls a hand only once its cards would close past the least step, which leaves every corner tab whole", () => {
 		for (const input of combinations({
 			game: games,
-			box: config.proofBoxes,
+			box: proofBoxes,
 			count: [0, 1, 11, 12, 13, 20, 30],
 		})) {
 			const scene = calculateTableLayout(config, {
@@ -406,24 +418,9 @@ registerHandRowSweepCases({
 }
 
 {
-	const AXIS_PLACES = desktopLayoutAxisPlaces,
-		near = desktopLayoutNear,
-		eachTable = desktopLayoutEachTable;
+	const eachTable = desktopLayoutEachTable;
 
 	describe("The desktop table", () => {
-		it("centres a top or foot row on its place", () =>
-			eachTable(({ label, tables }) => {
-				for (const { count, layout } of tables)
-					for (const seat of layout.seats.filter((targetSeat) =>
-						AXIS_PLACES.includes(targetSeat.at),
-					)) {
-						assert.ok(
-							near(seat.row.x + seat.row.width / 2, seat.anchor.x),
-							`${label}, ${count} cards: ${seat.at} row off its place`,
-						);
-					}
-			}));
-
 		it("lays every hand at one card width that never changes as it grows, the hand in turn a share larger, and scrolls one only past the least step", () =>
 			eachTable(({ label, tables }) => {
 				for (const { count, layout } of tables)
@@ -440,7 +437,7 @@ registerHandRowSweepCases({
 
 	describe("One standard of cards and hands a screen", () => {
 		it("gives every hand on a screen one lane, so a hand of a length closes, shrinks and scrolls alike at every seat", () => {
-			for (const box of [...config.proofBoxes, { width: 1920, height: 980 }]) {
+			for (const box of [...proofBoxes, { width: 1920, height: 980 }]) {
 				const lanes = new Set(),
 					scrolls = new Set();
 				for (const game of SEATED_GAMES)

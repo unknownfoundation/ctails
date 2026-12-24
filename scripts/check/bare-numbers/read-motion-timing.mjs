@@ -11,20 +11,30 @@ import {
 } from "../../shared/syntax/read-program.mjs";
 
 const MOTION_SHORTHAND_PROPERTY = /^(?:-webkit-)?(?:animation|transition)$/;
+
 const DECLARATION =
 	/(?:^|(?<=[;{]))\s*(--[\w-]+|(?:-webkit-)?(?:animation|transition)(?:-[\w-]+)?)\s*:\s*([^;{}]+)/gm;
+
 const TIMING =
 	/(?<![\w-])(?:-?(?:\d*\.)?\d+(?:ms|s)\b|(?:ease(?:-in(?:-out)?|-out)?|linear|step-start|step-end)\b(?!-)|(?:cubic-bezier|steps|linear)\s*\()/i;
+
 const REFERENCE = /var\(\s*(--[\w-]+)/g;
+
 const INACTIVE =
 	/^(?:none|initial|inherit|unset|revert(?:-layer)?)(?:\s*!important)?$/;
+
 const TIMING_PROPERTY = /-(duration|delay|timing-function)$/;
 
 const STYLESHEET = /\.css$/;
+
 const SCRIPT = /\.m?js$/;
+
 const CSS_COMMENTS = /\/\*[\s\S]*?\*\//g;
+
 const PRODUCT_PATH = /^(?:src|data)\/([^/]+)\//;
+
 const DURATION_TOKEN = /^--duration-/;
+
 const EASING_TOKEN = /^--easing-/;
 
 const readInlineDeclarations = (path, program, { declarations, findings }) => {

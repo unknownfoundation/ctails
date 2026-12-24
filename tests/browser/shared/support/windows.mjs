@@ -1,7 +1,6 @@
 // Rendered cases for the windows of Cloud Forest and Cloud Balloon: where a window keeps its actions, how its settings
 // differ from them, what the question window and the pause hold, and the shapes of Forest's controls.
 import assert from "node:assert/strict";
-
 import { registerForestSetupAndQuestionWindowCases } from "./register-forest-setup-and-question-window-cases.mjs";
 import { registerForestChoiceAndSourceWindowCases } from "./register-forest-choice-and-source-window-cases.mjs";
 import { registerForestRulesAndResultsWindowCases } from "./register-forest-rules-and-results-window-cases.mjs";
@@ -10,31 +9,50 @@ import { buildBalloonQuestionReadingCases } from "./build-balloon-question-readi
 import { buildBalloonChoiceWindowCases } from "./build-balloon-choice-window-cases.mjs";
 
 const QUESTIONS_PATTERN = /\b\d+\s+questions?\b/i;
+
 const QUESTIONS_EXPRESSION = /^\d+ questions$/;
+
 const QUESTIONS_TEXT_PATTERN = /^\d+ questions?$/;
+
 const SHADOW_0PX_PATTERN =
 	/^rgb\(\d+, \d+, \d+\) \d+(\.\d+)?px \d+(\.\d+)?px 0px 0px$/;
+
 const MATCH_TEXT_PATTERN = /^[^:]+: .+$/;
 
 const PHONE = { width: 360, height: 740, mobile: true };
+
 const TABLET = { width: 840, height: 900, mobile: false };
+
 const DESKTOP = { width: 1440, height: 900, mobile: false };
+
 const MID_DESKTOP = { width: 1000, height: 900, mobile: false };
+
 const WIDTHS = [PHONE, TABLET, DESKTOP];
+
 // the four games on the page of the games, in one row on a wide screen; the three choices of a question of types
 const GAMES_ON_OFFER = 4;
+
 const CHOICES_OF_A_QUESTION = 3;
+
 const HALF_PIXEL = 0.5;
+
 const ONE_PIXEL = 1;
+
 const CONTRAST_AA = 4.5;
+
 const BUTTON_HEIGHT = 44;
+
 // readings of the bar a quarter second apart across three quarters of a second: a bar that steps once a second stands still in two of them
 const BAR_SETTLE = 1100;
+
 const BAR_GAP = 250;
+
 const BAR_READINGS = 4;
+
 // long enough for the clock to tick twice, so a bar that steps once a second has stepped
 // three whole rows of quizzes stand on the first phone screen under the title and the clear action
 const PHONE_FIRST_SCREEN_ROWS = 3;
+
 // the four names of a question's kind (src/shared/locales/kind.mjs); none stands on a Balloon page
 const KIND_WORDS = [
 	"How it works",
@@ -42,13 +60,15 @@ const KIND_WORDS = [
 	"When to take it",
 	"Which to pick",
 ];
+
 const GAME_STATES = [
 	["last-card", "?state=played"],
 	["collect", "?game=collect&state=question"],
 	["ladder", "?game=ladder&state=question"],
 	["flash", "?game=flash&state=question"],
 ];
-const ROUND_CHECK_ADDRESSES = [
+
+const CONTROL_SHAPE_ADDRESSES = [
 	"?step=2",
 	"?step=3",
 	"?state=picked",
@@ -57,6 +77,7 @@ const ROUND_CHECK_ADDRESSES = [
 	"",
 	"?state=choose",
 ];
+
 const DASH_CHECK_ADDRESSES = [
 	"",
 	"?step=3&game=collect&seats=4&areas=identity",
@@ -397,7 +418,7 @@ export const forestWindowCases = ({ test, testAtViews, page, tab, built }) => {
 		page,
 		gamesOnOffer: GAMES_ON_OFFER,
 		onePixel: ONE_PIXEL,
-		roundCheckAddresses: ROUND_CHECK_ADDRESSES,
+		controlShapeAddresses: CONTROL_SHAPE_ADDRESSES,
 		pressableShapes,
 		dashCheckAddresses: DASH_CHECK_ADDRESSES,
 		dashedControls,

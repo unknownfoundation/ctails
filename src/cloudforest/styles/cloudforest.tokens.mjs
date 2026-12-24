@@ -6,6 +6,36 @@ export default {
 			selector: ":root",
 			tokens: [
 				{
+					name: "--fam-height",
+					$value: "calc(var(--space-8) + var(--surface-hair))",
+				},
+				{
+					name: "--gutter",
+					$value: "var(--space-4)",
+				},
+				{
+					name: "--head-height",
+					$value: "calc(var(--space-7) + var(--space-2))",
+				},
+				{
+					name: "--open-width",
+					$value: "calc(var(--space-8) * 11)",
+				},
+				{
+					name: "--sheet-max",
+					$value: "calc(var(--space-8) * 17)",
+				},
+				{
+					name: "--lead-max",
+					$value: "calc(var(--space-8) * 10)",
+				},
+				{
+					name: "--dialog-room",
+					$value: "calc(100svh - 2 * (var(--fam-height) + var(--space-4)))",
+					$description:
+						"a dialog's greatest height: clear of the bar above and below",
+				},
+				{
 					$comment: "night and its forest (the manner's Forest palette)",
 				},
 				{
@@ -99,12 +129,6 @@ export default {
 				{
 					name: "--window-shadow-on-veil",
 					$value: "var(--sheet-shadow-offset) var(--wood-window-shadow)",
-				},
-				{
-					name: "--last-card-light-share",
-					$value: 0.599,
-					$description:
-						"Height as a share of the Last card spotlight’s width, read by seats.mjs at every viewport.",
 				},
 				{
 					name: "--lantern-pool-width",
@@ -201,7 +225,8 @@ export default {
 				{
 					name: "--pause-peek-first",
 					$value: "20s",
-					$description: "Lower bound of the seeded wait before the owl peeks.",
+					$description:
+						"during a long pause the sleeping owl peeks after a seeded 20–40 s, rare enough to keep the pause quiet and uneven enough not to tick like a clock.",
 				},
 				{
 					name: "--pause-peek-last",
@@ -211,7 +236,8 @@ export default {
 				{
 					name: "--pause-peek-hold",
 					$value: "1.6s",
-					$description: "Time the sleepy owl holds an eye open.",
+					$description:
+						"the eye stays open 1.6 s, long enough to catch the glance.",
 				},
 				{
 					name: "--pause-eye-transition",
@@ -237,8 +263,7 @@ export default {
 				{
 					name: "--table-speech-time",
 					$value: "8s",
-					$description:
-						"How long the table owl’s speech stays visible, including its fade.",
+					$description: "eight seconds to read the owl's line before it fades.",
 				},
 				{
 					name: "--owl-line-width",
@@ -268,22 +293,10 @@ export default {
 						"Width of the winner’s stump drawing above the phone standings.",
 				},
 				{
-					name: "--winner-head-radius",
-					$value: "30px",
-					$description:
-						"Portrait radius in podium drawing units, read by the ring in game-end.css.",
-				},
-				{
-					name: "--winner-phone-scale",
-					$value: "calc(tan(atan2(var(--winner-phone-figure), 140px)))",
-					$description:
-						"The ratio of the drawn winner to the 140-unit podium SVG, so the ring’s gap reads in page pixels.",
-				},
-				{
 					name: "--award-unit",
 					$value: "calc(var(--duration-5) / 9)",
 					$description:
-						"A tenth of a second for each beat of the desktop awards.",
+						"The awards divide the family celebration beat into nine steps so their rhythm follows any change to that beat.",
 				},
 				{
 					name: "--winner-moment",
@@ -294,7 +307,7 @@ export default {
 					name: "--winner-rise",
 					$value: "10px",
 					$description:
-						"Height of the first portrait hop on the phone results.",
+						"a 10 px hop at 1.08 size celebrates the winner without covering the standings.",
 				},
 				{
 					name: "--winner-grow",
@@ -307,40 +320,21 @@ export default {
 					$description: "Easing of the winner’s hop and ring on a phone.",
 				},
 				{
-					name: "--winner-ring-gap",
-					$value: "6px",
-					$description: "Distance of the winner’s gold ring from the portrait.",
-				},
-				{
-					name: "--winner-ring-width",
-					$value: "3px",
-					$description: "Stroke of the winner’s ring on phone results.",
-				},
-				{
 					name: "--rules-desktop-type",
 					$value: "1.125rem",
 					$description: "Body type in the desktop rules sheet.",
 				},
 				{
-					name: "--last-card-flight-time",
-					$value: "var(--duration-3)",
-					$description: "Last card’s flight from the raised card to the pile.",
-				},
-				{
 					name: "--last-card-question-time",
 					$value: "520ms",
-					$description: "Time from the card landing to the question at rest.",
+					$description:
+						"the question unfolds from the landed card over 520 ms, longer than a panel's 320 ms so it reads as the card opening, and shorter than a landing's 600 ms.",
 				},
 				{
 					name: "--last-card-verdict-time",
-					$value: "320ms",
-					$description: "Length of the Last card verdict swap.",
-				},
-				{
-					name: "--last-card-effect-time",
-					$value: "800ms",
+					$value: "var(--duration-3)",
 					$description:
-						"Length of the Last card question close and penalty transfer.",
+						"The question swaps to its verdict on the same beat as a family panel.",
 				},
 				{
 					name: "--last-card-fold-time",
@@ -349,7 +343,7 @@ export default {
 				},
 				{
 					name: "--hedgehog-shadow",
-					$value: "4px 4px 0 rgb(0 0 0 / 0.32)",
+					$value: "var(--shadow-lying)",
 					$description: "The hedgehog’s shadow on its cloud.",
 				},
 				{

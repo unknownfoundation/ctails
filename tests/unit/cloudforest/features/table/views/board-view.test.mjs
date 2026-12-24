@@ -2,24 +2,32 @@
 // count to pick, and the choices left when the picks are made.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildBoardPresentation } from "../../../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
-import { buildBoardView } from "../../../../../../src/cloudforest/features/table/views/board-view.mjs";
+import { readSiteWord } from "../../../../../../src/cloudforest/build/content/locales.mjs";
+import { readPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { buildTableBoardView } from "../../../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
 
-const NO_VERDICT_STAMP_OUTCOME_PATTERN =
-	/No verdict stamp for the outcome constructor/;
-const NO_VERDICT_STAMP_OUTCOME_EXPRESSION =
-	/No verdict stamp for the outcome missed/;
+const WEB_SEARCH_WORDS_PATTERN = /Search the web/;
+
+const ANSWER_SEARCH_PATTERN = /data-web-search="answer"/;
+
+const WEB_SEARCH_ATTRIBUTE_PATTERN = /data-web-search/;
+
 const CLASS_PICK_COUNT_PICK_PATTERN = /<p class="pick-count"[^>]*>Pick 2<\/p>/;
+
 const DISABLED_PATTERN = / disabled /;
+
 const ARIA_LABELLEDBY_BOARD_CHOICE_PATTERN = /aria-labelledby="board-choice-2"/;
+
 const DATA_LABEL_COMMON_CHOOSE_PATTERN = /data-label="common.choose"/;
+
 const DISABLED_ARIA_TRUE_PATTERN = /disabled aria-disabled="true"/;
+
 const DISABLED_EXPRESSION = /disabled/;
 
-const drawBoard = (input) =>
-	buildBoardView(input, buildBoardPresentation(input));
+const drawBoard = (input) => buildTableBoardView(input);
 
 const CHOICES = ["a", "b", "c"];
+
 const card = {
 	id: "card",
 	suit: "what",
@@ -38,9 +46,11 @@ const card = {
 	choiceLabels: { a: "A", b: "B", c: "C" },
 	right: ["a"],
 };
+
 const word = (key, slots) =>
 	key === "question.pickCount" ? `Pick ${slots.n}` : key;
-function questionBody({ required, picks = [], confirmable = false }) {
+
+const questionBody = ({ required, picks = [], confirmable = false }) => {
 	const question = {
 		id: card.id,
 		mode: "pick",
@@ -68,7 +78,8 @@ function questionBody({ required, picks = [], confirmable = false }) {
 		render: (parts) => parts,
 	});
 	return view.question();
-}
+};
+
 const countOf = (markup, pattern) => (markup.match(pattern) ?? []).length;
 
 describe("The choices of the question window", () => {
@@ -140,7 +151,7 @@ describe("The choices of the question window", () => {
 			cards: new Map([[card.id, card]]),
 			names: {},
 			formatWord: word,
-			knowsWord: () => false,
+			hasWord: () => false,
 			escape: String,
 			render: (parts) => parts,
 		});
@@ -157,50 +168,105 @@ describe("The choices of the question window", () => {
 	});
 });
 
-describe("The verdict stamp", () => {
-	const drawStamp = (outcome) => {
+it("carries the class of each judged outcome in the revealed question", () => {
+	for (const outcome of ["right", "wrong", "late"]) {
 		const question = {
 			id: card.id,
 			mode: "pick",
-			choices: CHOICES,
 			required: 1,
-			picks: [],
-			revealed: false,
-			judged: false,
+			choices: CHOICES,
+			picks: outcome === "late" ? [] : ["a"],
+			revealed: true,
+			judged: true,
 		};
-		return drawBoard({
-			table: { game: "collect", question, results: [] },
+		const markup = drawBoard({
+			table: { game: "collect", question, results: [{ outcome }] },
+			actions: [],
+			cards: new Map([[card.id, card]]),
+			formatWord: word,
+			hasWord: () => false,
+			escape: String,
+			render: (parts) => parts,
+		}).question().body;
+		const shownWord =
+			outcome === "late" ? "verdict.noAnswer" : `verdict.${outcome}`;
+		assert.ok(
+			markup.includes(
+				`<span class="verdict verdict-${outcome}" data-label="${shownWord}">${shownWord}</span>`,
+			),
+		);
+	}
+});
+
+readPageInputs();
+
+it("the Forest question has no web search before the answer, and a named search after it", () => {
+	for (const revealed of [false, true]) {
+		const question = {
+			id: card.id,
+			mode: "pick",
+			required: 1,
+			picks: revealed ? ["a"] : [],
+			choices: CHOICES,
+			revealed,
+			judged: revealed,
+		};
+		const view = drawBoard({
+			table: {
+				game: "last-card",
+				question,
+				results: revealed ? [{ outcome: "right" }] : [],
+			},
 			actions: [],
 			cards: new Map([[card.id, card]]),
 			names: {},
-			formatWord: word,
+			formatWord: (key, fields, count) =>
+				readSiteWord(key, count).replace(
+					/\{(\w+)\}/g,
+					(match, slot) => fields?.[slot] ?? match,
+				),
+			hasWord: () => false,
 			escape: String,
 			render: (parts) => parts,
-		}).stamp(outcome);
+		}).question();
+		if (revealed) {
+			assert.match(view.body, WEB_SEARCH_WORDS_PATTERN);
+			assert.match(view.body, ANSWER_SEARCH_PATTERN);
+		} else assert.doesNotMatch(view.body, WEB_SEARCH_ATTRIBUTE_PATTERN);
+	}
+});
+
+it("a question with blank optional clue and explanation omits both and keeps its answer", () => {
+	const question = {
+		id: card.id,
+		mode: "aloud",
+		picks: [],
+		revealed: true,
+		judged: false,
 	};
-
-	it("carries the class of each outcome the table judges", () => {
-		for (const outcome of ["right", "wrong", "late"])
-			assert.equal(
-				drawStamp(outcome),
-				'<span class="verdict verdict-' +
-					outcome +
-					'" data-label="verdict.' +
-					outcome +
-					'">verdict.' +
-					outcome +
-					"</span>",
-			);
-	});
-
-	it("refuses an outcome the stylesheet has no class for", () => {
-		assert.throws(
-			() => drawStamp("missed"),
-			new RegExp(NO_VERDICT_STAMP_OUTCOME_EXPRESSION),
-		);
-		assert.throws(
-			() => drawStamp("constructor"),
-			new RegExp(NO_VERDICT_STAMP_OUTCOME_PATTERN),
-		);
-	});
+	const projected = {
+		...card,
+		page: {
+			...card.page,
+			prompt: { ask: "Which?", clue: " " },
+			explanation: " ",
+		},
+	};
+	const view = drawBoard({
+		table: { game: "last-card", question, results: [] },
+		actions: [
+			{ type: "mark", outcome: "right" },
+			{ type: "mark", outcome: "wrong" },
+		],
+		cards: new Map([[card.id, projected]]),
+		names: {},
+		formatWord: word,
+		hasWord: () => false,
+		escape: String,
+		render: (parts) => parts,
+	}).question();
+	assert.equal(view.body.includes('class="clue"'), false);
+	assert.equal(view.body.includes('class="from"'), false);
+	assert.ok(view.body.includes(">Which?</h2>"));
+	assert.ok(view.body.includes(">A</b>"));
 });

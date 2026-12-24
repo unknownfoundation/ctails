@@ -11,13 +11,19 @@ import { renderSourceRecord } from "../../../../../../src/shared/build/source-re
 import { ROOT } from "../../../../../../src/shared/build/source-files.mjs";
 
 export const EXAMPLE_NAME = "Example Reference";
+
 export const PRODUCT = "cloudsoup";
+
 export const ENTRY = "src/cloudsoup/app.mjs";
+
 export const PART_SOURCE = "src/cloudsoup/reference.js";
+
 export const PART_TEXT =
 	'window.CTales.parts.register("reference", { name: "Example" });\n';
+
 const PAGE =
 	'<!doctype html><html><head><meta charset="utf-8"><title>Example</title><link rel="stylesheet" href="cloudsoup.css"><link rel="stylesheet" href="../shared/fonts/fonts.css"></head><body data-loader="../shared/features/loader.js" data-part-list=""><script src="app.js"></script><script src="../shared/sound/press.js"></script></body></html>\n';
+
 const RENDER = `import { mkdirSync, writeFileSync } from "node:fs";
 import { ROOT } from "../../shared/build/source-files.mjs";
 import { join } from "node:path";
@@ -71,7 +77,7 @@ const authoredFiles = {
 
 export const prepareExampleSite = (root) => {
 	writeBuildFixtureTools(root);
-	for (const family of ["consts", "markup"]) {
+	for (const family of ["consts", "markup", "words"]) {
 		const path = `src/shared/${family}`;
 		cpSync(
 			new URL(`../../../../../../${path}`, import.meta.url),

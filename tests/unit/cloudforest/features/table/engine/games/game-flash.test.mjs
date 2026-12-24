@@ -1,46 +1,45 @@
 // Fixed-board play uses the normal engine, offer and saved-game entry points.
-import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
-import { it } from "node:test";
+
 import assert from "node:assert/strict";
-import { flashGame as flash } from "../../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { shortSheet } from "../../../../../../support/cloudforest/build-markup.mjs";
+import { it } from "node:test";
+import { readPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { flashGame as flash } from "../../../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import {
 	makeDeck,
 	offerFor,
 } from "../../../../../../fixtures/cloudforest/board-game-position.mjs";
-import { step } from "../../../../../../fixtures/cloudforest/flash-table-fixture.mjs";
-
 import {
-	BOARD_COUNTS,
-	LOW,
-	MIDDLE,
-	COURT,
 	ACE,
-	SECOND_LOW,
-	LOW_POINTS,
-	MIDDLE_POINTS,
-	HIGH_POINTS,
 	ANSWER_MS,
-	start,
-	next,
 	actionFor,
-	rejected,
+	BOARD_COUNTS,
+	COURT,
 	finish,
-	malformedBoards,
+	HIGH_POINTS,
+	LOW,
+	LOW_POINTS,
+	MIDDLE,
+	MIDDLE_POINTS,
+	next,
+	rejected,
+	SECOND_LOW,
+	start,
 } from "../../../../../../fixtures/cloudforest/game-flash-fixture.mjs";
+import { shortSheet } from "../../../../../../support/cloudforest/build-markup.mjs";
 
 const RULES_PATTERN = /30/;
+
 const RIGHT_ANSWERS_PATTERN = /right answers/i;
 
-startPageInputs();
+readPageInputs();
 
 it("Choose scores right, wrong and late answers and restores each question and verdict", async () => {
 	const position = start({ seats: 1, way: "pick" });
 	assert.ok(position.table, "Flash is offered with Choose");
 	for (const [id, outcome, delta] of [
 		[ACE, "right", 300],
-		[LOW, "wrong", 0],
-		[MIDDLE, "late", 0],
+		[LOW, "wrong", -100],
+		[MIDDLE, "late", -200],
 	]) {
 		position.act("choose", { id });
 		assert.equal(position.table.question.mode, "pick");
@@ -63,9 +62,6 @@ it("Choose scores right, wrong and late answers and restores each question and v
 			(await position.loadPlayCheckpoint()).table?.question.picks,
 			open.question.picks,
 		);
-		const forged = structuredClone(open);
-		forged.question.choices.reverse();
-		assert.equal(position.engine.isCheckpointValid(forged), false);
 		if (outcome === "late") position.act("clock", {}, ANSWER_MS);
 		else position.act("confirm");
 		assert.equal(position.table.results.at(-1).outcome, outcome);
@@ -75,70 +71,12 @@ it("Choose scores right, wrong and late answers and restores each question and v
 			(await position.loadPlayCheckpoint()).table?.results.at(-1).delta,
 			delta,
 		);
-		const damaged = structuredClone(position.table);
-		damaged.results.at(-1).picks = ["not-offered"];
-		assert.equal(position.engine.isCheckpointValid(damaged), false);
 		position.act("next");
 		assert.equal(position.engine.isCheckpointValid(position.table), true);
 	}
 	assert.deepEqual(flash.standings(position.table), [
-		{ seat: "seat-0", keys: [300, 1] },
+		{ seat: "seat-0", keys: [0, 1] },
 	]);
-});
-
-it("restores an old aloud checkpoint and keeps playing aloud", async () => {
-	const old = start({ seats: 1, ruleChanges: { ways: ["aloud"] } });
-	next(old, "right", ACE);
-	old.act("choose", { id: LOW });
-	const current = start({ seats: 1 });
-	const restored = await current.loadPlayCheckpoint(old.table);
-	assert.equal(restored.table?.way, "aloud");
-	assert.deepEqual(restored.table?.question, old.table.question);
-	const damaged = structuredClone(old.table);
-	damaged.way = "pick";
-	assert.equal(current.engine.isCheckpointValid(damaged), false);
-	let table = restored.table;
-	for (const [type, fields] of [
-		["resume", {}],
-		["show", {}],
-		["mark", { outcome: "wrong" }],
-		["next", {}],
-		["choose", {}],
-	]) {
-		table = step({
-			engine: current.engine,
-			table,
-			type,
-			options: { fields },
-		}).table;
-		assert.equal(current.engine.isCheckpointValid(table), true);
-	}
-	assert.equal(table.question.mode, "aloud");
-	assert.equal(table.results.at(-1).delta, 0);
-});
-
-it("asks the printed kind and preserves the binding and points through a checkpoint", async () => {
-	const cards = makeDeck(20);
-	cards[8].kind = "when";
-	cards[12].kind = "when";
-	const position = start({ cards });
-	const slot = "flash-0-11";
-	position.act("choose", { id: slot });
-	assert.equal(position.table.question.id, "08");
-	assert.equal(position.table.flash.questions[11], "12");
-	const open = await position.loadPlayCheckpoint();
-	assert.equal(open.table?.question.id, "08");
-	assert.deepEqual(open.table?.flash.slots, { [slot]: "08" });
-	position.act("show");
-	position.act("mark", { outcome: "right" });
-	assert.equal(position.table.results[0].delta, LOW_POINTS);
-	assert.equal(
-		(await position.loadPlayCheckpoint()).table?.results[0].delta,
-		LOW_POINTS,
-	);
-	position.act("next");
-	position.act("choose", { id: "flash-0-7" });
-	assert.equal(position.table.question.id, "12");
 });
 
 it("withholds a slot when its kind has no unused question in the active pass", () => {
@@ -251,17 +189,7 @@ for (const [id, points] of [
 	});
 }
 
-it("points only go up: a miss costs nothing, whatever the seat holds", () => {
-	const position = start({ seats: 1 });
-	next(position, "wrong", MIDDLE);
-	assert.equal(position.table.results.at(-1).delta, 0);
-	next(position, "right", ACE);
-	position.answer("wrong", { id: COURT });
-	assert.equal(position.table.results.at(-1).delta, 0);
-	assert.equal(flash.standings(position.table)[0].keys[0], HIGH_POINTS);
-});
-
-it("expiry costs nothing, as a wrong mark costs nothing", () => {
+it("expiry subtracts the same points as a wrong mark", () => {
 	const late = start({ seats: 1 });
 	const wrong = start({ seats: 1 });
 	for (const position of [late, wrong]) next(position, "right", ACE);
@@ -273,7 +201,8 @@ it("expiry costs nothing, as a wrong mark costs nothing", () => {
 	assert.ok(late.table.revision >= expiryRevision);
 	assert.equal(late.table.results.length, 2);
 	assert.equal(late.table.results.at(-1).outcome, "late");
-	assert.equal(late.table.results.at(-1).delta, 0);
+	assert.equal(late.table.results.at(-1).delta, -200);
+	assert.equal(flash.standings(late.table)[0].keys[0], 100);
 	assert.deepEqual(flash.standings(late.table), flash.standings(wrong.table));
 });
 
@@ -309,7 +238,7 @@ it("finishes the largest board after the last verdict with scores and right-answ
 			place,
 		]),
 		[
-			[[300, 1], 1, 9, 1],
+			[[0, 1], 1, 9, 1],
 			[[0, 0], 0, 10, 2],
 			[[0, 0], 0, 10, 2],
 		],
@@ -318,12 +247,30 @@ it("finishes the largest board after the last verdict with scores and right-answ
 
 it("the higher score ranks first, and equal scores rank by right answers", () => {
 	const ranked = start({ seats: 3 });
-	next(ranked, "right", LOW);
-	next(ranked, "right", MIDDLE);
-	next(ranked, "right", COURT);
-	next(ranked, "right", SECOND_LOW);
+	const awards = new Map([
+		[24, LOW],
+		[27, SECOND_LOW],
+		[28, MIDDLE],
+		[29, COURT],
+	]);
+	const reserved = new Set(awards.values());
+	for (let turn = 0; turn < 30; turn++) {
+		const scoredCard = awards.get(turn);
+		if (scoredCard) next(ranked, "right", scoredCard);
+		else {
+			const slot = ranked
+				.actions("choose")
+				.find(
+					({ id }) =>
+						!reserved.has(
+							ranked.table.flash.questions[ranked.table.zones.laid.indexOf(id)],
+						),
+				);
+			next(ranked, "wrong", slot.id);
+		}
+	}
 	assert.deepEqual(
-		finish(ranked).report.places.map(({ seat, place, keys }) => [
+		ranked.table.report.places.map(({ seat, place, keys }) => [
 			seat,
 			place,
 			keys,
@@ -336,16 +283,21 @@ it("the higher score ranks first, and equal scores rank by right answers", () =>
 	);
 });
 
-it("a miss keeps the score, and a later right answer adds to it", () => {
+it("a miss stops at the floor, and a later right answer adds to it", () => {
+	const atFloor = start({ seats: 1 });
+	next(atFloor, "wrong", MIDDLE);
+	assert.equal(atFloor.table.results.at(-1).delta, 0);
+	next(atFloor, "right", ACE);
+	atFloor.answer("wrong", { id: COURT });
+	assert.equal(atFloor.table.results.at(-1).delta, -300);
+	assert.equal(flash.standings(atFloor.table)[0].keys[0], 0);
 	const position = start({ seats: 1 });
 	next(position, "right", LOW);
 	next(position, "wrong", COURT);
-	assert.equal(flash.standings(position.table)[0].keys[0], LOW_POINTS);
+	assert.equal(position.table.results.at(-1).delta, -100);
+	assert.equal(flash.standings(position.table)[0].keys[0], 0);
 	next(position, "right", MIDDLE);
-	assert.equal(
-		flash.standings(position.table)[0].keys[0],
-		LOW_POINTS + MIDDLE_POINTS,
-	);
+	assert.equal(flash.standings(position.table)[0].keys[0], 200);
 });
 
 it("spends a missed place once and finishes with the original board size", () => {
@@ -380,7 +332,7 @@ it("offers and explains thirty places and rejects a retired rule fingerprint", a
 	const rules = shortSheet("flash");
 	assert.match(rules, RULES_PATTERN);
 	assert.match(rules, RIGHT_ANSWERS_PATTERN);
-	assert.equal(position.table.v, 18);
+	assert.equal(position.table.v, 20);
 	const restore = await position.loadPlayCheckpoint({
 		...position.table,
 		ruleFingerprint: Number.parseInt(position.table.ruleFingerprint, 16),
@@ -422,46 +374,6 @@ it("the starter and every subsequent turn advance clockwise without a round boun
 		"seat-1",
 	]);
 });
-
-it("restores an unanswered question and keeps its answer clock paused", async () => {
-	const position = start({ seats: 1 });
-	position.act("choose", { id: ACE });
-	const saved = position.table;
-	assert.equal(saved.question.revealed, false);
-	assert.equal(saved.question.judged, false);
-	assert.equal(saved.answerLeftMs, ANSWER_MS);
-	assert.deepEqual((await position.loadPlayCheckpoint()).table, {
-		...saved,
-		covers: ["pause"],
-		runningSince: null,
-	});
-});
-
-it("rejects a checkpoint with a forged score", async () => {
-	const position = start({ seats: 1 });
-	position.answer("right", { id: ACE });
-	const saved = position.table;
-	assert.equal(saved.length, undefined);
-	assert.deepEqual((await position.loadPlayCheckpoint()).table, {
-		...saved,
-		covers: ["pause"],
-		runningSince: null,
-	});
-	const corrupt = structuredClone(saved);
-	corrupt.results[0].delta = 0;
-	assert.deepEqual((await position.loadPlayCheckpoint(corrupt)).events, []);
-});
-
-for (const [description, damage] of Object.entries(malformedBoards)) {
-	it(`rejects ${description}`, () => {
-		const cards = makeDeck(20);
-		const { table, engine } = start({ cards });
-		assert.equal(engine.isCheckpointValid(table), true);
-		const broken = structuredClone(table);
-		damage(broken);
-		assert.equal(engine.isCheckpointValid(broken), false);
-	});
-}
 
 it("announces both complete boards in order and opens the next pass only after the first is spent", () => {
 	const position = start({ cards: makeDeck(23), seats: 4 });

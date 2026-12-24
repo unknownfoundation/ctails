@@ -1,15 +1,17 @@
 // The setup says beside Start why a setup cannot start, all list sizes stay selectable, and only the started draft opens.
-import { findScriptAddress } from "../../../../scripts/shared/delivery/script-addresses.mjs";
-import { basename } from "node:path";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
-import { readFileSync } from "node:fs";
-import assert from "node:assert/strict";
-import { test } from "../../shared/support/register-case.mjs";
-import { openTablePreview } from "../support/table-preview.mjs";
 import { sleep } from "../../shared/support/browser-session.mjs";
-import { forestBuildIndex, openTable } from "../support/table-page.mjs";
+import { test } from "../../shared/support/register-case.mjs";
+import {
+	holdTablePart as hold,
+	releaseTableParts as release,
+} from "../support/held-table-parts.mjs";
 import { waitForReadyTable } from "../support/live-table.mjs";
+import { openTable } from "../support/table-page.mjs";
+import { openTablePreview } from "../support/table-preview.mjs";
 
 const assertNoAreaSelected = async (activePage) => {
 	assert.deepEqual(await selected(activePage), []);
@@ -42,7 +44,7 @@ const prepareOpenTablePreview = () => {
 			await start(page);
 			assert.equal(await read(page, "#set", "element.open"), true);
 			assert.equal(
-				await read(page, "#table", "element.dataset.engine"),
+				await read(page, "#table", "element.dataset.game"),
 				undefined,
 			);
 			await click(page, chip(area));
@@ -93,7 +95,7 @@ const prepareCreateKeepsAllListSizesSelectableCollectCase = () => {
 			assert.equal(await disabled(page), true);
 			await start(page);
 			assert.equal(
-				await read(page, "#table", "element.dataset.engine"),
+				await read(page, "#table", "element.dataset.game"),
 				undefined,
 			);
 			await click(page, chip("generative-ai"));
@@ -115,7 +117,7 @@ const prepareCreateKeepsAllListSizesSelectableCollectCase = () => {
 			await start(page);
 			await waitFor(
 				page,
-				`document.querySelector('#table[data-engine="collect"][data-opening-deal]') !== null`,
+				`document.querySelector('#table[data-game="collect"][data-opening-deal]') !== null`,
 			);
 			await waitForReadyTable(page);
 			assert.deepEqual(
@@ -159,7 +161,7 @@ const prepareCreateHoldsStartWhileDecksLoadOpensCase = () => {
 			);
 			await start(page);
 			assert.equal(
-				await read(page, "#table", "element.dataset.engine"),
+				await read(page, "#table", "element.dataset.game"),
 				undefined,
 			);
 			await click(page, chip("generative-ai"));
@@ -174,7 +176,7 @@ const prepareCreateHoldsStartWhileDecksLoadOpensCase = () => {
 			await release(page);
 			await waitFor(page, 'document.querySelector("#set").open');
 			assert.equal(
-				await read(page, "#table", "element.dataset.engine"),
+				await read(page, "#table", "element.dataset.game"),
 				undefined,
 			);
 
@@ -222,7 +224,7 @@ const prepareCreateHoldsStartWhileDecksLoadOpensCase = () => {
 			}
 			await start(page);
 			assert.equal(
-				await read(page, "#table", "element.dataset.engine"),
+				await read(page, "#table", "element.dataset.game"),
 				undefined,
 			);
 			await click(page, chip("all"));
@@ -246,27 +248,39 @@ const prepareCreateHoldsStartWhileDecksLoadOpensCase = () => {
 };
 
 const WIDTHS = [360, 1440];
+
 const PICK_AREA = "Pick at least one area.";
+
 const ADD_AREA = "Too few services to deal a list. Add an area.";
+
 // the owl's ready lines stay while Start waits: the reason stands beside Start, the owl still invites to start
 const READY_LINES = readSourceRecord(
 	readFileSync(resolveSourceUrl("src/cloudforest/locales/owl.mjs"), "utf8"),
 ).setup.ready;
+
 const SHORTER_LIST = "Add an area or choose fewer services.";
+
 const setup = (game, areas, services = "") =>
 	`?step=3&game=${game}&areas=${areas}${services}`;
+
 const chip = (id) => `.area-chips [data-area="${id}"]`;
+
 const length = (count) => `input[name="length"][value="${count}"]`;
+
 const read = (activePage, selector, expression) =>
 	activePage.js(
 		`((element)=>${expression})(document.querySelector(${JSON.stringify(selector)}))`,
 	);
+
 const click = (activePage, selector) =>
 	read(activePage, selector, "element.click()");
+
 const lengthReasonExists = (activePage) =>
 	activePage.js('Boolean(document.querySelector(".length-reason"))');
+
 const owl = (activePage) =>
 	read(activePage, ".setup-owl", "element.textContent.trim()");
+
 // why Start is unavailable, beside Start
 const startReason = (activePage) =>
 	read(
@@ -274,19 +288,24 @@ const startReason = (activePage) =>
 		".start-reason",
 		'element.checkVisibility() ? element.textContent.trim() : ""',
 	);
+
 const disabled = (activePage) => read(activePage, "#start", "element.disabled");
+
 const selected = (activePage) =>
 	activePage.js(
 		`[...document.querySelectorAll('.area-chips [aria-pressed="true"]')].map(e=>e.dataset.area)`,
 	);
+
 const listSizes = (activePage) =>
 	activePage.js(
 		`[...document.querySelectorAll('input[name="length"]:enabled')].map(e=>Number(e.value))`,
 	);
+
 const choice = (activePage) =>
 	activePage.js(
 		`Number(document.querySelector('input[name="length"]:checked')?.value) || null`,
 	);
+
 const start = (activePage) => click(activePage, "#start");
 
 const waitFor = async (activePage, expression) => {
@@ -297,45 +316,8 @@ const waitFor = async (activePage, expression) => {
 	assert.fail(expression);
 };
 
-const holdPart = (file) => {
-	const head = document.head;
-	const append = head.appendChild;
-	const held = [];
-	head.appendChild = {
-		appendChild(node) {
-			if (
-				node instanceof HTMLScriptElement &&
-				new URL(node.src).pathname.endsWith(`/parts/${file}`)
-			) {
-				held.push(node);
-				return node;
-			}
-			return append.call(this, node);
-		},
-	}.appendChild;
-	window.startCheckHeldParts = held;
-	window.releaseStartCheckPart = () => {
-		head.appendChild = append;
-		return Promise.all(
-			held.map(
-				(script) =>
-					new Promise((resolve, reject) => {
-						script.addEventListener("load", resolve, { once: true });
-						script.addEventListener("error", reject, { once: true });
-						append.call(head, script);
-					}),
-			),
-		);
-	};
-};
-
-const hold = async (activePage, file) => {
-	const address = findScriptAddress(new URL(`parts/${file}`, forestBuildIndex));
-	await activePage.js(`(${holdPart})(${JSON.stringify(basename(address))})`);
-};
-const release = (activePage) => activePage.js("window.releaseStartCheckPart()");
-
 let page;
+
 test.describe("Start check", () => {
 	const { createSOwlAsksAreaWhileNoneCase } = prepareOpenTablePreview();
 	const { createKeepsAllListSizesSelectableCollectCase } =

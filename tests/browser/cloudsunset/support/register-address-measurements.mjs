@@ -114,7 +114,7 @@ const readRegisterAddress = (
 							);
 						})
 						.join() === "s3-glacier-direct,s3-glacier-select",
-					"N128 Glacier search showed the wrong entries",
+					"Glacier search showed the wrong entries",
 				);
 			} else {
 				check(

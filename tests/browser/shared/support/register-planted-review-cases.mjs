@@ -7,7 +7,9 @@ import { reportFixture } from "../../../../scripts/shared/testing/fixtures/repor
 import { writeReview } from "../../../../scripts/report/review-page/review-page.mjs";
 import { folder } from "../../../../scripts/shared/testing/fixtures/review-fixture.mjs";
 import { plant } from "./fixtures/plant-review-runner.mjs";
+
 const VIEW_WIDTH = 3;
+
 const REVIEW_PAIRS_GROUPS_OMITTED_PATTERN =
 	/^review: 2 pairs, \d+ groups, 0 omitted\b/;
 
@@ -20,13 +22,25 @@ export const registerPlantedReviewCases = (cases, runnerFile) => {
 				const dir = folder(t),
 					out = reportFixture(t, "frames");
 				plant(dir, runnerFile);
+				const isFrames = runner === "frames";
+				const callable = isFrames ? "compareFrames" : "compareMotion";
+				const operands = isFrames
+					? [
+							"9250",
+							join(dir, "design"),
+							join(dir, "dist"),
+							join(dir, "src", "site", "page-registry.json"),
+							"--site=site",
+						]
+					: ["site", `--root=${dir}`, `--design=${join(dir, "design")}`];
 				const result = spawnSync(
 					process.execPath,
 					[
-						join(dir, runnerFile),
-						"site",
-						`--root=${dir}`,
-						`--design=${join(dir, "design")}`,
+						"--input-type=module",
+						"-e",
+						`import { ${callable} } from ${JSON.stringify(join(dir, runnerFile))}; process.exitCode = await ${callable}(process.argv.slice(1));`,
+						"--",
+						...operands,
 						"--views=3",
 						`--out=${out}`,
 						...flags,

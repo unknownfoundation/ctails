@@ -1,109 +1,117 @@
 // One route contract makes every Search the web surface and query slot checkable without a built page.
-import { buildWebSearch } from "../sources/web-search.mjs";
+
+import { isRecord } from "../is-record.mjs";
+import {
+	ANSWER_COUNT_SINGLE,
+	ANSWER_COUNT_PAIR,
+	WEB_SEARCH_OMIT_LINK,
+	WEB_SEARCH_WORD_PREFIX,
+} from "../consts/web-search-routes.mjs";
+import {
+	buildWebSearch,
+	buildSectionRuleKey,
+	hasSearchPick,
+} from "../sources/web-search.mjs";
 import {
 	REPLACEMENT_NAMED,
 	REPLACEMENT_NONE,
 	REPLACEMENT_NOT_RECORDED,
 } from "../consts/replacement-status.mjs";
+
 const unfilledBrace = /[{}]/;
+
 const verdicts = ["right", "wrong", "late"];
+
 const answers = ["One", "Two"];
+
 const replacements = [
 	REPLACEMENT_NAMED,
 	REPLACEMENT_NONE,
 	REPLACEMENT_NOT_RECORDED,
 ];
-export const ENTRY_WITHOUT_END_DATE = "no-new-customers";
-const sections = [
-	"use",
-	"else",
-	"how-it-works",
-	"requirements",
-	"access",
-	"connectivity",
-	"limits",
-	"best-practices",
-	"comps",
-	"settings",
-	"types",
-	"comparison",
-	"what-is-paid-for",
-	"what-makes-the-bill-grow",
-	"cost-against-a-neighbour",
-];
+
 const templates = {
 	answer: ["context", "ask", "answer", "picked", "phrase"],
 	section: ["service", "subHeading", "parent", "items", "phrase"],
 	entry: ["service", "state", "destination", "phrase"],
 };
 
-const buildRouteExamples = () => {
-	const buildAnswerExample = (mode, count, { moment, omitted = false }) => {
-		const choices = answers.slice(0, count === "pair" ? answers.length : 1);
-		const pick = mode === "pick" && moment !== "late" ? choices : [];
-
-		return [
-			`answer._rules.${mode}.${count}.${moment}`,
-			{
-				type: "answer",
-				mode,
-				moment,
-				ask: "Which fits?",
-				answer: choices,
-				pick,
-			},
-			omitted,
-		];
-	};
-	const buildEntryExample = (kind, moment, replacement) => [
-		`entry._rules.${kind}.${moment}.${replacement}`,
-		{
-			type: "entry",
-			kind,
-			moment,
-			replacement,
-			service: "Example",
-			state: "Shown state",
-			destination:
-				replacement === REPLACEMENT_NOT_RECORDED ? "" : "Shown destination",
-		},
-	];
+const buildAnswerExample = (mode, count, { moment, omitted = false }) => {
+	const choices = count === ANSWER_COUNT_SINGLE ? answers.slice(0, 1) : answers;
+	const pick = hasSearchPick(mode, moment) ? choices : [];
 
 	return [
-		...["single", "pair"].flatMap((count) =>
+		`answer._rules.${mode}.${count}.${moment}`,
+		{
+			type: "answer",
+			mode,
+			moment,
+			ask: "Which fits?",
+			answer: choices,
+			pick,
+		},
+		omitted,
+	];
+};
+
+const buildEntryExample = (kind, moment, replacement) => [
+	`entry._rules.${kind}.${moment}.${replacement}`,
+	{
+		type: "entry",
+		kind,
+		moment,
+		replacement,
+		service: "Example",
+		state: "Shown state",
+		destination:
+			replacement === REPLACEMENT_NOT_RECORDED ? "" : "Shown destination",
+	},
+];
+
+const buildRouteExamples = (siteRoutes) => {
+	const {
+		sections,
+		omittedSections,
+		entryKinds,
+		entryMoments,
+		renameKind,
+		renameMoment,
+	} = siteRoutes;
+
+	return [
+		...[ANSWER_COUNT_SINGLE, ANSWER_COUNT_PAIR].flatMap((count) =>
 			verdicts.map((moment) => buildAnswerExample("pick", count, { moment })),
 		),
 		...verdicts.map((moment) =>
-			buildAnswerExample("aloud", "single", { moment }),
+			buildAnswerExample("aloud", ANSWER_COUNT_SINGLE, { moment }),
 		),
-		buildAnswerExample("aloud", "single", {
+		buildAnswerExample("aloud", ANSWER_COUNT_SINGLE, {
 			moment: "unmarked",
 			omitted: true,
 		}),
 		...sections.map((kind) => [
-			`section._rules.${kind}`,
+			buildSectionRuleKey(kind),
 			{
 				type: "section",
 				kind,
 				service: "Example",
 				subHeading: "Shown heading",
 			},
-			kind === "use" || kind === "else",
+			omittedSections.includes(kind),
 		]),
-		...["entry", "version"].flatMap((kind) =>
-			["end-date-set", "shut-down", ENTRY_WITHOUT_END_DATE].flatMap((moment) =>
+		...entryKinds.flatMap((kind) =>
+			entryMoments.flatMap((moment) =>
 				replacements.map((replacement) =>
 					buildEntryExample(kind, moment, replacement),
 				),
 			),
 		),
-		buildEntryExample("rename", "renamed", "renamed"),
+		buildEntryExample(renameKind, renameMoment, renameMoment),
 	];
 };
 
 const listLeaves = (value, path) => {
-	if (!value || typeof value !== "object" || Array.isArray(value))
-		return [[path, value]];
+	if (!isRecord(value)) return [[path, value]];
 
 	return Object.entries(value).flatMap(([key, child]) =>
 		listLeaves(child, `${path}.${key}`),
@@ -156,8 +164,8 @@ const listPhraseFindings = (catalogue, types, phrases) => {
 	return findings;
 };
 
-export const checkWebSearchRules = (catalogue) => {
-	const examples = buildRouteExamples();
+export const checkWebSearchRules = (catalogue, siteRoutes) => {
+	const examples = buildRouteExamples(siteRoutes);
 	const expectedPaths = new Set(examples.map(([path]) => path));
 	const types = Object.keys(templates);
 	const routes = new Map(
@@ -165,7 +173,7 @@ export const checkWebSearchRules = (catalogue) => {
 			listLeaves(catalogue?.[type]?._rules, `${type}._rules`),
 		),
 	);
-	const words = new Map(listLeaves(catalogue, "search.webSearch"));
+	const words = new Map(listLeaves(catalogue, WEB_SEARCH_WORD_PREFIX));
 	const readCatalogueWord = (key) => words.get(key);
 	const findings = listRuleStructureFindings(catalogue, routes, expectedPaths);
 	const phrases = new Set();
@@ -174,7 +182,7 @@ export const checkWebSearchRules = (catalogue) => {
 		const phrase = routes.get(path);
 		if (
 			typeof phrase !== "string" ||
-			(phrase === "omitLink") !== Boolean(omitted)
+			(phrase === WEB_SEARCH_OMIT_LINK) !== Boolean(omitted)
 		) {
 			findings.push(`Missing or invalid Search the web rule ${path}`);
 			continue;

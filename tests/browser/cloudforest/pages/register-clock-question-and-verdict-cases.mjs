@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const registerClearsThirtySecondWarningFinalCases = ({
+const registerClearsThirtySecondWarningCases = ({
 	testAtWidths,
 	open,
 	liveBindings,
@@ -268,7 +268,7 @@ export const registerClockQuestionAndVerdictCases = ({
 	rows,
 	liveBindings,
 }) => {
-	registerClearsThirtySecondWarningFinalCases({
+	registerClearsThirtySecondWarningCases({
 		testAtWidths,
 		open,
 		liveBindings,

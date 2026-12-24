@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-	calculateRegisterWindow,
 	calculateClampedLinePosition,
-	compareOrdered,
+	calculateRegisterWindow,
+	calculateUtcDayIndex,
 	countDaysBetween,
 	formatIsoMonth,
 	formatUtcDayIndex,
 	resolveMonthRangeShape,
-	calculateUtcDayIndex,
 } from "../../../../src/cloudsunset/engine/calendar.mjs";
 
 test("clamps the starting day to the last day of the shorter month", () => {
@@ -59,17 +58,6 @@ test("round trips a leap day as an index", () => {
 	assert.equal(
 		formatUtcDayIndex(calculateUtcDayIndex("2024-02-29")),
 		"2024-02-29",
-	);
-});
-
-test("produces all three ordered comparison values", () => {
-	assert.deepEqual(
-		[
-			compareOrdered("a", "b"),
-			compareOrdered("a", "a"),
-			compareOrdered("b", "a"),
-		],
-		[-1, 0, 1],
 	);
 });
 

@@ -1,6 +1,6 @@
 import { registerForestCardShadows } from "../support/remaining-family-observations.mjs";
 import assert from "node:assert/strict";
-import { test } from "../support/register-case.mjs";
+import { test, usingBrowser } from "../support/register-case.mjs";
 import {
 	openTablePreview,
 	runTableReviewAtWidths,
@@ -17,6 +17,7 @@ const GAMES = [
 	["Ladder", "?game=ladder&state=choose"],
 	["Flash", "?game=flash&state=pick"],
 ];
+
 const WIDTHS = [360, 1440];
 
 // run in the page: the colour and offset of the one outer shadow of a thing, as the computed style gives them, and the colours of every outer
@@ -39,7 +40,7 @@ const measureShadows = () => {
 		);
 		return element ? (outerShadows(element)[0] ?? null) : null;
 	};
-	// the colours that read as black on the bark: the night's deepest tone (the plates' old shadow) and pure black
+	// These colours read as black on the bark: the night's deepest tone and pure black.
 	const colourOf = (value) => {
 		const sample = document.createElement("i");
 		sample.style.color = value;
@@ -72,6 +73,7 @@ const measureShadows = () => {
 };
 
 let page;
+
 test.describe("The shadow of the things on the table", () => {
 	openTablePreview((preview) => {
 		page = preview;
@@ -79,7 +81,7 @@ test.describe("The shadow of the things on the table", () => {
 	const createOneColourOffsetPlateCardBlackCase =
 		({ query, width }) =>
 		async () => {
-			await openTable(page, query, width);
+			await openTable({ page, query, width });
 			const { plate, card, black } = await page.js(`(${measureShadows})()`);
 			assert.ok(plate, "a plate with a shadow");
 			assert.equal(
@@ -110,6 +112,7 @@ test.describe("The shadow of the things on the table", () => {
 if (process.env.CTALES_PLAYWRIGHT) registerForestCardShadows();
 
 const FLOOR_CONTRAST = 1.15;
+
 const cast = (selector) => {
 	const sheet = document.querySelector(selector);
 	return {
@@ -119,6 +122,7 @@ const cast = (selector) => {
 		viewport: [innerWidth, innerHeight],
 	};
 };
+
 const castPoints = (bounds, [width, height]) => {
 	const points = [[], []];
 	const castCentre = 6;
@@ -138,6 +142,7 @@ const castPoints = (bounds, [width, height]) => {
 	}
 	return points;
 };
+
 const luminance = (rgb) =>
 	rgb
 		.map((channel) => {
@@ -151,16 +156,18 @@ const luminance = (rgb) =>
 				total + channel * [0.2126, 0.7152, 0.0722][index],
 			0,
 		);
+
 const contrast = (a, b) => {
 	const [first, second] = [luminance(a), luminance(b)].sort(
 		(light, dark) => dark - light,
 	);
 	return (first + 0.05) / (second + 0.05);
 };
+
 const checkShadowPixels = async (
 	activePage,
-	selector,
-	{ bounds, viewport, shadow },
+	{ selector, bounds, viewport, shadow },
+	caseContext,
 ) => {
 	const paint = await activePage.captureFrame();
 	const color = shadow.match(/\d+/g).slice(0, 3).map(Number);
@@ -168,7 +175,7 @@ const checkShadowPixels = async (
 		`document.querySelector(${JSON.stringify(selector)}).style.boxShadow='none'`,
 	);
 	const ground = await activePage.captureFrame();
-	for (const edge of castPoints(bounds, viewport)) {
+	for (const [edgeIndex, edge] of castPoints(bounds, viewport).entries()) {
 		const samples = pixelsAt(paint, edge)
 			.map((pixel, index) => [pixel, index])
 			.filter(([pixel]) => pixel.every((channel, i) => channel === color[i]));
@@ -177,6 +184,18 @@ const checkShadowPixels = async (
 			`${selector} has solid cast pixels on both exposed edges`,
 		);
 		const beneath = pixelsAt(ground, edge);
+		caseContext.diagnostic(
+			JSON.stringify({
+				selector,
+				edge: edgeIndex === 0 ? "right" : "bottom",
+				samples: samples.map(([pixel, index]) => ({
+					point: edge[index],
+					cast: pixel,
+					ground: beneath[index],
+					contrast: contrast(pixel, beneath[index]),
+				})),
+			}),
+		);
 		for (const [pixel, index] of samples)
 			assert.ok(
 				contrast(pixel, beneath[index]) > FLOOR_CONTRAST,
@@ -192,27 +211,34 @@ const checkShadowPixels = async (
 };
 
 const registerReviewShadow = () => {
-	test.describe("Cloud Forest review mends", () => {
+	test.describe("Cloud Forest card shadows", () => {
 		const atWidths = runTableReviewAtWidths();
 		test(
 			"casts a single solid 12 px shadow over wood",
-			atWidths(async (width, { page: activePage, open, read }) => {
-				for (const [query, selector] of [
-					["?state=played", "#question-window"],
-					["?state=suit", ".name-suit"],
-				]) {
-					await open(query, width);
-					const paint = await read(cast, selector);
-					assert.match(
-						paint.shadow,
-						SHADOW_12PX_0PX_PATTERN,
-						`${query} ${paint.shadow}`,
-					);
-					if (selector === "#question-window")
-						assert.equal(paint.backdrop, "rgba(0, 0, 0, 0)");
-					if (width > 640) await checkShadowPixels(activePage, selector, paint);
-				}
-			}),
+			usingBrowser(async (caseContext) =>
+				atWidths(async (width, { page: activePage, open, read }) => {
+					for (const [query, selector] of [
+						["?state=played", "#question-window"],
+						["?state=suit", ".name-suit"],
+					]) {
+						await open(query, width);
+						const paint = await read(cast, selector);
+						assert.match(
+							paint.shadow,
+							SHADOW_12PX_0PX_PATTERN,
+							`${query} ${paint.shadow}`,
+						);
+						if (selector === "#question-window")
+							assert.equal(paint.backdrop, "rgba(0, 0, 0, 0)");
+						if (width > 640)
+							await checkShadowPixels(
+								activePage,
+								{ selector, ...paint },
+								caseContext,
+							);
+					}
+				})(),
+			),
 		);
 	});
 };

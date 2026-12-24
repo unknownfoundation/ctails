@@ -1,14 +1,15 @@
 import { readPageScreen } from "../../../shared/page-screen.mjs";
 import { PAGE_SCREEN } from "../../../consts/game-vocabulary.mjs";
-export function paintAwardLength(end, at, length) {
+
+export const paintAwardLength = (end, at, length) => {
 	end.style.setProperty("--award-all-at", at);
 	end.style.setProperty("--award-all-length", length);
-}
+};
 
-export function paintAwardMotionStart(end) {
+export const paintAwardMotionStart = (end) => {
 	const _layoutWidth = end.offsetWidth;
 	end.classList.add("end-animated");
-}
+};
 
 export const paintAwardMotionEnd = (end) =>
 	end.classList.remove("end-animated");

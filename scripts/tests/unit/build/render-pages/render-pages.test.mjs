@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
-import { LEFT_OUT_REPORT_FILE } from "../../../../../src/shared/build/select-held-records.mjs";
+import { LEFT_OUT_REPORT_FILE } from "../../../../../src/shared/build/left-out-report.mjs";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { it } from "node:test";
-
 import { renderProductPages } from "../../../../build/render-pages/render-pages.mjs";
 import { PAGE_ASSETS } from "../../../../build/render-pages/settings.mjs";
 import { REPOSITORY_LAYOUT } from "../../../../shared/config/repository-layout.mjs";
@@ -13,7 +12,9 @@ import { DELIVERY_SUPPORT } from "../../../../shared/config/delivery-support.mjs
 
 const TRAILING_DIST_CLOUDSUNSET_INDEX_HTML_PATTERN =
 	/dist\/cloudsunset\/index\.html$/;
+
 const WROTE_INDEX_HTML_PATTERN = /wrote index\.html/;
+
 const DIGIT_4_2_PATTERN = /\d{4}-\d{2}-\d{2}/;
 
 const resourceInputs = {

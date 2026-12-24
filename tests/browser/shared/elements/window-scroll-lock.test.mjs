@@ -10,8 +10,11 @@ import {
 import { openPreviewFixture } from "../support/preview-fixture.mjs";
 
 const PRODUCTS = ["cloudsoup", "cloudballoon", "cloudforest", "cloudsunset"];
+
 const ROUNDING = 1;
+
 const WINDOW_SETTLE = 350;
+
 const readPage = `(()=>{
   const root=document.documentElement;
   const content=[...document.querySelector('main').children].find(element=>element.checkVisibility() && element.offsetWidth>1 && element.offsetHeight>1);
@@ -22,6 +25,7 @@ const readPage = `(()=>{
 })()`;
 
 let page;
+
 test.describe("A family window reserves the page scrollbar", () => {
 	openPreviewFixture(
 		() => browser(PORT, { steady: true, hideScrollbars: false }),
@@ -109,7 +113,6 @@ test.describe("A family window reserves the page scrollbar", () => {
 			`${product} keeps its first content in place through a window`,
 			createKeepsFirstContentPlaceThroughWindowCase({ product }),
 		);
-	// Forest's home fits a desktop screen: the page the owners saw with an empty strip at its right edge
 	test("cloudforest reserves no scrollbar room on a page that does not scroll", async () => {
 		await page.load(builtAddress("cloudforest", "index.html"), DESKTOP);
 		await page.settle();

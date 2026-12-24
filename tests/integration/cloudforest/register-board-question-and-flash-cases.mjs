@@ -1,21 +1,23 @@
-import { part, views } from "../../support/cloudforest/built-board.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import {
-	parseHtml,
-	readTextContent,
-	listMarkupNodes,
-} from "../../../src/shared/build/html.mjs";
-import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
 	forest,
 	ruleBook,
 } from "../../../src/cloudforest/build/content/page-data.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { storeFixture } from "../../fixtures/cloudforest/table-fixtures.mjs";
+import {
+	listMarkupNodes,
+	parseHtml,
+	readTextContent,
+} from "../../../src/shared/build/html.mjs";
 import { finalEnginePosition } from "../../browser/cloudforest/support/play-and-keep.mjs";
+import { storeFixture } from "../../fixtures/cloudforest/table-fixtures.mjs";
+import { part, views } from "../../support/cloudforest/built-board.mjs";
 
 const registerOpensLadderCollectQuestionsChoicesCases = ({
 	viewMarkup,

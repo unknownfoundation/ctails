@@ -3,7 +3,9 @@ import { it, describe, after } from "node:test";
 import {
 	flag,
 	pageAndRest,
+	resolveCandidateRoot,
 	roots,
+	ROOT,
 	sweepOf,
 } from "../../../../shared/testing/roots.mjs";
 import { buildTestScratch } from "../../../../shared/testing/test-scratch.mjs";
@@ -12,8 +14,11 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const AGAINST_DESIGN_PATTERN = /--against.*--design/;
+
 const NO_DESIGN_FOLDER_PATTERN = /no design folder: \/design/;
+
 const MISSING_BUILT_PAGE_PATTERN = /Missing built page/;
+
 const EXAMPLE_MISSING_HTML_PATTERN = /example\/missing\.html/;
 
 const page = "example/path/index.html";
@@ -41,6 +46,14 @@ it("keeps the first explicitly supplied flag value and uses a fallback for an ab
 		"/one",
 	);
 	assert.equal(flag(["--name=site"], "root", "/default"), "/default");
+});
+
+it("resolves the selected candidate root and defaults to the current tree", () => {
+	assert.equal(
+		resolveCandidateRoot("/checkout/review/../review"),
+		"/checkout/review",
+	);
+	assert.equal(resolveCandidateRoot(), ROOT);
 });
 
 it("keeps the state's page for a query or an anchor of it", () => {

@@ -1,7 +1,9 @@
 // A repository's first publish has no earlier manifest to compare.
 const VERSION =
 	/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
+
 const NUMERIC_IDENTIFIER = /^\d+$/;
+
 const LEADING_ZERO = /^0\d+$/;
 
 const readVersion = (text) => {

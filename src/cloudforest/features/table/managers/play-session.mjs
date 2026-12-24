@@ -1,13 +1,17 @@
 // A live turn keeps its checkpoint and browser events in order.
 import {
-	VERDICT_RIGHT,
-	ACTION_HIDE,
-	ACTION_VISIBLE,
 	ACTION_CLOCK,
-	ACTION_PICK,
 	ACTION_CONFIRM,
-	ACTION_SHOW,
+	ACTION_HIDE,
 	ACTION_MARK,
+	ACTION_PICK,
+	ACTION_SHOW,
+	ACTION_VISIBLE,
+	EVENT_ABANDONED,
+	EVENT_LATE,
+	EVENT_NEWER_TABLE_FOUND,
+	EVENT_VERDICT,
+	VERDICT_RIGHT,
 } from "../../../consts/game-vocabulary.mjs";
 
 export const answerPresses = new Set([
@@ -17,11 +21,11 @@ export const answerPresses = new Set([
 	ACTION_MARK,
 ]);
 
-function isCurrentPress(
+const isCurrentPress = (
 	action,
 	token,
 	{ position, actionRevision, isRevisionRequired },
-) {
+) => {
 	if (!token || token.tableId !== position?.tableId) return false;
 	return (
 		!isRevisionRequired ||
@@ -30,9 +34,9 @@ function isCurrentPress(
 			token.revision >= actionRevision &&
 			token.revision < position.revision)
 	);
-}
+};
 
-export function buildPlaySession({
+export const buildPlaySession = ({
 	engine,
 	keeper,
 	preferences,
@@ -41,24 +45,24 @@ export function buildPlaySession({
 	now,
 	opening,
 	paint,
-}) {
+}) => {
 	let position = null;
 	let pending = Promise.resolve();
 	let answerStartsAt;
 	let actionRevision;
 
-	function run(operation) {
+	const applyQueuedSessionOperation = (operation) => {
 		const result = pending.then(operation);
 		pending = result.catch(() => undefined);
 		return result;
-	}
+	};
 
-	async function show(result, action) {
+	const show = async (result, action) => {
 		position = result.table;
 		if (
 			action !== ACTION_CLOCK ||
 			result.events.some(
-				(event) => event.type === "timeUp" || event.type === "newerTableFound",
+				({ type }) => type === EVENT_LATE || type === EVENT_NEWER_TABLE_FOUND,
 			)
 		) {
 			actionRevision = position?.revision;
@@ -71,10 +75,10 @@ export function buildPlaySession({
 			answerStartsAt = undefined;
 		await paint(position, result.events, action);
 		return result;
-	}
+	};
 
-	function start(draft) {
-		return run(async () => {
+	const start = (draft) => {
+		return applyQueuedSessionOperation(async () => {
 			const areas = engine.areas.filter(
 				(id) => draft.areas === undefined || draft.areas.includes(id),
 			);
@@ -87,39 +91,40 @@ export function buildPlaySession({
 					return answerHistory?.histories(areas);
 				},
 			};
-			const saveSettings = (table) =>
-				preferences?.save({ ...draft, areas: table.areas }, table.tableId);
-			const result = await keeper.start({
-				engine,
-				draft,
-				inputs,
-				accepted: saveSettings,
+			const applyAcceptedSettings = (tablePosition) =>
+				preferences?.save(
+					{ ...draft, areas: tablePosition.areas },
+					tablePosition.tableId,
+				);
+			const result = await keeper.saveOpeningCheckpoint({
+				start: () => engine.start(draft, inputs),
+				accepted: applyAcceptedSettings,
 			});
 			return show(result);
 		});
-	}
+	};
 
-	function loadPlayCheckpoint(check, expected) {
-		return run(async () => {
+	const applyPlayCheckpoint = (check, expected) => {
+		return applyQueuedSessionOperation(async () => {
 			const result = await keeper.loadPlayCheckpoint(check, expected);
 			return result.changed ? result : show(result);
 		});
-	}
+	};
 
-	function applyAcceptedEvents(events) {
+	const applyAcceptedEvents = (events) => {
 		for (const event of events) {
 			if (
-				event.type === "verdict" &&
+				event.type === EVENT_VERDICT &&
 				event.seatOutcomes.some((row) => row.outcome === VERDICT_RIGHT)
 			) {
 				answerHistory?.saveAnsweredId(areaOf(event.id), event.id);
 			}
-			if (event.type === "abandoned")
+			if (event.type === EVENT_ABANDONED)
 				preferences?.clearTableSettings(position.tableId);
 		}
-	}
+	};
 
-	function applyAction(action, token, isRevisionRequired) {
+	const applyAction = (action, token, isRevisionRequired) => {
 		if (
 			action.type === ACTION_CLOCK &&
 			position?.question &&
@@ -128,7 +133,7 @@ export function buildPlaySession({
 		)
 			return Promise.resolve();
 		const instant = now();
-		return run(async () => {
+		return applyQueuedSessionOperation(async () => {
 			if (
 				!isCurrentPress(action, token, {
 					position,
@@ -154,30 +159,30 @@ export function buildPlaySession({
 			if (result.table === position) return;
 			return show(result, action.type);
 		});
-	}
+	};
 
-	function applyPlayAction(action, token = position) {
+	const applyPlayAction = (action, token = position) => {
 		return applyAction(action, token, true);
-	}
+	};
 
-	function applyVisibility(hidden) {
+	const applyVisibility = (hidden) => {
 		// An external edge applies to the table even if a queued move has advanced it.
 		return applyAction(
 			{ type: hidden ? ACTION_HIDE : ACTION_VISIBLE },
 			position,
 			false,
 		);
-	}
+	};
 
-	function clearPlaySession() {
-		return run(() =>
+	const clearPlaySession = () => {
+		return applyQueuedSessionOperation(() =>
 			keeper.clearTableCheckpoint(position?.endReason ? null : position, () =>
 				preferences?.clearTableSettings(position?.tableId),
 			),
 		);
-	}
+	};
 
-	function applyQuestionShown(shown) {
+	const applyQuestionShown = (shown) => {
 		if (
 			position?.tableId === shown.tableId &&
 			position.question?.id === shown.question?.id &&
@@ -186,20 +191,20 @@ export function buildPlaySession({
 			!position.covers.length
 		)
 			answerStartsAt ??= now();
-	}
+	};
+
+	const listActions = () => engine.listLegalActions(position);
 
 	return {
 		applyQuestionShown,
 		start,
-		loadPlayCheckpoint,
+		applyPlayCheckpoint,
 		applyPlayAction,
 		applyVisibility,
 		clearPlaySession,
 		get table() {
 			return position;
 		},
-		actions: function listActions() {
-			return engine.listLegalActions(position);
-		},
+		actions: listActions,
 	};
-}
+};

@@ -1,71 +1,71 @@
 // Paint the table's hands and plates from the scene's supplied values.
-import { readBoardViews } from "../adapters/board-script.mjs";
-import { paintCardMarkup } from "../views/question-panel.mjs";
+import { paintSeatNameWords } from "../views/seat-presentation.mjs";
+
+import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import {
-	paintRungProgress,
-	paintPlayableCard,
+	findElement,
+	pageDocument,
+	selectElements,
+	table,
+} from "../../../adapters/board-page.mjs";
+import { readBoardViews } from "../../../adapters/board-script.mjs";
+import {
+	ACTION_CHOOSE,
+	ACTION_PLAY,
+	ACTION_REMOVE,
+	GAME,
+} from "../../../consts/game-vocabulary.mjs";
+import { isSharedPlace } from "../../../engine/table-seats.mjs";
+import { formatWord } from "../../../shared/script-word-book.mjs";
+import { readRungBar, readSeatScore } from "../adapters/table-elements.mjs";
+import { formatHandZone } from "../engine/hands.mjs";
+import { calculateLaidTiltShare } from "../engine/layout/laid-tilt.mjs";
+import {
+	buildCardFaces,
+	findQuestionSeat,
+	resolveCardFaceKind,
+} from "../engine/table-scene.mjs";
+import {
 	paintAnswerCounts,
 	paintCollectAim,
 	paintHandAccess,
+	paintHandCard,
 	paintHandCardAction,
 	paintHandCount,
+	paintPlayableCard,
+	paintRungProgress,
 	paintSeatHand,
 	paintSeatIdentity,
 	paintSeatPlace,
-	buildHandCard,
-	readRungBar,
-	readSeatScore,
+	paintSettledHandArrival,
 } from "../views/playing-seat.mjs";
-import {
-	playingCards,
-	collectServices,
-	findPlaySeat,
-} from "./table-opening.mjs";
-import { applyTableLayout } from "./table-scenery.mjs";
-import {
-	pageDocument,
-	findElement,
-	selectElements,
-	table,
-} from "../../../board-page.mjs";
 import { paintFlashCount } from "../views/playing-table.mjs";
-import { stackedArrangement } from "../../../game-tables.mjs";
-import {
-	paintPhysicalCard,
-	paintTableCard,
-	readCardCopyNumbers,
-} from "./question-window.mjs";
-import {
-	GAME,
-	ACTION_CHOOSE,
-	ACTION_REMOVE,
-	ACTION_PLAY,
-} from "../../../consts/game-vocabulary.mjs";
-import {
-	formatPlaceLabel,
-	applyHandPositions,
-	paintSeatName,
-	paintPortraitNames,
-	paintScoreLine,
-} from "./seats.mjs";
-import { calculateLaidTiltShare } from "../engine/layout/laid-tilt.mjs";
-import { formatWord } from "../../../adapters/script-words.mjs";
-import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { buildCollectFaceMarkup } from "./collect-face-markup.mjs";
 import { formatCardName } from "./card-names.mjs";
-import { buildBoardNames } from "./deferred-board-views.mjs";
+import { applyCardFace } from "./question-window.mjs";
+import { buildBoardNames } from "./seat-names.mjs";
+import {
+	applyHandPositions,
+	applyPortraitNames,
+	applyScoreLine,
+	formatPlaceLabel,
+	isHandArrangementStacked,
+} from "./seats.mjs";
+import { collectServices, findPlaySeat, playing } from "./table-opening.mjs";
+import { applyTableLayout } from "./table-scenery.mjs";
 
 const PLATE_RUNG_FIELD = "rungOf";
+
 const PLATE_POINTS_FIELD = "points";
 
-function formatPlayPlace(row, rows) {
+const formatPlayPlace = (row, rows, firstPlace) => {
 	return formatPlaceLabel(
 		row.place,
-		rows.filter((candidate) => candidate.place === row.place).length > 1,
+		isSharedPlace(rows, row.place),
+		firstPlace,
 	);
-}
+};
 
-function buildPlayScore(tablePosition, row) {
+const buildPlayScore = (tablePosition, row) => {
 	if (tablePosition.game === GAME.lastCard)
 		return { rightAnswers: row.rightAnswers };
 	// On Ladder the plate names the top rung beside the reached one, so the rung bar needs no figure of its own.
@@ -80,40 +80,56 @@ function buildPlayScore(tablePosition, row) {
 		}
 	}
 	return { [field]: row.keys[0] };
-}
+};
 
-function paintRungBar(bar, rank, target) {
+const applyRungBar = (bar, rank, target) => {
 	paintRungProgress({
 		bar,
 		shown: rank.rung !== undefined,
 		value: rank.share * target,
 		target,
 	});
-}
+};
 
-export function paintSeatCard(
-	tablePosition,
-	{ seat, id, playable, copyNumber, existing },
+const buildHandSeats = (tablePosition, tableScene, receivingSeat) => {
+	const { copies } = buildCardFaces(tablePosition);
+	const inTurn = receivingSeat ?? tableScene.signals.inTurn;
+	const ranks = tableScene.standings;
+	const playerNames = buildBoardNames(tablePosition);
+	const playable = new Map(
+		tableScene.controls
+			.map((control) => control.action)
+			.filter((action) =>
+				[ACTION_PLAY, ACTION_CHOOSE, ACTION_REMOVE].includes(action.type),
+			)
+			.map((action) => [action.id, action]),
+	);
+	const hasPlaces = ranks.some((row) => row.place !== ranks[0].place);
+	return { copies, inTurn, ranks, playerNames, playable, hasPlaces };
+};
+
+const showHandCount = (seat, count) => {
+	paintHandCount(
+		seat,
+		findElement,
+		formatWord("deck.slotCount", { count }, count),
+	);
+};
+
+export const buildSeatCardPresentation = (
+	{ tablePosition, seat, id, playable, copyNumber, existing },
 	tableScene,
-) {
+) => {
 	const tilt = calculateLaidTiltShare(id);
-	const listItem = buildHandCard({ page: pageDocument, existing, id, tilt });
-	const card = tablePosition.cardPlaces
-		? tablePosition.cardPlaces[id]
-		: playingCards.get(id);
-	if (
-		tablePosition.game === GAME.lastCard ||
-		tablePosition.game === GAME.ladder
-	)
-		paintPhysicalCard({
-			container: listItem,
-			place: card,
-			tablePosition,
-			copyNumber,
-		});
-	else if (tablePosition.game === GAME.collect)
-		paintCardMarkup(listItem, buildCollectFaceMarkup(card));
-	else paintTableCard(listItem, card);
+	const listItem = existing ?? pageDocument.createElement("li");
+	paintHandCard({ row: listItem, id, tilt });
+	applyCardFace({
+		container: listItem,
+		tablePosition,
+		id,
+		faceKind: resolveCardFaceKind(tablePosition),
+		copyNumber,
+	});
 	const action = playable.get(id);
 	if (
 		action ||
@@ -129,41 +145,20 @@ export function paintSeatCard(
 		if (tableScene.lit.includes(id)) paintPlayableCard(listItem, findElement);
 	}
 	return listItem;
-}
-export function showHandCount(seat, count) {
-	paintHandCount(
-		seat,
-		findElement,
-		formatWord("deck.slotCount", { count }, count),
-	);
-}
+};
 
-function buildHandSeats(tablePosition, tableScene, receivingSeat) {
-	const copies =
-		tablePosition.cardPlaces && tablePosition.game !== GAME.collect
-			? readCardCopyNumbers(tablePosition)
-			: null;
-	const inTurn = receivingSeat ?? tableScene.signals.inTurn;
-	const ranks = tableScene.standings;
-	const playerNames = buildBoardNames(tablePosition);
-	const playable = new Map(
-		tableScene.controls
-			.map((control) => control.action)
-			.filter((action) =>
-				[ACTION_PLAY, ACTION_CHOOSE, ACTION_REMOVE].includes(action.type),
-			)
-			.map((action) => [action.id, action]),
-	);
-	const hasPlaces = ranks.some((row) => row.place !== ranks[0].place);
-	return { copies, inTurn, ranks, playerNames, playable, hasPlaces };
-}
+export const applyHandArrival = (id) => {
+	const arrival = paintSettledHandArrival(table, id);
+	const hasArrival = Boolean(arrival);
+	if (hasArrival) showHandCount(arrival.seat, arrival.count);
+};
 
-export function paintTableSeats(
+export const applyTableSeats = (
 	tablePosition,
 	tableScene,
 	{ receivingSeat, arrivals = [], paintCard },
-) {
-	applyHandPositions(tablePosition, stackedArrangement.matches, receivingSeat);
+) => {
+	applyHandPositions(tablePosition, isHandArrangementStacked, receivingSeat);
 	const { copies, inTurn, ranks, playerNames, playable, hasPlaces } =
 		buildHandSeats(tablePosition, tableScene, receivingSeat);
 	for (const row of tablePosition.seats) {
@@ -174,24 +169,27 @@ export function paintTableSeats(
 			selectElements,
 			names,
 			animals: row.animals,
-			nameSeat: paintSeatName,
+			nameSeat: (nameElement, text) =>
+				paintSeatNameWords(pageDocument, nameElement, text),
 			signals: {
 				turn: inTurn === row.id,
-				asked:
-					tablePosition.question?.seats.length === 1 &&
-					tablePosition.question.seats.includes(row.id),
+				asked: findQuestionSeat(tablePosition) === row.id,
 			},
 		});
-		paintPortraitNames(element, row.animals);
+		applyPortraitNames(element, row.animals);
 		const rank = tableScene.plates[row.id];
 		paintSeatPlace(element, findElement, {
 			hidden: !hasPlaces || tablePosition.game === GAME.ladder,
-			label: formatPlayPlace(rank, ranks),
+			label: formatPlayPlace(
+				rank,
+				ranks,
+				tablePosition.rules.shared.firstPlace,
+			),
 			place: rank.place,
 			first: rank.place === tablePosition.rules.shared.firstPlace,
 		});
 		const score = readSeatScore(element, findElement);
-		paintScoreLine(score, buildPlayScore(tablePosition, rank), {
+		applyScoreLine(score, buildPlayScore(tablePosition, rank), {
 			target: String(tablePosition.height),
 		});
 		const { rightAnswers: right, missedAnswers: missed } = rank;
@@ -207,7 +205,7 @@ export function paintTableSeats(
 			right,
 			missed,
 		});
-		const ids = tablePosition.zones[`hand:${row.id}`] ?? [];
+		const ids = tablePosition.zones[formatHandZone(row.id)] ?? [];
 		const hand = paintSeatHand({
 			seat: element,
 			findElement,
@@ -240,7 +238,7 @@ export function paintTableSeats(
 				label: formatWord("seat.hand", { name: names[0] }),
 			},
 		});
-		paintRungBar(readRungBar(element, findElement), rank, tablePosition.height);
+		applyRungBar(readRungBar(element, findElement), rank, tablePosition.height);
 		paintCollectAim(
 			element,
 			findElement,
@@ -258,10 +256,10 @@ export function paintTableSeats(
 				: null,
 		);
 	}
-	applyTableLayout();
-}
+	applyTableLayout(playing?.table);
+};
 
-export function paintFlashBoardCount(tablePosition) {
+export const applyFlashBoardCount = (tablePosition) => {
 	if (tablePosition.game !== GAME.flash || tablePosition.flash.total === 1)
 		return paintFlashCount(table, findElement, null);
 	const board = tablePosition.flash.index + 1;
@@ -272,4 +270,4 @@ export function paintFlashBoardCount(tablePosition) {
 		label: formatWord("score.flashBoard", { board: total - board + 1, total }),
 		last: board === total,
 	});
-}
+};

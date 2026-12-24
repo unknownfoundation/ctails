@@ -26,22 +26,19 @@
 	font: 800 var(--type-2) / 1 var(--display);
 	font-variant-numeric: tabular-nums;
 }
-.question-window[data-signal="60"] .timer-figure {
+.question-window[data-look="1"] .timer-figure {
 	animation: pulse calc(var(--dur-pulse) * var(--motion-share))
 		var(--easing-in-out) 2 alternate;
 }
-.question-window[data-signal="30"] .timer-figure {
+.question-window[data-look="2"] .timer-figure {
 	animation: pulse calc(var(--dur-pulse) * var(--motion-share))
 		var(--easing-in-out) 4 alternate;
 }
-@media (--condition-forced-colors) {
-	.choices .choice-item:has(button[aria-checked="true"]) {
-		border: var(--line) solid Highlight;
-	}
-}
 .clue {
 	font: 600 var(--type-3) / var(--line-height-tight) var(--display);
-	text-wrap: pretty;
+	@supports (text-wrap: pretty) {
+		text-wrap: pretty;
+	}
 }
 @scope (:root[data-screen-class="phone"]) {
 	.clue {
@@ -176,7 +173,9 @@
 	grid-template-columns: minmax(0, 1fr);
 	min-block-size: 0;
 	overflow: auto;
-	overscroll-behavior: contain;
+	@supports (overscroll-behavior: contain) {
+		overscroll-behavior: contain;
+	}
 }
 .question-content {
 	display: grid;
@@ -204,7 +203,9 @@
 }
 .question-window h2.ask {
 	text-align: start;
-	text-wrap: pretty;
+	@supports (text-wrap: pretty) {
+		text-wrap: pretty;
+	}
 	color: var(--ink);
 	background: var(--green-dark);
 	border-radius: var(--radius-2);
@@ -221,13 +222,6 @@
 .question-timer:empty {
 	display: none;
 }
-.question-window .choices {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--space-3);
-	margin: 0;
-	padding: 0;
-}
 .question-window .why {
 	display: grid;
 	gap: var(--list-gap);
@@ -238,10 +232,15 @@
 	--local-well: var(--paper-dark);
 	--local-ink: var(--paper-ink);
 	--local-edge: var(--paper-edge);
+	--local-soft: var(--paper-muted);
+	--local-focus: var(--paper-ink);
 	--picked: var(--paper-ink);
 	--picked-ink: var(--paper);
 	--picked-edge: var(--paper-ink);
-	--choice-height: var(--target);
+	--choice-mark-fill: transparent;
+	--choice-mark-ink: currentColor;
+	--choice-disabled-ink: var(--paper-edge);
+	--choice-disabled-weight: var(--label-weight);
 }
 .question-window .question-verdict {
 	padding-block: var(--space-1);
@@ -252,7 +251,6 @@
 }
 .question-window .question-actions {
 	margin-block-start: calc(-1 * var(--line));
-	padding-block-start: var(--window-row-gap);
 	inline-size: 100%;
 	justify-content: space-between;
 }
@@ -262,7 +260,7 @@
 .question-window .question-body:focus-within {
 	scroll-padding-block: var(--space-2);
 }
-.question-window[data-signal="10"] .timer-figure {
+.question-window[data-look="3"] .timer-figure {
 	font-size: var(--type-5);
 	color: var(--gold);
 }
@@ -272,76 +270,6 @@
 	block-size: auto;
 	clip-path: none;
 	margin-inline-end: var(--space-2);
-}
-
-.choice-item .choice-face {
-	padding: var(--space-2) var(--space-3);
-}
-/* The mark of a choice has the shape of its role: round for one answer (a radio), square with a tick for two (a check box) */
-.choice-item .choice-face > .choice-mark {
-	flex: none;
-	display: inline-grid;
-	place-items: center;
-	box-sizing: border-box;
-	inline-size: var(--space-5);
-	block-size: var(--space-5);
-	padding: 0;
-	border: var(--line) solid currentColor;
-	border-radius: var(--radius-round);
-	background: transparent;
-	cursor: pointer;
-}
-.choice-item .choice-face > .choice-mark[role="checkbox"] {
-	border-radius: var(--space-1);
-}
-.choice-item .choice-face > .choice-mark:focus-visible {
-	outline: none;
-}
-.choice-item:has(button:focus-visible) {
-	outline: var(--focus-width) solid var(--paper-ink);
-	outline-offset: var(--focus-off);
-}
-.choice-item .choice-mark[aria-checked="true"]::after {
-	content: "";
-	display: block;
-}
-.choice-item .choice-mark[role="radio"][aria-checked="true"]::after {
-	inline-size: 50%;
-	block-size: 50%;
-	border-radius: var(--radius-round);
-	background: currentColor;
-}
-.choice-item .choice-mark[role="checkbox"][aria-checked="true"]::after {
-	inline-size: 30%;
-	block-size: 60%;
-	border: solid currentColor;
-	border-width: 0 var(--line) var(--line) 0;
-	transform: translateY(-10%) rotate(var(--tick-turn));
-}
-/* a choice that cannot be pressed because the picks are made: flat, muted, a quiet solid outline, its words struck through */
-.choice-item .choice-face > .choice-mark:disabled {
-	border-color: var(--paper-edge);
-	cursor: not-allowed;
-}
-.choice-item:has(> .choice-face > .choice-mark:disabled) .choice-face > span {
-	color: var(--paper-edge);
-	text-decoration: line-through;
-}
-.choice-item:has(> .choice-face > .choice-mark:disabled) {
-	translate: 0 0;
-	box-shadow: none;
-}
-/* the count is the one sign that two picks are needed, so it keeps the window's ink */
-.pick-count {
-	margin: 0 0 var(--space-2);
-	color: var(--paper-ink);
-	font-size: var(--type-1);
-}
-
-/* choices that are sentences or long values stand one under another at every width, their words from the start; the mark stays
-   in the middle of its row whatever the number of lines the words take */
-.choices.lines .choice-face {
-	line-height: var(--line-height-text);
 }
 
 @scope (:root:is([data-screen-class="phone"], [data-screen-class="tablet"])) {

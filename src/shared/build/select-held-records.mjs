@@ -1,21 +1,29 @@
 // A data file whose records are checked one by one: a record that fails its schema, and every record that refers to one that is left out, is left out, so the build goes on with what holds.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { requireSourceAddress } from "../sources/source-addresses.mjs";
 import { checkRecord } from "./schema.mjs";
-import { ROOT } from "./source-files.mjs";
+import { formatRecordListLabel } from "./left-out-report.mjs";
 
 const leadingPunctuationPattern = /^[.:\s]+/;
 
-export const LEFT_OUT_REPORT_FILE = "reports/build/left-out-records.json";
+// These exported fields carry source destinations. Other string fields, including record text and source references, are not URLs.
+const sourceFields = new Set([
+	"href",
+	"page",
+	"page_address",
+	"sourceAddress",
+	"source_address",
+	"licenceAddress",
+	"licence_address",
+	"address",
+	"announcement",
+	"listed_on",
+	"support_page",
+	"guide",
+	"related_announcement",
+	"entry",
+]);
 
-/**
- * @typedef {object} LeftOutEntry a record left out of a file
- * @property {string} file
- * @property {string} id
- * @property {string} [error] the schema's finding: the field and the rule
- * @property {string[]} [followed] the left-out records it referred to
- */
-/** @typedef {{site: string, leftOut: LeftOutEntry[]}} LeftOutReport what one site's build left out of its data */
+/** @typedef {import("./left-out-report.mjs").LeftOutReport} LeftOutReport */
 /** @typedef {{id: string, reason: string}} LeftOutRecord a record left out, by its identity, and why */
 /**
  * @typedef {object} CheckedList the records of one list of one file, after the schema has judged them
@@ -47,13 +55,62 @@ const readListAt = (value, listPath) =>
 /** @param {string} file @param {string} listPath */
 const buildRecordFindingPattern = (file, listPath) =>
 	new RegExp(
-		`^${formatEscapedPattern(file + (listPath ? `.${listPath}` : ""))}\\[(\\d+)\\](.*)$`,
+		`^${formatEscapedPattern(formatRecordListLabel(file, listPath))}\\[(\\d+)\\](.*)$`,
 		"s",
 	);
 
 /** @param {unknown} record @param {number} index @param {(record: any) => unknown} identify */
 const formatRecordIdentity = (record, index, identify) =>
 	String(identify(record) ?? `#${index}`);
+
+/** @param {unknown} address @param {string} coordinate @returns {string | undefined} */
+const checkSourceAddress = (address, coordinate) => {
+	try {
+		requireSourceAddress(address);
+	} catch (error) {
+		if (!(error instanceof Error)) throw error;
+		return `${coordinate}: ${error.message}`;
+	}
+};
+
+/** @param {object} record @param {string} path @param {string} field */
+const formatSourceCoordinate = (record, path, field) => {
+	if (Array.isArray(record)) return `${path}[${field}]`;
+	return path ? `${path}.${field}` : field;
+};
+
+/** @param {unknown} value @param {string} coordinate @param {{field: string, isSunsetCard: boolean}} context @returns {string | undefined} */
+const checkSourceField = (value, coordinate, { field, isSunsetCard }) => {
+	if (field === "pages" && Array.isArray(value)) {
+		for (const [index, address] of value.entries()) {
+			const failure = checkSourceAddress(address, `${coordinate}[${index}]`);
+			if (failure) return failure;
+		}
+	}
+	const isAddress =
+		sourceFields.has(field) ||
+		coordinate.endsWith("pricingPage.text") ||
+		isSunsetCard;
+	if (isAddress && typeof value === "string")
+		return checkSourceAddress(value, coordinate);
+};
+
+/** @param {unknown} record @param {string} [path] @returns {string | undefined} */
+const findSourceFailure = (record, path = "") => {
+	if (!record || typeof record !== "object") return;
+	for (const [field, value] of Object.entries(record)) {
+		const coordinate = formatSourceCoordinate(record, path, field);
+		const isSunsetCard =
+			!path && field === "card" && Object.hasOwn(record, "record");
+		const failure = checkSourceField(value, coordinate, {
+			field,
+			isSunsetCard,
+		});
+		if (failure) return failure;
+		const nested = findSourceFailure(value, coordinate);
+		if (nested) return nested;
+	}
+};
 
 /**
  * Checks a file against its schema once and hands each finding to the list whose record it names.
@@ -80,7 +137,7 @@ export const checkRecordLists = ({
 		buildRecordFindingPattern(file, listPath),
 	);
 	const lists = listPaths.map((listPath) => ({
-		label: listPath ? `${file}.${listPath}` : file,
+		label: formatRecordListLabel(file, listPath),
 		records: /** @type {unknown[]} */ (readListAt(value, listPath)),
 		failures: /** @type {Map<number, string>} */ (new Map()),
 	}));
@@ -102,6 +159,12 @@ export const checkRecordLists = ({
 		);
 	}
 	if (wholeFileFindings.length) throw new Error(wholeFileFindings.join("\n"));
+	for (const { records, failures } of lists)
+		records.forEach((record, index) => {
+			if (failures.has(index)) return;
+			const sourceFailure = findSourceFailure(record);
+			if (sourceFailure) failures.set(index, sourceFailure);
+		});
 	return lists;
 };
 
@@ -235,84 +298,4 @@ export const selectHeldFile = ({
 			listPaths.map((listPath, position) => [listPath, settled[position].kept]),
 		),
 	};
-};
-
-/** @type {Map<string, LeftOutReport>} */
-const reports = new Map();
-
-/**
- * @param {string} site
- * @returns {LeftOutReport} the report this build keeps for the site
- */
-export const buildLeftOutReport = (site) => {
-	/** @type {LeftOutReport} */
-	const report = { site, leftOut: [] };
-	reports.set(site, report);
-	return report;
-};
-
-/**
- * @param {string} root the tree being built
- * @returns {Record<string, any>} the report file's content by site, or nothing when there is none
- */
-export const readLeftOutReport = (root = ROOT) => {
-	try {
-		return JSON.parse(readFileSync(join(root, LEFT_OUT_REPORT_FILE), "utf8"));
-	} catch {
-		return {};
-	}
-};
-
-/**
- * Writes the site's report into the shared file, leaving the other sites' reports as they stand.
- * @param {string} site
- * @param {string} [root] the tree being built
- */
-export const writeLeftOutReport = (site, root = ROOT) => {
-	const sites = readLeftOutReport(root);
-	const { leftOut } = reports.get(site) ?? { leftOut: [] };
-	/** @type {Record<string, object[]>} */
-	const files = {};
-	for (const { file, ...entry } of leftOut) {
-		files[file] ??= [];
-		files[file].push(entry);
-	}
-	sites[site] = { leftOutCount: leftOut.length, files };
-	const file = join(root, LEFT_OUT_REPORT_FILE);
-	mkdirSync(dirname(file), { recursive: true });
-	writeFileSync(file, `${JSON.stringify(sites, null, "\t")}\n`);
-};
-
-/**
- * The ids the report file names for one list of a site's data: the records the build left out. The pages stage writes the file, and the stages and checks that run after it, each in a process of its own, read it.
- * @param {string} site
- * @param {string} label the list as the report names it: the file inside the site's data, then the list inside the file
- * @param {string} [root]
- * @returns {Set<string>}
- */
-export const listLeftOutIds = (site, label, root = ROOT) =>
-	new Set(
-		(readLeftOutReport(root)[site]?.files?.[label] ?? []).map(({ id }) => id),
-	);
-
-/**
- * @param {string[]} sites the sites the block names
- * @param {string} [root] the tree that was built
- * @returns {string[]} the lines of the one block the build prints: a single line when nothing is left out
- */
-export const formatLeftOutBlock = (sites, root = ROOT) => {
-	const report = readLeftOutReport(root);
-	const named = sites.filter((site) => report[site]?.leftOutCount > 0);
-	if (named.length === 0) return ["build: left out 0"];
-	const lines = [];
-	for (const site of named) {
-		lines.push(`build: ${site}: ${report[site].leftOutCount} records left out`);
-		for (const [file, entries] of Object.entries(report[site].files))
-			for (const { id, error, followed } of entries)
-				lines.push(
-					`build:   ${site} ${file} ${id}: ${error ?? `follows ${followed.join(", ")}`}`,
-				);
-	}
-	lines.push(`build: report ${LEFT_OUT_REPORT_FILE}`);
-	return lines;
 };

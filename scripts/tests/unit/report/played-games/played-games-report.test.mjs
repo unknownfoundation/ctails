@@ -6,8 +6,11 @@ import { summarizePlayedGames } from "../../../../report/played-games/played-gam
 const UNKNOWN_END_REASON_PATTERN = /Unknown end reason/;
 
 const seats = ["seat-0", "seat-1"];
+
 const first = "seat-0";
+
 const second = "seat-1";
+
 const FINISHES = ["top", "supply-exhausted", "board-empty"];
 
 const trial = (reason, completedTurns, { winners, step = 12 }) => {

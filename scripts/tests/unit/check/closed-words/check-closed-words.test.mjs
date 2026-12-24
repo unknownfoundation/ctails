@@ -9,22 +9,30 @@ import {
 } from "../../../../check/closed-words/check-closed-words.mjs";
 
 const NAMES_NO_CLOSED_SET_IN_THE_PRODUCT_DATA_SETS_JSON_PATTERN =
-	/names no closed set in the product’s data\/closed-sets\.json/;
+	/names no closed set in the product’s closed-sets record/;
+
 const UNKNOWN_SIZE_VALUE_PATTERN =
 	/shows the value "medium", which the set cloudsoup\/areas#size does not hold/;
+
 const WITH_NO_DATA_LABEL_THE_VALUE_HAS_WORD_PATTERN =
 	/with no data-label: the value has no word/;
+
 const UNKNOWN_SIZE_WORD_PATTERN = /by the key size\.tiny, which names no word/;
+
 const SHOWS_TINY_FOR_SMALL_ITS_WORD_SIZE_IS_PATTERN =
 	/shows "Tiny" for "small".+its word size\.small is "Small"/;
+
 const WRONG_SIZE_WORD_MAPPING_PATTERN =
 	/by the word size\.large, which closed-words\/words\.json maps to size\.small/;
+
 const CARRIES_DATA_CLOSED_SET_AND_VALUE_APART_PATTERN =
 	/carries data-closed-set and data-closed-value apart/;
+
 const WRONG_LAZY_SIZE_WORD_PATTERN =
 	/later\/sizes\.js.*shows "Large" for "small".*its word size\.small is "Small"/;
 
 const SET = "cloudsoup/areas#size";
+
 const SETS = [
 	{
 		product: "cloudsoup",
@@ -35,15 +43,20 @@ const SETS = [
 		values: ["small", "large"],
 	},
 ];
+
 const WORDS = {
 	"size.small": "Small",
 	"size.large": { one: "Large", many: "Large ones" },
 	"size.count": "Size {count}",
 };
+
 const MAP = { [SET]: { small: "size.small", large: "size.large" } };
+
 const context = { listClosedSets: () => SETS, readWord: (key) => WORDS[key] };
+
 const buildShownWord = (value, key, { text, set = SET }) =>
 	`<b data-closed-set="${set}" data-closed-value="${value}"${key ? ` data-label="${key}"` : ""}>${text}</b>`;
+
 const run = (body, words = MAP) =>
 	checkClosedWords({
 		site: "soup",
@@ -51,6 +64,7 @@ const run = (body, words = MAP) =>
 		context,
 		words,
 	});
+
 const readFindings = (body, words) => run(body, words).findings;
 
 it("ignores raw closed values in scripts, templates and marked ancestors", () => {

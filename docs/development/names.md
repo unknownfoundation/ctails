@@ -6,7 +6,7 @@ These rules govern the vocabulary, grammar and ownership of names.
 
 Choose a name for the thing it identifies.
 
-- `name-exact` — Name bindings, fields and files for their exact purpose; name features for their action. Use [Glossary](glossary.md) terms and [Interface Words](../family/locales.md) namespaces. (review)
+- `name-exact` — Name bindings, fields and files for their exact purpose; name features for their action. Use [Glossary](glossary.md) terms and the owning interface namespace. (review)
 - `name-case` — Use the grammar of the binding kind. Callable bindings use camel case. Upper snake case belongs to immutable non-callable constants. [Biome for method form; names check for immutable and other uncovered binding cases]
 
 | Kind | Grammar |
@@ -30,7 +30,7 @@ This dictionary is closed; choose one meaning and result shape, not a synonym.
 | Verb | Operation | Result |
 | --- | --- | --- |
 | apply | Apply a supplied action or value to an existing subject | Resulting subject state |
-| bind | Attach handlers | Unbind function (no-op for permanent binding) |
+| bind | Attach handlers | Unbind function, or no value for permanent binding |
 | build | Construct a value from inputs | New value |
 | calculate | Derive a value from inputs | Derived value |
 | check | Judge against a contract | Findings, including an empty collection if compliant |
@@ -50,6 +50,7 @@ This dictionary is closed; choose one meaning and result shape, not a synonym.
 | parse | Interpret serialized input | Structured value |
 | read | Read an existing value from given inputs or a store without side effects | Existing value |
 | render | Produce markup from supplied values without writing the DOM | Markup string |
+| replay | Play a completed animation again | No value |
 | require | Refuse an absent or invalid required value | Value or throws |
 | resolve | Determine the single outcome of a rule or declared choice | Resolved value |
 | run | Execute a command or a managed operation | Completed status and output, or the operation's result |
@@ -73,14 +74,16 @@ Choose the verbs permitted for a callable's owning role. Predicates follow their
 | --- | --- |
 | Engine | apply, build, calculate, compare, count, find, format, list, parse, read, require, resolve, select, domain actions, predicates |
 | Views | paint, render |
-| Managers | apply, bind, build, clear, find, format, hide, list, measure, read, resolve, select, show, start, stop, take; event handlers |
+| Managers | apply, bind, build, clear, find, format, hide, list, measure, read, replay, resolve, select, show, start, stop, take; event handlers |
 | Adapters | bind, build, clear, focus, list, load, parse, read, save, schedule, scroll, write |
-| Build | build, calculate, check, compare, count, find, format, list, read, render, require, resolve, select, write |
+| Build | build, calculate, check, compare, count, find, format, list, parse, read, render, require, resolve, select, write |
 | Checks | build, check, count, find, parse, read, resolve |
 
 Checks use `build` for constructed fixtures and planted pages. Runners and Git tools use `run` for execution. Git tools use `commit` for recorded revisions.
 
 Engines use `format` for pure serialization forms and `parse` for pure interpretation of serialized values. Build modules use `count` and `calculate` for pure projections. They use `write` to send a record to a diagnostic stream or a file.
+
+A permanent handler that is never torn down returns nothing, and no teardown function is invented.
 
 Adapters bind page event listeners. Managers bind logical callbacks and action registrations, and supply their handlers to adapters.
 
@@ -109,7 +112,7 @@ These anchors govern owned names across the repository.
 - `name-export-concept` — One concept has one exported name, and one exported name identifies one concept, across the repository. (review)
 - `name-word` — Use full words. Accept new terms only through a vocabulary decision. [names check for single-letter, symbol and documented clipped forms in owned bindings; review of other words]
 
-The `docs` check selector and the main exports of the two release commands are fixed entry names.
+Public tool entry names and published record fields retain their contract.
 
 ### Generic qualifiers
 
@@ -137,7 +140,7 @@ These short forms are authorized; other technical initialisms use their accepted
 | y | vertical coordinate |
 
 - Config is a full word.
-- The closed settings-unit list in [Code](code.md) also supplies allowed short forms in identifiers. Use its exact unit spelling in camel case and upper snake case. Both checks read the same executable unit list.
+- The executable settings-unit list linked in [Code](code.md#site-settings) also supplies allowed short forms in identifiers. Use its exact unit spelling in camel case and upper snake case. Both checks read the same executable unit list.
 - Preserve foreign contract names, required extensions, fixed paths, generated file spellings, schema and content IDs (fragments and stored positions use them), licensed fonts and reproduced fixture trees.
 - Keep the required spelling of environment keys, browser member names, document keys and record fields at their protocol boundary. Script-owned bindings still follow the binding's own case. [Biome]
 

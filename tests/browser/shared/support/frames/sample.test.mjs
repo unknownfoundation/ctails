@@ -7,6 +7,7 @@ const NO_RETIRING_PART_NOTICE_PATTERN = /no retiring part notice/;
 
 const page = (path) =>
 	["cloudsoup", path, "index.html"].filter(Boolean).join("/");
+
 const card = (id, { panels, ...fields } = {}) => ({
 	id,
 	name: { text: id },
@@ -17,7 +18,9 @@ const card = (id, { panels, ...fields } = {}) => ({
 	partNotes: [],
 	...fields,
 });
+
 const item = (options = []) => ({ lines: [], options });
+
 const section = (items, columns) => ({
 	items,
 	table: { columns: Array(columns).fill({}) },

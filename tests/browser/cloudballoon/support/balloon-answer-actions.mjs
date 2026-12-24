@@ -15,7 +15,7 @@ const reselectPick = async ({ open, press, page }) => {
 			].map((button) => button.dataset.choice),
 		);
 	const [first, second] = await selected();
-	assert.ok(first && second, "N100 two choices start selected");
+	assert.ok(first && second, "two choices start selected");
 	const firstChoice = `.question.is-current .choice[data-choice=${JSON.stringify(first)}]`;
 	await press(firstChoice, { scroll: true });
 	assert.deepEqual(await selected(), [second]);
@@ -146,12 +146,12 @@ const checkReviewHistory = async ({ open, press, page, url }) => {
 			document.querySelector(".question.is-current .choice[data-state=right]")
 				?.dataset.choice,
 	);
-	assert.ok(right, "N104 the drawn review verdict shows the correct choice");
+	assert.ok(right, "the drawn review verdict shows the correct choice");
 	await open(`?state=right&area=${area}&q=2`);
 	const other = await questionId();
 	assert.ok(
 		id && other && id !== other,
-		"N104 the same area has two distinct review questions",
+		"the same area has two distinct review questions",
 	);
 	const key = `cloudballoon.answered.${area}`;
 	const fingerprint = await page.read(
@@ -174,7 +174,7 @@ const checkReviewHistory = async ({ open, press, page, url }) => {
 		),
 		id,
 	);
-	await assertHistory("N104 drawn verdict keeps the saved history");
+	await assertHistory("drawn verdict keeps the saved history");
 
 	const unanswered = `?state=question&area=${area}&q=1`;
 	const choice = `.question.is-current .choice[data-choice=${JSON.stringify(right)}]`;
@@ -189,7 +189,7 @@ const checkReviewHistory = async ({ open, press, page, url }) => {
 					button?.focus();
 					return button && document.activeElement === button;
 				}, choice),
-				"N104 keyboard focus reaches the correct choice",
+				"keyboard focus reaches the correct choice",
 			);
 			await page.key("Enter");
 		}
@@ -198,9 +198,9 @@ const checkReviewHistory = async ({ open, press, page, url }) => {
 				document
 					.querySelector(".question.is-current")
 					?.classList.contains("is-right"),
-			`N104 the correct choice gives a right verdict by ${input}`,
+			`the correct choice gives a right verdict by ${input}`,
 		);
-		await assertHistory(`N104 ${input} keeps the saved history`);
+		await assertHistory(`${input} keeps the saved history`);
 	}
 
 	await open(url, null);
@@ -208,7 +208,7 @@ const checkReviewHistory = async ({ open, press, page, url }) => {
 		await page.read(() => document.querySelector(".world").dataset.state),
 		"home",
 	);
-	await assertHistory("N104 the plain visit keeps the saved history");
+	await assertHistory("the plain visit keeps the saved history");
 };
 
 const dragChoiceThenClick = async ({ page, tab }) => {
@@ -268,7 +268,7 @@ const dragChoiceThenClick = async ({ page, tab }) => {
 			}).observe(card, { attributeFilter: ["class"], attributeOldValue: true });
 			return { start, end };
 		}, MIN_SELECTION_DRAG_PX);
-		assert.ok(gesture, "R10 the single-choice text has a reachable drag range");
+		assert.ok(gesture, "the single-choice text has a reachable drag range");
 		const down = { button: "left", buttons: 1, clickCount: 1 };
 		const up = { button: "left", buttons: 0, clickCount: 1 };
 		await mouse("mouseMoved", gesture.start);
@@ -279,14 +279,11 @@ const dragChoiceThenClick = async ({ page, tab }) => {
 			selection: String(getSelection()),
 			verdicts: window.selectionVerdicts,
 		}));
-		assert.ok(
-			afterDrag.selection.trim(),
-			"R10 the pointer selected choice text",
-		);
+		assert.ok(afterDrag.selection.trim(), "the pointer selected choice text");
 		assert.equal(
 			afterDrag.verdicts,
 			0,
-			"R10 the drag must leave the question unanswered",
+			"the drag must leave the question unanswered",
 		);
 
 		await page.read(() => getSelection().removeAllRanges());
@@ -294,7 +291,7 @@ const dragChoiceThenClick = async ({ page, tab }) => {
 		await mouse("mouseReleased", gesture.start, up);
 		await page.until(
 			() => Boolean(document.querySelector(".question.is-current.has-verdict")),
-			"R10 the plain click did not show a verdict",
+			"the plain click did not show a verdict",
 		);
 		assert.equal(await page.read(() => window.selectionVerdicts), 1);
 	} finally {

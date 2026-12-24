@@ -29,6 +29,11 @@ export default {
 					$value: "var(--space-4)",
 				},
 				{
+					name: "--window-compact-row-gap",
+					$value: "var(--space-2)",
+					$description: "The compact variant for a short setup window.",
+				},
+				{
 					$comment: "The bar stays above the page within the document layer",
 				},
 				{
@@ -154,13 +159,6 @@ export default {
 					$description: "the sample mark's small capitals, opened a little",
 				},
 				{
-					name: "--ghost-opacity",
-					$value: "0.3",
-					$type: "number",
-					$description:
-						"the still form of a world's motion: where the thing starts, faint",
-				},
-				{
 					name: "--ring-gap",
 					$value: "calc(var(--space-1) / 2)",
 				},
@@ -179,6 +177,11 @@ export default {
 					name: "--icon-small",
 					$value: "var(--space-5)",
 					$description: "24 px, inside a chip or a row",
+				},
+				{
+					name: "--service-small-frame",
+					$value: "calc(var(--icon-small) + 2 * var(--space-1))",
+					$description: "The 32 px backing of a 24 px service mark.",
 				},
 				{
 					name: "--verdict-mark-base",
@@ -205,25 +208,14 @@ export default {
 					name: "--stamp-tilt",
 					$value: "-4deg",
 					$type: "dimension",
+					$description:
+						"The family's verdict stamp sits 4° askew, as if pressed by hand; Forest tilts its own 6°.",
 				},
 				{
 					name: "--turn",
 					$value: "180deg",
 					$type: "dimension",
-				},
-				{
-					name: "--turn-near",
-					$value: "160deg",
-					$type: "dimension",
-					$description:
-						"the fault of the world: a turn that starts nearly done",
-				},
-				{
-					name: "--night-to",
-					$value: "0.8",
-					$type: "number",
-					$description:
-						"how dark the scene gets when night falls on the sheet's stage",
+					$description: "A half turn shows the other face of a card.",
 				},
 				{
 					name: "--pulse",
@@ -234,6 +226,8 @@ export default {
 					name: "--pulse-to",
 					$value: "1.25",
 					$type: "number",
+					$description:
+						"The last-seconds pulse grows enough to catch the eye while leaving its surrounding controls in place.",
 				},
 				{
 					name: "--timer-bar-height",
@@ -251,20 +245,8 @@ export default {
 					$value: "var(--surface-hair)",
 				},
 				{
-					name: "--press",
-					$value: "var(--control-press-depth)",
-				},
-				{
-					name: "--lift",
-					$value: "var(--control-hover-lift)",
-				},
-				{
 					name: "--icon",
 					$value: "var(--service-icon-base)",
-				},
-				{
-					name: "--mark",
-					$value: "var(--verdict-mark-base)",
 				},
 				{
 					name: "--notice-width",

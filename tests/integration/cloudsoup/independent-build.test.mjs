@@ -6,17 +6,17 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 import { it } from "node:test";
-import { productFiles } from "../../../scripts/shared/testing/build-reference.mjs";
+import { productFiles } from "../../../scripts/shared/build-comparison/build-reference.mjs";
 import { ROOT } from "../../../scripts/shared/testing/roots.mjs";
 import {
-	buildIsolatedSoup,
-	copyIsolatedSoupInputs,
-} from "../../support/cloudsoup/isolated-build.mjs";
+	buildIsolatedSite,
+	copyIsolatedSiteInputs,
+} from "../../support/shared/isolated-site-build.mjs";
 
 it("builds every shipped file from the isolated Soup inputs", (t) => {
 	const scratch = buildTestScratch("soup-build-");
 	t.after(() => rmSync(scratch, { recursive: true, force: true }));
-	copyIsolatedSoupInputs(scratch, ["supplements", "area.mjs"]);
+	copyIsolatedSiteInputs(scratch, "cloudsoup", ["supplements", "area.mjs"]);
 	assert.deepEqual(readdirSync(scratch).sort(), [
 		"LICENSE",
 		"LICENSE-CONTENT",
@@ -25,7 +25,7 @@ it("builds every shipped file from the isolated Soup inputs", (t) => {
 		"scripts",
 		"src",
 	]);
-	buildIsolatedSoup(scratch);
+	buildIsolatedSite(scratch, "cloudsoup");
 	const files = (folder) =>
 		readdirSync(folder, { recursive: true, withFileTypes: true })
 			.filter((entry) => entry.isFile())

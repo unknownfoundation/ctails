@@ -222,7 +222,9 @@ const VIEWS = viewsOf("360,1440").map(([, width, height], index) =>
 );
 
 const SHORT_LANDSCAPE = { width: 430, height: 300, mobile: true };
+
 const NARROW_PHONE = { width: 320, height: 568, mobile: true };
+
 const BALLOON_PROBES = [
 	{ view: SHORT_LANDSCAPE, states: ["longest-pair"] },
 	{ view: NARROW_PHONE, states: ["right", "wrong"] },

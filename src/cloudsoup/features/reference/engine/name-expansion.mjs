@@ -1,5 +1,5 @@
 // The supplied expansion is usable only if every initial appears in its word in sequence.
-export function buildNameExpansion(card) {
+export const buildNameExpansion = (card) => {
 	if (!card.unfold) return null;
 	const words = [];
 	for (const { word, letter } of card.unfold.words) {
@@ -13,7 +13,7 @@ export function buildNameExpansion(card) {
 		);
 		let position = 0;
 		const segments = [];
-		for (const initial of letter ?? "") {
+		for (const initial of letter) {
 			const match = uppercaseCharacters.indexOf(
 				initial.toUpperCase(),
 				position,
@@ -35,4 +35,4 @@ export function buildNameExpansion(card) {
 		words.push(segments);
 	}
 	return { lead: card.unfold.lead, words, tail: card.unfold.tail };
-}
+};

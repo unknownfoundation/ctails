@@ -5,6 +5,7 @@ const binding = new URL(
 	"../../../../src/shared/windows/bind-notices.mjs",
 	import.meta.url,
 );
+
 const markup = `
 	<style>.page-notice { position: fixed; inset: auto 0 0; }</style>
 	<button id="start">Show notice</button>
@@ -17,11 +18,12 @@ const markup = `
 	<div id="page-notices">
 		<div class="page-notice" popover="manual">
 			<p class="notice-words"></p>
-			<div><button>Retry</button><button>Dismiss error</button></div>
-			<button>OK</button>
+			<div><button data-notice-retry>Retry</button><button class="notice-close">Dismiss error</button></div>
+			<button data-notice-acknowledge>OK</button>
 		</div>
 		<div role="alert"></div><div role="status"></div>
 	</div>`;
+
 const script = `
 	import { bindNotices } from "/binding.mjs";
 	const notices = bindNotices(document);

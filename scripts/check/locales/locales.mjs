@@ -1,4 +1,4 @@
-// Checks locale key references and finds copied words and conflicting definitions.
+// Checks locale key references, unread family words, copied words and conflicting definitions.
 // Usage: [<site>] [--root=<folder>]
 import {
 	writeProblemLine,
@@ -24,28 +24,44 @@ import {
 	listMarkupNodes as walkMarkup,
 } from "../../../src/shared/build/html.mjs";
 import { isLocaleWord } from "./is-locale-word.mjs";
+import { readWordReferences } from "./read-word-references.mjs";
+
+const SOURCE_EXTENSION = /\.(?:m?js|html|json)$/;
 
 const JAVASCRIPT_OR_HTML_EXTENSION = /\.(m?js|html)$/;
 
 const KEY_IN_CODE =
 	/\b(?:[TL]|renderWord|renderLabelledWord)\(\s*(["'])([a-z]+(?:\.[A-Za-z0-9]+)+)\1(?=(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*)*[,)])|data-label=(["'])([a-z]+(?:\.[A-Za-z0-9]+)+)\3/g;
+
 const LOCAL_WORD_RENDERER =
 	/^\s*(?:export\s+)?(?:function|const)\s+render(?:Labelled)?Word\b/m;
+
 const WORD_RENDERER_CALL = /^render(?:Labelled)?Word\(/;
+
 const MARKS = new Set(["data-label", "data-word"]);
+
 const ARIA_MARKS = new Set(["data-label-aria", "data-word-aria"]);
+
 const NAMED_ATTRIBUTES = new Set(["aria-label", "title", "alt"]);
+
 const LETTERS = /[A-Za-z]{2}/;
+
 const PART = /:(first|rest)$/;
+
 // A pointer lets a sheet use its source word without copying the text.
 const POINTER = /^"@/;
+
 const readLocaleTree = (folder, { listCheckFiles, readFileText }) =>
 	Object.fromEntries(
-		listCheckFiles(folder, isSourceRecordFile).map((filePath) => [
+		listCheckFiles(
+			folder,
+			(file) => isSourceRecordFile(file) && !file.endsWith(".schema.json"),
+		).map((filePath) => [
 			resolveLocaleNamespace(filePath),
 			readSourceRecord(readFileText(filePath)),
 		]),
 	);
+
 const find = (tree, key) => {
 	let value = tree;
 
@@ -54,6 +70,7 @@ const find = (tree, key) => {
 
 	return isLocaleWord(value) ? value : undefined;
 };
+
 const readWords = (tree, prefix = "") => {
 	return Object.entries(tree).flatMap(([key, value]) => {
 		if (key.startsWith("_")) {
@@ -248,6 +265,34 @@ const checkSharedWords = (places, productsByWordAndKey, findings) => {
 	}
 };
 
+const checkFamilyWords = (context, { family, catalogues }, findings) => {
+	const { root, listCheckFiles, readFileText, resolveRelativePath } = context;
+	const isReader = (name, file) =>
+		SOURCE_EXTENSION.test(name) &&
+		!name.endsWith(".test.mjs") &&
+		!file.startsWith(`${family}/`) &&
+		!file.includes("/fixtures/");
+	const readers = [
+		join(root, REPOSITORY_LAYOUT.sourceFolder),
+		join(root, REPOSITORY_LAYOUT.toolFolder, "build"),
+	].flatMap((folder) => listCheckFiles(folder, isReader));
+	const isRead = readWordReferences(
+		readers.map((file) => [resolveRelativePath(file), readFileText(file)]),
+		catalogues,
+	);
+	const words = catalogues.flatMap(({ file, namespace, record }) =>
+		readWords(record).map(([key]) => ({ file, key: `${namespace}.${key}` })),
+	);
+	const unused = words
+		.filter(({ key }) => !isRead(key))
+		.map(
+			({ file, key }) =>
+				`${resolveRelativePath(file)}: ${key} has no reader; remove this family word or use it`,
+		);
+	findings.push(...unused);
+	return { words: words.length, readers: readers.length };
+};
+
 export const runLocales = (context) => {
 	const {
 		root,
@@ -267,7 +312,18 @@ export const runLocales = (context) => {
 		REPOSITORY_LAYOUT.familyFolder,
 		REPOSITORY_LAYOUT.localeFolder,
 	);
-	const shared = readLocaleTree(familyFolder, context);
+	const catalogues = context
+		.listCheckFiles(familyFolder, isSourceRecordFile)
+		.map((file) => ({
+			file,
+			namespace: resolveLocaleNamespace(file),
+			record: readSourceRecord(context.readFileText(file)),
+		}));
+	const shared = Object.fromEntries(
+		catalogues
+			.filter(({ file }) => !file.endsWith(".schema.json"))
+			.map(({ namespace, record }) => [namespace, record]),
+	);
 	const findings = [];
 	let wordsRead = Object.values(shared).reduce(
 		(sum, tree) => sum + readWords(tree).length,
@@ -284,6 +340,11 @@ export const runLocales = (context) => {
 		wordsRead += result.wordsRead;
 		keysRead += result.keysRead;
 	}
+	const family = checkFamilyWords(
+		context,
+		{ family: familyFolder, catalogues },
+		findings,
+	);
 	let markupRead = 0;
 	if (!selectedProduct) {
 		const places = [
@@ -307,6 +368,8 @@ export const runLocales = (context) => {
 		[wordsRead, "words", "no locales file holds a word"],
 		[keysRead, "keys named in code"],
 		[markupRead, "shared markup files"],
+		[family.words, "family words", "no family locale supplies words"],
+		[family.readers, "family word readers", "no source readers were found"],
 	]);
 };
 

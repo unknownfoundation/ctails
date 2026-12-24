@@ -3,6 +3,8 @@ import test from "node:test";
 import { renderEntryCardView } from "../../../../../../src/cloudsunset/features/register/views/entry-card.mjs";
 import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
+const ESCAPED_SUMMARY_PATTERN = /A &amp; B/;
+
 const words = {
 	readRawWord: (key) => key,
 	renderNamedSource: ({ address, label }) =>
@@ -10,7 +12,7 @@ const words = {
 	renderLabelledWord: (key, { tag = "span", attrs = "", fill } = {}) =>
 		`<${tag}${attrs}>${fill?.date ?? key}</${tag}>`,
 	renderDay: (day, field) => `<time data-field="${field}">${day}</time>`,
-	formatDayMonthYear: (day) => day,
+	renderDayMonthYear: (day) => day,
 };
 
 test("an announcement read-on date stays under the marked source chip", () => {
@@ -52,7 +54,7 @@ test("an announcement read-on date stays under the marked source chip", () => {
 	);
 });
 
-function renderSampleCard(item, details = {}) {
+const renderSampleCard = (item, details = {}) => {
 	return builtDocument(
 		renderEntryCardView({
 			registerEntry: {
@@ -77,11 +79,12 @@ function renderSampleCard(item, details = {}) {
 			words,
 		}),
 	);
-}
+};
 
 test("prints the supplied retirement summary with its linked field", () => {
 	const card = renderSampleCard({ record: { summary: "A & B" } });
 	const summary = card.querySelector(".card-what");
+	assert.match(summary.outerHTML, ESCAPED_SUMMARY_PATTERN);
 	assert.deepEqual(
 		[summary.textContent, summary.dataset.field],
 		["A & B", "register#sample.summary"],

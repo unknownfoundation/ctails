@@ -8,10 +8,12 @@ import { DIST } from "../../support/cloudsoup/page-records.mjs";
 const SHEET_SHADOW_COLOUR_PATTERN = /--sheet-shadow-colour/;
 
 const WINDOW_SHADOW = "--sheet-shadow";
+
 const PALETTE_SHADOW = "var(--shadow)";
 
 const readStyleToken = () =>
 	readFileSync(`${DIST}cloudsoup/cloudsoup.css`, "utf8");
+
 // every value the stylesheet gives the window's shadow, in the order of the cascade
 const windowShadows = (text) =>
 	[...text.matchAll(new RegExp(`${WINDOW_SHADOW}:\\s*([^;}]+)`, "g"))].map(

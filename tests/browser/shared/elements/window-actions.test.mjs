@@ -11,14 +11,15 @@ import {
 } from "../support/look/action-positions.mjs";
 import { openPreviewFixture } from "../support/preview-fixture.mjs";
 import { assertBalloonModalRule } from "../../cloudballoon/support/balloon-modal-rule.mjs";
-import { openBalloonOwnerPreview } from "../support/look/balloon-preview.mjs";
+import { openBalloonPreview } from "../support/look/balloon-preview.mjs";
 import { registerFamilyWindowCases } from "../support/family-window-observations.mjs";
 import { openFamilyRulePreview } from "../support/look/family-rule-preview.mjs";
+
 await registerWindowObservations("cloudforest");
 
-// The owner's action positions apply to the content columns of the built windows.
 // A measured rule may differ from its content box by a rounded pixel of layout.
 const RENDERING_TOLERANCE = 1;
+
 const ACTION_WINDOWS = [
 	["cloudballoon", "?state=setup", "#dialog-set:modal", ["Back", "Start"]],
 	[
@@ -69,7 +70,9 @@ const ACTION_WINDOWS = [
 	["cloudsoup", "storage/index.html?dialog=about", "#about:modal", ["Close"]],
 	["cloudsunset", "?dialog=about", "#about:modal", ["Close"]],
 ];
+
 let tab;
+
 openPreviewFixture(
 	() => browser(PORT, { settled: true, steady: true }),
 	(preview) => {
@@ -111,8 +114,8 @@ if (process.env.CTALES_PLAYWRIGHT) {
 		const { open, current } = openFamilyRulePreview();
 		for (const view of VIEWS) registerFamilyWindowCases(view, current, open);
 	});
-	test.describe("Cloud Balloon owner cases", () => {
-		const readView = openBalloonOwnerPreview();
+	test.describe("Cloud Balloon window actions", () => {
+		const readView = openBalloonPreview();
 		for (const view of VIEWS)
 			test(
 				"every modal has the same full-width rule over its buttons at " +
@@ -124,6 +127,7 @@ if (process.env.CTALES_PLAYWRIGHT) {
 			);
 	});
 }
+
 const windowsWithRules = ACTION_WINDOWS.filter(
 	([site, state]) =>
 		state.includes("state=summit") ||
@@ -183,7 +187,7 @@ test.describe("window footer rules", () => {
 					await tab.settle({ holdLoops: true });
 					mkdirSync(frames, { recursive: true });
 					writeFileSync(
-						join(frames, `FN.05-${site}-${view.width}.png`),
+						join(frames, `window-footer-rule-${site}-${view.width}.png`),
 						await tab.captureFrame(),
 					);
 				}

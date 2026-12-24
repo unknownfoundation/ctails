@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildSourceDeliveryCase } from "../../../../shared/testing/fixtures/browser-source-delivery.mjs";
-import { BUILT_EVIDENCE } from "../../../../check/built-evidence/settings.mjs";
 import { buildStaticSourceModuleReader } from "../../../../shared/testing/fixtures/source-painter-values.mjs";
 import {
 	buildSourceModuleReader,
@@ -32,6 +31,7 @@ it("accepts the source evidence of a delivered pair", async () => {
 	const { inspect } = buildSourceDeliveryCase("cloudballoon");
 	expectClean(await inspect({ readModule: buildSourceModuleReader({}) }));
 });
+
 const expectFinding = (result, ...parts) => {
 	assert.equal(result.code, 1, result.lines.join("\n"));
 	assert.ok(
@@ -54,11 +54,13 @@ const painterPlants = {
 			}).replace('target="_blank"', 'target="_self"');`,
 	],
 };
+
 const familyPlant = [
 	"src/shared/markup/link-target.mjs",
 	'target="_blank"',
 	'target="_self"',
 ];
+
 for (const site of [
 	"cloudsoup",
 	"cloudballoon",
@@ -243,13 +245,13 @@ for (const [contents, reason] of [
 	["{", "JSON"],
 ]) {
 	it(`reports an unusable assembly inventory with its cause: ${reason}`, async () => {
-		const { inspect, writeAssemblyAsset } = buildSourceDeliveryCase(
+		const { inspect, writeInventoryText } = buildSourceDeliveryCase(
 			"cloudballoon",
 			{
 				assembled: true,
 			},
 		);
-		writeAssemblyAsset(BUILT_EVIDENCE.layout.buildInventoryFile, contents);
+		writeInventoryText(contents);
 		expectFinding(await inspect(), "cannot read build inventory", reason);
 	});
 }

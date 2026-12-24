@@ -7,18 +7,25 @@ import {
 
 const CONFIG_TABLE_LAYOUT_LAST_PATTERN =
 	/config\/table-layout\/last-card\.mjs.*middle/;
+
 const ASSETS_DRAWINGS_STUMP_SVG_PATTERN =
 	/assets\/drawings\/stump\.svg: missing stump-bark ellipse/;
+
 const CONFIG_TABLE_LAYOUT_SCREEN_CLASSES_PATTERN =
 	/config\/table-layout\/table\.mjs\.screenClasses\.unknown: unknown screen class/;
+
 const CONFIG_TABLE_LAYOUT_SCREEN_CLASSES_EXPRESSION =
 	/config\/table-layout\/table\.mjs\.screenClasses\.tablet: missing class layer/;
+
 const CONFIG_TABLE_LAYOUT_SCREEN_CLASSES_TEXT_PATTERN =
 	/config\/table-layout\/table\.mjs\.screenClasses\.phone.*arrangement/;
+
 const CONFIG_TABLE_LAYOUT_COLLECT_PATTERN =
 	/config\/table-layout\/collect\.mjs.*reachShare/;
+
 const CONFIG_TABLE_LAYOUT_NEW_PATTERN =
 	/config\/table-layout\/new-game\.mjs: missing layout/;
+
 const CONFIG_TABLE_LAYOUT_NEW_EXPRESSION =
 	/config\/table-layout\/new-game\.mjs: game not listed/;
 

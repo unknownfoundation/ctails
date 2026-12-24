@@ -1,14 +1,27 @@
 // The page composes feature windows and the reading question's links.
+import { readBarMarkup } from "../../../../../src/shared/build/render-bar.mjs";
+import { buildFootPresentation } from "../../../../../src/shared/build/foot.mjs";
+import { readMastheadLogo } from "../../../../../src/cloudballoon/build/content/drawings.mjs";
 import { PAGE_ASSETS } from "../../../../../scripts/build/render-pages/settings.mjs";
-import { listMarkupNodes } from "../../../../../src/shared/build/html.mjs";
-import { parseHtml } from "../../../../../src/shared/build/html.mjs";
+import {
+	listMarkupNodes,
+	parseHtml,
+} from "../../../../../src/shared/build/html.mjs";
 import { renderQuizPage } from "../../../../../src/cloudballoon/build/templates/page.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 
-const tree = parseHtml(renderQuizPage(undefined, PAGE_ASSETS));
+const tree = parseHtml(
+	renderQuizPage(undefined, readMastheadLogo(PAGE_ASSETS.logos), {
+		bar: readBarMarkup("cloudballoon", PAGE_ASSETS.bar),
+		foot: buildFootPresentation({ templatePath: PAGE_ASSETS.foot }),
+	}),
+);
+
 const nodes = (root, test) => [...listMarkupNodes(root)].filter(test);
+
 const byId = (id) => nodes(tree, (node) => node.attributes?.id === id)[0];
+
 const byClass = (root, name) =>
 	nodes(root, (node) => node.attributes?.class?.split(" ").includes(name));
 

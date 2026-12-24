@@ -2,43 +2,61 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { runProductRecords } from "../../../../check/product-records/product-records.mjs";
 import { buildRecordSourceValues } from "../../../../shared/testing/fixtures/record-source-values.mjs";
-
 import { buildInstalledRecordValues } from "../../../../shared/testing/fixtures/installed-record-values.mjs";
 import { join } from "node:path";
 
 const TRAILING_DIGIT_SOURCE_FILES_PATTERN = /, \d+ source files$/;
+
+const DUPLICATE_SITE_RECORD_KEY_PATTERN =
+	/src\/cloudsunset\/config\/records\/about\/site\.mjs: invalid source record: Source record repeats key "ref"/;
+
 const SUNSET_RECORD_FINDINGS_PATTERN =
 	/, [1-9]\d* findings?(?: in cloudsunset)?$/;
+
 const SUNSET_CLEAN_RECORD_SUMMARY_PATTERN =
-	/^product-records: 9 data files read, 9 schemas read, .*\b0 findings in cloudsunset$/m;
-const SOURCE_JSON_MISSING_SCHEMA_PATTERN = /source\.json.*missing schema/;
+	/^product-records: 7 record files read, 7 schemas read, .*\b0 findings in cloudsunset$/m;
+
+const SCHEDULES_JSON_MISSING_SCHEMA_PATTERN = /schedules\.json.*missing schema/;
+
 const UNUSED_SCHEMA_JSON_NO_DATA_FILE_PATTERN =
 	/unused\.schema\.json.*no data file/;
+
 const UNEXPECTED_TXT_PATTERN = /unexpected\.txt.*unexpected/;
+
 const UNINDEXED_JSON_UNEXPECTED_PATTERN = /unindexed\.json.*unexpected/;
-const READ_NO_DATA_FILES_PATTERN = /read no data files/;
-const SOURCE_JSON_EXPECTED_REGULAR_DATA_OR_SCHEMA_FILE_PATTERN =
-	/source\.json: expected a regular data or schema file/;
-const SOURCE_JSON_INVALID_PATTERN = /source\.json: invalid JSON/;
-const SOURCE_JSON_FINGERPRINT_DOES_NOT_MATCH_PATTERN =
-	/source\.json: \$\.fingerprint: .*does not match/;
+
+const READ_NO_RECORD_FILES_PATTERN = /read no record files/;
+
+const SCHEDULES_JSON_EXPECTED_REGULAR_DATA_OR_SCHEMA_FILE_PATTERN =
+	/schedules\.json: expected a regular data or schema file/;
+
+const SCHEDULES_JSON_INVALID_PATTERN = /schedules\.json: invalid JSON/;
+
+const INDEX_FIELD_DOES_NOT_MATCH_PATTERN =
+	/index\.json: \$\.checkedField: must match pattern/;
+
 const SCHEDULES_SCHEMA_JSON_ITEMS_THE_KEYWORD_TYPO_PATTERN =
 	/schedules\.schema\.json: schema #\/items: the keyword "typo"/;
-const TASK_IDS_JSON_0_ID_DUPLICATE_KEY_PATTERN =
-	/task-ids\.json: \$\[0\]\.id: duplicate JSON key "id"/;
+
+const SCHEDULES_JSON_0_ID_DUPLICATE_KEY_PATTERN =
+	/schedules\.json: \$\[0\]\.id: duplicate JSON key "id"/;
+
 const TRAILING_0_FINDINGS_IN_CLOUDSUNSET_PATTERN =
 	/, 0 findings in cloudsunset$/;
-const TASK_IDS_JSON_1_ID_DUPLICATE_SUNSET_01_PATTERN =
-	/task-ids\.json: \$\[1\]\.id: duplicate.*T-sunset-01/;
+
+const SCHEDULES_JSON_1_ID_DUPLICATE_SUNSET_01_PATTERN =
+	/schedules\.json: \$\[1\]\.id: duplicate.*T-sunset-01/;
+
 const TRAILING_ALL_1_CHECKS_RUN_0_FAILED_PATTERN =
 	/all: 1 checks run, 0 failed$/;
+
 const TRAILING_ALL_1_CHECKS_RUN_FAILED_PATTERN = /all: 1 checks run, 1 failed$/;
 
 const prefix = "data/cloudsunset/";
-const soup = "src/cloudsoup/";
-const fingerprint = "a".repeat(64);
 
-// This site has an empty register. Its only display settings are the registered landing page and an empty alias list.
+const soup = "src/cloudsoup/";
+
+// This site has an empty register with a registered landing page and no aliases.
 const buildSunsetValues = () => {
 	const root = {};
 	const write = (name, text) => {
@@ -59,7 +77,12 @@ const buildSunsetValues = () => {
 	writeRecord(
 		"register/index",
 		{ anchors: [], checkedField: "cloudsunset/register.json#checked_on" },
-		object,
+		{
+			type: "object",
+			properties: {
+				checkedField: { type: "string", pattern: "^cloudsunset/" },
+			},
+		},
 	);
 	writeRecord(
 		"about/site",
@@ -80,28 +103,12 @@ const buildSunsetValues = () => {
 		],
 		list,
 	);
-	writeRecord("task-ids", [{ id: "T-sunset-01" }], list);
-	writeRecord(
-		"source",
-		{ fingerprint },
-		{
-			type: "object",
-			properties: {
-				fingerprint: { type: "string", pattern: "^[a-f0-9]{64}$" },
-			},
-			required: ["fingerprint"],
-			additionalProperties: false,
-		},
-	);
-	write("src/cloudsunset/config/rename-anchors.json", "[]");
 	for (const [name, value, schema] of [
 		["index", { areas: ["storage"], assets: [], aws: {} }, object],
 		["areas/storage", { terms: [], systems: [], groups: [] }, object],
 		["cards/storage", [], list],
 		["search/uncovered", [], list],
 		["closed-sets", [], list],
-		["task-ids", [], list],
-		["source", { fingerprint }, object],
 	]) {
 		const kind =
 			{
@@ -150,9 +157,9 @@ describe("product records on a small site", () => {
 	for (const [rule, path, value, diagnostic] of [
 		[
 			"a payload without its schema",
-			"schemas/source.schema.json",
+			"schemas/schedules.schema.json",
 			null,
-			new RegExp(SOURCE_JSON_MISSING_SCHEMA_PATTERN),
+			new RegExp(SCHEDULES_JSON_MISSING_SCHEMA_PATTERN),
 		],
 		[
 			"a schema without its payload",
@@ -183,39 +190,42 @@ describe("product records on a small site", () => {
 	}
 
 	test("refuses an empty root", () => {
-		checkRejectedRecord(run({}), new RegExp(READ_NO_DATA_FILES_PATTERN));
+		checkRejectedRecord(run({}), new RegExp(READ_NO_RECORD_FILES_PATTERN));
 	});
 
 	test("refuses a symlink at a required file even when its target is valid JSON", () => {
 		const { root, write } = buildSunsetValues();
-		write("linked-source.json", JSON.stringify({ fingerprint }));
-		write(`${prefix}source.json`, root["linked-source.json"]);
+		write("linked-source.json", "[]");
+		write(`${prefix}register/schedules.json`, root["linked-source.json"]);
 		checkRejectedRecord(
-			run(root, "cloudsunset", new Set([`${prefix}source.json`])),
-			new RegExp(SOURCE_JSON_EXPECTED_REGULAR_DATA_OR_SCHEMA_FILE_PATTERN),
+			run(root, "cloudsunset", new Set([`${prefix}register/schedules.json`])),
+			new RegExp(SCHEDULES_JSON_EXPECTED_REGULAR_DATA_OR_SCHEMA_FILE_PATTERN),
 		);
 	});
 
 	test("names the file when JSON is malformed", () => {
 		const { root, write } = buildSunsetValues();
 
-		write(`${prefix}source.json`, '{"fingerprint":}');
+		write(`${prefix}register/schedules.json`, '{"id":}');
 		checkRejectedRecord(
 			run(root, "cloudsunset"),
-			new RegExp(SOURCE_JSON_INVALID_PATTERN),
+			new RegExp(SCHEDULES_JSON_INVALID_PATTERN),
 		);
 	});
 
-	test("reject a 63-character fingerprint using the schema pattern", () => {
+	test("rejects a register field outside its schema pattern", () => {
 		const { root, write } = buildSunsetValues();
 
 		write(
-			`${prefix}source.json`,
-			JSON.stringify({ fingerprint: "a".repeat(63) }),
+			`${prefix}register/index.json`,
+			JSON.stringify({
+				anchors: [],
+				checkedField: "wrong/register.json#checked_on",
+			}),
 		);
 		checkRejectedRecord(
 			run(root, "cloudsunset"),
-			new RegExp(SOURCE_JSON_FINGERPRINT_DOES_NOT_MATCH_PATTERN),
+			new RegExp(INDEX_FIELD_DOES_NOT_MATCH_PATTERN),
 		);
 	});
 
@@ -240,12 +250,12 @@ describe("product records on a small site", () => {
 			const { root, write } = buildSunsetValues();
 
 			write(
-				`${prefix}task-ids.json`,
+				`${prefix}register/schedules.json`,
 				`[{"id":"T-sunset-01",${key}:"T-sunset-02"}]`,
 			);
 			checkRejectedRecord(
 				run(root, "cloudsunset"),
-				new RegExp(TASK_IDS_JSON_0_ID_DUPLICATE_KEY_PATTERN),
+				new RegExp(SCHEDULES_JSON_0_ID_DUPLICATE_KEY_PATTERN),
 			);
 		});
 	}
@@ -254,7 +264,7 @@ describe("product records on a small site", () => {
 		const { root, write } = buildSunsetValues();
 
 		write(
-			`${prefix}task-ids.json`,
+			`${prefix}register/schedules.json`,
 			'[{"id":"T-sunset-01"},{"id":"T-sunset-02"}]',
 		);
 
@@ -271,21 +281,55 @@ describe("product records on a small site", () => {
 		const { root, write } = buildSunsetValues();
 
 		write(
-			`${prefix}task-ids.json`,
+			`${prefix}register/schedules.json`,
 			'[{"id":"T-sunset-01"},{"id":"T-sunset-01"}]',
 		);
 		checkRejectedRecord(
 			run(root, "cloudsunset"),
-			new RegExp(TASK_IDS_JSON_1_ID_DUPLICATE_SUNSET_01_PATTERN),
+			new RegExp(SCHEDULES_JSON_1_ID_DUPLICATE_SUNSET_01_PATTERN),
 		);
 	});
 });
 
+test("names the missing relocated record and its unused schema", () => {
+	const { root, write } = buildSunsetValues();
+	const file = "src/cloudsunset/config/records/about/site.mjs";
+	const schema = "src/cloudsunset/config/records/about/site.schema.json";
+	write(schema, root[`${prefix}schemas/site.schema.json`]);
+	write(file, `export default ${root[`${prefix}about/site.json`]};`);
+	delete root[`${prefix}schemas/site.schema.json`];
+	delete root[`${prefix}about/site.json`];
+	assert.equal(run(root, "cloudsunset").status, 0);
+	delete root[file];
+
+	const result = run(root, "cloudsunset");
+	assert.equal(result.status, 1);
+	assert.ok(result.stdout.includes(`${file}: missing data file`));
+	assert.ok(result.stdout.includes(`${schema}: no data file uses this schema`));
+});
+
+test("refuses a duplicate key in a relocated site record", () => {
+	const { root, write } = buildSunsetValues();
+	const file = "src/cloudsunset/config/records/about/site.mjs";
+	const schema = "src/cloudsunset/config/records/about/site.schema.json";
+	write(schema, root[`${prefix}schemas/site.schema.json`]);
+	delete root[`${prefix}schemas/site.schema.json`];
+	delete root[`${prefix}about/site.json`];
+	write(
+		file,
+		'export default { assets: [], aws: {}, ref: "one", "ref": "two" };',
+	);
+	checkRejectedRecord(
+		run(root, "cloudsunset"),
+		DUPLICATE_SITE_RECORD_KEY_PATTERN,
+	);
+});
+
 describe("record scopes", () => {
-	const balloonInventory = { files: 22, schemas: 7 };
-	const forestInventory = { files: 20, schemas: 20 };
-	const soupInventory = { files: 37, schemas: 7 };
-	const sunsetInventory = { files: 9, schemas: 9 };
+	const balloonInventory = { files: 20, schemas: 5 };
+	const forestInventory = { files: 15, schemas: 15 };
+	const soupInventory = { files: 35, schemas: 5 };
+	const sunsetInventory = { files: 7, schemas: 7 };
 
 	for (const [product, peer, { files, schemas }] of [
 		["cloudballoon", "cloudsoup", balloonInventory],
@@ -302,7 +346,7 @@ describe("record scopes", () => {
 			assert.match(
 				result.stdout,
 				new RegExp(
-					`^product-records: ${files} data files read, ${schemas} schemas read, .*0 findings in ${product}, [1-9][0-9]* source files$`,
+					`^product-records: ${files} record files read, ${schemas} schemas read, .*0 findings in ${product}, [1-9][0-9]* source files$`,
 					"m",
 				),
 			);

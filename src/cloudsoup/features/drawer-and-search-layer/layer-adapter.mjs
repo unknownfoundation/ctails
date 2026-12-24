@@ -4,27 +4,31 @@ import {
 	SERVICES,
 	SEARCH_OPEN,
 } from "../../consts/page-selectors.mjs";
+
 const INERT = "[inert]";
 
 const TAB_STOPS = 'a[href], button, input, summary, [tabindex="0"]';
+
 const LAYER_STOPS = "a[href], button:not([disabled]), input, summary";
 
-export function readLayerElements(findElement) {
-	const openSearchButton = findElement(SEARCH_OPEN);
+const isVisibleStop = (element) =>
+	!element.closest(INERT) && element.getClientRects().length > 0;
+
+export const readLayerElements = (readReferenceElement) => {
+	const openSearchButton = readReferenceElement(SEARCH_OPEN);
 	return {
-		drawer: findElement(DRAWER),
-		topBar: findElement(TOP_BAR),
-		servicesButton: findElement(SERVICES),
+		drawer: readReferenceElement(DRAWER),
+		topBar: readReferenceElement(TOP_BAR),
+		servicesButton: readReferenceElement(SERVICES),
 		openSearchButton,
 		onOpenSearch: (callback) =>
 			openSearchButton.addEventListener("click", callback),
 	};
-}
+};
 
-export function buildDrawerAndSearchLayers(page) {
+export const buildDrawerAndSearchLayers = (page) => {
 	const {
-		findElement,
-		selectElements,
+		listReferenceElements,
 		browser,
 		pageDocument,
 		find,
@@ -36,7 +40,6 @@ export function buildDrawerAndSearchLayers(page) {
 	} = page;
 	const { drawer } = page;
 	const behind = [
-		findElement(".skip"),
 		page.main,
 		page.cardNavigationBar,
 		search,
@@ -44,8 +47,6 @@ export function buildDrawerAndSearchLayers(page) {
 		...topBar.children,
 		side,
 	].filter(Boolean);
-	const isVisibleStop = (element) =>
-		!element.closest(INERT) && element.getClientRects().length > 0;
 	return {
 		drawer,
 		behind,
@@ -53,18 +54,21 @@ export function buildDrawerAndSearchLayers(page) {
 		search,
 		side,
 		servicesButton,
-		isNarrow: page.layout?.isNarrow,
+		isNarrow: page.layout.isNarrow,
 		readTopHeight: () => topBar.offsetHeight,
 		readFocus: () => pageDocument.activeElement,
 		...page.searchLayer,
 		...page.drawerSide,
 		readTabStops: (isSearchOpen) =>
-			selectElements(TAB_STOPS, isSearchOpen ? search : pageDocument).filter(
+			listReferenceElements(
+				TAB_STOPS,
+				isSearchOpen ? search : pageDocument,
+			).filter(
 				(element) =>
 					element.tabIndex >= 0 && !element.disabled && isVisibleStop(element),
 			),
 		readLayerStops: (layer) =>
-			selectElements(LAYER_STOPS, layer).filter(isVisibleStop),
+			listReferenceElements(LAYER_STOPS, layer).filter(isVisibleStop),
 		readNoticeStops: () => page.notices().controls(),
 		focus: (element) => element.focus(),
 		focusSearchOpener: () => openSearchButton.focus(),
@@ -73,4 +77,4 @@ export function buildDrawerAndSearchLayers(page) {
 			servicesButton.addEventListener("click", callback),
 		nextFrame: (callback) => browser.requestAnimationFrame(callback),
 	};
-}
+};

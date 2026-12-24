@@ -51,6 +51,7 @@ const copiedScripts = Object.entries(SITES).flatMap(([site, { config }]) => {
 });
 
 export default {
+	// The dedicated imports gate judges dependency-cruiser rules; Knip follows the same entry registry.
 	"dependency-cruiser": false,
 	"github-actions": true,
 	playwright: {
@@ -65,7 +66,7 @@ export default {
 		FAMILY_ENTRIES.partsLoader,
 		FAMILY_ENTRIES.soundPreference,
 		FAMILY_ENTRIES.pressSound,
-		"scripts/check/all/all.mjs",
+		"scripts/check/all.mjs",
 		...checkEntries.map(({ file }) => `${CHECK_CATALOGUE.folder}/${file}`),
 		"tests/**/*.test.mjs",
 		"scripts/**/*.test.mjs",
@@ -74,8 +75,44 @@ export default {
 		...COMMAND_REGISTRY.standalone,
 		RUNNER_PATHS.runnersMutateModule,
 		...copiedScripts,
-		"tests/browser/shared/support/addresses/interface-words/run.mjs",
 	],
-	project: ["!src/*/data/**", "{scripts,tests,src}/**/*.{js,mjs}"],
+	project: ["{scripts,tests,src}/**/*.{js,mjs}"],
+	// These source records are read by path by the build rather than imported.
+	ignoreFiles: [
+		"src/**/{assets,locales,registries}/**",
+		"src/**/config/records/**",
+		// Product keyboard maps are loaded by the keyboard check.
+		"src/cloudballoon/config/keyboard.mjs",
+		"src/cloudforest/config/keyboard.mjs",
+		"src/cloudsunset/config/keyboard.mjs",
+		// Page settings records are read by path by the product builds.
+		"src/cloudballoon/config/site.mjs",
+		"src/cloudsoup/config/site.mjs",
+		"src/cloudballoon/features/quiz/config/review.mjs",
+		"src/cloudforest/config/screen-classes.mjs",
+		"src/cloudsunset/config/entry-icon-files.mjs",
+		// The sound script builder reads the quiz cue record by path.
+		"src/cloudballoon/config/sounds.mjs",
+		// Settings schemas are read by path for validation.
+		"src/cloudballoon/features/quiz/config/quiz-rules-schema.mjs",
+		"src/cloudforest/config/site-schema.mjs",
+		// The stylesheet builder reads named screen conditions by path.
+		"src/cloudforest/config/conditions.mjs",
+		"src/cloudsoup/config/conditions.mjs",
+		// The rule book reader loads each game's rule record by path.
+		"src/cloudforest/config/rules/collect.mjs",
+		"src/cloudforest/config/rules/flash.mjs",
+		"src/cloudforest/config/rules/ladder.mjs",
+		"src/cloudforest/config/rules/last-card.mjs",
+		// The layout settings reader loads each game's layout record by path.
+		"src/cloudforest/config/table-layout/collect.mjs",
+		"src/cloudforest/config/table-layout/flash.mjs",
+		"src/cloudforest/config/table-layout/ladder.mjs",
+		"src/cloudforest/config/table-layout/last-card.mjs",
+		// Family metadata and robots generation read the admitted crawler record.
+		"src/shared/config/robots-agents.mjs",
+		"src/**/*.tokens.mjs",
+		"src/**/{page-registry,parameters,tokens}.mjs",
+	],
 	include: ["exports", "files", "nsExports"],
 };

@@ -1,5 +1,9 @@
 // A card names its area through the same field as the reference site.
-export function renderAreaCardCaption({ area, name, escape: formatHtmlText }) {
+export const renderAreaCardCaption = ({
+	area,
+	name,
+	escape: formatHtmlText,
+}) => {
 	return (
 		'<span class="caption" data-caption="area" data-field="cloudsoup/index.json#areas[id=' +
 		formatHtmlText(area) +
@@ -7,4 +11,4 @@ export function renderAreaCardCaption({ area, name, escape: formatHtmlText }) {
 		formatHtmlText(name) +
 		"</span></span>"
 	);
-}
+};

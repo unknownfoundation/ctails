@@ -5,15 +5,17 @@ import { renderEndingScreen } from "../../../../../../src/cloudforest/features/e
 
 const ARIA_LABELLEDBY_END_HEADING_PATTERN =
 	/aria-labelledby="end-heading" hidden/;
+
 const H1_ID_END_HEADING_PATTERN = /<h1 id="end-heading" tabindex="-1">/;
+
 const ID_END_OTHER_HREF_PATTERN =
 	/id="end-other" href="index.html".*Other game/;
+
 const ID_END_AGAIN_TYPE_PATTERN = /id="end-again" type="button".*Play again/;
 
 it("draws a hidden ending with focusable heading and accessible starting actions", () => {
 	const html = renderEndingScreen({
-		drawing: '<defs>\n    <g id="podium-fox-head"/>\n</defs>',
-		animals: ["fox"],
+		drawing: '    <g id="podium-fox-head"/>',
 		masthead: "<figure>Forest</figure>",
 		renderWord: (key) =>
 			({

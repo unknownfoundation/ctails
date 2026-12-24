@@ -3,7 +3,12 @@ import { it } from "node:test";
 import {
 	renderConditionField,
 	renderFieldDay,
+	readFieldWords,
 } from "../../../../../src/cloudsoup/build/templates/field-markup.mjs";
+import { readPageLocales } from "../../../../../src/cloudsoup/build/content/locales.mjs";
+
+readPageLocales();
+readFieldWords();
 
 const DATA_FIELD_MADE_FACTS_PATTERN =
 	/<p data-field="made#facts\[0\]\.condition" class="condition fig-cond">per request<\/p>/;

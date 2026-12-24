@@ -6,6 +6,7 @@ const answer = {
 	answer: ["One"],
 	pick: ["One"],
 };
+
 const section = {
 	type: "section",
 	kind: "comps",
@@ -13,6 +14,7 @@ const section = {
 	subHeading: "Storage",
 	items: ["Volume"],
 };
+
 const entry = {
 	type: "entry",
 	kind: "rename",
@@ -22,4 +24,5 @@ const entry = {
 	replacement: "renamed",
 	destination: "→ New name",
 };
+
 export { answer, entry, section };

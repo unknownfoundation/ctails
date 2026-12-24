@@ -1,36 +1,50 @@
 // The catalogue and answer histories stay available while area parts are unloaded.
+
+import { parameters, reviewParameters } from "../../../adapters/address.mjs";
+import { buildBrowserAnswerHistory } from "../../../adapters/answer-history.mjs";
 import {
-	readQuizElement,
 	listQuizElements,
-	reviewParameters,
-	rules,
-	parameters,
-} from "../../../adapters/core.mjs";
-import { SETUP_DIALOG } from "../consts/quiz-selectors.mjs";
-import { paintQuizButtonsEnabled } from "../views/screen.mjs";
-import { selectQuizTime, buildClockSetup } from "../engine/answer-clock.mjs";
+	readQuizElement,
+} from "../../../adapters/page-elements.mjs";
+import { rules } from "../../../adapters/script-words.mjs";
+import { QUIZ_ROW_CLASS, SETUP_DIALOG } from "../consts/quiz-selectors.mjs";
+import { selectQuizTime } from "../engine/answer-clock.mjs";
 import {
+	buildClockSetup,
 	buildQuizPreference,
 	selectQuizLength,
 } from "../engine/quiz-setup.mjs";
-import { buildBrowserAnswerHistory } from "../../../adapters/answer-history.mjs";
+import { paintQuizButtonsEnabled } from "../views/screen.mjs";
 import {
-	showNotice,
-	showStorageUnavailable,
-} from "../adapters/storage-notices.mjs";
+	showLostAnswersNotice,
+	showStorageUnavailableNotice,
+} from "./storage-notices.mjs";
+
 export const visitSelection = { row: null };
+
 const STORAGE_EVENT = "storage";
+
 export let quizCatalogue;
+
 let preference;
+
 export let answerHistory;
+
 export let rows;
-export const findQuizRow = (id) =>
-	rows.find((button) => button.dataset.area === id);
+
 let defaultRow;
 
-export function selectQuizRow(row) {
+// A storage event can name a retired group whose answers belong to a different area.
+const onAnswerHistoryStorage = () => {
+	answerHistory?.loadPreviousProgress();
+};
+
+export const findQuizRow = (id) =>
+	rows.find((button) => button.dataset.area === id);
+
+export const selectQuizRow = (row) => {
 	visitSelection.row = row;
-}
+};
 
 export const readQuizOffer = (total) =>
 	buildClockSetup({
@@ -40,36 +54,31 @@ export const readQuizOffer = (total) =>
 		seconds: preference.seconds,
 	});
 
-export function applyQuizLength(total, length) {
+export const applyQuizLength = (total, length) => {
 	preference = selectQuizLength({ preference, total, length, rules });
-}
+};
 
-export function applyQuizTime(seconds) {
+export const applyQuizTime = (seconds) => {
 	preference = selectQuizTime(preference, seconds, rules);
-}
+};
 
-export function startQuizVisit(loaded, requestedLength) {
+export const startQuizVisit = (loaded, requestedLength) => {
 	quizCatalogue = loaded;
 	preference = buildQuizPreference(rules, requestedLength);
 	answerHistory = buildBrowserAnswerHistory({
 		catalogue: quizCatalogue,
 		origin: window,
-		notice: showNotice,
-		unavailable: showStorageUnavailable,
+		notice: showLostAnswersNotice,
+		unavailable: showStorageUnavailableNotice,
 	});
 	paintQuizButtonsEnabled(listQuizElements("button[disabled]"));
-}
-// A storage event can name a retired group whose answers belong to a different area.
-function onAnswerHistoryStorage() {
-	answerHistory?.loadPreviousProgress();
-}
+};
 
-export function bindQuizVisit() {
-	rows = listQuizElements(".quiz-row");
-	defaultRow =
-		findQuizRow(readQuizElement(SETUP_DIALOG).dataset.area) || rows[0];
+export const bindQuizVisit = () => {
+	rows = listQuizElements(`.${QUIZ_ROW_CLASS}`);
+	defaultRow = findQuizRow(readQuizElement(SETUP_DIALOG).dataset.area);
 	selectQuizRow(
 		findQuizRow(parameters.get(reviewParameters.area)) || defaultRow,
 	);
 	window.addEventListener(STORAGE_EVENT, onAnswerHistoryStorage);
-}
+};

@@ -4,7 +4,9 @@ import { listProductsInBarOrder } from "../../../src/shared/build/places.mjs";
 const EXCEPTION_RULE_NAME = /^[a-z-]+$/;
 
 const FILE = /^dist\/(cloud[a-z]+)\/.+\.(?:html|js)$/;
+
 const KINDS = new Set(["page", "part", "script", "producer"]);
+
 const COLUMNS = 6;
 
 const readRows = (rows, findings, label) => {

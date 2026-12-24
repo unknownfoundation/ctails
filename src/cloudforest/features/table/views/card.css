@@ -163,10 +163,10 @@
 	inline-size: 100%;
 }
 /* The Collect icon is on the card's lower left. The full service name stays with the card for speech. */
-:is(.table, .sheet)[data-engine="collect"] .card {
+:is(.table, .sheet)[data-game="collect"] .card {
 	--collect-icon-size: var(--card-collect-icon);
 }
-:is(.table, .sheet)[data-engine="collect"]
+:is(.table, .sheet)[data-game="collect"]
 	.card:has([data-caption="service"])
 	.field {
 	margin-block-end: calc(
@@ -176,7 +176,7 @@
 	);
 }
 /* The next card can lean into the exposed strip. The last card has its whole width. */
-:is(.table, .sheet)[data-engine="collect"]
+:is(.table, .sheet)[data-game="collect"]
 	.card
 	.caption[data-caption="service"] {
 	position: absolute;
@@ -196,14 +196,14 @@
 	background: var(--icon-back);
 }
 /* The frame leaves room for its inset inside the exposed strip. */
-:is(.table, .sheet)[data-engine="collect"] .card .caption .icon-backing {
+:is(.table, .sheet)[data-game="collect"] .card .caption .icon-backing {
 	inline-size: var(--collect-icon-size);
 	aspect-ratio: 1;
 	overflow: hidden;
 	border-radius: var(--collect-icon-radius);
 	background: var(--paper);
 }
-:is(.table, .sheet)[data-engine="collect"]
+:is(.table, .sheet)[data-game="collect"]
 	.card
 	.caption
 	.icon-backing
@@ -215,18 +215,6 @@
 	display: block;
 	inline-size: var(--game-icon);
 	block-size: var(--game-icon);
-}
-/* Keep the seal under the rank so the service caption has the full width of the foot. */
-.card .seal {
-	position: absolute;
-	z-index: 1;
-	inset-inline-start: 6cqw;
-	inset-block-start: calc(
-		4cqw +
-		var(--corner-size, var(--type-3)) *
-		1.25 +
-		var(--space-1)
-	);
 }
 .card .caption .visually-hidden {
 	inline-size: 0;

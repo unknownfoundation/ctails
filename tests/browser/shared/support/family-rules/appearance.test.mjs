@@ -1,32 +1,41 @@
-// Each appearance rule (G10 to G17) must distinguish a measured fault from its lawful neighbour.
+// Each appearance rule (G10 to G16) must distinguish a measured fault from its lawful neighbour.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { findVisibilityFindings } from "./rules.mjs";
 
 const VIEW = { width: 360, height: 740, scrollWidth: 360 };
+
 const CONTEXT = {
 	product: "cloudforest",
 	productUrl: "file:///cloudforest/",
 	fieldNames: new Set(),
 	listValues: new Map(),
 };
+
 const INK = "rgb(20, 30, 40)";
+
 const PAPER = "rgb(240, 230, 220)";
+
 const SHADOW = `${INK} 3px 4px 0px 0px`;
+
 const BOX = { left: 20, top: 60, right: 320, bottom: 260 };
+
 const PADDING = { left: 21, top: 61, right: 319, bottom: 259 };
+
 const QUIET = {
 	selector: "#back",
 	quiet: true,
 	background: PAPER,
 	box: { left: 30, right: 100, top: 200, bottom: 240 },
 };
+
 const MAIN = {
 	selector: "#go",
 	quiet: false,
 	background: INK,
 	box: { left: 240, right: 310, top: 200, bottom: 240 },
 };
+
 const SHEET = {
 	selector: "#sheet",
 	box: BOX,
@@ -42,6 +51,7 @@ const SHEET = {
 	footerGap: 16,
 	spaceBeforeActions: 16,
 };
+
 const CONTROL = {
 	selector: "#play",
 	borders: ["solid", "none", "none", "none"],
@@ -49,6 +59,7 @@ const CONTROL = {
 	height: 40,
 	radius: 19,
 };
+
 const LINK = {
 	selector: "#source",
 	name: "Facts",
@@ -57,8 +68,6 @@ const LINK = {
 	scope: ["#card", "#section"],
 	height: 39,
 	background: PAPER,
-	headingLines: [{ top: 10, bottom: 30 }],
-	markLines: [{ top: 12, bottom: 28 }],
 };
 
 const expect = ({ rule, appearance, selectors, context = CONTEXT }) => {
@@ -380,30 +389,4 @@ it("lets a source row use the 24 px link target and wrap", () => {
 		},
 		selectors: ["#source"],
 	});
-});
-
-it("keeps every heading source mark on the final word’s line", () => {
-	expect({
-		rule: "G17",
-		appearance: {
-			sources: [
-				{
-					...LINK,
-					headingLines: [
-						{ top: 10, bottom: 30 },
-						{ top: 34, bottom: 54 },
-					],
-				},
-			],
-		},
-		selectors: ["#source"],
-	});
-	expect({
-		rule: "G17",
-		appearance: {
-			sources: [{ ...LINK, markLines: [{ top: 32, bottom: 52 }] }],
-		},
-		selectors: ["#source"],
-	});
-	expect({ rule: "G17", appearance: { sources: [LINK] }, selectors: [] });
 });

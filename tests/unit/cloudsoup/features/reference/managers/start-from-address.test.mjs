@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { showFromAddress } from "../../../../../../src/cloudsoup/features/reference/managers/start-from-address.mjs";
 
-function scenario({
+const scenario = ({
 	hasLayer = false,
 	isOpening = true,
 	isReturning = false,
-} = {}) {
+} = {}) => {
 	const target = {};
 	const calls = [];
 	let onLoad;
@@ -14,7 +14,7 @@ function scenario({
 	const layout = {
 		isReturning,
 		readHash: () => "#section",
-		resolveViewFragment: () => target,
+		readViewFragment: () => target,
 		onLoad: (callback) => {
 			onLoad = callback;
 		},
@@ -27,7 +27,7 @@ function scenario({
 		showFromAddress({
 			layout,
 			view: {
-				showControls: () => calls.push("controls"),
+				paintControlsVisible: () => calls.push("controls"),
 			},
 			presentation: {
 				showAddressedView: (element) => calls.push(["view", element]),
@@ -56,7 +56,7 @@ function scenario({
 		load: () => onLoad(),
 		change: () => onChange(),
 	};
-}
+};
 
 it("shows controls before measuring their size and applying address intents", () => {
 	const { start, calls, target } = scenario();

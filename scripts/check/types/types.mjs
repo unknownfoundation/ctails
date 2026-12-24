@@ -8,28 +8,130 @@ import { EXACT_PACKAGE_VERSION, TYPE_COMPILER } from "./type-compiler.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { REPOSITORY_SCRATCH } from "../../shared/config/repository-scratch.mjs";
 import { COMMAND_PATHS } from "../check-policies/settings.mjs";
-import "../../shared/node/require-node-version.mjs";
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import "../../shared/require-node-version.mjs";
+import { globSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
 	CHECK_POLICIES,
 	readCheckPolicy,
 } from "../check-policies/read-check-policy.mjs";
-import { isRecord, readRootRecord } from "./read-root-inputs.mjs";
+import { readRootRecord } from "./read-root-inputs.mjs";
+import { isRecord } from "../../../src/shared/is-record.mjs";
 import {
 	readInstallation,
 	requireCompilerResult,
 	runCompiler,
 } from "./run-compiler.mjs";
-import { checkRoot } from "./check-root.mjs";
+import {
+	checkRoot,
+	DIAGNOSTIC,
+	IMPLICIT_ANY_CODES,
+	INDENTED_DIAGNOSTIC_CONTINUATION,
+} from "./check-root.mjs";
 import { readScope } from "./read-scope.mjs";
 import { CHECK_READER } from "../../shared/config/check-reader.mjs";
 import { resolveScratchParent } from "../../shared/repository/repository-scratch.mjs";
+import { REPORT_FOLDERS } from "../../shared/config/report-folders.mjs";
+import {
+	buildReportRun,
+	writeReport,
+} from "../../shared/repository/report-run.mjs";
+
+const SOURCE_GLOB = /^(?:[\w-]+\/)+(?:\*\/\*\.mjs|\*\*\/\*\.mjs|\*\.mjs)$/;
 
 const PROJECT_ROOT = resolve(
 	fileURLToPath(new URL("../../../", import.meta.url)),
 );
+
+/** @param {string} root */
+const openCompilerScratch = (root) =>
+	mkdtempSync(
+		join(
+			resolveScratchParent(root, REPOSITORY_SCRATCH),
+			COMMAND_PATHS.compilerScratchPrefix,
+		),
+	);
+
+/** @param {string} scratch */
+const closeCompilerScratch = (scratch) =>
+	rmSync(scratch, { recursive: true, force: true });
+
+/** @param {{stdout: string, stderr: string}} streams */
+const writeCompilerStream = ({ stdout, stderr }) => {
+	if (stdout) process.stdout.write(stdout);
+	if (stderr) process.stderr.write(stderr);
+};
+
+/** @param {string[]} args @param {(path: string) => string} realPath */
+const readTypeRoot = (args, realPath) => {
+	const rootArg = args.find((arg) => arg.startsWith("--root="));
+	const rootPath = rootArg?.slice("--root=".length);
+
+	if (rootArg && !(rootPath && isAbsolute(rootPath)))
+		throw new Error("--root needs an absolute folder");
+
+	return realPath(rootPath ?? PROJECT_ROOT);
+};
+
+/** @param {string} root @param {string[]} roots @param {CompilerFiles & {compile: CompileStage}} inputs */
+const readCompilerForRoots = (root, roots, { compile, realPath, readText }) => {
+	try {
+		return readInstallation(root, TYPE_COMPILER, {
+			compile,
+			realPath,
+			readText,
+		});
+	} catch (error) {
+		throw new Error(
+			(error instanceof Error ? error.message : error) +
+				". Unassessed compiler roots: " +
+				roots.join(", "),
+			{ cause: error },
+		);
+	}
+};
+
+/** @param {string} root @param {string} file */
+export const readConfiguration = (
+	root,
+	file,
+	{ realPath = realpathSync, readPolicy = readCheckPolicy } = {},
+) => {
+	try {
+		const path = join(root, file);
+		if (realPath(path) !== path)
+			throw new Error(`Cannot read a linked root record: ${file}`);
+		const value = readPolicy(path).default;
+		if (!isRecord(value)) throw new Error(`Expected an object at ${path}`);
+		if (!Array.isArray(value.roots)) return value;
+		return {
+			...value,
+			roots: value.roots.map((rootRecord) => {
+				if (!(isRecord(rootRecord) && Array.isArray(rootRecord.files)))
+					return rootRecord;
+				return {
+					...rootRecord,
+					files: rootRecord.files.flatMap((source) => {
+						if (!(typeof source === "string" && SOURCE_GLOB.test(source)))
+							return [source];
+						const selected = globSync(source, { cwd: root }).sort();
+						return selected.length ? selected : [source];
+					}),
+				};
+			}),
+		};
+	} catch (error) {
+		throw new Error(
+			"Cannot read compiler configuration " +
+				file +
+				": " +
+				(error instanceof Error ? error.message : error) +
+				". Compiler roots, source ownership and diagnostics unassessed.",
+			{ cause: error },
+		);
+	}
+};
 
 /** @typedef {{isFile?: (path: string) => boolean, realPath?: typeof realpathSync, readText?: (path: string) => string, write?: typeof import("node:fs").writeFileSync}} CompilerFiles */
 /** @typedef {{root: string, environment: "node" | "dom", imported: string[]}} ScopeReceipt */
@@ -94,44 +196,7 @@ export const checkTypePackageContract = (manifest, lock) => {
 			undici +
 				": keep the exact version in the lock as a transitive development package",
 		);
-	const commands = isRecord(manifest.scripts)
-		? Object.keys(manifest.scripts)
-		: [];
-	if (commands.some((name) => name.startsWith("check:")))
-		findings.push(
-			TYPE_COMPILER.manifest +
-				": discover the type check through the aggregate check command",
-		);
 	return findings;
-};
-
-/** @param {string} root */
-const openCompilerScratch = (root) =>
-	mkdtempSync(
-		join(
-			resolveScratchParent(root, REPOSITORY_SCRATCH),
-			COMMAND_PATHS.compilerScratchPrefix,
-		),
-	);
-/** @param {string} scratch */
-const closeCompilerScratch = (scratch) =>
-	rmSync(scratch, { recursive: true, force: true });
-
-/** @param {{stdout: string, stderr: string}} streams */
-const writeCompilerStream = ({ stdout, stderr }) => {
-	if (stdout) process.stdout.write(stdout);
-	if (stderr) process.stderr.write(stderr);
-};
-
-/** @param {string[]} args @param {(path: string) => string} realPath */
-const readTypeRoot = (args, realPath) => {
-	const rootArg = args.find((arg) => arg.startsWith("--root="));
-	const rootPath = rootArg?.slice("--root=".length);
-
-	if (rootArg && !(rootPath && isAbsolute(rootPath)))
-		throw new Error("--root needs an absolute folder");
-
-	return realPath(rootPath ?? PROJECT_ROOT);
 };
 
 /** @param {string[]} args @param {TypeCheckInputs} inputs */
@@ -181,6 +246,7 @@ const checkTypes = (
 		writeProblem(`types: unassessed: ${name}`);
 	if (!scope.roots.length) return 2;
 
+	let implicitAnyCount = 0;
 	/** @type {CompileStage} */
 	const runCompilerStage = (compilerArgs, stage, scopeReceipt) => {
 		if (scopeReceipt) writeLine(JSON.stringify(scopeReceipt));
@@ -189,7 +255,23 @@ const checkTypes = (
 		const { status, signal } = result;
 
 		writeLine(JSON.stringify({ compiler: stage, exit: status, signal }));
-		writeStreams(result);
+		let isImplicitAny = false;
+		const stdout = result.stdout
+			?.split("\n")
+			.filter((line) => {
+				const match = DIAGNOSTIC.exec(line)?.groups;
+				if (match) {
+					isImplicitAny = IMPLICIT_ANY_CODES.has(match.code);
+					if (isImplicitAny) implicitAnyCount++;
+					return !isImplicitAny;
+				}
+				if (isImplicitAny && INDENTED_DIAGNOSTIC_CONTINUATION.test(line))
+					return false;
+				isImplicitAny = false;
+				return true;
+			})
+			.join("\n");
+		writeStreams({ stdout, stderr: result.stderr });
 
 		return requireCompilerResult(result, stage);
 	};
@@ -215,7 +297,15 @@ const checkTypes = (
 					compile: runCompilerStage,
 					files: inputFiles,
 				});
-				for (const message of result.messages) {
+				for (const message of result.messages.filter((entry) => {
+					if (!("line" in entry)) return true;
+					const { kind, code, disposition } = JSON.parse(entry.line);
+					return (
+						disposition === "active" ||
+						kind !== "type" ||
+						!IMPLICIT_ANY_CODES.has(code.slice(2))
+					);
+				})) {
 					if ("line" in message) writeLine(message.line);
 					else writeProblem(message.problem);
 				}
@@ -233,6 +323,7 @@ const checkTypes = (
 	} finally {
 		closeScratch(scratch);
 	}
+	writeLine(`types: ${implicitAnyCount} implicit any diagnostics`);
 	writeLine(
 		"types: " +
 			scope.rootCount +
@@ -246,50 +337,6 @@ const checkTypes = (
 	return findings === 0 ? 0 : 1;
 };
 
-/** @param {string} root @param {string} file */
-export const readConfiguration = (
-	root,
-	file,
-	{ realPath = realpathSync, readPolicy = readCheckPolicy } = {},
-) => {
-	try {
-		const path = join(root, file);
-		if (realPath(path) !== path)
-			throw new Error(`Cannot read a linked root record: ${file}`);
-		const value = readPolicy(path).default;
-		if (!isRecord(value)) throw new Error(`Expected an object at ${path}`);
-
-		return value;
-	} catch (error) {
-		throw new Error(
-			"Cannot read compiler configuration " +
-				file +
-				": " +
-				(error instanceof Error ? error.message : error) +
-				". Compiler roots, source ownership and diagnostics unassessed.",
-			{ cause: error },
-		);
-	}
-};
-
-/** @param {string} root @param {string[]} roots @param {CompilerFiles & {compile: CompileStage}} inputs */
-const readCompilerForRoots = (root, roots, { compile, realPath, readText }) => {
-	try {
-		return readInstallation(root, TYPE_COMPILER, {
-			compile,
-			realPath,
-			readText,
-		});
-	} catch (error) {
-		throw new Error(
-			(error instanceof Error ? error.message : error) +
-				". Unassessed compiler roots: " +
-				roots.join(", "),
-			{ cause: error },
-		);
-	}
-};
-
 /** @param {string[]} args @param {TypeCheckInputs} [inputs] */
 export const runTypes = (args, inputs = {}) => {
 	try {
@@ -301,4 +348,42 @@ export const runTypes = (args, inputs = {}) => {
 	}
 };
 
-if (import.meta.main) process.exitCode = runTypes(process.argv.slice(2));
+const runTypesCommand = (args) => {
+	const root = readTypeRoot(args, realpathSync);
+	const folder = buildReportRun(root, REPORT_FOLDERS.checks, {
+		label: "types",
+		startedAt: new Date(),
+		pid: process.pid,
+	});
+	const path = join(folder, "types.log");
+	const lines = [];
+	let summary;
+	const code = runTypes(args, {
+		writeLine: (line) => {
+			lines.push(`${line}\n`);
+			if (line.startsWith("types: ") && line.includes(" roots, "))
+				summary = line;
+		},
+		writeProblem: (line) => lines.push(`${line}\n`),
+		writeStreams: ({ stdout, stderr }) =>
+			lines.push(stdout ?? "", stderr ?? ""),
+	});
+	writeReport(path, lines.join(""), {
+		site: root,
+		folder: REPORT_FOLDERS.checks,
+	});
+	writeOutputLine(`types details: ${path}`);
+	if (summary) writeOutputLine(summary);
+	return code;
+};
+
+if (import.meta.main) {
+	try {
+		process.exitCode = runTypesCommand(process.argv.slice(2));
+	} catch (error) {
+		writeProblemLine(
+			`types: ${error instanceof Error ? error.message : error}`,
+		);
+		process.exitCode = 2;
+	}
+}

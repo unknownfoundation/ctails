@@ -75,11 +75,16 @@ for (const includeFonts of [true, false]) {
 }
 
 const heavy = "x".repeat(512000);
+
 const partSource = "src/demo/alpha.js";
+
 const text = '<link rel="stylesheet" href="shared.css">';
+
 const firstPage = "dist/demo/one.html";
+
 const fixturePage = (head) =>
 	`<!doctype html><html><head>${head}</head><body></body></html>`;
+
 const prepareLoad = (resources, files, budget = 512000) =>
 	distributionValues(
 		{

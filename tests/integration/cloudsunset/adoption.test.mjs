@@ -6,27 +6,34 @@ import { findScriptAddress } from "../../../scripts/shared/delivery/script-addre
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
 import { readTextContent } from "../../../src/shared/build/html.mjs";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
+import {
+	all,
+	byId,
+	page,
+} from "../../fixtures/cloudsunset/adoption-fixture.mjs";
+import { links } from "../../fixtures/cloudsunset/entry-link-fixture.mjs";
 import { elementDescendants as elements } from "../../support/cloudsunset/element-descendants.mjs";
 import { readSunsetFile as read } from "../../support/cloudsunset/read-sunset-file.mjs";
 
-import {
-	page,
-	all,
-	byId,
-	links,
-} from "../../fixtures/cloudsunset/adoption-fixture.mjs";
-
 const NOTHING_HERE_YET_PATTERN = /Nothing here yet/;
+
 const ENDS_BAR_GAP_VAR_PATTERN = /\.ends-bar\s*\{[^}]*gap:\s*var\(--list-gap\)/;
+
 const NEXT_LIST_GAP_VAR_PATTERN =
 	/\.next-list\s*\{[^}]*gap:\s*var\(--list-gap\)/;
+
 const NEXT_LIST_GRID_TEMPLATE_PATTERN =
 	/\.next-list\s*\{[^}]*grid-template-rows/;
+
 const OL_UL_DL_DD_PATTERN = /p, ol, ul, dl, dd, figure\s*\{/;
+
 const SHEET_SHADOW_COLOUR_PATTERN = /--sheet-shadow-colour/;
+
 const NEXT_LIST_LI_DATA_PATTERN =
 	/\.next-list\s*>\s*li\[data-end\]:not\(\[hidden\]\)\s*(?:,[^{}]*)?\{[^}]*display:\s*grid\s*(?:;|\})/;
+
 const WHITESPACE_PATTERN = /\s+/;
+
 const FIND_INPUT_BORDER_RADIUS_PATTERN =
 	/\.find input\s*\{[^}]*border-radius:\s*var\(--radius-1\)/;
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindAboutSheet } from "../../../../../src/cloudsoup/features/about/about-manager.mjs";
 
-function setup() {
+const setup = () => {
 	const heading = {};
 	const effects = [];
 	let open;
@@ -22,16 +22,16 @@ function setup() {
 				return open;
 			},
 			isOpen: () => isOpen,
-			hide: () => close(),
+			close: () => close(),
 			readTarget: (id) => (id === "about-heading" ? heading : null),
 			scrollToTarget: (target) => effects.push(["scroll", target]),
 			paintOpen: (shouldOpen) => effects.push(["paint", shouldOpen]),
-			showOpener: () => effects.push("show opener"),
+			paintOpenerVisible: () => effects.push("show opener"),
 		},
 		() => effects.push("opening intent"),
 	);
 	return { sheet, effects, heading, open, close };
-}
+};
 
 it("shows the opener when the sheet binds", () => {
 	assert.deepEqual(setup().effects, ["show opener"]);

@@ -8,13 +8,21 @@ import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import { isTokenFile } from "../repository/source-entries.mjs";
 
 const CSS_IMPORT_AT_RULE = /@import\b/i;
+
 const EMBEDDED_OR_REMOTE_URL = /^(data|https?):/i;
+
 const STYLE_INPUT_EXTENSION = /\.(?:css|json|mjs)$/;
 
 const IMPORT = /\s*@import\s+["'](\.{1,2}\/[^"'\r\n]+)["']\s*;/gy;
+
 const QUERY = /^--condition-[a-z-]+$/;
+
 const NAMED_QUERY = /\((--condition-[a-z-]+)\)/g;
+
 const STYLESHEET_QUERY = /@(media|container) ([^{]+)/g;
+
+const WRAPPED_SCOPE =
+	/\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|(^[ \t]*@scope \()[ \t]*\r?\n[ \t]*(?![ \t\r\n"']|\/\*)/gm;
 
 const parseStylesheetEntry = (sources, entry, tokenSuffixes) => {
 	const contents = sources.read(entry, "utf8");
@@ -40,11 +48,6 @@ const parseStylesheetEntry = (sources, entry, tokenSuffixes) => {
 	if (paths.length === 1) throw new Error(`css: ${entry} holds no imports`);
 
 	return { contents, paths };
-};
-
-export const listStylesheetSourcePaths = (root, entry, tokenSuffixes) => {
-	return parseStylesheetEntry(buildSourceFileReader(root), entry, tokenSuffixes)
-		.paths;
 };
 
 const resolveQuery = (condition, file, queries) => {
@@ -120,7 +123,27 @@ const readCheckedStylesheet = (sources, file, { queries, tokenSuffixes }) => {
 			throw new Error(`css: ${file} holds a relative url(${url})`);
 	}
 
-	return contents;
+	// The formatter wraps long scope roots; the compiler needs the selector beside the opening parenthesis.
+	return contents.replace(WRAPPED_SCOPE, (match, opening) => opening ?? match);
+};
+
+const readApplicationQueries = (sources, entry, tokenSuffixes) => {
+	const queries = new Map();
+
+	if (entry && sources.exists(entry)) {
+		for (const file of parseStylesheetEntry(sources, entry, tokenSuffixes)
+			.paths) {
+			if (isTokenFile(file, tokenSuffixes))
+				renderTokens(sources, file, queries);
+		}
+	}
+
+	return queries;
+};
+
+export const listStylesheetSourcePaths = (root, entry, tokenSuffixes) => {
+	return parseStylesheetEntry(buildSourceFileReader(root), entry, tokenSuffixes)
+		.paths;
 };
 
 export const buildStylesheetBundle = async (
@@ -191,20 +214,6 @@ export const buildStylesheetBundle = async (
 		count: imports.length,
 		css: `${registerLayer ? `@layer ${layer};\n` : ""}@layer ${layer} {\n${css}\n}\n`,
 	};
-};
-
-const readApplicationQueries = (sources, entry, tokenSuffixes) => {
-	const queries = new Map();
-
-	if (entry && sources.exists(entry)) {
-		for (const file of parseStylesheetEntry(sources, entry, tokenSuffixes)
-			.paths) {
-			if (isTokenFile(file, tokenSuffixes))
-				renderTokens(sources, file, queries);
-		}
-	}
-
-	return queries;
 };
 
 export const renderScreenStyles = async (

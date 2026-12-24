@@ -1,14 +1,19 @@
 // Ending actions follow the two controls below the report.
-import { END_AGAIN, END_OTHER, END_HEADING } from "../consts/ending-markup.mjs";
-export function bindEndingActionListeners(pageDocument, onReplay, onNewGame) {
-	pageDocument.getElementById(END_AGAIN).onclick = (event) => {
+import { pageDocument } from "../../../adapters/board-page.mjs";
+import { END_AGAIN, END_HEADING, END_OTHER } from "../consts/ending-markup.mjs";
+
+export const readEndingHeading = (page) => page.getElementById(END_HEADING);
+
+export const readReplayControl = (page = pageDocument) =>
+	page.getElementById(END_AGAIN);
+
+export const bindEndingActionListeners = (page, onReplay, onNewGame) => {
+	readReplayControl(page).onclick = (event) => {
 		event.preventDefault();
 		onReplay();
 	};
-	pageDocument.getElementById(END_OTHER).onclick = (event) => {
+	page.getElementById(END_OTHER).onclick = (event) => {
 		event.preventDefault();
 		onNewGame();
 	};
-}
-
-export const readEndingHeading = (page) => page.getElementById(END_HEADING);
+};

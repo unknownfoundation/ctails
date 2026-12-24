@@ -1,10 +1,11 @@
 // Tables, plays and helpers that the tests of game-flash share.
-import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+
 import assert from "node:assert/strict";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { readPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import { makeDeck, startBoardGame } from "./board-game-position.mjs";
 
-startPageInputs();
+readPageInputs();
 
 export const BOARD_COUNTS = [
 	[1, 20],
@@ -35,7 +36,7 @@ const FIRST_DRAW = () => () => 0;
 
 export const ANSWER_MS = 120000;
 
-export function start(options = {}) {
+export const start = (options = {}) => {
 	const play = startBoardGame(flash, {
 		cards: makeDeck(options.seats === 3 ? 30 : 20),
 		random: FIRST_DRAW,
@@ -62,14 +63,14 @@ export function start(options = {}) {
 	play.answer = (outcome, fields = {}) =>
 		answer(outcome, fields.id ? { ...fields, id: slotFor(fields.id) } : fields);
 	return play;
-}
+};
 
-export function next(position, outcome, id) {
+export const next = (position, outcome, id) => {
 	position.answer(outcome, id ? { id } : {});
 	position.act("next");
-}
+};
 
-export function actionFor(position, type, fields = {}) {
+export const actionFor = (position, type, fields = {}) => {
 	const { table } = position;
 	return {
 		...position
@@ -81,18 +82,18 @@ export function actionFor(position, type, fields = {}) {
 		revision: table.revision,
 		now: table.runningSince ?? 0,
 	};
-}
+};
 
-export function rejected(position, action) {
+export const rejected = (position, action) => {
 	const before = structuredClone(position.table);
 	assert.deepEqual(position.engine.applyTableAction(position.table, action), {
 		table: before,
 		events: [],
 	});
 	assert.deepEqual(position.table, before);
-}
+};
 
-export function finish(position) {
+export const finish = (position) => {
 	const places = position.table.zones.laid.length * position.table.flash.total;
 	for (let turn = 0; turn < places && position.actions("choose").length; turn++)
 		next(position, "wrong");
@@ -102,46 +103,4 @@ export function finish(position) {
 		"the announced boards must exhaust their choices",
 	);
 	return position.table;
-}
-
-export const malformedBoards = {
-	"a report on a live board": (table) => {
-		table.report = { reason: "board-empty" };
-	},
-	"a live card in stock": (table) => {
-		table.stock.push(table.zones.laid[0]);
-	},
-	"too few places": (table) => {
-		table.zones.laid.pop();
-	},
-	"an extra zone": (table) => {
-		table.zones.unused = [];
-	},
-	"a duplicated place": (table) => {
-		table.zones.laid[0] = table.zones.laid[1];
-	},
-	"a recorded question before its turn": (table) => {
-		table.asked.push(table.zones.laid[0]);
-	},
-	"an extra result": (table) => {
-		table.results.push({
-			id: table.zones.laid[0],
-			seat: table.turnSeat,
-			outcome: "wrong",
-			delta: 0,
-		});
-	},
-	"a question in the choose phase": (table) => {
-		table.phase = "question";
-	},
-	"the wrong clockwise seat": (table) => {
-		table.turnSeat = table.seats[1].id;
-	},
-	"a question linked to a different slot": (table) => {
-		table.flash.slots[table.zones.laid[0]] =
-			table.flash.slots[table.zones.laid[1]];
-	},
-	"a forged board count": (table) => {
-		table.flash.total = 2;
-	},
 };

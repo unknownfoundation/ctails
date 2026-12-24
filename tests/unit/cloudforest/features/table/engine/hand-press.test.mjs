@@ -1,13 +1,21 @@
 // Cloud Forest cases for touch legality.
-import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
-// The VM probes exercise these modules with browser doubles.
-import "../../../../../../src/cloudforest/features/table/managers/card-presses.mjs";
-import "../../../../../../src/cloudforest/features/table/managers/deferred-board-views.mjs";
-import "../../../../../../src/cloudforest/features/table/managers/question-window.mjs";
-import "../../../../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
+
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { resolveHandPress } from "../../../../../../src/cloudforest/features/table/engine/hand-press.mjs";
+import {
+	clearCardLifts,
+	startCardPresses,
+} from "../../../../../../src/cloudforest/features/table/managers/card-presses.mjs";
+import {
+	bindQuestionWindow,
+	bindQuestionWindowElements,
+	startQuestionWindow,
+} from "../../../../../../src/cloudforest/features/table/managers/question-window.mjs";
+import { onTablePress } from "../../../../../../src/cloudforest/features/table/managers/table-control-routing.mjs";
+import { applyStoredTableScene } from "../../../../../../src/cloudforest/features/table/managers/table-painting.mjs";
+import { bindKeyboard } from "../../../../../../src/shared/keyboard/keyboard.mjs";
+import { active } from "../../../../../fixtures/cloudforest/browser-stores-fixture.mjs";
 
 describe("Hand cards on touch screens", () => {
 	it("touch reveals then plays a legal card and leaves a dimmed card fixed", () => {
@@ -34,130 +42,70 @@ describe("Hand cards on touch screens", () => {
 	});
 });
 
-function flashPressScene(isNarrow = true, withheld = null) {
-	const clicked = [],
-		keys = new Map(),
-		opened = [],
-		lifted = new Set();
-	const rows = ["a", "b"].map((id) => {
-		const row = {
-			dataset: { card: id },
-			classList: {
-				contains: () => lifted.has(id),
-				add: () => lifted.add(id),
-				remove: () => lifted.delete(id),
-			},
-		};
-		row.button = {
-			dataset: { move: JSON.stringify({ type: "choose", id }) },
-			getAttribute: () => id,
-			matches: (selector) => selector === ".pick",
-			closest: (selector) => {
-				if (["li", ".flash-board > li"].includes(selector)) {
-					return row;
-				}
-				if (
-					[
-						"#table,#question-window",
-						"button,a,.choice-item",
-						".pick",
-					].includes(selector)
-				) {
-					return row.button;
-				}
-				return null;
-			},
-		};
-		return row;
+const flashPressScene = async (test, isNarrow = true, withheld = null) => {
+	const { page } = await active({ test, gameId: "flash" });
+	const table = page.getElementById("table"),
+		main = page.getElementById("main");
+	main.dataset.screen = "play";
+	const board = page.createElement("ol");
+	board.className = "flash-board";
+	for (const id of ["a", "b"]) {
+		const row = page.createElement("li"),
+			button = page.createElement("button");
+		row.dataset.card = id;
+		button.className = "pick";
+		button.dataset.move = JSON.stringify({ type: "choose", id });
+		button.setAttribute("aria-label", `Card ${id}`);
+		row.append(button);
+		board.append(row);
+	}
+	table.append(board);
+	const opened = [];
+	const actions = ["a", "b"].map((id) => ({ type: "choose", id }));
+	applyStoredTableScene({
+		controls: actions
+			.filter((action) => action.id !== withheld)
+			.map((action) => ({ target: action.id, action })),
 	});
 	const noop = () => undefined;
-	const actions = rows.map((row) => ({ type: "choose", id: row.dataset.card }));
-	runForestModules({
-		paths: [
-			"features/table/managers/table-control-routing.mjs",
-			"features/table/managers/question-window.mjs",
-			"features/table/managers/card-presses.mjs",
-			"features/table/managers/deferred-board-views.mjs",
-		],
-		source: "",
-		sandbox: {
-			resolveHandPress,
-			tableScene: {
-				controls: actions
-					.filter((a) => a.id !== withheld)
-					.map((action) => ({ target: action.id, action })),
-			},
-			playing: { table: {}, actions: () => actions },
-			main: { dataset: { screen: "play" } },
-			table: { dataset: {} },
-			pageDocument: {
-				addEventListener: (type, listener) => {
-					if (type === "click") clicked.push(listener);
-				},
-			},
-			bindPageLayerCloser: (handler) => keys.set("Escape", handler),
-			bindPageMainAction: noop,
-			questionWindow: null,
-			stackedArrangement: { matches: isNarrow },
-			CREATURE_SELECTOR: ".critter",
-			PICK: ".pick",
-			HAND_CARD_ITEM: ".hand > li",
-			FLASH_PLACES: ".flash-board > li",
-			HAND_LI_PICKED: ".hand > li.picked",
-			LIFTED_CARDS: ".hand > li.picked, .flash-board > li.picked",
-			LEAVE_DIALOG: "#leave",
-			PAUSE_ART: ".pause-art",
-			PAUSE_CONTROLS: "#pause",
-			RULES_OPEN: "rules-open",
-			PAUSE_RULES: "[data-paused-tool=rules]",
-			PAUSE_END: "[data-paused-tool=end]",
-			DRAW_CARD: "draw-card",
-			HAND_TOGGLE: ".hand-toggle",
-			END_GAME: "over",
-			CHOICE_ITEM: ".choice-item",
-			focusQuiet: noop,
-			writeSpokenWord: noop,
-			play: noop,
-			formatWord: (key) => key,
-			CARD: ".card",
-			CARD_RANK: ".rank",
-			CARD_CAPTION: ".caption",
-			findElement: () => ({
-				classList: { contains: () => false },
-				dataset: {},
-				textContent: "Card",
-			}),
-			selectElements: (selector) =>
-				selector.includes(".flash-board")
-					? rows.filter((row) => lifted.has(row.dataset.card))
-					: [],
-			isMotionBusy: false,
-			applyPlayIntent: (type, { id }) => {
-				assert.equal(type, "choose");
-				opened.push(id);
-			},
+	bindQuestionWindow({
+		applyPointerPause: noop,
+		applyQuietFocus: noop,
+		onTablePress,
+		clearCardLifts,
+		applyPlayIntent: (type, { id }) => {
+			assert.equal(type, "choose");
+			opened.push(id);
 		},
 	});
+	bindQuestionWindowElements(null, null);
+	startQuestionWindow();
+	startCardPresses(() => undefined);
+	const select = page.querySelectorAll.bind(page);
+	page.querySelectorAll = (selector) =>
+		selector === "dialog:modal" ? [] : select(selector);
+	bindKeyboard([{ action: "closeTopLayer", keys: ["Escape"] }], []);
+	const pointerType = isNarrow ? "touch" : "mouse";
 	return {
-		press: (id, detail) =>
-			clicked[0]({
-				target: rows.find((row) => row.dataset.card === id).button,
-				pointerType: (() => {
-					if (detail) {
-						if (isNarrow) {
-							return "touch";
-						}
-						return "mouse";
-					}
-					return "";
-				})(),
+		press(id, detail) {
+			onTablePress({
+				target: board.querySelector(`[data-card="${id}"] button`),
+				button: 0,
+				pointerType: detail ? pointerType : "",
 				preventDefault: noop,
 				stopImmediatePropagation: noop,
-			}),
-		escape: keys.get("Escape"),
-		state: () => [[...lifted], [...opened]],
+			});
+		},
+		escape() {
+			for (const listener of page.listeners.get("keydown"))
+				listener({ key: "Escape", target: table, preventDefault: noop });
+		},
+		state: () => [
+			board.querySelectorAll("li.picked").map((row) => row.dataset.card),
+			[...opened],
+		],
 	};
-}
+};
 
 describe("Flash board cards", () => {
 	for (const [label, presses, expected] of [
@@ -184,8 +132,8 @@ describe("Flash board cards", () => {
 			],
 		],
 	]) {
-		it(label, () => {
-			const scene = flashPressScene();
+		it(label, async (test) => {
+			const scene = await flashPressScene(test);
 			for (const [index, [id, detail]] of presses.entries()) {
 				if (id === "escape") scene.escape();
 				else scene.press(id, detail);
@@ -194,15 +142,15 @@ describe("Flash board cards", () => {
 		});
 	}
 
-	it("a mounted card whose scene control is absent takes no press", () => {
-		const scene = flashPressScene(false, "b");
+	it("a mounted card whose scene control is absent takes no press", async (test) => {
+		const scene = await flashPressScene(test, false, "b");
 		scene.press("b", 1);
 		assert.deepEqual(scene.state(), [[], []]);
 		scene.press("a", 1);
 		assert.deepEqual(scene.state(), [[], ["a"]]);
 	});
-	it("a desktop pointer opens a Flash question on its first press", () => {
-		const scene = flashPressScene(false);
+	it("a desktop pointer opens a Flash question on its first press", async (test) => {
+		const scene = await flashPressScene(test, false);
 		scene.press("a", 1);
 		assert.deepEqual(scene.state(), [[], ["a"]]);
 	});

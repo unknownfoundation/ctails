@@ -1,8 +1,7 @@
 // The tree keeps retries and browser-managed history without a control to erase answered cards.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { runAnsweredCardHistory } from "../../../../check/answered-card-history/answered-card-history.mjs";
-
+import { runAnsweredCardHistory } from "../../../../check/answered-card-history.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
 const TRAILING_2_FINDINGS_PATTERN = /2 findings$/;
@@ -14,6 +13,7 @@ const inspectHistory = (files) => {
 };
 
 const LOCALE = "src/cloudforest/locales/leave.mjs";
+
 const HOOK = "src/cloudballoon/features/reset-answered.js";
 
 describe("answered card history", () => {

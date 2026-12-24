@@ -3,6 +3,7 @@ const NODE_TEST_TOTAL = /^ℹ tests \d+$/m;
 
 const TEST_SUMMARY =
 	/(?:^|\n)# tests (\d+)\n# suites \d+\n# pass (\d+)\n# fail (\d+)\n# cancelled (\d+)\n# skipped (\d+)\n# todo (\d+)\n# duration_ms [\d.]+$/;
+
 const SKIPPED_TEST = /^ *ok \d+ - (.*?) # SKIP(?: (.*))?$/gm;
 
 export const findTestSummaryProblem = (output) => {

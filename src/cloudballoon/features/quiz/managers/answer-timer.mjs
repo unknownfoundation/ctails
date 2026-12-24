@@ -1,94 +1,76 @@
 // Ticks carry the current input tag so the engine can settle the answer clock.
+import { readReducedMotion } from "../../../../shared/adapters/screen.mjs";
 import {
-	formatTimerClock,
-	paintTimerBar,
-	paintTimerReading,
-	paintClockSignal,
-} from "../views/timer-bar.mjs";
+	clearClockInterval,
+	isTabHidden,
+	scheduleClockInterval,
+} from "../../../adapters/browser-time.mjs";
+import {
+	buildQuizElement,
+	readQuizElement,
+} from "../../../adapters/page-elements.mjs";
+import {
+	formatWord,
+	rules,
+	writeWord,
+} from "../../../adapters/script-words.mjs";
+import { CLOCK_TICK_MS } from "../config/answer-clock.mjs";
+import {
+	AWAY_DIALOG_ID,
+	SIGNAL_LOG,
+	STEM,
+	TIMER,
+} from "../consts/quiz-selectors.mjs";
+import { QUESTION_PHASE } from "../consts/sitting-phase.mjs";
+import { formatTimerClock } from "../engine/answer-clock.mjs";
 import {
 	buildQuestionControls,
 	readSittingDuration,
 } from "../engine/sitting.mjs";
 import {
-	isTabHidden,
-	scheduleClockInterval,
-	clearClockInterval,
-} from "../../../adapters/browser-time.mjs";
-import { buildQuizElement } from "../adapters/quiz-input.mjs";
+	paintClockSignal,
+	paintTimerBar,
+	paintTimerReading,
+} from "../views/timer-bar.mjs";
 import { hasOpenDialog } from "./dialog-state.mjs";
 import {
 	buildInputTag,
-	sittingState,
 	hasActiveSitting,
 	isReviewClockHeld,
+	sittingState,
 } from "./sitting-state.mjs";
-import {
-	readQuizElement,
-	rules,
-	readDurationMilliseconds,
-	writeWord,
-	formatWord,
-} from "../../../adapters/core.mjs";
-import {
-	STEM,
-	TIMER,
-	SIGNAL_LOG,
-	AWAY_DIALOG_ID,
-} from "../consts/quiz-selectors.mjs";
-import { readReducedMotion } from "../../../../shared/motion/motion.mjs";
+
 let isAway = false;
+
 let clockInterval = null;
+
 const pendingSignals = [];
-export function clearPendingSignals() {
+
+let applyQuizInput, showDialog;
+
+const showTimerBar = (timer, sitting, browser = globalThis) => {
+	const { remainingMs: remainingMilliseconds, isRunning } = sitting;
+	paintTimerBar(timer, {
+		left: remainingMilliseconds / readSittingDuration(sitting),
+		duration: remainingMilliseconds,
+		isRunning: isRunning && !readReducedMotion(browser),
+	});
+};
+
+export const clearPendingSignals = () => {
 	pendingSignals.length = 0;
-}
-export function isClockAvailable() {
+};
+
+export const isClockAvailable = () => {
 	return !(isTabHidden() || isAway || hasOpenDialog());
-}
-export function isClockAway() {
-	return isAway;
-}
-export function applyClockReturn() {
-	isAway = false;
-}
-export function stopClockForAbsence() {
-	isAway = true;
-	applyClockState();
-}
-export function applyClockVisibility() {
-	if (sittingState.sitting?.phase !== "question") return;
-	if (isTabHidden()) isAway = true;
-	applyClockState();
-	if (sittingState.sitting.phase !== "question") isAway = false;
-}
-export function stopClock() {
-	clearClockInterval(clockInterval);
-	clockInterval = null;
-}
-export function startAnswerClock() {
-	stopClock();
-	if (
-		sittingState.sitting?.phase !== "question" ||
-		!isClockAvailable() ||
-		isReviewClockHeld()
-	)
-		return;
-	const tag = buildInputTag();
-	clockInterval = scheduleClockInterval(
-		() => applyQuizInput({ ...tag, type: "tick" }),
-		readDurationMilliseconds("--clock-tick"),
-	);
-}
-export function showClockSignal(event) {
-	pendingSignals.push(event);
-	showPendingSignals();
-}
-function showPendingSignals() {
+};
+
+const showPendingSignals = () => {
 	if (!isClockAvailable()) return;
 	for (const event of pendingSignals.splice(0)) {
 		const word = rules.signals.find(
 			({ signal }) => signal === event.signalId,
-		)?.word;
+		).word;
 		paintClockSignal({
 			log: readQuizElement(SIGNAL_LOG),
 			signal: { word, figure: event.figure },
@@ -96,14 +78,48 @@ function showPendingSignals() {
 			makeElement: buildQuizElement,
 		});
 	}
-}
-export function applyClockState() {
+};
+
+export const isClockAway = () => {
+	return isAway;
+};
+
+export const applyClockReturn = () => {
+	isAway = false;
+};
+
+export const stopClock = () => {
+	clearClockInterval(clockInterval);
+	clockInterval = null;
+};
+
+export const startAnswerClock = () => {
+	stopClock();
+	if (
+		sittingState.sitting?.phase !== QUESTION_PHASE ||
+		!isClockAvailable() ||
+		isReviewClockHeld()
+	)
+		return;
+	const tag = buildInputTag();
+	clockInterval = scheduleClockInterval(
+		() => applyQuizInput({ ...tag, type: "tick" }),
+		CLOCK_TICK_MS,
+	);
+};
+
+export const showClockSignal = (event) => {
+	pendingSignals.push(event);
+	showPendingSignals();
+};
+
+export const applyClockState = () => {
 	if (!hasActiveSitting()) return;
 	if (
 		isAway &&
 		!isTabHidden() &&
 		!hasOpenDialog() &&
-		sittingState.sitting.phase === "question"
+		sittingState.sitting.phase === QUESTION_PHASE
 	) {
 		showDialog(AWAY_DIALOG_ID, readQuizElement(STEM, sittingState.liveCard));
 		return;
@@ -111,32 +127,29 @@ export function applyClockState() {
 	applyQuizInput({ type: "visibility", visible: isClockAvailable() });
 	startAnswerClock();
 	showPendingSignals();
-}
+};
 
-let applyQuizInput, showDialog;
+export const stopClockForAbsence = () => {
+	isAway = true;
+	applyClockState();
+};
 
-export function bindQuizClock(dispatchCallback, openDialogCallback) {
+export const applyClockVisibility = () => {
+	if (sittingState.sitting?.phase !== QUESTION_PHASE) return;
+	if (isTabHidden()) isAway = true;
+	applyClockState();
+	if (sittingState.sitting.phase !== QUESTION_PHASE) isAway = false;
+};
+
+export const bindQuizClock = (dispatchCallback, openDialogCallback) => {
 	applyQuizInput = dispatchCallback;
 	showDialog = openDialogCallback;
-}
+};
 
-export function showTimerBar(timer, sitting, browser = globalThis) {
-	const { remainingMs: remainingMilliseconds, isRunning, phase } = sitting;
-	paintTimerBar(timer, {
-		left: remainingMilliseconds / readSittingDuration(sitting),
-		duration: remainingMilliseconds,
-		isRunning:
-			isRunning &&
-			phase === "question" &&
-			Boolean(remainingMilliseconds) &&
-			!readReducedMotion(browser),
-	});
-}
-
-export function showTimer() {
+export const showTimer = () => {
 	const timer = readQuizElement(TIMER, sittingState.liveCard);
 	const { secondsLeft, signal } = buildQuestionControls(sittingState.sitting);
 	timer.dataset.signal = signal;
 	showTimerBar(timer, sittingState.sitting);
 	paintTimerReading(timer, formatTimerClock(secondsLeft, formatWord));
-}
+};

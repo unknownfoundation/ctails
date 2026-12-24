@@ -2,7 +2,7 @@
 /* and answers as a button does: it lifts under the pointer and sinks onto its edge when pressed */
 .year > summary,
 .gone-by > summary {
-	box-shadow: 0 var(--button-offset) 0 var(--violet);
+	box-shadow: var(--button-offset) var(--button-offset) 0 var(--violet);
 	transition: transform calc(var(--duration-1) * var(--motion-share))
 		var(--easing-out);
 }
@@ -12,7 +12,7 @@
 }
 .year > summary:active,
 .gone-by > summary:active {
-	transform: translateY(var(--button-offset));
+	transform: translate(var(--button-offset), var(--button-offset));
 	box-shadow: 0 0 0 var(--violet);
 }
 .group-knob {

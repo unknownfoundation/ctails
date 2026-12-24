@@ -1,6 +1,9 @@
 import { join } from "node:path";
 import { isReviewAddressMode } from "../../../../src/shared/build/review-addresses.mjs";
-import { buildFileHash } from "../../delivery/read-distribution-inventory.mjs";
+import {
+	buildFileHash,
+	buildInventoryPath,
+} from "../../delivery/read-distribution-inventory.mjs";
 import { listBrowserModulePaths } from "../../browser-bundles/list-browser-modules.mjs";
 import { BUILT_EVIDENCE } from "../../../check/built-evidence/settings.mjs";
 import { renderBrowserSources } from "../../../check/source-links/render-browser-sources.mjs";
@@ -10,12 +13,16 @@ import records from "./browser-source-records.mjs";
 import { buildSourceModuleReader } from "./source-module-values.mjs";
 import { EXCEPTIONS, inspectSourceLinks } from "./source-link-values.mjs";
 
+const NORMAL_BUNDLE = 'export const settings = { phase: "public" };';
+
+const REVIEW_BUNDLE = 'export const settings = { phase: "review" };';
+
+const DEFERRED_BUNDLE = 'export const panel = "table";';
+
+const BUILT_FOLDER = /^dist\//;
+
 export const buildBrowserEvidence = (site) =>
 	buildBrowserSourceInputs(site, records);
-const NORMAL_BUNDLE = 'export const settings = { phase: "public" };';
-const REVIEW_BUNDLE = 'export const settings = { phase: "review" };';
-const DEFERRED_BUNDLE = 'export const panel = "table";';
-const BUILT_FOLDER = /^dist\//;
 
 export const buildSourceDeliveryCase = (
 	site,
@@ -61,14 +68,15 @@ export const buildSourceDeliveryCase = (
 		files[scripts.deferred.entry] = "export const deferred = true;";
 		files[`${folder}/${scripts.deferred.out}`] = DEFERRED_BUNDLE;
 	}
-	const inventory = `${folder}/${BUILT_EVIDENCE.layout.buildInventoryFile}`;
+	const inventory = buildInventoryPath(
+		folder,
+		BUILT_EVIDENCE.layout.buildInventoryFile,
+	);
 	const writeInventory = () => {
 		files[inventory] = JSON.stringify({
 			hashes: Object.fromEntries(
 				Object.entries(files)
-					.filter(
-						([file]) => file.startsWith(`${folder}/`) && file !== inventory,
-					)
+					.filter(([file]) => file.startsWith(`${folder}/`))
 					.map(([file, text]) => [
 						file.slice(folder.length + 1),
 						buildFileHash(text),
@@ -112,6 +120,9 @@ export const buildSourceDeliveryCase = (
 	const writeAssemblyAsset = (path, content) => {
 		files[join(folder, path)] = content;
 	};
+	const writeInventoryText = (content) => {
+		files[inventory] = content;
+	};
 	const removeInventory = () => {
 		delete files[inventory];
 	};
@@ -124,6 +135,7 @@ export const buildSourceDeliveryCase = (
 		readAssemblyAsset,
 		writeAssemblyAsset,
 		writeInventory,
+		writeInventoryText,
 		removeInventory,
 		reviewBundle: REVIEW_BUNDLE,
 	};

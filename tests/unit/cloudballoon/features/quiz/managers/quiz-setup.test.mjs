@@ -22,18 +22,19 @@ it("shows setup loading progress for the selected area's question part", async (
 });
 
 const rowFor = (page, area) => page.select(`.quiz-row[data-area="${area}"]`);
+
 const statusFor = (page) => page.select(".set-load span[role=status]");
 
-function holdDecodes(page, count) {
+const holdDecodes = (page, count) => {
 	const arrived = Array.from({ length: count }, () => Promise.withResolvers());
 	const releases = arrived.map(() => Promise.withResolvers());
 	let next = 0;
-	function decode(response) {
+	const decode = (response) => {
 		const index = next++;
 		arrived[index].resolve();
 		if (next < count) page.decodeNext(decode);
 		return releases[index].promise.then(() => response.json());
-	}
+	};
 	page.decodeNext(decode);
 	return {
 		arrived: arrived.map(({ promise }) => promise),
@@ -42,15 +43,15 @@ function holdDecodes(page, count) {
 			for (const { resolve } of releases) resolve();
 		},
 	};
-}
+};
 
-async function openHeldStorage() {
+const openHeldStorage = async () => {
 	const page = madePage("", { observeSetup: true });
 	await page.ready;
 	const decode = holdDecodes(page, 1);
-	const opening = page.setup.loadQuizSet(rowFor(page, "storage"));
+	const opening = page.setup.applyQuizSetRequest(rowFor(page, "storage"));
 	return { page, decode, opening };
-}
+};
 
 it("withdrawing a Setup request before its late decode leaves Start disabled and publishes no parts", {
 	timeout: 5000,
@@ -79,7 +80,7 @@ it("All areas announces one of three parts while the second part is still pendin
 	});
 	await page.ready;
 	const decode = holdDecodes(page, 3);
-	const opening = page.setup.loadQuizSet(rowFor(page, "all"));
+	const opening = page.setup.applyQuizSetRequest(rowFor(page, "all"));
 	const status = statusFor(page);
 	try {
 		await decode.arrived[0];
@@ -96,23 +97,6 @@ it("All areas announces one of three parts while the second part is still pendin
 		await opening;
 	}
 	assert.equal(page.start.disabled, false);
-});
-
-it("an area click after the failed catalogue opens Setup for that row with Retry", async () => {
-	const page = madePage("", { delay: true });
-	page.failDecode();
-	await page.ready;
-	await page.select('[data-do="back"]').click();
-	assert.equal(page.set.open, false);
-
-	await rowFor(page, "cost").click();
-
-	assert.equal(page.set.open, true);
-	assert.equal(page.set.dataset.area, "cost");
-	assert.equal(page.start.disabled, true);
-	assert.equal(statusFor(page).textContent, "");
-	assert.equal(page.notice()?.label, "notice.questions");
-	assert.equal(typeof page.notice()?.retry, "function");
 });
 
 it("ready Setup enables Start and clears the loading text and both labels", {
@@ -184,4 +168,28 @@ it("offers only the lengths that the pool of the chosen area can fill", async ()
 		[40, true, false],
 		[60, true, false],
 	]);
+});
+
+it("offers Retry when opening an area fails before question loading begins", async () => {
+	const page = madePage("");
+	await page.ready;
+	const select = page.set.querySelector.bind(page.set);
+	const failure = new Error("setup unavailable");
+	let failed = false;
+	page.set.querySelector = (selector) => {
+		if (selector === ".set-name" && !failed) {
+			failed = true;
+			throw failure;
+		}
+		return select(selector);
+	};
+	await rowFor(page, "storage").click();
+	assert.ok(page.logged.includes(failure.message));
+	assert.equal(page.start.disabled, true);
+	assert.equal(page.notice()?.label, "notice.questions");
+
+	await page.retryNotice();
+	assert.equal(page.set.open, true);
+	assert.equal(page.set.dataset.area, "storage");
+	assert.equal(page.start.disabled, false);
 });

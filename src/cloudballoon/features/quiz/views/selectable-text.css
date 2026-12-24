@@ -2,5 +2,7 @@
 .choice-text,
 .quiz-row > .press-face {
 	-webkit-user-select: text;
-	user-select: text;
+	@supports (user-select: text) {
+		user-select: text;
+	}
 }

@@ -1,10 +1,10 @@
+// The presses of Balloon's scenes find what a choice is: every attribute they select on a choice is one a drawn choice carries.
 import {
 	questionPool as pool,
 	reviewCasesByState as reviewCases,
 } from "../../../../../src/cloudballoon/build/content/read-catalogue.mjs";
 import { selectReviewCases } from "../../../../../src/cloudballoon/build/review-states/review-cases.mjs";
 import { areaFiles } from "../../../../../src/cloudballoon/build/content/read-quiz-data.mjs";
-// The presses of Balloon's scenes find what a choice is: every attribute they select on a choice is one a drawn choice carries.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -18,10 +18,12 @@ const SCENES = new URL(
 	"../../../../browser/cloudballoon/journeys/journeys.json",
 	import.meta.url,
 );
+
 const CHOICE_ATTRIBUTE_SELECTOR = /\.choice\[([\w-]+)/g;
+
 const OPENING_TAG_OF_A_CHOICE = /<button type="button" class="choice[^>]*>/;
 
-function attributesOfADrawnChoice() {
+const attributesOfADrawnChoice = () => {
 	const asked = question("one");
 	const drawn = buildQuestionView({
 		renderFace: renderChoiceFace,
@@ -34,7 +36,7 @@ function attributesOfADrawnChoice() {
 	return [
 		...OPENING_TAG_OF_A_CHOICE.exec(drawn.choices)[0].matchAll(/\s([\w-]+)=/g),
 	].map((match) => match[1]);
-}
+};
 
 describe("The press scenes of Cloud Balloon", () => {
 	it("select a choice only by attributes a drawn choice carries", () => {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildQuestionPool } from "../../../../../../src/cloudballoon/build/content/quiz/question-pool.mjs";
 
-it("excludes areas without eligible questions and preserves catalogue ordering for the remaining rows", () => {
+it("offers both one-answer and two-answer questions in catalogue order", () => {
 	const catalogue = {
 		quizzes: ["all", "compute", "storage"].map((id) => ({ id })),
 	};
@@ -19,22 +19,9 @@ it("excludes areas without eligible questions and preserves catalogue ordering f
 		],
 	});
 	const areas = [area("storage", 2), area("compute", 1)];
-	const single = buildQuestionPool({
-		catalogue,
-		areaFiles: areas,
-		shouldOfferTwoAnswerQuestions: false,
-		defaultArea: "storage",
-	});
-	assert.deepEqual(single.pool.rows, ["compute"]);
-	assert.deepEqual(
-		single.unlistedFields.map(({ id }) => id),
-		["storage"],
-	);
-	assert.equal(single.quiz.id, "compute");
 	const both = buildQuestionPool({
 		catalogue,
 		areaFiles: areas,
-		shouldOfferTwoAnswerQuestions: true,
 		defaultArea: "storage",
 	});
 	assert.deepEqual(both.pool.rows, ["all", "compute", "storage"]);
@@ -43,4 +30,9 @@ it("excludes areas without eligible questions and preserves catalogue ordering f
 		[2, 1, 1],
 	);
 	assert.equal(both.quiz.id, "storage");
+	assert.deepEqual(both.unlistedFields, []);
+	assert.deepEqual(
+		both.pool.areas.map(({ ids }) => ids),
+		[["storage-one"], ["compute-one"]],
+	);
 });

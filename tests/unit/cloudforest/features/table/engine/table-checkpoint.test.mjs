@@ -1,35 +1,8 @@
-// keeps the previous Collect rule fingerprint with its own immutable rule values.
-
-import assert from "node:assert/strict";
-import { it, describe } from "node:test";
-import { resolveCheckpointRules } from "../../../../../../src/cloudforest/features/table/engine/table-checkpoint.mjs";
-import { game } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
-import { compareAsText } from "../../../../../support/compare-as-text.mjs";
-
-it("keeps the previous Collect rule fingerprint with its own immutable rule values", () => {
-	const currentGame = { id: "collect" },
-		rule = { ways: ["pick"] };
-	const playRules = {
-		game: { restrictOpeningHand: true, id: "collect" },
-		shared: {},
-	};
-	const result = resolveCheckpointRules({
-		game: currentGame,
-		rule,
-		gamePlay: playRules.game,
-		playRules,
-		fixedBoard: false,
-	});
-	assert.deepEqual(result.legacyCollectRules, {
-		game: { id: "collect" },
-		shared: {},
-	});
-	assert.notEqual(result.ruleFingerprint, result.legacyCollectFingerprint);
-	assert.equal(result.legacyFlashRules, null);
-	assert.equal(playRules.game.restrictOpeningHand, true);
-});
-
 // The three resting tables keep the shared checkpoint and the fields of their own game.
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { calculateTextOrder } from "../../../../../../scripts/shared/repository/calculate-text-order.mjs";
+import { game } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
 
 const common = [
 	"v",
@@ -65,7 +38,6 @@ const common = [
 	"previouslyAnswered",
 	"completedTurns",
 	"results",
-	"earlierAnswers",
 	"earlierMisses",
 	"ledger",
 	"cardPlaces",
@@ -82,27 +54,27 @@ describe("Fields of a dealt table", () => {
 		[
 			"last-card",
 			"lastCard",
-			["pending", "followCard", "followSuit", "direction"],
+			["pending", "followCard", "followSuit", "direction", "playedSeats"],
 		],
-		["ladder", "ladder", ["rungs", "rungsBeforeRetained"]],
+		["ladder", "ladder", ["rungs"]],
 		["collect", "collect", ["aims"]],
 	])
 		it(`${id} stores exactly its shared and game fields`, () => {
 			const { table } = game({ id, seats: 3, length: 5 });
 			assert.deepEqual(
-				Object.keys(table).sort(compareAsText),
+				Object.keys(table).sort(calculateTextOrder),
 				[...common, key, ...(id === "ladder" ? ["height"] : [])].sort(
-					compareAsText,
+					calculateTextOrder,
 				),
 			);
 			assert.deepEqual(
-				Object.keys(table[key]).sort(compareAsText),
-				fields.toSorted(compareAsText),
+				Object.keys(table[key]).sort(calculateTextOrder),
+				fields.toSorted(calculateTextOrder),
 			);
 			assert.deepEqual(
-				Object.keys(table.zones).sort(compareAsText),
+				Object.keys(table.zones).sort(calculateTextOrder),
 				["deck", "pile", ...table.seats.map((s) => `hand:${s.id}`)].sort(
-					compareAsText,
+					calculateTextOrder,
 				),
 			);
 			assert.deepEqual(

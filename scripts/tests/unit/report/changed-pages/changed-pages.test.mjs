@@ -9,13 +9,19 @@ import { buildPageResourceGraph } from "../../../../shared/delivery/build-page-r
 import { prepareDeliveryBytes } from "../../../../shared/testing/fixtures/delivery-byte-values.mjs";
 
 const REFERENCE_REVISION_CASE_INSENSITIVE_PATTERN = /reference|revision/i;
+
 const HAS_NO_BUILT_HTML_PATTERN = /has no built HTML/;
+
 const LOCAL_SVG_FIXTURE_INDEX_HTML_PATTERN = /local\.svg.+fixture\/index\.html/;
 
 const reference = "/prepared-reference";
+
 const candidate = "/prepared-candidate";
+
 const output = "/prepared-addresses/changed.txt";
+
 const fixturePage = "fixture/index.html";
+
 const revision = "accepted";
 
 const build = (root, entries, { product = "fixture", manifest } = {}) => {
@@ -30,6 +36,7 @@ const build = (root, entries, { product = "fixture", manifest } = {}) => {
 		...prepareDeliveryBytes(dist, entries),
 	};
 };
+
 const prepareComparison = (before, after) => {
 	const builds = new Map([
 		[before.root, before],

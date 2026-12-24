@@ -9,15 +9,19 @@ import {
 	renderServiceLetterTile,
 	renderDrawingUse,
 } from "../../../../../src/cloudforest/build/content/drawings.mjs";
-import { compareAsText } from "../../../../support/compare-as-text.mjs";
+import { calculateTextOrder } from "../../../../../scripts/shared/repository/calculate-text-order.mjs";
 
 const RECT_CLASS_LANTERN_METAL_PATTERN =
 	/<rect class="lantern-metal" x="([\d.]+)" y="73" width="([\d.]+)"/;
+
 const STROKE_CURRENT_COLOR_LINECAP_PATTERN =
 	/stroke="currentColor"|stroke-linecap/;
+
 const SYMBOL_ID_LANTERN_VIEW_BOX_PATTERN =
 	/<symbol id="lantern" viewBox="0 0 (\d+) (\d+)">(.*?)<\/symbol>/s;
+
 const MARKUP_PATTERN = /\{\{\w+\}\}/;
+
 const ELLIPSE_CLASS_LANTERN_SHADE_PATTERN =
 	/<ellipse class="lantern-shade" cx="([\d.]+)" cy="[\d.]+" rx="([\d.]+)"/;
 
@@ -28,7 +32,7 @@ it("escapes a service letter before placing it in the tile", () => {
 it("hands the script the six figures of the end by their names, as their files stand with the places left to fill", () => {
 	const drawings = readScriptDrawings();
 
-	assert.deepEqual(Object.keys(drawings).sort(compareAsText), [
+	assert.deepEqual(Object.keys(drawings).sort(calculateTextOrder), [
 		"place-animal",
 		"place-fireflies",
 		"place-head",

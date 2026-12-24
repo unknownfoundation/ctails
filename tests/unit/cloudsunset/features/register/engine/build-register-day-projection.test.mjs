@@ -4,34 +4,41 @@ import { buildRegisterDayProjection } from "../../../../../../src/cloudsunset/fe
 
 const registerPayload = {
 	next: 1,
-	ends: "ends",
-	ended: "ended",
-	keys: { ends: "row.ends", ended: "status.ended" },
+	dayLabels: { "row.ends": "ends", "status.ended": "ended" },
 };
 
 const groups = [{ id: "ends-january", first: 0, last: 6 }];
+
 const daysText = new Map([
 	[0, ""],
 	[1, "1 day"],
 	[3, "3 days"],
 	[4, "4 days"],
 ]);
+
 const urgency = new Map([
 	[0, "set"],
 	[1, "near"],
 	[3, "mid"],
 	[4, "far"],
 ]);
+
 const entryRecords = [
 	{ id: "first", name: "First", end: 3, endYear: 2027 },
 	{ id: "last", name: "Last", end: 6, endYear: 2027 },
 ];
-const dated = entryRecords.map(({ id, end }) => ({ id, end, isNext: true }));
+
+const dated = entryRecords.map(({ id, end }) => ({
+	id,
+	end,
+	isInNextList: true,
+}));
+
 const cells = [{ group: groups[0] }];
+
 const project = (day) =>
 	buildRegisterDayProjection(day, {
 		checkedDayIndex: 1,
-		ends: [3, 6],
 		groups,
 		formatDaysLeft: (left) => daysText.get(left),
 		resolveDayUrgency: (index, end) => urgency.get(end - index),

@@ -1,8 +1,10 @@
 // Each price and host rule needs a reaching plant and a lawful lookalike.
 import { posix } from "node:path";
+import { FAMILY_GLOBAL_NAME } from "../../../src/shared/consts/family-global.mjs";
 
 const buildPageMarkup = (body, head = "") =>
 	`<!doctype html>\n<html lang="en">\n<head>\n<title>A title</title>\n${head}\n</head>\n<body>\n${body}\n</body>\n</html>`;
+
 const buildPlant = (name, body, { expect = [], extra = {} } = {}) => ({
 	name,
 	pages: { "index.html": buildPageMarkup(body, extra.head) },
@@ -13,7 +15,6 @@ const buildPlant = (name, body, { expect = [], extra = {} } = {}) => ({
 export const PLANTS = [
 	buildPlant(
 		"a citation at text size beside a full-size disclosure",
-		// biome-ignore lint/security/noSecrets: Check plant for the source link and open control.
 		'<p><q>A passage</q> <a class="src" href="#q">source</a></p><button class="row-button">Open</button>',
 		{
 			expect: [],
@@ -40,7 +41,6 @@ export const PLANTS = [
 	),
 	buildPlant(
 		"a quote link enlarges its line",
-		// biome-ignore lint/security/noSecrets: Check plant for a linked quotation.
 		'<p><q>A passage</q> <a class="src" href="#q">source</a></p>',
 		{
 			expect: [".src enlarges a running-text link"],
@@ -185,7 +185,6 @@ export const PLANTS = [
 	),
 	buildPlant(
 		"a style attribute that loads another host",
-		// biome-ignore lint/security/noSecrets: Check plant for an external CSS image address.
 		'<div style="background: url(https://cdn.example/b.png)">x</div>',
 		{
 			expect: ["<div> style loads https://cdn.example/b.png from another host"],
@@ -246,7 +245,6 @@ export const PLANTS = [
 	}),
 	buildPlant(
 		"an inline script that fetches another host",
-		// biome-ignore lint/security/noSecrets: Check plant for a script request to a reserved example host.
 		'<script>\nfetch("https://api.example/t");\n</script>',
 		{
 			expect: [
@@ -260,7 +258,6 @@ export const PLANTS = [
 	),
 	buildPlant(
 		"an event attribute that fetches another host",
-		// biome-ignore lint/security/noSecrets: Check plant for an event handler request to a reserved example host.
 		"<button onclick=\"fetch('https://api.example/t')\">x</button>",
 		{ expect: ["loads fetch('https://api.example/t from another host"] },
 	),
@@ -340,13 +337,16 @@ const machineFolders = [
 	"var/cache",
 	"opt/tool",
 ].map((folder) => `/${folder}`);
+
 const machinePaths = [
 	...machineFolders,
 	["C:", "project"].join("/"),
 	["~", "project"].join("/"),
 	"file:///folder/page",
 ];
+
 const homePath = posix.join("/", "home", "reader", "project");
+
 export const DELIVERY_PLANTS = [
 	buildPlant("decoded js values", "", {
 		expect: [
@@ -367,7 +367,6 @@ export const DELIVERY_PLANTS = [
 		extra: {
 			assets: {
 				"app.js":
-					// biome-ignore lint/security/noSecrets: Check plant for escaped paths and imports.
 					"const folder = '\\u002fhome/reader';\nconst second = '\\x2fhome/reader';\nconst template = `\\u{2f}home/reader`;\nfetch('\\/photo.svg');\nfetch('\\\n/photo.svg');\nimport('\\u0065xample');\nconst packageName = '\\x6eode_modules/example';",
 			},
 		},
@@ -377,14 +376,12 @@ export const DELIVERY_PLANTS = [
 		extra: {
 			assets: {
 				"app.js":
-					// biome-ignore lint/security/noSecrets: Check plant for escaped relative and network addresses.
 					"fetch('\\x2e\\x2fphoto.svg');\nimport('\\x2f\\x2fexample.test/asset.js');\nconst relative = '\\x2e\\x2e\\x2fhome/reader';",
 			},
 		},
 	}),
 	buildPlant(
 		"decoded markup values",
-		// biome-ignore lint/security/noSecrets: Check plant for entity-encoded paths.
 		"<p>&#47;home/reader</p>\n<p>&#x2f;home/reader</p>\n<p>&sol;home/reader</p>\n<img src='&sol;photo.svg'>\n<p>node&lowbar;modules/example</p>\n<p>&#10; &sol;home/reader</p>",
 		{
 			expect: [
@@ -480,7 +477,6 @@ export const DELIVERY_PLANTS = [
 			'<img src="/image.svg" alt="">',
 			'<img srcset="a.svg 1x, /double.svg 2x" alt="">',
 			'<form action="/submit"></form>',
-			// biome-ignore lint/security/noSecrets: Check plant for an absolute CSS image address.
 			'<div style="background: url(/image.svg)"></div>',
 		].join("\n"),
 		{
@@ -508,8 +504,7 @@ export const DELIVERY_PLANTS = [
 					'.a { background: url("/image.svg") }\n@import "/theme.css";',
 				"app.js":
 					'import "/module.js";\nimport("/dynamic.js");\nfetch("/record.json");',
-				"parts.js":
-					'window.CTales.parts.declare([{"name":"part","file":"/part.js"}]);',
+				"parts.js": `window.${FAMILY_GLOBAL_NAME}.parts.declare([{"name":"part","file":"/part.js"}]);`,
 			},
 		},
 	}),

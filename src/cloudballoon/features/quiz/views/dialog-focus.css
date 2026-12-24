@@ -1,4 +1,0 @@
-/* the button a dialog hands the focus back to draws no ring when the dialog was shut by a pointer (the dialogs' feature) */
-[data-quiet-focus]:focus-visible {
-	outline: none;
-}

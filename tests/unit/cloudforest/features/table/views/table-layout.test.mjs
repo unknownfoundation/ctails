@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { it } from "node:test";
 import {
 	paintCentrePlacement,
-	paintCreaturePlacement,
+	paintCritterPlacement,
 	paintHandScroll,
 	paintSeatPlacement,
 } from "../../../../../../src/cloudforest/features/table/views/table-layout.mjs";
@@ -27,16 +27,20 @@ const FOREST_SOURCE = new URL(
 	"../../../../../../src/cloudforest/",
 	import.meta.url,
 ).pathname;
+
 const STYLE_FILE = /\.(css|tokens\.mjs)$/;
+
 const listStylesheets = (folder) =>
 	readdirSync(folder).flatMap((name) => {
 		const path = join(folder, name);
 		if (statSync(path).isDirectory()) return listStylesheets(path);
 		return STYLE_FILE.test(name) ? [path] : [];
 	});
+
 const stylesheetText = listStylesheets(FOREST_SOURCE)
 	.map((path) => readFileSync(path, "utf8"))
 	.join("\n");
+
 const readsProperty = (name) =>
 	new RegExp(`var\\(${name}[,)]`).test(stylesheetText);
 
@@ -50,9 +54,10 @@ const recordingElement = () => {
 		closest: () => null,
 	};
 };
+
 const rectangle = { x: 1, y: 2, width: 3, height: 4 };
 
-it("writes the row width, label height, board width and creature width that the stylesheets read", () => {
+it("writes the row width, label height, board width and critter width that the stylesheets read", () => {
 	const seat = recordingElement();
 	paintSeatPlacement(
 		seat,
@@ -78,11 +83,10 @@ it("writes the row width, label height, board width and creature width that the 
 			centre: { deck: rectangle, lantern: rectangle, pile: rectangle },
 			board: { ...rectangle, gap: 5, columns: 3 },
 			labelHeight: 7,
-			boardWidth: 8,
 		},
 	);
-	const creature = recordingElement();
-	paintCreaturePlacement(recordingElement(), () => creature, {
+	const critter = recordingElement();
+	paintCritterPlacement(recordingElement(), () => critter, {
 		owl: rectangle,
 		hedgehog: rectangle,
 		mushroom: rectangle,
@@ -91,7 +95,8 @@ it("writes the row width, label height, board width and creature width that the 
 		[seat, "--row-width"],
 		[centre, "--label-height"],
 		[centre, "--board-width"],
-		[creature, "--critter-width"],
+		[centre, "--board-height"],
+		[critter, "--critter-width"],
 	]) {
 		assert.ok(element.written.includes(name), `${name} is written`);
 		assert.ok(readsProperty(name), `${name} is read by a stylesheet`);

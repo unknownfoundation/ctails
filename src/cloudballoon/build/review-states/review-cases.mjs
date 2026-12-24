@@ -1,5 +1,5 @@
 // Review examples come from converted questions that are playable under the current rules.
-import { countCorrectChoices } from "../content/quiz/question-pool.mjs";
+import { selectCorrectChoices } from "../../features/quiz/quiz.mjs";
 
 const reviewIds = {
 	sentence: "aws-verified-access-application-requests",
@@ -13,14 +13,22 @@ const reviewIds = {
 	sources: "aws-verified-access-application-requests",
 };
 
-export function selectReviewCases({
+const countCorrectChoices = (question) => selectCorrectChoices(question).length;
+
+const calculateLongestChoiceLength = (question) =>
+	Math.max(...question.choices.map((choice) => choice.text.length));
+
+const calculateQuestionStemLength = (question) =>
+	[question.situation, question.ask].filter(Boolean).join(" ").length;
+
+export const selectReviewCases = ({
 	areaFiles,
 	offeredAreas,
 	parts,
 	homePool,
 	length,
-	report = { leftOut: [] },
-}) {
+	report,
+}) => {
 	const convertedQuestions = new Map(
 		areaFiles
 			.flatMap(({ questions: areaQuestions }) => areaQuestions)
@@ -46,10 +54,6 @@ export function selectReviewCases({
 		if (playableQuestions.has(id))
 			reviewCases[state] = { id, area: question.area };
 	}
-	const calculateLongestChoiceLength = (question) =>
-		Math.max(...question.choices.map((choice) => choice.text.length));
-	const calculateQuestionStemLength = (question) =>
-		[question.situation, question.ask].filter(Boolean).join(" ").length;
 	for (const [state, required, size] of [
 		["longest-single", 1, calculateLongestChoiceLength],
 		["longest-pair", 2, calculateLongestChoiceLength],
@@ -80,4 +84,4 @@ export function selectReviewCases({
 		...new Set([...byKind, ...(pair ? [pair] : []), ...homePool]),
 	].slice(0, length);
 	return { reviewCases, reviewQuestions: questions };
-}
+};

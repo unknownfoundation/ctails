@@ -1,8 +1,9 @@
 // What sets the page: config/site.mjs, read here alone.
-import { readSourceRecord } from "../../../shared/build/source-record.mjs";
-import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
+
 import { join } from "node:path";
-import { SOURCE_ROOT, configFolder } from "../paths.mjs";
+import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
+import { readSourceRecord } from "../../../shared/build/source-record.mjs";
+import { configFolder, SOURCE_ROOT } from "../paths.mjs";
 
 const readConfiguration = (name) =>
 	readSourceRecord(
@@ -11,18 +12,10 @@ const readConfiguration = (name) =>
 			"utf8",
 		),
 	);
+
 const siteConfig = readConfiguration("site");
-const entryIconFiles = readEntryIconFiles();
 
-function readEntryIconFiles() {
-	// All mappings are checked when the page settings are read.
-	readKeyedSettings("entry-icons", "id", "icon");
-	const files = readKeyedSettings("entry-icon-files", "id", "file");
-	readKeyedSettings("rename-anchors", "anchor", "id");
-	return files;
-}
-
-function readKeyedSettings(file, key, value) {
+const readKeyedSettings = (file, key, value) => {
 	const rows = readConfiguration(file);
 	const settings = Object.fromEntries(
 		rows.map((row) => [row[key], row[value]]),
@@ -34,6 +27,8 @@ function readKeyedSettings(file, key, value) {
 		throw new Error(`Invalid or duplicate entry in config/${file}.mjs`);
 	}
 	return settings;
-}
+};
 
-export { siteConfig, entryIconFiles };
+const entryIconFiles = readKeyedSettings("entry-icon-files", "id", "file");
+
+export { entryIconFiles, siteConfig };

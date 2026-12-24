@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
+import { tableLayoutSettings as tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 import { test } from "../../shared/support/register-case.mjs";
+import { openTable, setHandCount } from "../support/table-page.mjs";
 import {
 	openTablePreview,
 	runTableReviewAtWidths,
 } from "../support/table-preview.mjs";
-import { openTable, setHandCount } from "../support/table-page.mjs";
-import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 
 const registerOverlapsSixCardsLastCardCases = () => {
 	const TOLERANCE = 1;
@@ -39,7 +39,7 @@ const registerOverlapsSixCardsLastCardCases = () => {
 	};
 
 	const registerReviewHandOverlap = () => {
-		test.describe("Cloud Forest review mends", () => {
+		test.describe("Cloud Forest waiting and active hands", () => {
 			const atWidths = runTableReviewAtWidths();
 			test(
 				"overlaps six cards before the Last card rail scrolls",
@@ -124,7 +124,7 @@ const registerMakesActingHandLargerThanCases = ({ phone, desktop, near }) => {
 	const collect = "?game=collect&state=ready";
 
 	const registerReviewHandScale = () => {
-		test.describe("Cloud Forest review mends", () => {
+		test.describe("Cloud Forest waiting and active hands", () => {
 			const atWidths = runTableReviewAtWidths();
 			test(
 				"makes the acting hand larger than the stock and waiting faces",

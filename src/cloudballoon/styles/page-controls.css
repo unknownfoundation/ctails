@@ -10,18 +10,6 @@ h2,
 h3 {
 	text-wrap: balance;
 }
-/* the skip link waits clipped in its place (no negative offset), and shows on keyboard focus */
-.skip {
-	z-index: 60;
-	top: var(--space-4);
-	min-block-size: var(--target);
-	align-content: center;
-	background: var(--surface);
-	border-radius: var(--radius-1);
-}
-.skip:not(:focus-visible) {
-	clip-path: inset(50%);
-}
 /* focus for the keyboard only: what a script focuses, and a person cannot tab to, draws no ring */
 [tabindex="-1"]:focus,
 [tabindex="-1"]:focus-visible {

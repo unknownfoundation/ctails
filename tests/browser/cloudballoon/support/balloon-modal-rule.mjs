@@ -8,6 +8,7 @@ const MODALS = [
 	"state=question&dialog=away",
 	"state=home&dialog=about",
 ];
+
 export const readModal = () => {
 	const modal = document.querySelector("dialog:modal");
 	const row = modal.querySelector(".dialog-sheet-actions");
@@ -38,6 +39,7 @@ export const readModal = () => {
 			),
 	};
 };
+
 export const assertBalloonModalRule = async (readView) => {
 	let reference;
 	for (const query of MODALS) {

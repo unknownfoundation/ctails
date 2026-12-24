@@ -32,7 +32,7 @@ svg.out {
 		background: var(--paper-edge);
 	}
 }
-.table[data-signal="10"] .heap .lantern {
+.table[data-look="3"] .heap .lantern {
 	animation: pulse calc(var(--dur-pulse) * var(--motion-share))
 		var(--easing-in-out) 6 alternate;
 }

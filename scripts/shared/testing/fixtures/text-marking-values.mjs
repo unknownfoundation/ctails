@@ -3,6 +3,7 @@ import { buildBuiltCheckValues } from "./built-check-values.mjs";
 
 const FIELD =
 	"cloudsoup/areas/storage.json#services[id=service-one].statements[id=definition-1].claim";
+
 const soupRow = {
 	site: "cloudsoup",
 	files: ["cloudsoup/index.html"],
@@ -10,12 +11,13 @@ const soupRow = {
 	text: "·",
 	why: "a separator",
 };
+
 const buildTreeWithRecords = (
 	pageText,
 	words = { a: { b: "Title" } },
 	more = {},
 ) => ({
-	"data/cloudsoup/schemas/index.schema.json": {
+	"src/cloudsoup/config/records/index.schema.json": {
 		type: "object",
 		required: ["areas"],
 	},
@@ -24,8 +26,10 @@ const buildTreeWithRecords = (
 		required: ["name"],
 	},
 	"data/cloudsoup/schemas/cards.schema.json": { type: "array" },
-	"data/cloudsoup/schemas/uncovered.schema.json": { type: "array" },
-	"data/cloudsoup/index.json": { areas: ["storage"] },
+	"src/cloudsoup/config/records/search/uncovered.schema.json": {
+		type: "array",
+	},
+	"src/cloudsoup/config/records/index.mjs": { areas: ["storage"] },
 	"data/cloudsoup/areas/storage.json": {
 		name: { ref: "cloudsoup/areas/storage.json#name", text: "Storage" },
 	},
@@ -38,7 +42,7 @@ const buildTreeWithRecords = (
 			definitions: [{ claim: { ref: FIELD, text: "One is a store" } }],
 		},
 	],
-	"data/cloudsoup/search/uncovered.json": [],
+	"src/cloudsoup/config/records/search/uncovered.mjs": [],
 	"dist/cloudsoup/index.html": pageText,
 	"src/cloudsoup/build/config.mjs": {},
 	"src/cloudsoup/locales/a.json": words.a,

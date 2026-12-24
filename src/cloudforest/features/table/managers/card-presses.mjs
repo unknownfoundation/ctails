@@ -1,30 +1,21 @@
 // A lifted hand card stays readable until the next press.
-import {
-	selectElements,
-	table,
-	findElement,
-	tablePauseButton,
-	pageDocument,
-} from "../../../board-page.mjs";
+
 import {
 	bindPageLayerCloser,
 	bindPageMainAction,
 } from "../../../../shared/keyboard/keyboard.mjs";
-import { questionWindow } from "./question-window.mjs";
 import {
-	applyPlayIntent,
-	startPlayingAgain,
-} from "./table-session-actions.mjs";
-import { playing } from "./table-opening.mjs";
-import { applyStoredTableFocus } from "./focus.mjs";
-import { isVisiblePlayTarget } from "../adapters/focus-controls.mjs";
-import { isPauseShown } from "./pause.mjs";
+	findElement,
+	pageDocument,
+	selectElements,
+	table,
+	tablePauseButton,
+} from "../../../adapters/board-page.mjs";
 import {
+	ACTION_PAUSE,
 	GAME,
 	PHASE_SUIT,
-	ACTION_PAUSE,
 } from "../../../consts/game-vocabulary.mjs";
-import { isQuestionShowing } from "../views/table-cover.mjs";
 import {
 	bindOutsideCardPressListener,
 	hasLiftedCard,
@@ -32,12 +23,37 @@ import {
 	readCollectMainAction,
 	readQuestionMainAction,
 } from "../adapters/card-controls.mjs";
+import { isVisiblePlayTarget } from "../adapters/focus-controls.mjs";
 import { paintClearedCardLifts } from "../views/card-presses.mjs";
+import { isQuestionShowing } from "../views/table-cover.mjs";
+import { isPauseShown } from "./pause.mjs";
+import { questionWindow } from "./question-window.mjs";
+import { applyStoredTableFocus } from "./table-focus.mjs";
+import { playing } from "./table-opening.mjs";
+import {
+	applyPlayIntent,
+	startPlayingAgain,
+} from "./table-session-actions.mjs";
 
-export function clearCardLifts() {
+// Escape can resume the pause while keeping a required suit choice in place.
+const applyTablePause = () => {
+	const covers = playing?.table?.covers;
+	if (!covers || playing.table.endReason || isTableHidden(table)) return false;
+	if (!covers.length) {
+		if (playing.table.phase === PHASE_SUIT) return false;
+		applyStoredTableFocus(tablePauseButton);
+		applyPlayIntent(ACTION_PAUSE);
+		return true;
+	}
+	startPlayingAgain();
+	return true;
+};
+
+export const clearCardLifts = () => {
 	paintClearedCardLifts(table, selectElements);
-}
-export function startCardPresses(readEndingAction) {
+};
+
+export const startCardPresses = (readEndingAction) => {
 	bindPageLayerCloser(() => {
 		if (isQuestionShowing(questionWindow)) {
 			applyPlayIntent(ACTION_PAUSE);
@@ -64,18 +80,4 @@ export function startCardPresses(readEndingAction) {
 			return readCollectMainAction(table, selectElements, isVisiblePlayTarget);
 		return null;
 	});
-}
-
-// Escape can resume the pause while keeping a required suit choice in place.
-function applyTablePause() {
-	const covers = playing?.table?.covers;
-	if (!covers || playing.table.endReason || isTableHidden(table)) return false;
-	if (!covers.length) {
-		if (playing.table.phase === PHASE_SUIT) return false;
-		applyStoredTableFocus(tablePauseButton);
-		applyPlayIntent(ACTION_PAUSE);
-		return true;
-	}
-	startPlayingAgain();
-	return true;
-}
+};

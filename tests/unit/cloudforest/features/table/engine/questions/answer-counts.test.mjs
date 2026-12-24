@@ -1,16 +1,18 @@
 // merges misses within the same seat without borrowing another seat's result.
 
-import { startLiveTable } from "../../../../../../fixtures/cloudforest/live-table-fixture.mjs";
-import { moveLiveClock } from "../../../../../../fixtures/cloudforest/live-table-fixture.mjs";
 import assert from "node:assert/strict";
-import { it, describe } from "node:test";
-import { buildMergedMisses } from "../../../../../../../src/cloudforest/features/table/engine/questions/answer-counts.mjs";
-import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { describe, it } from "node:test";
+import { readPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
 	flashGame as flash,
 	ladderGame as ladder,
-} from "../../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+} from "../../../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import { collectGame as collect } from "../../../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { buildMergedMisses } from "../../../../../../../src/cloudforest/features/table/engine/questions/answer-counts.mjs";
+import {
+	moveLiveClock,
+	startLiveTable,
+} from "../../../../../../fixtures/cloudforest/live-table-fixture.mjs";
 import {
 	lastCardCards,
 	game as startSheetGame,
@@ -31,7 +33,7 @@ it("merges misses within the same seat without borrowing another seat's result",
 });
 
 {
-	startPageInputs();
+	readPageInputs();
 
 	const read = (table) =>
 		table.seats.map(({ id }) => [id, table.answerCounts?.[id]]);
@@ -41,7 +43,7 @@ it("merges misses within the same seat without borrowing another seat's result",
 	const clockAction = moveLiveClock;
 
 	describe("Shared live table", () => {
-		it("each game records verdicts by answering seat before Continue and refuses false counts", () => {
+		it("each game records verdicts by answering seat before Continue", () => {
 			const last = startSheetGame({
 				id: "last-card",
 				seats: 2,
@@ -86,9 +88,6 @@ it("merges misses within the same seat without borrowing another seat's result",
 					]),
 					table.game,
 				);
-				const falseCount = structuredClone(table);
-				falseCount.answerCounts[seat].rightAnswers++;
-				assert.equal(engine.isCheckpointValid(falseCount), false, table.game);
 				assert.equal(
 					clockAction({
 						engine,

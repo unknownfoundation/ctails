@@ -1,18 +1,19 @@
 // Ladder rules driven through accepted actions.
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import { it } from "node:test";
+
 import assert from "node:assert/strict";
-import { ladderGame as ladder } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { it } from "node:test";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { ladderGame as ladder } from "../../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import {
 	makeDeck,
 	offerFor,
 } from "../../../fixtures/cloudforest/board-game-position.mjs";
 import {
-	start,
 	play,
+	start,
 } from "../../../fixtures/cloudforest/game-ladder-fixture.mjs";
 
-startPageInputs();
+readPageInputs();
 
 it("a suited ace binds a lower question when the selected areas have no ace question", () => {
 	const cards = makeDeck(32)

@@ -1,13 +1,14 @@
-// Record filenames and schema ownership follow the exported product contracts.
+// Record filenames and schema ownership follow the products' field references.
+import { BALLOON_CATALOGUE } from "../../shared/config/balloon-catalogue.mjs";
 import { AWS_ICON_FOLDER } from "../../shared/config/asset-paths.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
+import { ICON_ASSET_DIRECTORY } from "../../../src/shared/consts/icon-paths.mjs";
 
 const JSON_SUFFIX = ".json";
+
 const RECORD_FILES = Object.freeze({
 	closedSets: "closed-sets.json",
-	source: "source.json",
-	taskIds: "task-ids.json",
-	quizCatalogue: "catalogue.json",
+	quizCatalogue: BALLOON_CATALOGUE.catalogueFile,
 	quizServices: "cards/services.json",
 	quizLanding: "cloudballoon/index.html",
 	siteSettings: "config/site.mjs",
@@ -23,23 +24,18 @@ const RECORD_FILES = Object.freeze({
 	reviewQuestions: "review/questions.json",
 	reviewPlayers: "review/players.json",
 	reviewSeats: "review/seats.json",
-	reviewTable: "review/table.json",
-	displayFields: "display/fields.json",
-	reviewGameStates: "review/game-states.json",
 	reviewServices: "review/services.json",
 	setupAsks: "setup/asks.json",
 	setupNames: "setup/names.json",
 	registerIndex: "register/index.json",
 	registerSchedules: "register/schedules.json",
 	sunsetCredits: "about/site.json",
-	sharedIcons: "src/shared/assets/icons",
+	sharedIcons: `${REPOSITORY_LAYOUT.familyFolder}/${ICON_ASSET_DIRECTORY}`,
 	familyFontSheet: "src/shared/assets/fonts/fonts.css",
 });
-const COMMON_RECORDS = [
-	RECORD_FILES.closedSets.slice(0, -JSON_SUFFIX.length),
-	RECORD_FILES.source.slice(0, -JSON_SUFFIX.length),
-	RECORD_FILES.taskIds.slice(0, -JSON_SUFFIX.length),
-];
+
+const COMMON_RECORDS = [RECORD_FILES.closedSets.slice(0, -JSON_SUFFIX.length)];
+
 const FIXED = {
 	cloudballoon: [
 		"about",
@@ -53,14 +49,11 @@ const FIXED = {
 		RECORD_FILES.deckPages.slice(0, -JSON_SUFFIX.length),
 		RECORD_FILES.deckPlaces.slice(0, -JSON_SUFFIX.length),
 		RECORD_FILES.deckReview.slice(0, -JSON_SUFFIX.length),
-		RECORD_FILES.displayFields.slice(0, -JSON_SUFFIX.length),
 		RECORD_FILES.reviewCards.slice(0, -JSON_SUFFIX.length),
-		RECORD_FILES.reviewGameStates.slice(0, -JSON_SUFFIX.length),
 		RECORD_FILES.reviewPlayers.slice(0, -JSON_SUFFIX.length),
 		RECORD_FILES.reviewQuestions.slice(0, -JSON_SUFFIX.length),
 		RECORD_FILES.reviewSeats.slice(0, -JSON_SUFFIX.length),
 		RECORD_FILES.reviewServices.slice(0, -JSON_SUFFIX.length),
-		RECORD_FILES.reviewTable.slice(0, -JSON_SUFFIX.length),
 		RECORD_FILES.rulebook.slice(0, -JSON_SUFFIX.length),
 		RECORD_FILES.setupAsks.slice(0, -JSON_SUFFIX.length),
 		RECORD_FILES.setupNames.slice(0, -JSON_SUFFIX.length),
@@ -89,7 +82,9 @@ const SHARDS = {
 		folders: { areas: "area", cards: "cards" },
 	},
 };
+
 const AREA_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+
 const ANNOTATIONS = ["$comment"];
 
 const dependencies = {
@@ -98,6 +93,7 @@ const dependencies = {
 	cloudsoup: ["cloudsunset"],
 	cloudsunset: ["cloudsoup"],
 };
+
 export const PRODUCT_RECORDS = Object.freeze({
 	roles: Object.freeze({
 		reference: "cloudsoup",
@@ -119,7 +115,6 @@ export const PRODUCT_RECORDS = Object.freeze({
 	dependencies,
 	schemaSuffix: ".schema.json",
 	schemaPrefix: "schemas/",
-	contentPrefix: "content/",
 	dataPrefix: REPOSITORY_LAYOUT.dataPrefix,
 	sourcePrefix: REPOSITORY_LAYOUT.sourcePrefix,
 	pageRegistry: REPOSITORY_LAYOUT.pageRegistry,
@@ -141,7 +136,6 @@ export const PRODUCT_RECORDS = Object.freeze({
 		cloudsoup: Object.freeze({
 			kind: "reference",
 			comparisonClosedSets: true,
-			fingerprintPeer: "cloudsunset",
 			publishFonts: true,
 		}),
 		cloudsunset: Object.freeze({ kind: "register", registerClosedSets: true }),

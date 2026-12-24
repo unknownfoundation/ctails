@@ -13,13 +13,6 @@ const checkToolLayout = (entries) => {
 
 const code = "export const result = 'found';";
 
-const readme = (paths) => ({
-	path: "README.md",
-	kind: "file",
-	source: paths
-		.map((path) => `- [${path}](${path}/) — Runs the fixture.`)
-		.join("\n"),
-});
 const buildLayout = (files) => {
 	const entries = new Map();
 	for (const [file, source] of Object.entries(files)) {
@@ -31,44 +24,14 @@ const buildLayout = (files) => {
 		}
 		entries.set(path, { path, kind: "file", source });
 	}
-	const paths = [...entries.values()]
-		.filter(
-			({ kind, path }) => kind === "directory" && path.split("/").length === 2,
-		)
-		.map(({ path }) => path);
-	return [...entries.values(), readme(paths)];
+	return [...entries.values()];
 };
-
-it("requires a README entry for each tool and helper folder", () => {
-	const paths = buildLayout({
-		"scripts/check/probe/probe.mjs": code,
-		"scripts/shared/reader/read.mjs": code,
-	});
-	assert.equal(checkToolLayout(paths).code, 0);
-
-	const entries = paths.filter(({ path }) => path !== "README.md");
-	const partial = readme(["check/probe", "shared/reader-extra"]);
-	assert.deepEqual(checkToolLayout([...entries, partial]), {
-		code: 1,
-		lines: [
-			"tool-layout: scripts/README.md: list shared/reader",
-			"tool-layout: 2 tool and helper folders read, 1 finding",
-		],
-	});
-	assert.deepEqual(checkToolLayout(entries), {
-		code: 1,
-		lines: [
-			"tool-layout: scripts/README.md: missing tool index",
-			"tool-layout: 2 tool and helper folders read, 1 finding",
-		],
-	});
-});
 
 it("accepts a tool entry, supported test suffixes and the shared role helper, and refuses retired qualifiers", () => {
 	const roles = buildLayout({
 		"scripts/build/site/site.mjs": 'import "../pages/read-pages.mjs";',
-		"scripts/build/preview/preview.mjs":
-			'import "../pages/read-pages.mjs"; import "../../shared/delivery/read-assets.mjs";',
+		"scripts/build/preview.mjs":
+			'import "./pages/read-pages.mjs"; import "../shared/delivery/read-assets.mjs";',
 		"scripts/build/pages/read-pages.mjs": code,
 		"scripts/shared/delivery/read-assets.mjs": code,
 		"scripts/build/site/site.test.mjs": code,
@@ -80,6 +43,7 @@ it("accepts a tool entry, supported test suffixes and the shared role helper, an
 	const retired = checkToolLayout(
 		buildLayout({
 			"scripts/build/site/site.mjs": code,
+			"scripts/build/site/site.test.mjs": code,
 			"scripts/build/site/site.git.test.mjs": code,
 			"scripts/build/site/site.build.test.mjs": code,
 		}),
@@ -94,7 +58,7 @@ it("accepts a tool entry, supported test suffixes and the shared role helper, an
 
 for (const [file, problem] of [
 	["scripts/misc/report.mjs", "must be one of the scripts roles"],
-	["scripts/build/site.mjs", "must be a named tool or helper folder"],
+	["scripts/build/Uppercase.mjs", "must be a named tool or helper"],
 	[
 		"scripts/build/Uppercase/Uppercase.mjs",
 		"must be a named tool or helper folder",
@@ -123,6 +87,7 @@ for (const [file, problem] of [
 	it(`refuses ${file}`, () => {
 		const roles = buildLayout({
 			"scripts/build/site/site.mjs": code,
+			"scripts/build/site/site.test.mjs": code,
 			[file]: code,
 		});
 		const result = checkToolLayout(roles);
@@ -140,7 +105,7 @@ it("counts a helper importer only when it is a production tool of the same role"
 		"scripts/check/first/first.test.mjs": 'import "../records/read.mjs";',
 		"scripts/check/second/second.mjs": code,
 		"scripts/check/second/second.test.mjs": 'import "../records/read.mjs";',
-		"scripts/build/site/site.mjs": 'import "../../check/records/read.mjs";',
+		"scripts/build/site.mjs": 'import "../check/records/read.mjs";',
 		"scripts/check/records/read.mjs": code,
 	});
 
@@ -148,30 +113,29 @@ it("counts a helper importer only when it is a production tool of the same role"
 
 	assert.equal(result.code, 1, result.lines.join("\n"));
 	assert.deepEqual(result.lines, [
-		"tool-layout: build/site/site.mjs imports check/records/read.mjs from another tool role; use scripts/shared",
 		"tool-layout: check/records needs a matching entry or two importing tools of its role",
-		"tool-layout: 4 tool and helper folders read, 2 findings",
+		"tool-layout: 4 tool and helper folders read, 1 finding",
 	]);
 });
 
-it("refuses a check that imports a build tool", () => {
+it("allows a check to import a build tool in the lower layer", () => {
 	const roles = buildLayout({
 		"scripts/build/site/site.mjs": code,
-		"scripts/check/first/first.mjs": 'import "../../build/site/site.mjs";',
+		"scripts/build/site/site.test.mjs": code,
+		"scripts/check/first.mjs": 'import "../build/site/site.mjs";',
 	});
 
 	const result = checkToolLayout(roles);
 
-	assert.equal(result.code, 1, result.lines.join("\n"));
+	assert.equal(result.code, 0, result.lines.join("\n"));
 	assert.deepEqual(result.lines, [
-		"tool-layout: check/first/first.mjs imports build/site/site.mjs from another tool role; use scripts/shared",
-		"tool-layout: 2 tool and helper folders read, 1 finding",
+		"tool-layout: 2 tool and helper folders read, 0 findings",
 	]);
 });
 
 it("admits unit and integration test levels without counting them as tool folders", () => {
 	const roles = buildLayout({
-		"scripts/check/probe/probe.mjs": code,
+		"scripts/check/probe.mjs": code,
 		"scripts/tests/unit/check/probe/probe.test.mjs": code,
 		"scripts/tests/integration/run/gates/gates.test.mjs": code,
 	});
@@ -194,33 +158,6 @@ it("refuses an unrecognized level under the tool test directory", () => {
 	});
 });
 
-it("reports each relative cross-role import or re-export and keeps unrelated specifiers", () => {
-	const roles = buildLayout({
-		"scripts/build/site/site.mjs": code,
-		"scripts/check/probe/probe.mjs": [
-			'import "../probe/local.mjs";',
-			'import "node:fs";',
-			'export { build } from "../../build/site/site.mjs";',
-			'export * from "../../build/site/entry.mjs";',
-			'await import("../../build/site/dynamic.mjs");',
-			'require("../../build/site/common.mjs");',
-			'find("../../build/site/unrelated.mjs");',
-			"import(variable);",
-		].join("\n"),
-	});
-
-	assert.deepEqual(checkToolLayout(roles), {
-		code: 1,
-		lines: [
-			"tool-layout: check/probe/probe.mjs imports build/site/site.mjs from another tool role; use scripts/shared",
-			"tool-layout: check/probe/probe.mjs imports build/site/entry.mjs from another tool role; use scripts/shared",
-			"tool-layout: check/probe/probe.mjs imports build/site/dynamic.mjs from another tool role; use scripts/shared",
-			"tool-layout: check/probe/probe.mjs imports build/site/common.mjs from another tool role; use scripts/shared",
-			"tool-layout: 2 tool and helper folders read, 4 findings",
-		],
-	});
-});
-
 it("requires the test levels to be directories", () => {
 	assert.deepEqual(
 		checkToolLayout(buildLayout({ "scripts/tests/unit": code })),
@@ -236,7 +173,7 @@ it("requires the test levels to be directories", () => {
 
 it("does not count a plain helper as a second tool importing a folder", () => {
 	const roles = buildLayout({
-		"scripts/check/first/first.mjs": 'import "../records/read.mjs";',
+		"scripts/check/first.mjs": 'import "./records/read.mjs";',
 		"scripts/check/second/read.mjs": 'import "../records/read.mjs";',
 		"scripts/check/records/read.mjs": code,
 	});
@@ -263,4 +200,29 @@ it("recognizes a usable linked entry without inspecting it as a source file", ()
 			"tool-layout: 1 tool and helper folders read, 1 finding",
 		],
 	});
+});
+
+it("requires a sole tool entry to sit flat without a paired test", () => {
+	const planted = checkToolLayout(
+		buildLayout({ "scripts/check/sole/sole.mjs": code }),
+	);
+	assert.equal(planted.code, 1);
+	assert.ok(
+		planted.lines.includes(
+			"tool-layout: check/sole must put its sole entry in check/sole.mjs",
+		),
+	);
+	assert.equal(
+		checkToolLayout(buildLayout({ "scripts/check/sole.mjs": code })).code,
+		0,
+	);
+	assert.equal(
+		checkToolLayout(
+			buildLayout({
+				"scripts/check/sole/sole.mjs": code,
+				"scripts/check/sole/sole.test.mjs": code,
+			}),
+		).code,
+		0,
+	);
 });

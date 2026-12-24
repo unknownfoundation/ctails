@@ -1,5 +1,7 @@
 // The editable field owns the current query, including edits made while a part is pending.
 
+import { PART_STATE } from "../../../shared/consts/part-state.mjs";
+
 import {
 	SEARCH_LOADING_STATE,
 	SEARCH_LOADING_DISMISSED,
@@ -9,25 +11,34 @@ import {
 	SEARCH_FAILED,
 } from "./consts/search-hooks.mjs";
 import { buildSearchAnnouncement } from "./engine/search-announcement.mjs";
-import {
-	formatLowerSearchText,
-	isSearchIndex,
-} from "./engine/search-index.mjs";
+import { isSearchIndex } from "./engine/search-index.mjs";
 import { selectSearchResults } from "./engine/search-results.mjs";
 
-export function bindSearchManager(
+const isDropHidden = (state, hasQuery) => {
+	return state === SEARCH_FAILED && !hasQuery;
+};
+
+export const bindSearchManager = (
 	page,
 	view,
 	{ showSearch, hideSearch, isSearchOpen },
-) {
+) => {
 	const { part } = page;
 	const words = page.readWords();
 	let pending;
 	let searchIndex = null;
 
-	function applySearchProjection() {
+	const paintLoadState = (state) => {
+		view.paintLoadState(state, {
+			isDropHidden: isDropHidden(state, Boolean(page.readQuery().trim())),
+			isLoadingHidden:
+				state !== SEARCH_LOADING_STATE && state !== SEARCH_LOADING_DISMISSED,
+		});
+	};
+
+	const applySearchProjection = () => {
 		const displayedQuery = page.readQuery().trim();
-		const normalizedQuery = formatLowerSearchText(displayedQuery);
+		const normalizedQuery = displayedQuery.toLowerCase();
 		const matches =
 			normalizedQuery && searchIndex
 				? selectSearchResults(searchIndex, page.readArea(), normalizedQuery)
@@ -37,7 +48,7 @@ export function bindSearchManager(
 		const groups =
 			matches?.groups.map(({ area, hits }) => ({
 				area,
-				hits,
+				fragments: hits.map(({ html }) => page.buildResultFragment(html)),
 				total: hits.length,
 			})) ?? [];
 		const retirements =
@@ -52,82 +63,83 @@ export function bindSearchManager(
 			: null;
 		view.paintResults({
 			hasQuery,
+			isDropHidden: isDropHidden(page.readLoadState(), hasQuery),
 			isFinding,
 			groups,
 			retirements,
 			resultWords,
 		});
-	}
+	};
 
-	async function readSearch() {
-		view.paintLoadState(SEARCH_LOADING_STATE);
+	const applySearchPart = async () => {
+		paintLoadState(SEARCH_LOADING_STATE);
 		try {
 			if (!part.hasParts()) await part.loadParts();
 			const result = await part.loadAgain();
-			if (result.state !== "ready") throw new Error(result.reason);
+			if (result.state !== PART_STATE.ready) throw new Error(result.reason);
 			if (!isSearchIndex(result.content)) {
 				// The loader keeps a ready part, so a Retry reads the refused one again unless it is told to clear it.
 				part.clearPart();
 				throw new Error("The search index has an unexpected shape");
 			}
 			searchIndex = result.content;
-			view.paintLoadState(SEARCH_READY);
+			paintLoadState(SEARCH_READY);
 			applySearchProjection();
 		} catch (error) {
-			view.paintLoadState(SEARCH_FAILED);
+			paintLoadState(SEARCH_FAILED);
 			throw error;
 		}
-	}
+	};
 
-	function loadSearch() {
+	const applySearchRequest = () => {
 		if (searchIndex) return Promise.resolve();
-		pending ??= readSearch().finally(() => {
+		pending ??= applySearchPart().finally(() => {
 			pending = null;
 		});
 		return pending;
-	}
+	};
 
 	// A failure waits for its notice's Retry while the notice shows; once the notice is gone, the next request may go.
-	function isSearchLoadAllowed() {
+	const isSearchLoadAllowed = () => {
 		const state = page.readLoadState();
 
 		if (state === SEARCH_FAILED)
-			return !page.notices().hasNoticeFrom(loadSearch);
+			return !page.notices().hasNoticeFrom(applySearchRequest);
 
 		return state === SEARCH_IDLE || state === SEARCH_IDLE_AFTER_LOAD;
-	}
+	};
 
-	function startSearchLoad() {
+	const startSearchLoad = () => {
 		if (pending || !isSearchLoadAllowed()) return;
-		loadSearch().catch((error) => {
+		applySearchRequest().catch((error) => {
 			page.reportFailure(error);
 			if (page.isNarrow() && !isSearchOpen()) {
-				view.paintLoadState(SEARCH_IDLE_AFTER_LOAD);
+				paintLoadState(SEARCH_IDLE_AFTER_LOAD);
 				return;
 			}
 			page.notices().show({
-				owner: loadSearch,
+				owner: applySearchRequest,
 				words: page.readFailure(),
 				label: "search.failed",
-				retry: loadSearch,
+				retry: applySearchRequest,
 			});
 		});
-	}
+	};
 
 	// An emptied field ends a failed search: its notice goes and the search returns to idle.
-	function clearSearchFailure() {
+	const clearSearchFailure = () => {
 		if (page.readLoadState() !== SEARCH_FAILED) return;
-		page.notices().withdraw(loadSearch);
-		view.paintLoadState(SEARCH_IDLE);
-	}
+		page.notices().withdraw(applySearchRequest);
+		paintLoadState(SEARCH_IDLE);
+	};
 
-	function clearSearchQuery() {
+	const clearSearchQuery = () => {
 		view.paintQuery("");
 		applySearchProjection();
 		clearSearchFailure();
-	}
+	};
 
-	view.showSearch();
+	view.paintSearchVisible();
 	page.onFocus(startSearchLoad);
 	page.onInput(() => {
 		startSearchLoad();
@@ -141,8 +153,9 @@ export function bindSearchManager(
 		page.focusQuery();
 		clearSearchFailure();
 	});
-	page.onSubmit(() => {
-		if (!page.followCard()) page.followRetirement();
+	page.bindSearchSubmit(() => {
+		const link = page.readCardLink() ?? page.readRetirementLink();
+		if (link) page.writeResultNavigation(link);
 	});
 	page.onOpen(() => showSearch());
 	page.onClose(() => hideSearch(true));
@@ -150,9 +163,9 @@ export function bindSearchManager(
 	return {
 		clearSearchQuery,
 		hideSearchResults() {
-			page.notices().withdraw(loadSearch);
+			page.notices().withdraw(applySearchRequest);
 			if (!searchIndex && page.readLoadState() !== SEARCH_IDLE)
-				view.paintLoadState(
+				paintLoadState(
 					pending ? SEARCH_LOADING_DISMISSED : SEARCH_IDLE_AFTER_LOAD,
 				);
 			clearSearchQuery();
@@ -164,4 +177,4 @@ export function bindSearchManager(
 			applySearchProjection();
 		},
 	};
-}
+};

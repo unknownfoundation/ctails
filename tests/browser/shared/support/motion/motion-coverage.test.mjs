@@ -1,17 +1,24 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { inspectMotion, readMotionSourceFiles } from "./motion-coverage.mjs";
-import { compareAsText } from "../../../../support/compare-as-text.mjs";
+import { calculateTextOrder } from "../../../../../scripts/shared/repository/calculate-text-order.mjs";
 
 const FIREFLY_MOTION_VAR_LOOP_PATTERN =
 	/--firefly-motion: var\(--motion-loop-name, drift\)/;
+
 const FIREFLY_MOTION_NONE_PATTERN = /--firefly-motion: none/;
+
 const MOTION_SHARE_PATTERN = /--motion-share: 1/;
+
 const FADE_SHARE_PATTERN = /--fade-share: 1/;
+
 const MEDIA_CONDITION_REDUCED_MOTION_PATTERN =
 	/@media \(--condition-reduced-motion\)/;
+
 const MOTION_SHARE_EXPRESSION = /--motion-share: 0/;
+
 const MOTION_LOOP_NAME_INITIAL_PATTERN = /--motion-loop-name: initial/;
+
 const MEDIA_CONDITION_REDUCED_MOTION_EXPRESSION =
 	/@media \(--condition-reduced-motion\)[\s\S]*--motion-loop-name: none/;
 
@@ -41,7 +48,7 @@ it("every site's moving effect and fade reads the common motion policy", (t) => 
 	assert.match(policy, FADE_SHARE_PATTERN);
 	assert.match(policy, MEDIA_CONDITION_REDUCED_MOTION_PATTERN);
 	assert.match(policy, MOTION_SHARE_EXPRESSION);
-	for (const [kind, count] of [...counts].sort(compareAsText))
+	for (const [kind, count] of [...counts].sort(calculateTextOrder))
 		t.diagnostic(`${kind} ${count}`);
 
 	for (const plant of [

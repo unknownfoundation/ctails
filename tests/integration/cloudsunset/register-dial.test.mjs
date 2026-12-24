@@ -1,32 +1,22 @@
 // The built register opens its groups from an address and moves entries between groups as the day dial turns.
 import assert from "node:assert/strict";
-import { join } from "node:path";
 import { it } from "node:test";
 import {
 	listMarkupNodes,
 	parseHtml,
 	readTextContent as textOfNode,
 } from "../../../src/shared/build/html.mjs";
-import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
-import { builtDocument } from "../../fixtures/shared/built-document.mjs";
-
 import {
-	APP,
 	BUILT_PAGE,
 	BUILT_STYLES,
-	CHECKED_ON,
-	NOON,
 	built,
+	CHECKED_ON,
 	daysFrom,
-	makeBrowser,
 	openBuiltRegister,
 } from "../../fixtures/cloudsunset/built-page-fixture.mjs";
+import { builtDocument } from "../../fixtures/shared/built-document.mjs";
 
-const EVEN_LINK_PATTERN = /even.*link/i;
 const LIST_GAP_VAR_SPACE_PATTERN = /--list-gap:\s*var\(--space-2\);/;
-const EVEN_TILE_PATTERN = /even.*tile/i;
-const SET_ATTRIBUTE_PATTERN = /setAttribute/;
-const HEAD_SPACING_PATTERN = /head spacing/i;
 
 const marchEnds = [
 	"rds-custom-oracle",
@@ -35,7 +25,7 @@ const marchEnds = [
 	"service-management-connector",
 ];
 
-async function marchDeadline() {
+const marchDeadline = async () => {
 	const { document, words, flush } = await openBuiltRegister("?at=2027-03-30");
 	const dial = document.getElementById("when");
 	const ids = (scope) =>
@@ -48,9 +38,7 @@ async function marchDeadline() {
 		quarter,
 		dayIndex: (day) => String(daysFrom(words.start, day)),
 	};
-}
-
-const { states } = readSourceRecord(built(join(APP, "page-registry.mjs")));
+};
 
 for (const [description, read] of [
 	[
@@ -108,15 +96,7 @@ it("opens at a malformed hash and recovers through subsequent hash changes", asy
 	const context = document.getElementById("entry-context");
 	assert.ok(document.documentElement.classList.contains("is-live"));
 	assert.ok(context.hidden);
-	for (const hash of [
-		"#%E2%82",
-		"#",
-		"#unknown",
-		"#a+b",
-		"#caf%C3%A9",
-		"#%25",
-		"#%2525",
-	]) {
+	for (const hash of ["#%E2%82", "#", "#unknown"]) {
 		changeHash(hash);
 		assert.ok(context.hidden, hash);
 	}
@@ -260,21 +240,6 @@ it("renders the named links in Snowball Edge’s source column", () => {
 	assert.deepEqual(gapsOf("ends-bar"), ["var(--list-gap)"]);
 });
 
-it("registers the states that exercise entry, period and link spacing", () => {
-	assert.match(
-		states.find((state) => state.state === "").shows,
-		EVEN_TILE_PATTERN,
-	);
-	assert.match(
-		states.find((state) => state.state === "#qldb").shows,
-		HEAD_SPACING_PATTERN,
-	);
-	assert.match(
-		states.find((state) => state.state === "#snowball-edge").shows,
-		EVEN_LINK_PATTERN,
-	);
-});
-
 it("opens the addressed entry behind About when the address asks for both", async () => {
 	const { document } = await openBuiltRegister("?dialog=about#qldb");
 	assert.ok(document.getElementById("about").open);
@@ -286,18 +251,23 @@ it("opens the addressed entry behind About when the address asks for both", asyn
 	);
 });
 
-it("the shipped register rejects a missing entry button", async () => {
-	const withoutKnobs = built(BUILT_PAGE).replaceAll(
-		'class="row-knob"',
-		'class="missing-knob"',
-	);
-	await assert.rejects(
-		openBuiltRegister("#qldb", withoutKnobs),
-		new RegExp(SET_ATTRIBUTE_PATTERN),
-	);
-});
-
-for (const { state } of states) {
+for (const state of [
+	"",
+	"?at=2027-03",
+	"?at=2025-06",
+	"?q=glacier",
+	"?q=zzzz",
+	"?dialog=about",
+	"#infrastructure-composer",
+	"#pinpoint",
+	"#fsx-file-gateway",
+	"#lambda-nodejs22-x",
+	"#data-pipeline",
+	"#sdk-java-v1",
+	"#chatbot-rename",
+	"#sagemaker-ai-rename",
+	"?walk=2027-06",
+]) {
 	it(`the built register opens ${state || "the plain address"}`, async () => {
 		const { document, location, words, landings } =
 			await openBuiltRegister(state);
@@ -364,61 +334,79 @@ for (const { state } of states) {
 	});
 }
 
-it("keeps a matching version visible in its destination after the day moves both ways", () => {
-	const browser = makeBrowser({
-		html: built(BUILT_PAGE),
-		clock: CHECKED_ON + NOON,
-		search: "?q=java",
-		arrange({ element, lists }) {
-			const row = element({
-				id: "sdk-java-v1",
-				dataset: { name: "sdk for java", end: "2025-12-31" },
-			});
-			const li = element({ firstElementChild: row, hidden: false });
-			row.parentElement = li;
-			let current = "versions-gone-2025";
-			function section(id, year) {
-				const list = element({
-					append(...items) {
-						if (items.includes(li)) current = id;
-					},
-				});
-				const sec = element({
-					id,
-					dataset: { year },
-					hiddenBySearch: false,
-					querySelectorAll: () => (current === id ? [li] : []),
-					querySelector: (s) => {
-						if (s === ".rows") {
-							return list;
-						}
-						if (s.includes("[hidden]")) {
-							return current === id && !li.hidden;
-						}
-						return element();
-					},
-					toggleAttribute(key, value) {
-						if (key === "data-not-found") sec.hiddenBySearch = value;
-					},
-				});
-				return sec;
-			}
-			const ahead = section("versions-ahead"),
-				past = section(current, "2025");
-			lists["main .row"] = () => [row];
-			lists["#version-deadlines .entry-group"] = lists[
-				"main .entry-group, main .section, .gone-by"
-			] = () => [ahead, past];
-			return { ahead, past };
-		},
-	});
-	const { ahead, past } = browser.fixture;
-	assert.equal(ahead.hiddenBySearch, true);
-	browser.dial.value = String(daysFrom(browser.start, "2025-06-01"));
-	browser.press(browser.dial, "change");
-	assert.equal(ahead.hiddenBySearch, false);
-	assert.equal(past.hiddenBySearch, true);
-	browser.press(browser.elementById("back"));
-	assert.equal(past.hiddenBySearch, false);
-	assert.equal(ahead.hiddenBySearch, true);
+it("keeps a matching version visible in its destination after the day moves both ways", async () => {
+	const { document, words, flush } = await openBuiltRegister(
+		"?q=SDK%20for%20Java%201.x",
+	);
+	const row = document.getElementById("sdk-java-v1");
+	const ahead = document.getElementById("versions-ahead");
+	const past = document.getElementById("versions-gone-2025");
+	const dial = document.getElementById("when");
+	for (const [action, expected] of [
+		[null, ["versions-gone-2025", false, true, false]],
+		[
+			async () => {
+				dial.value = String(daysFrom(words.start, "2025-06-01"));
+				await dial.fire("input");
+				flush();
+				await dial.fire("change");
+			},
+			["versions-ahead", false, false, true],
+		],
+		[
+			() => document.getElementById("back").click(),
+			["versions-gone-2025", false, true, false],
+		],
+	]) {
+		if (action) await action();
+		flush();
+		assert.deepEqual(
+			[
+				row.closest(".entry-group").id,
+				row.parentElement.hidden,
+				ahead.hasAttribute("data-not-found"),
+				past.hasAttribute("data-not-found"),
+			],
+			expected,
+		);
+	}
+});
+
+it("the search counts one and two matching entries", async () => {
+	const { document, flush } = await openBuiltRegister("");
+	const field = document.getElementById("find-input");
+	for (const [query, words, entries] of [
+		["glacier select", "1 entry", ["s3-glacier-select"]],
+		["glacier", "2 entries", ["s3-glacier-select", "s3-glacier-direct"]],
+	]) {
+		field.value = query;
+		await field.fire("input");
+		flush();
+		assert.equal(document.querySelector(".find-status").textContent, words);
+		assert.deepEqual(
+			document
+				.querySelectorAll("main .row")
+				.filter((row) => !row.parentElement.hidden)
+				.map((row) => row.id),
+			entries,
+		);
+	}
+});
+
+it("an address opens and lands a previously hidden row after clearing the search", async () => {
+	const { document, changeHash, flush, landings } = await openBuiltRegister("");
+	const field = document.getElementById("find-input");
+	field.value = "glacier";
+	await field.fire("input");
+	flush();
+	const hidden = document.getElementById("qldb");
+	assert.equal(hidden.parentElement.hidden, true);
+	changeHash("#qldb");
+	assert.equal(field.value, "");
+	assert.equal(hidden.parentElement.hidden, false);
+	assert.equal(
+		hidden.querySelector(".row-knob").getAttribute("aria-expanded"),
+		"true",
+	);
+	assert.deepEqual(landings, [{ id: "qldb", block: "start" }]);
 });

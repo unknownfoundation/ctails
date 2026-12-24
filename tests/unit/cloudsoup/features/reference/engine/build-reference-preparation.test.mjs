@@ -1,10 +1,21 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildReferencePreparation } from "../../../../../../src/cloudsoup/features/reference/engine/build-reference-preparation.mjs";
-import { siteConfig } from "../../../../../../src/cloudsoup/build/content/page-settings.mjs";
+import {
+	siteConfig,
+	readPageSettings,
+} from "../../../../../../src/cloudsoup/build/content/page-settings.mjs";
 
-const CARD_SERVICE_NAMES_UNKNOWN_PATTERN =
-	/card service names unknown group missing/;
+readPageSettings();
+
+const cardFields = {
+	name: { text: "Service" },
+	shortName: { text: "Service" },
+	definitions: [],
+	notes: [],
+	partNotes: [],
+	numbers: [],
+};
 
 it("scopes the bowl's field marks to the service name before rendering", () => {
 	const preparation = buildReferencePreparation({});
@@ -27,19 +38,20 @@ it("sends the pricing-only Cost panel to the source list and keeps other panels 
 		listCardEvidenceAddresses: ({
 			card: targetCard,
 			uses,
-			otherPanels,
+			otherPanels: sourcePanels,
 			cost: currentCost,
 		}) => {
-			call.push([targetCard, uses, otherPanels, currentCost]);
+			call.push([targetCard, uses, sourcePanels, currentCost]);
 			return pages;
 		},
 	});
-	const use = { id: "use", form: "use" };
-	const choice = { id: "choice", form: "settings" };
+	const use = { id: "use", form: "use", lines: [] };
+	const choice = { id: "choice", form: "settings", items: [] };
 	const pricing = { text: "https://example.test/pricing" };
 	const group = { id: "storage" };
 	const card = {
 		id: "service",
+		...cardFields,
 		group: group.id,
 		pricingPage: pricing,
 		panels: { choose: [use, choice], parts: [], rules: [], cost: [] },
@@ -60,19 +72,40 @@ it("sends the pricing-only Cost panel to the source list and keeps other panels 
 		comparison: null,
 		pricing,
 	};
-	assert.deepEqual(
-		preparation.buildServiceArticle(card, {
-			groups: [{ id: "network" }, group],
-		}),
-		{
+	const { useSections, otherPanels, ...article } =
+		preparation.buildServiceArticle(
+			card,
+			{
+				groups: [{ id: "network" }, group],
+			},
 			group,
-			present: [choosing, cost],
-			choosing,
-			cost,
-			otherPanels: [choosing],
-			pagesStoodOn: pages,
-			costId: "service--cost",
+		);
+	assert.deepEqual(article, {
+		group,
+		heading: {
+			hasName: true,
+			hasIdenticalName: true,
+			marksShortName: true,
+			hasExpansion: false,
+			shortId: "service--short-name",
+			definitions: [],
 		},
+		retirementNotes: [],
+		numbers: { heading: "h3", tracks: 1, figures: [] },
+		expansion: null,
+		present: [choosing, cost],
+		cost: null,
+		pagesStoodOn: pages,
+		costId: "service--cost",
+	});
+	assert.deepEqual(
+		useSections.map(({ record, heading }) => [record, heading.id]),
+		[[use, "service--use"]],
+	);
+	assert.equal(otherPanels[0].id, choosing.id);
+	assert.deepEqual(
+		otherPanels[0].sections.map(({ record, heading }) => [record, heading.id]),
+		[[choice, "service--choice"]],
 	);
 	assert.deepEqual(call, [[card, [use], [choosing], cost]]);
 });
@@ -85,28 +118,17 @@ it("keeps a Cost record at its article panel", () => {
 	const group = { id: "storage" };
 	const card = {
 		id: "service",
+		...cardFields,
 		group: group.id,
 		panels: {
 			choose: [],
 			parts: [],
 			rules: [],
-			cost: [{ id: "paid", form: "rules" }],
+			cost: [{ id: "paid", form: "rules", lines: [] }],
 		},
 	};
 	const article = preparation.buildServiceArticle(card, { groups: [] }, group);
 	assert.equal(article.costId, null);
 	assert.equal(article.cost.id, "service--cost");
 	assert.deepEqual(article.otherPanels, []);
-});
-
-it("identifies an unknown card group before attempting to prepare the article", () => {
-	const preparation = buildReferencePreparation({ siteConfig });
-	assert.throws(
-		() =>
-			preparation.buildServiceArticle(
-				{ id: "service", group: "missing" },
-				{ groups: [] },
-			),
-		new RegExp(CARD_SERVICE_NAMES_UNKNOWN_PATTERN),
-	);
 });

@@ -11,15 +11,15 @@ it("reuses the template while filling each drawing with the supplied values", (t
 	mkdirSync(join(root, "drawings"));
 	const drawingFile = join(root, "drawings", "sign.svg");
 	writeFileSync(drawingFile, '<svg><text x="{{x}}">{{words}}</text></svg>\n');
-	const { drawing } = buildDrawingRenderer("drawings", root);
+	const { renderDrawing } = buildDrawingRenderer("drawings", root);
 
 	assert.equal(
-		drawing("sign", { x: 0, words: "First" }),
+		renderDrawing("sign", { x: 0, words: "First" }),
 		'<svg><text x="0">First</text></svg>',
 	);
 	writeFileSync(drawingFile, "<svg></svg>");
 	assert.equal(
-		drawing("sign", { x: 8, words: "Second" }),
+		renderDrawing("sign", { x: 8, words: "Second" }),
 		'<svg><text x="8">Second</text></svg>',
 	);
 });
@@ -32,10 +32,10 @@ it("names an unfilled drawing slot and preserves its placeholder in the output",
 		'<svg><text x="{{x}}">{{words}}</text></svg>',
 	);
 	const errors = test.mock.method(process.stderr, "write", () => true);
-	const { drawing } = buildDrawingRenderer(".", root);
+	const { renderDrawing } = buildDrawingRenderer(".", root);
 
 	assert.equal(
-		drawing("sign", { x: 0 }),
+		renderDrawing("sign", { x: 0 }),
 		'<svg><text x="0">{{words}}</text></svg>',
 	);
 	assert.deepEqual(

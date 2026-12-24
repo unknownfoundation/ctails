@@ -1,4 +1,4 @@
-// The burner takes the rise and return from the same motion scale as the stylesheet.
+// The burner holds its lift for the family motion tempo before returning to the score.
 import { BUNDLE_SETTINGS } from "../../../../../../scripts/shared/config/bundles.mjs";
 import { ROOT } from "../../../../../../scripts/shared/testing/roots.mjs";
 import { buildBrowserBundle } from "../../../../../../scripts/shared/browser-bundles/build-browser-bundle.mjs";
@@ -37,14 +37,11 @@ it("the burner rises higher on the next press and returns to its score when the 
 		},
 		getBoundingClientRect: () => ({ height }),
 	};
-	const tokens = {
-		"--puff-step": "0.2",
-		"--puff-grow": "0.25",
-		"--puff-fall-most": "3.5",
-	};
+	const holdDurationMs = 1700;
 	let translate = "none";
 	let sounds = 0;
 	let finishBurn;
+	let scheduledHold;
 	let preference = "full";
 	const documentElement = {};
 	const { text } = buildBrowserBundle(
@@ -53,19 +50,22 @@ it("the burner rises higher on the next press and returns to its score when the 
 			output: "burner-probe.js",
 			contents: `
     import { buildBurner } from './src/cloudballoon/features/flight/managers/burner.mjs';
-    globalThis.startBurn = buildBurner(aero, { css, readDurationMilliseconds: ms, sound });
+    import { bindTokenReads } from './src/cloudballoon/adapters/token-reads.mjs';
+    bindTokenReads();
+    globalThis.startBurn = buildBurner(aero, { sound });
   `,
 		},
 		BUNDLE_SETTINGS,
 	);
 	const context = {
 		aero,
-		css: { getPropertyValue: (name) => tokens[name] },
-		ms: () => 1,
 		document: { documentElement },
 		getComputedStyle: (element) =>
 			element === documentElement
-				? { getPropertyValue: () => preference }
+				? {
+						getPropertyValue: (name) =>
+							name === "--duration-6" ? `${holdDurationMs}ms` : preference,
+					}
 				: { translate },
 		sound: {
 			play: (cue) => {
@@ -73,8 +73,9 @@ it("the burner rises higher on the next press and returns to its score when the 
 				sounds++;
 			},
 		},
-		setTimeout: (callback) => {
+		setTimeout: (callback, duration) => {
 			finishBurn = callback;
+			scheduledHold = duration;
 			return 1;
 		},
 		clearTimeout: () => undefined,
@@ -87,10 +88,12 @@ it("the burner rises higher on the next press and returns to its score when the 
 	assert.equal(properties.get("--up"), "10.0px");
 	assert.equal(lift.classList.contains("is-falling"), false);
 	assert.equal(sounds, 1);
+	assert.equal(scheduledHold, holdDurationMs);
 	translate = "0px -10px";
 	startBurn(height);
 	assert.equal(properties.get("--up"), "22.5px");
 	assert.equal(sounds, 2);
+	assert.equal(scheduledHold, holdDurationMs);
 	assert.equal(typeof finishBurn, "function");
 	finishBurn();
 	assert.equal(aero.classList.contains("is-puff"), false);

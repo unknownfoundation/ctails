@@ -3,17 +3,16 @@
 import { renderMasthead } from "./masthead-view.mjs";
 import { renderSkyScene } from "./sky.mjs";
 
-function renderHero({
+const renderHero = ({
 	recordedDay,
 	recordedDayField,
 	renderDay,
 	renderLabelledWord,
-	drawing,
+	renderDrawing,
 	renderWord,
-	readLogo,
-	writeBuildProblem,
+	logo,
 	slots,
-}) {
+}) => {
 	// the maker stands in the bar and the foot; the head says only what the page is not
 	const unofficialWords = renderLabelledWord("about.foot.lines.0");
 	const checked = renderLabelledWord("page.checked", {
@@ -24,7 +23,7 @@ function renderHero({
 	return `<div class="hero">
   <div class="sky-background" aria-hidden="true"></div>
   <div class="hero-title">
-    ${renderMasthead({ readLogo, drawing, renderWord, writeBuildProblem })}
+    ${renderMasthead({ logo, renderWord })}
     <div class="head-lines">
       <p class="page-metadata">${unofficialWords}</p>
       <p class="checked">${checked}</p>
@@ -32,12 +31,12 @@ function renderHero({
     ${renderLabelledWord("page.lede", { tag: "p", attrs: ' class="lede"' })}
   </div>
   ${slots.next()}
-  ${renderSkyScene(drawing)}
+  ${renderSkyScene(renderDrawing)}
   ${slots.ruler()}
   ${slots.dial()}
   ${slots.tiles()}
   ${slots.soon()}
 </div>`;
-}
+};
 
 export { renderHero };

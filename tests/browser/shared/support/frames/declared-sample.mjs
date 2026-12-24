@@ -7,13 +7,13 @@ import {
 	parseHtml,
 	listMarkupNodes,
 } from "../../../../../src/shared/build/html.mjs";
-import { registeredAddresses } from "../addresses/registered.mjs";
+import { registeredAddresses } from "../addresses/registered-addresses.mjs";
 import { PHONE_BELOW } from "../browser-session.mjs";
 import {
 	knownAs,
 	registry,
 } from "../../../../../scripts/shared/testing/roots.mjs";
-import { referenceBuildRoot } from "../../../../../scripts/shared/testing/build-reference.mjs";
+import { referenceBuildRoot } from "../../../../../scripts/shared/build-comparison/build-reference.mjs";
 
 const checkHeightState = ({
 	site,
@@ -166,9 +166,12 @@ const checkWidthPhoneWidthTabletWidth = ({
 
 const PHONE_WIDTH = 360,
 	PHONE_HEIGHT = 740;
+
 const DESKTOP_WIDTH = 1440,
 	DEFAULT_HEIGHT = 900;
+
 const TABLET_WIDTH = 768;
+
 const DEFAULT_WAIT = 900;
 
 export const reviewAddresses = (markup, sites) => {

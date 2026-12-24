@@ -1,13 +1,13 @@
-import { DIAL_INPUT_ID, DIAL_BACK_ID } from "../consts/register-selectors.mjs";
 // The date the visitor moves: a range over the window's days, its knob on the line, its plate with the date (the plate
 // follows the sun) and, beside it, in a place of its own, the button that brings back the day of the check: it names
 // where it leads in words and the day only to a screen reader (the plate's date names the day shown); hidden until the
 // page's script shows it.
+import { DIAL_BACK_ID, DIAL_INPUT_ID } from "../consts/register-selectors.mjs";
 
-function renderDateDial(
+const renderDateDial = (
 	{ index, span, dayText, date },
 	{ renderLabelledWord, renderWord },
-) {
+) => {
 	const caption = renderLabelledWord("dial.caption", {
 		attrs: ' class="plate-caption" id="dial-caption"',
 	});
@@ -29,6 +29,6 @@ function renderDateDial(
     ${back}
     </div>
   </div>`;
-}
+};
 
 export { renderDateDial };

@@ -79,17 +79,7 @@
 .close-heron .heron-asleep {
 	opacity: 1;
 }
-/* Keep the leaving mark beside the maker's name, and preserve a full touch target without adding list padding on a phone. */
+/* Keep the leaving mark beside the maker's name; the family link and list supply the target and clearance. */
 .foot-maker .leaving-mark {
 	margin-inline-start: var(--space-1);
-}
-@media (--condition-under-desktop) {
-	.foot-maker-list-item {
-		padding-block: 0;
-	}
-	.foot-maker {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--target);
-	}
 }

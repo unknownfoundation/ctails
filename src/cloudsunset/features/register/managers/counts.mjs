@@ -1,27 +1,27 @@
 // Search counts animate only after the register has landed its opening day.
-import { readRegisterCounts, readShownRows } from "../adapters/count-index.mjs";
-import { paintCount, readCount } from "../views/count-label.mjs";
+import {
+	readCount,
+	readRegisterCounts,
+	readShownRows,
+} from "../adapters/count-index.mjs";
+import { paintCount } from "../views/count-label.mjs";
 
 let live = false;
 
-export function showCountValue(target, value, animate = false) {
+export const showCountValue = (target, value, animate = false) => {
 	paintCount(target, String(value), animate && live);
-}
+};
 
-export function showRegisterCounts(animate = false) {
-	const { allSubgroups } = readRegisterCounts();
-	for (const subgroup of allSubgroups)
+export const showRegisterCounts = (animate = false) => {
+	const { allEntryGroups } = readRegisterCounts();
+	for (const entryGroup of allEntryGroups)
 		showCountValue(
-			readCount(subgroup),
-			readShownRows(subgroup).length,
+			readCount(entryGroup),
+			readShownRows(entryGroup).length,
 			animate,
 		);
-}
+};
 
-export function startLiveCounts() {
+export const startLiveCounts = () => {
 	live = true;
-}
-
-export function stopLiveCounts() {
-	live = false;
-}
+};

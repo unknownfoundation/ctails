@@ -2,14 +2,21 @@
 import { listMarkupNodes } from "../../../src/shared/build/html.mjs";
 
 const WHITESPACE_SEPARATOR = /\s+/;
+
 const SUPPORTED_TARGET_SELECTOR = /^(?:[\w.#-]+(?:\s*>\s*|\s+))*[\w.#-]+$/;
+
 const TAG_NAME_PREFIX = /^[\w-]+/;
+
 const TARGET_LENGTH = /^(\d*\.?\d+)(px|rem)$/i;
+
 const SELECTOR_LIST_SEPARATOR = /\s*,\s*/;
+
 const NON_WHITESPACE = /\S/;
+
 const CSS_IMPORTANT_SUFFIX = /\s*!important\s*$/;
 
 const DIMENSION = /^(?:min-)?(width|inline-size|height|block-size)$/;
+
 const PHRASING_ELEMENTS = new Set([
 	"span",
 	"b",
@@ -24,6 +31,7 @@ const PHRASING_ELEMENTS = new Set([
 	"code",
 	"time",
 ]);
+
 const ACTION_GROUPS = new Set([
 	"retire",
 	"retire-summary",
@@ -32,8 +40,11 @@ const ACTION_GROUPS = new Set([
 	"ways",
 	"next-list",
 ]);
+
 const WORDS = /[\p{L}\p{N}]/u;
+
 const CONTROLS = new Set(["button", "summary", "select", "textarea", "input"]);
+
 const readClasses = (node) =>
 	(node?.attributes?.class ?? "").split(WHITESPACE_SEPARATOR);
 

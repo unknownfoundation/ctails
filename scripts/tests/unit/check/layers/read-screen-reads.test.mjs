@@ -4,7 +4,9 @@ import { runLayers } from "../../../../check/layers/layers.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
 const sourcePath = "src/cloudforest/adapters/layout.mjs";
+
 const familyAdapter = "src/shared/adapters/screen.mjs";
+
 const scan = (files, site = "cloudforest") =>
 	runLayers(buildCheckValues(files, site));
 

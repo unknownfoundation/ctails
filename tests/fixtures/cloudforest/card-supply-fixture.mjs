@@ -26,15 +26,15 @@ export const fiveQuestions = ["low", "middle", "court", "low", "middle"].map(
 // These runs prove that the supply never runs dry over many passes; the deck limit, which ends a game on purpose,
 // is lifted so it does not end them first.
 export const UNBOUNDED_DECKS = {
-	deckRebuildLimit: 1_000_000,
+	deckCount: 1_000_000,
 	deckChoices: [1_000_000],
 };
 
-export function drawUntilPlayable(position) {
+export const drawUntilPlayable = (position) => {
 	let refilled = false;
 	while (position.actions("draw").length) {
 		position.act("draw");
 		refilled ||= position.events.some((event) => event.type === "rebuilt");
 	}
 	return refilled;
-}
+};

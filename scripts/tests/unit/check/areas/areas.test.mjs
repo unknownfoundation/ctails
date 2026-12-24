@@ -9,12 +9,14 @@ import { buildCheckValues } from "../../../../shared/testing/fixtures/check-valu
 
 const TRAILING_1_TOGGLE_READ_0_FINDINGS_PATTERN =
 	/1 toggle[s]? read, 0 findings$/;
-const AREAS_CLOUD_SOUP_BALLOON_PATTERN = /areas: cloud(?:soup|balloon):/;
+
+const AREAS_CLOUD_SOUP_PATTERN = /areas: cloudsoup:/;
 
 const inspectAreas = (files, roles = AREA_ROLES) => {
 	const report = runAreas(buildCheckValues(files), roles);
 	return { ...report, last: report.lines.at(-1) };
 };
+
 const inspectForSite = (site, files, configuredRoles) => {
 	const policy = readAreaPolicy(configuredRoles);
 	const context = buildCheckValues(files);
@@ -34,6 +36,7 @@ const inspectForSite = (site, files, configuredRoles) => {
 };
 
 const area = "storage";
+
 const page = "dist/cloudforest/index.html";
 
 for (const [deckArea, soupCards, diagnostic] of [
@@ -42,12 +45,10 @@ for (const [deckArea, soupCards, diagnostic] of [
 ]) {
 	it(`checks the deck against Soup's populated areas: ${diagnostic}`, () => {
 		const result = inspectAreas({
-			"data/cloudsoup/index.json": { areas: [area] },
+			"src/cloudsoup/config/records/index.mjs": { areas: [area] },
 			"data/cloudsoup/areas/storage.json": { name: { text: "Storage" } },
 			"data/cloudsoup/cards/storage.json": soupCards,
-			"data/cloudballoon/catalogue.json": { areas: [area] },
-			"data/cloudballoon/areas/storage.json": { id: area, name: "Storage" },
-			"data/cloudforest/deck/cards.json": [{ area: deckArea }],
+			"src/cloudforest/config/records/deck/cards.mjs": [{ area: deckArea }],
 			[page]:
 				'<button data-area="storage" data-cards="1" data-answered="0">Storage</button>',
 		});
@@ -59,14 +60,13 @@ for (const [deckArea, soupCards, diagnostic] of [
 		);
 	});
 }
+
 const checkToggle = (label, cards = "2", answered = "0") => {
 	return inspectAreas({
-		"data/cloudsoup/index.json": { areas: [area] },
+		"src/cloudsoup/config/records/index.mjs": { areas: [area] },
 		"data/cloudsoup/areas/storage.json": { name: { text: "Storage" } },
 		"data/cloudsoup/cards/storage.json": [{}],
-		"data/cloudballoon/catalogue.json": { areas: [area] },
-		"data/cloudballoon/areas/storage.json": { id: area, name: "Storage" },
-		"data/cloudforest/deck/cards.json": [{ area }, { area }],
+		"src/cloudforest/config/records/deck/cards.mjs": [{ area }, { area }],
 		[page]: `<button data-area="${area}" data-cards="${cards}" data-answered="${answered}"><span>${label}</span></button>`,
 	});
 };
@@ -75,9 +75,8 @@ describe("Forest area toggles", () => {
 	const areas = { storage: "Storage", compute: "Compute" };
 	const check = (labels, toggleOrder = Object.keys(areas)) =>
 		inspectAreas({
-			"data/cloudsoup/index.json": { areas: Object.keys(areas) },
-			"data/cloudballoon/catalogue.json": { areas: Object.keys(areas) },
-			"data/cloudforest/deck/cards.json": Object.keys(areas).map(
+			"src/cloudsoup/config/records/index.mjs": { areas: Object.keys(areas) },
+			"src/cloudforest/config/records/deck/cards.mjs": Object.keys(areas).map(
 				(deckArea) => ({
 					area: deckArea,
 				}),
@@ -86,10 +85,6 @@ describe("Forest area toggles", () => {
 				Object.entries(areas).flatMap(([recordArea, name]) => [
 					[`data/cloudsoup/areas/${recordArea}.json`, { name: { text: name } }],
 					[`data/cloudsoup/cards/${recordArea}.json`, [{}]],
-					[
-						`data/cloudballoon/areas/${recordArea}.json`,
-						{ id: recordArea, name },
-					],
 				]),
 			),
 			[page]:
@@ -121,7 +116,7 @@ describe("Forest area toggles", () => {
 		assert.equal(lawful.code, 0, lawful.lines.join("\n"));
 		assert.ok(
 			lawful.lines.includes(
-				"areas: 2 areas read, 2 forest areas read, 2 quizzes read, 2 toggles read, 0 findings",
+				"areas: 2 areas read, 2 forest areas read, 2 toggles read, 0 findings",
 			),
 		);
 	});
@@ -131,7 +126,7 @@ describe("Forest area toggles", () => {
 		assert.equal(result.code, 1);
 		assert.deepEqual(result.lines, [
 			"areas: cloudforest: page toggles compute, storage, expected storage, compute",
-			"areas: 2 areas read, 2 forest areas read, 2 quizzes read, 2 toggles read, 1 finding",
+			"areas: 2 areas read, 2 forest areas read, 2 toggles read, 1 finding",
 		]);
 	});
 
@@ -170,23 +165,30 @@ describe("Forest area toggles", () => {
 	});
 });
 
-it("reports missing reference evidence and unrelated or mismatched quiz areas", () => {
+it("reports missing reference evidence", () => {
 	const result = inspectAreas({
-		"data/cloudsoup/index.json": { areas: ["storage"] },
+		"src/cloudsoup/config/records/index.mjs": { areas: ["storage"] },
 		"data/cloudsoup/areas/storage.json": { name: { text: "Storage" } },
-		"data/cloudballoon/catalogue.json": { areas: ["storage", "compute"] },
-		"data/cloudballoon/areas/storage.json": { id: "mismatch", name: "Storage" },
-		"data/cloudballoon/areas/compute.json": { id: "compute", name: "Compute" },
 	});
 	assert.equal(result.code, 1);
 	assert.deepEqual(
-		result.lines.filter((line) => AREAS_CLOUD_SOUP_BALLOON_PATTERN.test(line)),
-		[
-			"areas: cloudballoon: missing or mismatched area record for storage",
-			"areas: cloudballoon: the quiz compute names no area of Cloud Soup",
-			"areas: cloudsoup: missing area name or card list for storage",
-		],
+		result.lines.filter((line) => AREAS_CLOUD_SOUP_PATTERN.test(line)),
+		["areas: cloudsoup: missing area name or card list for storage"],
 	);
+});
+
+it("reports the paths of missing relocated inputs", () => {
+	const result = inspectAreas({
+		"src/cloudsoup/config/records/index.schema.json": {},
+		"src/cloudforest/config/records/deck/cards.schema.json": {},
+	});
+	assert.equal(result.code, 1);
+	assert.deepEqual(result.lines, [
+		"areas: read no areas: src/cloudsoup/config/records/index.mjs holds none",
+		"areas: read no forest areas: src/cloudforest/config/records/deck/cards.mjs holds no cards",
+		"areas: read no toggles: the built page of Cloud Forest holds none",
+		"areas: 0 areas read, 0 forest areas read, 0 toggles read, 3 findings",
+	]);
 });
 
 it("reports each empty input instead of accepting an empty reconciliation", () => {
@@ -195,37 +197,30 @@ it("reports each empty input instead of accepting an empty reconciliation", () =
 	assert.deepEqual(result.lines, [
 		"areas: read no areas: data/cloudsoup/index.json holds none",
 		"areas: read no forest areas: data/cloudforest/deck/cards.json holds no cards",
-		"areas: read no quizzes: data/cloudballoon/catalogue.json holds no area",
 		"areas: read no toggles: the built page of Cloud Forest holds none",
-		"areas: 0 areas read, 0 forest areas read, 0 quizzes read, 0 toggles read, 4 findings",
+		"areas: 0 areas read, 0 forest areas read, 0 toggles read, 3 findings",
 	]);
 });
 
-it("the dispatcher and the area law follow the same configured quiz", () => {
-	const overrides = { ...AREA_ROLES, quiz: "nimbus" };
+it("the dispatcher and the area law follow the same configured deck", () => {
+	const overrides = { ...AREA_ROLES, deck: "nimbus" };
 	const files = {
-		"src/nimbus/features/quiz/adapters/catalogue-reader.mjs": "export {};",
+		"src/nimbus/features/table/table.mjs": "export {};",
 		"src/cloudballoon/features/quiz/adapters/catalogue-reader.mjs":
 			"export {};",
-		"data/cloudsoup/index.json": { areas: [area] },
+		"src/cloudsoup/config/records/index.mjs": { areas: [area] },
 		"data/cloudsoup/areas/storage.json": { name: { text: "Storage" } },
 		"data/cloudsoup/cards/storage.json": [{}],
-		"data/cloudforest/deck/cards.json": [{ area }],
-		"data/cloudballoon/catalogue.json": { areas: [area] },
-		"data/cloudballoon/areas/storage.json": { id: area, name: "Storage" },
-		"data/nimbus/catalogue.json": { areas: [area] },
-		"data/nimbus/areas/storage.json": { id: area, name: "Compute" },
-		[page]:
-			'<button data-area="storage" data-cards="1" data-answered="0">Storage</button>',
+		"data/nimbus/deck/cards.json": [{ area }],
+		"dist/nimbus/index.html":
+			'<button data-area="storage" data-cards="1" data-answered="0">Compute</button>',
 	};
-
 	const configured = inspectForSite("nimbus", files, overrides);
 	const other = inspectForSite("cloudballoon", files, overrides);
-
 	assert.equal(configured.code, 1, configured.stderr || configured.last);
 	assert.ok(
 		configured.lines.includes(
-			'areas: nimbus: the quiz storage is named "Compute"; Cloud Soup names it "Storage"',
+			'areas: nimbus: storage toggle reads "Compute", expected "Storage"',
 		),
 	);
 	assert.ok(

@@ -1,21 +1,28 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildAboutSheetControls } from "../../../../../src/cloudsunset/features/about/about-sheet-adapter.mjs";
+import { buildAboutDialogControls } from "../../../../../src/cloudsunset/features/about/about-manager.mjs";
 import { registerFixture } from "../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the footer trigger opens the native dialog", async (t) => {
 	const page = registerFixture(t, { globals: true });
-	buildAboutSheetControls();
+	buildAboutDialogControls(false);
 	await page.find(".about-open").click();
 	assert.equal(page.select("about").open, true);
 });
-function bindAboutWithBar(t) {
+const bindAboutWithBar = (t) => {
 	const page = registerFixture(t, { globals: true });
 	const bar = page.find(".fam-item");
 	const positions = [];
 	bar.scrollIntoView = ({ block }) => positions.push(block);
-	return { page, bar, positions, ...buildAboutSheetControls() };
-}
+	let openFromBar;
+	const { hide } = buildAboutDialogControls(false, (onFocusReturn) => {
+		const controls = buildAboutSheetControls(onFocusReturn);
+		openFromBar = controls.openFromBar;
+		return controls;
+	});
+	return { page, bar, positions, openFromBar, hide };
+};
 
 test("closing the addressed About sheet scrolls back to the family bar", async (t) => {
 	const { page, bar, positions, openFromBar } = bindAboutWithBar(t);

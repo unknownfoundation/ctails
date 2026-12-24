@@ -1,41 +1,35 @@
 // Drive the built Forest table through the play, focus and saved-game contracts.
 
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-
 import assert from "node:assert/strict";
-
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-
 import { ruleBook } from "../../../../src/cloudforest/build/content/page-data.mjs";
-
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import { forestWindowCases } from "../../shared/support/windows.mjs";
-
-import { registerSuitPauseAndSaveCases } from "./register-suit-pause-and-save-cases.mjs";
-import { registerCardTransferCases } from "./register-card-transfer-cases.mjs";
-import { registerPausedDeckAndSetupCases } from "./register-paused-deck-and-setup-cases.mjs";
-import { registerRetryVerdictAndLogoCases } from "./register-retry-verdict-and-logo-cases.mjs";
-import { registerCreatureAndStoreCases } from "./register-creature-and-store-cases.mjs";
-import { registerInterruptionSourceAndEndingCases } from "./register-interruption-source-and-ending-cases.mjs";
-import { registerEndingAndLadderCases } from "./register-ending-and-ladder-cases.mjs";
-import { registerSetupActorAndHandCases } from "./register-setup-actor-and-hand-cases.mjs";
-import { registerDealAndFocusCases } from "./register-deal-and-focus-cases.mjs";
-import { registerFlashAndLadderLayoutCases } from "./register-flash-and-ladder-layout-cases.mjs";
-import { registerQuestionClockAndCaptionCases } from "./register-question-clock-and-caption-cases.mjs";
-import { registerSetupAndAddressCases } from "./register-setup-and-address-cases.mjs";
-
-import { forestPage } from "./forest-page-actions.mjs";
-
-import { forestEngine } from "./forest-ending-proof.mjs";
-
 import { PHONE_VIEWPORT } from "./forest-case-values.mjs";
+import { forestEngine } from "./forest-ending-proof.mjs";
+import { forestPage } from "./forest-page-actions.mjs";
+import { registerCardTransferCases } from "./register-card-transfer-cases.mjs";
+import { registerCritterAndStoreCases } from "./register-critter-and-store-cases.mjs";
+import { registerDealAndFocusCases } from "./register-deal-and-focus-cases.mjs";
+import { registerEndingAndLadderCases } from "./register-ending-and-ladder-cases.mjs";
+import { registerFlashAndLadderLayoutCases } from "./register-flash-and-ladder-layout-cases.mjs";
+import { registerInterruptionSourceAndEndingCases } from "./register-interruption-source-and-ending-cases.mjs";
+import { registerPausedDeckAndSetupCases } from "./register-paused-deck-and-setup-cases.mjs";
+import { registerQuestionClockAndCaptionCases } from "./register-question-clock-and-caption-cases.mjs";
+import { registerRetryVerdictAndLogoCases } from "./register-retry-verdict-and-logo-cases.mjs";
+import { registerSetupActorAndHandCases } from "./register-setup-actor-and-hand-cases.mjs";
+import { registerSetupAndAddressCases } from "./register-setup-and-address-cases.mjs";
+import { registerSuitPauseAndSaveCases } from "./register-suit-pause-and-save-cases.mjs";
 
-startPageInputs();
+readPageInputs();
 
 const SHORTEST_FLASH_ANSWER_SECONDS = Math.min(
 	...ruleBook.shared.timer.choices,
 );
+
 const MILLISECONDS_PER_SECOND = 1000;
+
 const SHORTEST_FLASH_ANSWER_MS =
 	SHORTEST_FLASH_ANSWER_SECONDS * MILLISECONDS_PER_SECOND;
 
@@ -151,7 +145,7 @@ export const forestCases = (tab, { built, browserTab }) => {
 
 	registerRetryVerdictAndLogoCases({ built, page, testAtViews });
 
-	registerCreatureAndStoreCases({ testAtViews, page });
+	registerCritterAndStoreCases({ testAtViews, page });
 
 	const { inFirstScreen } = registerInterruptionSourceAndEndingCases({
 		testAtViews,

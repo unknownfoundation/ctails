@@ -7,11 +7,15 @@ import { resolveLocaleNamespace } from "../../../../../src/shared/build/words.mj
 
 const THREE_NAME_FINDINGS_PATTERN =
 	/2 banned words read, 0 word keys read, 0 icon manifests read, 3 findings$/;
+
 const ONE_WORD_NAME_FINDING_PATTERN =
 	/2 banned words read, 2 word keys read, 0 icon manifests read, 1 finding$/;
+
 const THREE_WORD_NAME_FINDINGS_PATTERN =
 	/2 banned words read, 4 word keys read, 0 icon manifests read, 3 findings$/;
+
 const EXACT_INVALID_JSON_PATTERN = /^invalid JSON \(.+\)$/;
+
 const EXACT_FILES_MUST_BE_AN_OBJECT_PATTERN = /^files must be an object$/;
 
 const inspectNames = (files, { args = [] } = {}) => {
@@ -33,6 +37,7 @@ const GLOSSARY = [
 	"## Other",
 	"",
 ].join("\n");
+
 const NAME_GRAMMAR = `## Generic verbs
 | Verb | Operation | Result |
 | paint | Draw | No value |
@@ -40,11 +45,13 @@ const NAME_GRAMMAR = `## Generic verbs
 | Role | Permitted verbs |
 | Views | paint |
 `;
+
 const buildTree = (changes = {}) => ({
 	"docs/development/glossary.md": GLOSSARY,
 	"src/soup/lib/reader.mjs": "// reader\n",
 	...changes,
 });
+
 const ICON_MANIFEST = "src/shared/config/aws-icon-files.json";
 
 it("reports the same malformed locale key from a module and a JSON record", () => {
@@ -198,7 +205,6 @@ describe("names check", () => {
 					'export default {"last-card": {}, "unlisted-game": {}};',
 				[`${root}/labels.json`]: { "last-card": {} },
 				"src/soup/config/example.json": [
-					// biome-ignore lint/style/useNamingConvention: The check receives a malformed configuration key.
 					{ tile: 1, fields: { Invalid_key: 2 } },
 				],
 			}),
@@ -277,17 +283,23 @@ describe("names check", () => {
 		);
 	});
 
-	it("finds a file that is not kebab-case and one on the stop list", () => {
+	it("finds filename form outside the script linter and keeps the stop list", () => {
 		const result = inspectNames(
 			buildTree({
 				"src/soup/lib/BadName.mjs": "// x\n",
+				"src/soup/lib/BadName.css": "p {}\n",
 				"src/soup/lib/helpers.mjs": "// x\n",
 			}),
 		);
 
 		assert.ok(
-			result.lines.includes(
+			!result.lines.includes(
 				'names: src/soup/lib/BadName.mjs: "BadName.mjs" is not kebab-case',
+			),
+		);
+		assert.ok(
+			result.lines.includes(
+				'names: src/soup/lib/BadName.css: "BadName.css" is not kebab-case',
 			),
 		);
 		assert.ok(
@@ -314,7 +326,7 @@ describe("names check", () => {
 	it("checks names at the source root, in family CSS and in the test tree", () => {
 		const result = inspectNames(
 			buildTree({
-				"src/BadName.mjs": "export {};",
+				"src/BadName.css": "export {};",
 				"src/shared/controls/card.css": ".tile { color: red; }\n",
 				"tests/unit/soup/card.css": ".tile { color: red; }\n",
 			}),
@@ -323,7 +335,7 @@ describe("names check", () => {
 		assert.equal(result.code, 1, result.stderr);
 		assert.ok(
 			result.lines.includes(
-				'names: src/BadName.mjs: "BadName.mjs" is not kebab-case',
+				'names: src/BadName.css: "BadName.css" is not kebab-case',
 			),
 		);
 		for (const file of [
@@ -340,7 +352,6 @@ describe("names check", () => {
 
 	it("finds a words’ key that is not lowerCamel segments", () => {
 		const result = inspectNames(
-			// biome-ignore lint/style/useNamingConvention: The check receives a malformed locale key.
 			buildTree({ "src/soup/locales/side.json": { Menu_Open: "Open" } }),
 		);
 
@@ -429,11 +440,11 @@ it("keeps the file-name rule on the site-test shelf", () => {
 		"docs/development/glossary.md":
 			"## Words every site shares\n\n| Word | Meaning | Not |\n| --- | --- | --- |\n| deck | Cards | pile |\n",
 	};
-	const path = "tests/unit/cloudforest/Uppercase.test.mjs";
+	const path = "tests/unit/cloudforest/Uppercase.css";
 	const red = inspectNames({ ...glossary, [path]: version });
 	const green = inspectNames({
 		...glossary,
-		"tests/unit/cloudforest/uppercase.test.mjs": version,
+		"tests/unit/cloudforest/uppercase.css": version,
 	});
 
 	assert.equal(red.code, 1, red.stderr);
@@ -443,4 +454,13 @@ it("keeps the file-name rule on the site-test shelf", () => {
 		),
 	);
 	assert.equal(green.code, 0, green.stderr);
+});
+
+it("refuses an unregistered compound suffix in a fixture filename", () => {
+	const fixture = "tests/fixtures/shared/card.places.json";
+	const result = inspectNames(buildTree({ [fixture]: {} }));
+	assert.equal(result.code, 1);
+	assert.deepEqual(result.lines.slice(0, -1), [
+		`names: ${fixture}: "card.places.json" is not kebab-case`,
+	]);
 });

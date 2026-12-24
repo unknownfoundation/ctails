@@ -1,64 +1,80 @@
 // Read what a play step receives from the view before it, and settle the question window once the step has been painted.
-import { table } from "../../../board-page.mjs";
-import { ACTION_NEXT, GAME } from "../../../consts/game-vocabulary.mjs";
+import { table } from "../../../adapters/board-page.mjs";
+import {
+	ACTION_NEXT,
+	EVENT_STARTED,
+	EVENT_TURN_OPENED,
+	GAME,
+} from "../../../consts/game-vocabulary.mjs";
+import {
+	MOVE_BOARD_DEAL,
+	MOVE_DEAL,
+	MOVE_GATHER,
+	MOVE_TAKE,
+} from "../consts/table-vocabulary.mjs";
 import { paintTableRebuild } from "../views/playing-table.mjs";
 import { isQuestionHidden } from "../views/table-cover.mjs";
-import { clearTablePauseFocus } from "./focus.mjs";
 import {
-	focusStoredQuestionTarget,
+	applyStoredQuestionFocus,
 	questionWindow,
 } from "./question-window.mjs";
+import { clearTablePauseFocus } from "./table-focus.mjs";
 import { measureHandsBeforeDraw } from "./table-motion.mjs";
-import { playing } from "./table-opening.mjs";
 
-export function buildTransitionReceipts({
+export const buildTransitionReceipts = ({
 	events,
 	moves,
 	draws,
 	previousView,
-}) {
-	const started = events.some((event) => event.type === "started");
+}) => {
+	const started = events.some((event) => event.type === EVENT_STARTED);
 	const handover =
-		!started && events.some((event) => event.type === "turnOpened");
+		!started && events.some((event) => event.type === EVENT_TURN_OPENED);
 	const receivingSeat =
 		handover && draws.length ? previousView?.turnSeat : null;
 	const deal = moves.filter(
-		(move) => move.kind === "deal" || move.kind === "board-deal",
+		(move) => move.kind === MOVE_DEAL || move.kind === MOVE_BOARD_DEAL,
 	);
 	const receipts = deal.map((move) => move.card);
 	return { started, handover, receivingSeat, deal, receipts };
-}
-export function applyTransitionMotionStart(tablePosition, action, tableScene) {
+};
+
+export const applyTransitionMotionStart = (
+	tablePosition,
+	action,
+	tableScene,
+) => {
 	const lastCardStep = tablePosition.game === GAME.lastCard && action;
 	const playsEffect =
 		lastCardStep === ACTION_NEXT &&
 		!tablePosition.question &&
 		!isQuestionHidden(questionWindow);
 	const { moves, cues } = tableScene;
-	if (moves.some((move) => move.kind === "gather")) paintTableRebuild(table);
+	if (moves.some((move) => move.kind === MOVE_GATHER)) paintTableRebuild(table);
 	const draws = moves
-		.filter((move) => move.kind === "take")
+		.filter((move) => move.kind === MOVE_TAKE)
 		.map((move) => move.card);
 	const beforeDraw =
 		draws.length && tablePosition.rules.game.handSize
 			? measureHandsBeforeDraw()
 			: null;
 	return { lastCardStep, playsEffect, moves, cues, draws, beforeDraw };
-}
+};
 
-export function applyQuestionReceipt(
+export const applyQuestionReceipt = (
 	tablePosition,
 	{ question, questionMotion, priorQuestionFocus },
-) {
+	session,
+) => {
 	if (
 		question &&
-		!playing.table.covers.length &&
+		!session.table.covers.length &&
 		!isQuestionHidden(questionWindow)
 	) {
-		playing.applyQuestionShown(tablePosition);
+		session.applyQuestionShown(tablePosition);
 		if (questionMotion) {
 			clearTablePauseFocus();
-			focusStoredQuestionTarget(question.phase, priorQuestionFocus);
+			applyStoredQuestionFocus(question.phase, priorQuestionFocus);
 		}
 	}
-}
+};

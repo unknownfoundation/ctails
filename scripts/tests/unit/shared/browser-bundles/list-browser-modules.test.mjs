@@ -6,19 +6,28 @@ import {
 } from "../../../../shared/browser-bundles/list-browser-modules.mjs";
 
 const MISSING_MODULE_ENTRY_PATTERN = /missing module entry/;
+
 const MAIN_MJS_SRC_SITE_COMMON_PATTERN =
 	/main\.mjs → src\/site\/common\.mjs → src\/site\/main\.mjs/;
+
 const COMMON_MJS_EFFECT_AT_IMPORT_PATTERN = /common\.mjs: effect at import/;
+
 const FEATURE_MJS_EFFECT_AT_IMPORT_PATTERN = /feature\.mjs: effect at import/;
+
 const MISSING_SOURCE_FILE_FEATURE_MJS_PATTERN =
 	/missing source file: .*feature\.mjs/;
+
 const BROWSER_MODULE_CYCLE_PAGE_MJS_FEATURE_PATTERN =
 	/browser module cycle:.*page\.mjs.*feature\.mjs.*page\.mjs/;
+
 const BROWSER_CODE_LIVES_UNDER_SRC_PATTERN = /browser code lives under src\//;
 
 const root = "/module-graph";
+
 const main = "src/site/main.mjs";
+
 const common = "src/site/common.mjs";
+
 const deferred = "src/site/deferred.mjs";
 
 it("lists dependencies before each entry and counts a shared module once", () => {
@@ -57,7 +66,9 @@ it("names an import cycle and refuses an effect at import", () => {
 });
 
 const entry = "src/demo/page.mjs";
+
 const dependency = "src/demo/feature.mjs";
+
 const browserSources = (files) => ({
 	sourceFolder: "src",
 	readSource: (file) => {

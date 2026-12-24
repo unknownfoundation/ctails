@@ -1,79 +1,93 @@
 // What a Forest table keeps in the browser across a reload: seats, names, settings, answers and the live question.
-import { BUNDLE_SETTINGS } from "../../../../scripts/shared/config/bundles.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import { buildBrowserBundle } from "../../../../scripts/shared/browser-bundles/build-browser-bundle.mjs";
-import { runForestModules } from "../../../support/cloudforest/module-probe.mjs";
-import forestSounds from "../../../../src/cloudforest/config/sounds.mjs";
-import { ROOT } from "../../../../scripts/shared/testing/roots.mjs";
-import { buildEndPrompt as endPrompt } from "../../../../src/cloudforest/features/table/engine/table-scene.mjs";
+
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { runInNewContext } from "node:vm";
-import { buildTableSettings } from "../../../../src/cloudforest/adapters/table-settings.mjs";
-import { buildAnswerHistory } from "../../../../src/cloudforest/adapters/answer-history.mjs";
-import { buildPlaySession } from "../../../../src/cloudforest/features/table/managers/play-session.mjs";
-import { findFlashQuestionForSlot as flashQuestionForSlot } from "../../../../src/cloudforest/features/table/engine/games/game-flash.mjs";
-import { flashGame as flash } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { bindReadingSheet } from "../../../../src/shared/windows/bind-reading-sheet.mjs";
+import { buildBrowserBundle } from "../../../../scripts/shared/browser-bundles/build-browser-bundle.mjs";
+import { BUNDLE_SETTINGS } from "../../../../scripts/shared/config/bundles.mjs";
+import { ROOT } from "../../../../scripts/shared/testing/roots.mjs";
+import { buildPartLoader } from "../../../../src/cloudforest/adapters/parts.mjs";
+import { bindSoundCues } from "../../../../src/cloudforest/adapters/sound-cues.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import {
-	buildCheckpointStore,
-	storeFixture,
-} from "../../../fixtures/cloudforest/table-fixtures.mjs";
-
+	flashGame,
+	lastCardGame,
+} from "../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { buildReviewPosition } from "../../../../src/cloudforest/build/review-states/review-position.mjs";
+import forestSounds from "../../../../src/cloudforest/config/sounds.mjs";
+import { startBoardViews } from "../../../../src/cloudforest/deferred-table.mjs";
+import { findFlashQuestionForSlot as flashQuestionForSlot } from "../../../../src/cloudforest/engine/find-flash-question-for-slot.mjs";
 import {
-	current,
-	settingsKey,
-	answerKey,
-	soundKey,
-	flashKey,
-	ladderKey,
-	MILLISECONDS_PER_SECOND,
-	cards,
-	ids,
-	BOARD_SIZE,
-	draft,
-	engine,
-	oneBoardDeck,
-	oneBoardEngine,
-	exclusive,
-	startInputs,
-	visit,
+	bindAbout,
+	showAboutSheet,
+	startAboutSheet,
+} from "../../../../src/cloudforest/features/about/about-sheet.mjs";
+import { populatedAreas } from "../../../../src/cloudforest/features/setup/managers/areas.mjs";
+import { readDeferredGames } from "../../../../src/cloudforest/features/table/managers/deferred-board-views.mjs";
+import {
+	bindQuestionWindowElements,
+	questionWindow,
+} from "../../../../src/cloudforest/features/table/managers/question-window.mjs";
+import { showGameChoice } from "../../../../src/cloudforest/features/table/managers/table-leaving.mjs";
+import {
+	bindTableOpening,
+	playing,
+	startPlayReview,
+} from "../../../../src/cloudforest/features/table/managers/table-opening.mjs";
+import { bindParts } from "../../../../src/cloudforest/features/table/managers/table-parts.mjs";
+import { applyPlayIntent } from "../../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
+import {
 	act,
 	active,
+	answerKey,
+	BOARD_SIZE,
+	current,
+	draft,
+	flashKey,
+	ladderKey,
+	oneBoardDeck,
+	oneBoardEngine,
+	settingsKey,
+	soundKey,
+	visit,
 } from "../../../fixtures/cloudforest/browser-stores-fixture.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-opening.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-painting.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-leaving.mjs";
-import "../../../../src/cloudforest/features/setup/managers/start-table.mjs";
-import "../../../../src/cloudforest/features/setup/managers/address-opening.mjs";
-import "../../../../src/cloudforest/features/about/about-sheet.mjs";
-import "../../../../src/cloudforest/features/about/about-adapter.mjs";
-import "../../../../src/cloudforest/features/setup/managers/setup.mjs";
-import "../../../../src/cloudforest/features/ending/managers/award-timing.mjs";
-import "../../../../src/cloudforest/features/ending/managers/ending.mjs";
-import "../../../../src/cloudforest/features/ending/views/ending-report.mjs";
+import {
+	chunks,
+	setup,
+} from "../../../fixtures/cloudforest/compose-pages-fixture.mjs";
+import { buildReviewTable } from "../../../fixtures/cloudforest/review-table-fixture.mjs";
+import { storeFixture } from "../../../fixtures/cloudforest/table-fixtures.mjs";
 
-startPageInputs();
+readPageInputs();
 
 const soundScript = buildBrowserBundle(
 	ROOT,
 	{
 		contents:
-			'import { startSound } from "./src/shared/sound/sound-preference.mjs"; startSound(SETTINGS, API, SOUND_QUERY);',
+			'import { buildSoundPreference } from "./src/shared/sound/sound-preference.mjs"; buildSoundPreference({settings: SETTINGS, apiName: API, soundQuery: SOUND_QUERY, soundParameter: "sound"});',
 		output: "sound.js",
 	},
 	BUNDLE_SETTINGS,
 ).text;
 
-function openReview(store, search = "game=flash&state=choose", sound = null) {
-	const rulesLink = { href: "" },
-		pauseRulesLink = { href: "" };
-	const address = new URLSearchParams(search);
-	const position = engine.start(draft, {
-		...startInputs,
+const openReview = (
+	test,
+	store,
+	{
+		search = "game=flash&state=choose",
+		sound = null,
+		reviewGame = flashGame,
+		reviewSearch = search,
+	} = {},
+) => {
+	const { page } = setup(search, test);
+	const address = new URLSearchParams(reviewSearch);
+	const position = {
+		...(reviewGame === lastCardGame
+			? buildReviewTable(reviewGame.id, address)
+			: buildReviewPosition(reviewGame, address, { seed: 17 }).table),
 		tableId: "review-table",
-	}).table;
+	};
 	const fields = Object.fromEntries(
 		Object.entries(position).map(([key, value]) => [key, [value]]),
 	);
@@ -89,144 +103,73 @@ function openReview(store, search = "game=flash&state=choose", sound = null) {
 	const paints = [],
 		destinations = [],
 		storeAccesses = [];
-	const ignorePageEffects = () => undefined;
-	const window = {
-		addEventListener: ignorePageEffects,
-		get localStorage() {
+	const noop = () => undefined;
+	test.after(() => Reflect.deleteProperty(globalThis, "location"));
+	globalThis.location = {
+		assign: (destination) => destinations.push(destination),
+	};
+	const view = globalThis.window;
+	Object.defineProperty(view, "localStorage", {
+		get() {
 			storeAccesses.push("localStorage");
 			return store;
 		},
-	};
-	const heading = { focus: ignorePageEffects },
-		close = new EventTarget();
-	const trigger = Object.assign(new EventTarget(), {
-		focus: ignorePageEffects,
 	});
-	const about = Object.assign(new EventTarget(), {
-		open: false,
-		querySelector: (selector) => (selector === "h2" ? heading : close),
-		showModal() {
-			this.open = true;
-		},
-		close() {
-			this.open = false;
-			this.dispatchEvent(new Event("close"));
-		},
+	view.CTales.parts.start = () => ({
+		retry: async (name) => ({
+			state: "ready",
+			content: {
+				...chunks,
+				[`review-${reviewGame.id}`]: { fields, positions },
+			}[name],
+		}),
 	});
-	const frame = runForestModules({
-		paths: [
-			"features/table/managers/table-opening.mjs",
-			"features/table/managers/table-session-actions.mjs",
-			"features/table/managers/table-painting.mjs",
-			"features/table/managers/table-leaving.mjs",
-			"features/about/about-sheet.mjs",
-			"features/about/about-adapter.mjs",
-		],
-		source: `
-    const paintEmptyTable = applyPlayingPosition;
-    applyPlayingPosition = (position,events) => position ? recordPaint(position,events) : paintEmptyTable(position,events);
-    ({startPlayReview:()=>startPlayReview('flash'), pauseGame:()=>applyPlayIntent('pause'), showGameChoice, showAboutSheet});
-  `,
-		sandbox: {
-			address,
-			URLSearchParams,
-			structuredClone,
-			showReviewNotice: ignorePageEffects,
-			parameterNames: {
-				state: "state",
-				screen: "screen",
-				game: "game",
-				card: "card",
-				sound: "sound",
-				notice: "notice",
-				dialog: "dialog",
-				ceremony: "ceremony",
-				critter: "critter",
-			},
-			GAME: { collect: "collect" },
-			GAME_LAST_CARD: "last-card",
-			STATE_LATE: "late",
-			STATE_ROUND: "round",
-			COVER_SLEPT: "slept",
-			CREATURE_HEDGEHOG: "hedgehog",
-			CREATURE_MUSHROOM: "mushroom",
-			endPrompt,
-			isMotionBusy: false,
-			lastCardGame: null,
-			collectGame: null,
-			readScheduledGames: () => ({ flash }),
-			buildTableEngine: () => engine,
-			buildPlaySession,
-			decks: new Map([["one", cards]]),
-			populatedAreas: ["one"],
-			gameData: {
-				offers: { flash: {} },
-				shared: {},
-				rulesPages: { flash: "rules-flash.html" },
-			},
-			RULES_OPEN: "rules-open",
-			PAUSE_RULES: '[data-paused-tool="rules"]',
-			buildSeededRandom: ignorePageEffects,
-			loadPart: () => ({ fields, positions }),
-			loadTable: ignorePageEffects,
-			loadDecks: ignorePageEffects,
-			loadBoardViews: ignorePageEffects,
-			answerSecondsOf: (milliseconds) => milliseconds / MILLISECONDS_PER_SECOND,
-			performance: { now: () => 0 },
-			window,
-			pageDocument: {
-				addEventListener: ignorePageEffects,
-				getElementById: (id) => {
-					if (id === "about") {
-						return about;
-					}
-					if (id === "rules-open") {
-						return rulesLink;
-					}
-					return null;
-				},
-				documentElement: { classList: { replace: ignorePageEffects } },
-			},
-			stackedArrangement: { addEventListener: ignorePageEffects },
-			table: { dataset: {} },
-			main: { dataset: {} },
-			findElement: (selector) => {
-				if (selector === '[data-opens="about"]') {
-					return trigger;
-				}
-				if (selector === '[data-paused-tool="rules"]') {
-					return pauseRulesLink;
-				}
-				return null;
-			},
-			selectElements: () => [],
-			setupDialogElement: { hidden: true },
-			questionWindow: null,
-			bindReadingSheet,
-			play: sound?.play ?? ignorePageEffects,
-			applyFocusReturn: (opener) => opener.focus(),
-			checkpointStore: buildCheckpointStore({ origin: window, exclusive }),
-			tableSettingsStore: buildTableSettings({ origin: window }),
-			answerHistory: buildAnswerHistory({
-				origin: window,
-				areas: { one: ids },
+	if (sound) view.CTales.forestSound = sound;
+	buildPartLoader();
+	page.getElementById("table-style-end").before = (sheet) => sheet.onload();
+	bindParts({
+		readQuestionWindow: () => questionWindow,
+		bindQuestionWindowElements,
+		bindHandRail: noop,
+		bindPauseCover: noop,
+	});
+	bindTableOpening({
+		readDeferredGames,
+		applyBackCover: noop,
+		clearPreviousView: noop,
+		clearTurnLightHold: noop,
+		applyPlayingPosition: (table, events) =>
+			paints.push({
+				tableId: table.tableId,
+				covers: [...table.covers],
+				events: events.map((event) => event.type),
 			}),
-			location: { assign: (destination) => destinations.push(destination) },
-			showGameProblem: (error) => {
-				throw error;
-			},
-			recordPaint: (table, events) =>
-				paints.push({
-					tableId: table.tableId,
-					covers: [...table.covers],
-					events: Array.from(events, (event) => event.type),
-				}),
-		},
+		loadBoardViews: startBoardViews,
+		startShufflePreview: noop,
+		showReviewNotice: noop,
+		readAreaOrder: () => populatedAreas,
+		readCheckpointStore: () => assert.fail("review reads live checkpoint"),
+		readPreferences: () => assert.fail("review reads live preferences"),
+		readAnswerHistory: () => assert.fail("review reads live history"),
 	});
+	// A previous review may have mounted its own question. This page starts a new shell.
+	bindQuestionWindowElements(null, null);
+	page.documentElement.classList.replace = noop;
+	bindSoundCues();
+	bindAbout({ isOpeningBlocked: () => false });
+	startAboutSheet();
+	const about = page.getElementById("about"),
+		close = about.querySelector('[data-do="close"]');
+	const frame = {
+		startPlayReview: () => startPlayReview(reviewGame.id),
+		pauseGame: () => applyPlayIntent("pause"),
+		showGameChoice,
+		showAboutSheet,
+	};
 	return { frame, paints, destinations, storeAccesses, about, close };
-}
+};
 
-function openSound(store, search) {
+const openSound = (store, search) => {
 	const window = {};
 	runInNewContext(soundScript, {
 		window,
@@ -238,7 +181,7 @@ function openSound(store, search) {
 		document: { documentElement: {}, querySelector: () => null },
 	});
 	return window.CTales.tableSound;
-}
+};
 
 for (const [caseName, seedStore] of [
 	["empty store", async () => storeFixture()],
@@ -248,10 +191,13 @@ for (const [caseName, seedStore] of [
 		"restores, pauses and goes home from a review without accessing storage (" +
 			caseName +
 			")",
-		async () => {
+		async (test) => {
 			const store = await seedStore();
 			const writes = store.writes.slice();
-			const { frame, paints, destinations, storeAccesses } = openReview(store);
+			const { frame, paints, destinations, storeAccesses } = openReview(
+				test,
+				store,
+			);
 			assert.equal(await frame.startPlayReview(), true);
 			await frame.pauseGame();
 			await frame.showGameChoice();
@@ -278,7 +224,7 @@ for (const [caseName, savedSound, isOn] of [
 		"opening and dismissing a quiet review dialog preserves " +
 			caseName +
 			" and all Forest stores",
-		async () => {
+		async (test) => {
 			const { store } = await active();
 			if (savedSound !== null) store.setItem(soundKey, savedSound);
 			const liveSound = openSound(store, "");
@@ -290,18 +236,17 @@ for (const [caseName, savedSound, isOn] of [
 			const writes = store.writes.length;
 			const search = "game=flash&state=choose&sound=off";
 			const reviewSound = openSound(store, search);
-			const { frame, about, close, storeAccesses } = openReview(
-				store,
+			const { frame, about, close, storeAccesses } = openReview(test, store, {
 				search,
-				reviewSound,
-			);
+				sound: reviewSound,
+			});
 			assert.equal(await frame.startPlayReview(), true);
 			assert.equal(reviewSound.isOn(), false);
 
 			frame.showAboutSheet();
 			assert.equal(about.open, true);
 			assert.equal(store.getItem(soundKey), savedSound);
-			close.dispatchEvent(new Event("click"));
+			await close.fire("click");
 
 			assert.equal(about.open, false);
 			assert.equal(store.getItem(soundKey), savedSound);
@@ -324,7 +269,7 @@ it("restores the whole live question behind pause and removes an interrupted can
 		JSON.stringify({ ...play.table, game: "ladder", savedAt: 0 }),
 	);
 	const next = visit(store);
-	await next.play.loadPlayCheckpoint();
+	await next.play.applyPlayCheckpoint();
 	assert.deepEqual(next.play.table, {
 		...play.table,
 		runningSince: null,
@@ -337,16 +282,6 @@ it("keeps seats, names and settings after reload", async () => {
 	const { store } = await active();
 	const { preferences } = visit(store);
 	assert.deepEqual(preferences.read().table, draft);
-});
-
-it("keeps accepted right IDs after reload", async () => {
-	const { store, play } = await active();
-	await act(play, "choose");
-	const id = play.table.question.id;
-	await act(play, "show");
-	await act(play, "mark", { outcome: "right" });
-	assert.ok(visit(store).history.buildAnsweredIds("one").includes(id));
-	assert.equal(JSON.parse(store.getItem(settingsKey)).table.game, "flash");
 });
 
 it("confirming a right answer in another seat keeps its first place in history", async () => {
@@ -426,5 +361,24 @@ it("confirming a right answer in another seat keeps its first place in history",
 			firstId,
 			secondId,
 		]);
+	}
+});
+
+it("an out-of-range turn opens the default registered review and a valid second seat acts", async (test) => {
+	let defaultSeat;
+	for (const [search, reviewSearch, expected] of [
+		["state=choose", "state=choose", null],
+		["state=choose&turn=7", "state=choose", null],
+		["state=choose&turn=2", "state=choose&turn=2", "2"],
+	]) {
+		const { frame } = openReview(test, storeFixture(), {
+			search,
+			reviewSearch,
+			reviewGame: lastCardGame,
+		});
+		assert.equal(await frame.startPlayReview(), true, search);
+		assert.equal(playing.table.seats.length, 4);
+		defaultSeat ??= playing.table.turnSeat;
+		assert.equal(playing.table.turnSeat, expected ?? defaultSeat);
 	}
 });

@@ -10,7 +10,7 @@ it("passes the build stamp and About trigger to the family foot and places the l
 	assert.equal(
 		renderBalloonFoot({
 			buildStamp,
-			templatePath: "foot.html",
+			presentation: { markup: "foot.html", linkPresentations: [] },
 			siteFoot(options) {
 				input = options;
 				return "<footer>&#8288;</footer>";

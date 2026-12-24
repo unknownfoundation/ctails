@@ -3,7 +3,7 @@
 	"assist": {
 		"actions": {
 			"source": {
-				"organizeImports": "on"
+				"organizeImports": "off"
 			}
 		},
 		"enabled": true
@@ -18,10 +18,12 @@
 			"biome.jsonc",
 			"cspell.json",
 			"package.json",
+			// The root data tree is generated; product-records checks its record semantics.
 			"!!data",
-			"!!.tmp",
-			// The documentation generator owns the exact frame sample bytes.
-			"!tests/browser/cloudsoup/frames/sample.json"
+			// Converted records are parsed and checked against their schemas.
+			"!!src/**/config/records",
+			// Scratch is outside authored inputs.
+			"!!.tmp"
 		]
 	},
 	"formatter": {
@@ -352,14 +354,12 @@
 							{
 								"match": ".*",
 								"selector": {
-									// External fields keep their protocol spelling.
 									"kind": "objectLiteralProperty"
 								}
 							},
 							{
 								"formats": ["camelCase", "PascalCase", "CONSTANT_CASE"],
 								"selector": {
-									// Fixed constants may use the project's uppercase form.
 									"kind": "const"
 								}
 							}
@@ -521,7 +521,14 @@
 				"useAdjacentOverloadSignatures": "error",
 				"useArraySortCompare": "error",
 				"useAwait": "error",
-				"useBaseline": "error",
+				// Supported browsers are those with @scope; the decorative marker and selection paint do not affect reading.
+				"useBaseline": {
+					"level": "error",
+					"options": {
+						"allowSelectors": ["selection", "marker"],
+						"available": 2026
+					}
+				},
 				"useBiomeIgnoreFolder": "error",
 				"useDefaultSwitchClauseLast": "error",
 				"useDeprecatedDate": "error",
@@ -564,6 +571,7 @@
 				},
 				"enabled": true
 			},
+			// These three configuration files use sorted keys; the manifest follows its documented order.
 			"includes": [".jscpd.json", "biome.jsonc", "cspell.json"]
 		},
 		{

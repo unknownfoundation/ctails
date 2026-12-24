@@ -2,7 +2,7 @@
 // "Set the table": a chosen area and a chosen setting wear one "chosen" ground on both steps, and it is not the main action's ground;
 // Start (and Next) alone wear the accent.
 import assert from "node:assert/strict";
-import { test } from "../../shared/support/register-case.mjs";
+import { test, usingBrowser } from "../../shared/support/register-case.mjs";
 import { openTablePreview } from "../support/table-preview.mjs";
 import { sleep } from "../../shared/support/browser-session.mjs";
 import { openTable, pressRulesLink } from "../support/table-page.mjs";
@@ -38,13 +38,16 @@ const checkLeftRightMeasuredAreas = ({ measured, ladderOverflow, width }) => {
 			"the setup needs no more inner scroll than Ladder",
 		);
 	if (width === 1440)
-		assert.ok(measured.overflow <= 1, "the wide setup needs no inner scroll");
+		assert.ok(
+			measured.overflow <= 1,
+			`the wide setup needs no inner scroll: ${measured.scrollHeight} - ${measured.clientHeight} px`,
+		);
 };
 
 const prepareCreateAlignsChoicesKeepsAreasFirstRowCase = () => {
 	const createAlignsChoicesKeepsAreasFirstRowCase =
 		({ width, game, height }) =>
-		async () => {
+		async (caseContext) => {
 			const pane = "document.querySelector('.set-pages')";
 			if (width !== 360 && game !== "ladder")
 				await openTable({ page, query: "?step=3&game=ladder", width, height });
@@ -71,14 +74,24 @@ const prepareCreateAlignsChoicesKeepsAreasFirstRowCase = () => {
           const {left,right,top}=at(group);
           return [group.querySelector('input').name,left,right,top];
         });
-        const overflow=panel.scrollHeight-panel.clientHeight;
+        const scrollHeight=panel.scrollHeight, clientHeight=panel.clientHeight, overflow=scrollHeight-clientHeight;
         panel.scrollTop=panel.scrollHeight;
         const last=at(chips.at(-1));
         const scrollRounding=1;
         const hit=document.elementFromPoint(last.left+last.width/2,last.top+last.height/2);
-        return {cut,firstRowWhole,firstRowBottom:bottom,limit,count:chips.length,areas:[areas.left,areas.right],choices,overflow,lastVisible:last.top>=at(panel).top && last.bottom<=at(panel).bottom+scrollRounding &&
+        return {cut,firstRowWhole,firstRowBottom:bottom,limit,count:chips.length,areas:[areas.left,areas.right],choices,overflow,scrollHeight,clientHeight,lastVisible:last.top>=at(panel).top && last.bottom<=at(panel).bottom+scrollRounding &&
           chips.at(-1).contains(hit),pinned:Math.abs(at(foot).top-start)<=scrollRounding};
       })()`);
+			if (width === 1440 && game === "ladder")
+				caseContext.diagnostic(
+					JSON.stringify({
+						game,
+						width,
+						height,
+						scrollHeight: measured.scrollHeight,
+						clientHeight: measured.clientHeight,
+					}),
+				);
 			assert.ok(measured.count > 1);
 			assert.equal(
 				measured.cut,
@@ -88,7 +101,7 @@ const prepareCreateAlignsChoicesKeepsAreasFirstRowCase = () => {
 					" > " +
 					measured.limit,
 			);
-			if (width === 360 && game === "ladder")
+			if (width === 360 && ["ladder", "last-card", "collect"].includes(game))
 				assert.ok(
 					measured.firstRowWhole,
 					"the Areas heading and first row are wholly visible",
@@ -121,7 +134,9 @@ const registerAlignsChoicesKeepsAreasFirstCases = ({
 		for (const game of ["ladder", "collect", "last-card", "flash"])
 			test(
 				`aligns the choices and keeps Areas with its first row in ${game} at ${width}×${height}`,
-				createAlignsChoicesKeepsAreasFirstRowCase({ width, game, height }),
+				usingBrowser(
+					createAlignsChoicesKeepsAreasFirstRowCase({ width, game, height }),
+				),
 			);
 	}
 	const createOpensFirstSettingDefaultAnswerModeCase =
@@ -312,11 +327,13 @@ const registerSetsCollectSListCountCases = () => {
 const LIST_SERVICES_PATTERN = /list of 5 services/;
 
 const WIDTHS = [360, 1440];
+
 // the first step ("Your table") and the second ("The game"), each with the main action it ends in
 const STEPS = [
 	["Your table", "?step=2", ".set-next"],
 	["The game", "?step=3&game=last-card", ".set-start"],
 ];
+
 const OPAQUE = /^rgb\(/;
 
 // run in the page: the ground of every chosen option of the visible step, and of the step's main action
@@ -348,6 +365,7 @@ const readGrounds = (mainAction) => {
 };
 
 let page;
+
 test.describe("The chosen options of the setup", () => {
 	openTablePreview((preview) => {
 		page = preview;

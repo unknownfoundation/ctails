@@ -1,23 +1,24 @@
 // Usage:
 // The lantern and the hands share one crisp pool shape.
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import assert from "node:assert/strict";
-import { test } from "../../shared/support/register-case.mjs";
-import { openTablePreview } from "../support/table-preview.mjs";
 
-import {
-	openTable,
-	setHandCount,
-	setSeatInTurn,
-	tableWithSeats,
-	SEAT_NUMBERS,
-} from "../support/table-page.mjs";
+import assert from "node:assert/strict";
+import { tableLayoutSettings as tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { test } from "../../shared/support/register-case.mjs";
 import {
 	pressNext,
 	startGame,
 	waitForReadyTable,
 } from "../support/live-table.mjs";
-import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
+import {
+	openTable,
+	SEAT_NUMBERS,
+	setHandCount,
+	setSeatInTurn,
+	tableWithSeats,
+} from "../support/table-page.mjs";
+import { openTablePreview } from "../support/table-preview.mjs";
+import { prepareReviewTurnLight } from "./prepare-review-turn-light.mjs";
 import { registerHandAndDeckLightCases } from "./register-hand-and-deck-light-cases.mjs";
 import { registerLanternAndClockCases } from "./register-lantern-and-clock-cases.mjs";
 import { registerLightSpacingCases } from "./register-light-spacing-cases.mjs";
@@ -28,7 +29,6 @@ import {
 	ROUNDING,
 	TILT_LEAN,
 } from "./turn-light-checks.mjs";
-import { prepareReviewTurnLight } from "./prepare-review-turn-light.mjs";
 
 const registerFollowsActiveHandAcrossHandCases = () => {
 	openTablePreview((preview) => {
@@ -136,10 +136,12 @@ const checkTurnLight = ({ game, owners, open, light, lightState }) => {
 };
 
 const SHADE_PATTERN = /0\.26\)$/;
+
 const CLOCK_TEXT_PATTERN = /^\d+:\d\d$/;
+
 const CLOCK_TEXT_EXPRESSION = /\d+:\d\d$/;
 
-startPageInputs();
+readPageInputs();
 
 const WINDOWS = [
 	{ width: 1440, height: 900 },
@@ -147,8 +149,11 @@ const WINDOWS = [
 	{ width: 1024, height: 768 },
 	{ width: 360, height: 740 },
 ];
+
 const FLATNESS_TOLERANCE = 0.02;
+
 const NOTHING = 0;
+
 const LIGHT_BOX =
 	"document.querySelector('.turn-light').getBoundingClientRect().toJSON()";
 
@@ -157,6 +162,7 @@ const GAMES = [
 	{ name: "Ladder", query: "?game=ladder&state=choose", most: 3 },
 	{ name: "Collect", query: "?game=collect&state=ready", most: 6 },
 ];
+
 // the table in each of its kinds of state: a live table, a question, the pause, and every game's own table
 const EVERY_STATE = [
 	"?state=choose",
@@ -166,15 +172,20 @@ const EVERY_STATE = [
 	"?game=ladder&state=choose",
 	"?game=flash&state=pick",
 ];
+
 const PRESSES_IN_A_ROUND = 40;
+
 const SEATS_IN_A_ROUND = 4;
+
 const { poolHeightShare } = tableLayout.turnLight;
+
 // run in the page: whose question's window is open, by the portraits it shows (none where no window is open)
 const WINDOW_OWNERS = `(() => {
   const sheet = document.querySelector('#question-window');
   if (!sheet || sheet.hidden || !sheet.checkVisibility()) return [];
   return [...sheet.querySelectorAll('.question-portraits img')].map(img => img.getAttribute('src').split('/').pop());
 })()`;
+
 // run in the page: while the turn passes, where the pool stands (its middle and how much of it shows) in every frame
 const WATCH_THE_POOL = (duration) => `new Promise(done => {
   const frames = [], start = performance.now(), pool = document.querySelector('.turn-light');
@@ -209,6 +220,7 @@ const measureLights = () => {
 		centrePools: document.querySelectorAll('[class*="centre-light"]').length,
 	};
 };
+
 // run in the page: every element of the page and its two pseudo-elements that paints a gradient, a blur, a backdrop blur or a shadow with a blur radius
 const findSoftLight = () => {
 	const blurOf = (shadow) =>
@@ -259,6 +271,7 @@ const findSoftLight = () => {
 		}
 	return { count, soft: [...new Set(soft)] };
 };
+
 // run in the page: the pool under the hand in turn and that hand's row of cards, as boxes. The hand's own box also holds the room
 // for a lifted card above its cards (at the places where a card lifts) and for their shadow below, which no light follows; a card
 // tilts about its middle, so the row's height is a card's layout height around the middle of the cards' tilted boxes.
@@ -328,7 +341,7 @@ const waitForSpotlight = async (activePage, { follow = false } = {}) => {
     const deadline=performance.now()+5000;
     while (performance.now()<deadline) {
       const turn=(${readTurn})().find(row=>row.open);
-      const held=document.querySelector('#question-window').open && document.querySelector('#table').dataset.engine==='last-card';
+      const held=document.querySelector('#question-window').open && document.querySelector('#table').dataset.game==='last-card';
       const aligned = !${follow} || held || turn?.offset===null || turn?.offset<=${TILT_LEAN};
       if (aligned && !pool.hasAttribute('data-out') && !document.querySelector('.in-flight,.dealing-card')) return true;
       await new Promise(resolve=>requestAnimationFrame(resolve));
@@ -339,6 +352,7 @@ const waitForSpotlight = async (activePage, { follow = false } = {}) => {
 };
 
 const previewSession = { page: undefined };
+
 test.describe("The table's light", () => {
 	openTablePreview((preview) => {
 		previewSession.page = preview;

@@ -1,21 +1,18 @@
 /* A wrap keeps partial rows centred without moving spent cards out of their places. */
 .flash-board {
 	--card-width: var(--table-hand-width);
-	--board-gaps: calc((var(--flash-columns) - 1) * var(--flash-gap));
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: var(--flash-gap);
-	max-inline-size: calc(
-		var(--flash-columns) *
-		var(--card-width) +
-		var(--board-gaps)
-	);
+	align-content: center;
+	gap: var(--board-gap);
+	inline-size: var(--board-width);
+	block-size: var(--board-height);
 	margin: 0 auto;
 	padding: 0;
 	list-style: none;
 }
-.table[data-engine="flash"][data-seats="3"]
+.table[data-game="flash"][data-seats="3"]
 	.flash-board
 	.caption[data-caption="area"] {
 	margin-inline: 0;
@@ -28,16 +25,6 @@
 @scope (:root[data-screen-class="phone"]) {
 	.table[data-game="flash"] .table-owl {
 		margin-block-start: var(--space-2);
-	}
-	/* Passive cards keep the width reserved by the buttons they replace. */
-	.flash-board {
-		inline-size: 100%;
-	}
-	.flash-board > li {
-		flex-basis: min(
-			var(--card-width),
-			calc((100% - var(--board-gaps)) / var(--flash-columns))
-		);
 	}
 }
 /* a stacked table keeps the board clear of the plates under it, as the wide table keeps it clear of its end plates */
@@ -82,9 +69,5 @@
 		position: absolute;
 		inset: var(--board-y) auto auto var(--board-x);
 		inline-size: var(--board-width);
-	}
-	.game-panel-flash .flash-board {
-		max-inline-size: none;
-		gap: var(--board-gap);
 	}
 }

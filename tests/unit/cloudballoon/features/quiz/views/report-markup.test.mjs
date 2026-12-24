@@ -3,9 +3,12 @@ import { it } from "node:test";
 import { renderReportView } from "../../../../../../src/cloudballoon/features/quiz/views/report-markup.mjs";
 
 const MI_PICK_PATTERN = /mi-pick/;
+
 const CLASS_MISSED_TIME_DATA_PATTERN =
 	/class="is-missed is-time" data-question="late"/;
+
 const NO_ANSWER_TIME_PATTERN = /No answer in time/;
+
 const CLASS_MISSED_CORRECT_LI_PATTERN =
 	/class="missed-correct"><li><span>Archive<\/span><\/li>/;
 
@@ -21,7 +24,15 @@ it("draws an expired miss with the supplied correct choice and no invented playe
 			{
 				question,
 				picks: [],
-				correct: [{ choice: question.choices[0], index: 0 }],
+				fieldReferences: new Map(),
+				correct: [
+					{
+						choice: question.choices[0],
+						index: 0,
+						statementText: null,
+						hasStatement: false,
+					},
+				],
 				timed: true,
 			},
 		],

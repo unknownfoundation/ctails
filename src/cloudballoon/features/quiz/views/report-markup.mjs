@@ -1,29 +1,28 @@
 // Draw the latest missed answers with their prepared evidence.
-import { buildQuestionSource } from "../engine/evidence.mjs";
-import {
-	renderExplanationMark,
-	renderQuestionField,
-} from "./question-markup.mjs";
+
 import {
 	renderFilledMarkup,
 	renderLabelAttributes,
 } from "../../../shared/marked-words.mjs";
+import {
+	renderExplanationMark,
+	renderQuestionField,
+} from "./question-markup.mjs";
 
-// the marks that end a sentence a choice is written as
-const sentenceEnd = /[.!?]$/;
-
-export function renderReportView({
+export const renderReportView = ({
 	missed,
 	formatWord,
-	word,
 	escape: formatHtmlText,
 	render,
-}) {
+}) => {
 	const markup = missed
-		.map(({ question, picks, correct, timed }) => {
+		.map(({ question, picks, correct, timed, fieldReferences }) => {
 			const renderFieldText = (path, value) =>
 				"<span" +
-				renderQuestionField({ question, path, formatHtmlText }) +
+				renderQuestionField({
+					source: fieldReferences.get(path),
+					formatHtmlText,
+				}) +
 				">" +
 				formatHtmlText(value) +
 				"</span>";
@@ -34,53 +33,47 @@ export function renderReportView({
 				">" +
 				body +
 				render({
-					...links,
+					sources: links,
 					webSearch: undefined,
 					compact: false,
-					word,
+					word: formatWord,
 					escape: formatHtmlText,
 				}) +
 				"</" +
 				tag +
 				">";
-			function renderMissedPick({
+			const renderMissedPick = ({
 				index,
 				choice,
 				path,
 				statement,
+				statementWord,
+				hasStatement,
 				statementLinks,
 				differenceLinks,
-			}) {
+			}) => {
 				const choiceText = renderFieldText(`${path}.text`, choice.text);
-				const choiceField = buildQuestionSource(question, `${path}.text`);
-				// a pick that already ends its sentence is followed by the statement as a sentence of its own, never by a colon
-				const withStatement = sentenceEnd.test(choice.text)
-					? "pick.sentenceWithStatement"
-					: "pick.withStatement";
-				const addsStatement = statement && statement !== choice.text;
-				const pick = addsStatement
+				const choiceField = fieldReferences.get(`${path}.text`);
+				const pick = statementWord
 					? '<p class="missed-pick"' +
 						renderLabelAttributes(
-							withStatement,
+							statementWord,
 							choiceField && {
 								choice: { field: choiceField },
 								statement: {
-									field: buildQuestionSource(
-										question,
-										`${path}.statement.text`,
-									),
+									field: fieldReferences.get(`${path}.statement.text`),
 								},
 							},
 							formatHtmlText,
 						) +
 						">" +
-						renderFilledMarkup(formatHtmlText(formatWord(withStatement)), {
+						renderFilledMarkup(formatHtmlText(formatWord(statementWord)), {
 							choice: choiceText,
 							statement: renderFieldText(`${path}.statement.text`, statement),
 						}) +
 						"</p>"
 					: `<p class="missed-pick">${choiceText}</p>`;
-				const shownPick = statement
+				const shownPick = hasStatement
 					? renderExplanation({
 							index,
 							kind: "statement",
@@ -104,28 +97,29 @@ export function renderReportView({
 						links: differenceLinks,
 					})
 				);
-			}
+			};
 			const renderedPicks = picks.map(renderMissedPick).join("");
-			const renderedCorrect = correct.map(({ choice, index, links }) => {
-				const path = `choices[${index}]`;
-				const name = renderFieldText(`${path}.text`, choice.text);
-				const statement = choice.statement?.text;
-				if (!statement) return `<li>${name}</li>`;
-				const body =
-					name +
-					(statement === choice.text
-						? ""
-						: "<p>" +
-							renderFieldText(`${path}.statement.text`, statement) +
-							"</p>");
-				return renderExplanation({
-					index,
-					kind: "statement",
-					body,
-					links,
-					tag: "li",
-				});
-			});
+			const renderedCorrect = correct.map(
+				({ choice, index, links, statementText, hasStatement }) => {
+					const path = `choices[${index}]`;
+					const name = renderFieldText(`${path}.text`, choice.text);
+					if (!hasStatement) return `<li>${name}</li>`;
+					const body =
+						name +
+						(!statementText
+							? ""
+							: "<p>" +
+								renderFieldText(`${path}.statement.text`, statementText) +
+								"</p>");
+					return renderExplanation({
+						index,
+						kind: "statement",
+						body,
+						links,
+						tag: "li",
+					});
+				},
+			);
 			return (
 				'<li class="is-missed' +
 				(timed ? " is-time" : "") +
@@ -152,20 +146,20 @@ export function renderReportView({
 		})
 		.join("");
 	return { missed: markup };
-}
+};
 
-export function paintReportHeading(end, heading) {
+export const paintReportHeading = (end, heading) => {
 	end.setAttribute("aria-labelledby", heading);
-}
+};
 
-export function paintReport(
+export const paintReport = (
 	end,
 	{ missed, rightCount, missedCount },
 	writeWord,
-) {
+) => {
 	end.querySelector(".missed").innerHTML = missed;
 	for (const element of end.querySelectorAll(".e-up")) {
 		writeWord(element, "end.right", { count: rightCount });
 	}
 	writeWord(end.querySelector(".e-miss"), "end.review", { count: missedCount });
-}
+};

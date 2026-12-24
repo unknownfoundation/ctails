@@ -22,18 +22,29 @@ import {
 } from "../../../../src/shared/addresses/addresses.mjs";
 
 const PART_PATTERN = /part/;
+
 const PAGE_PATTERN = /page/;
+
 const TEXT_PATTERN = /from/;
+
 const BASE_PATTERN = /base/;
+
 const PARAMETER_PATTERN = /parameter/;
+
 const ANCHOR_PATTERN = /anchor/;
+
 const ID_PATTERN = /id/;
 
 const SOUP_PAGE = "cloudsoup/storage/index.html";
+
 const SUNSET_PAGE = "cloudsunset/index.html";
+
 const BALLOON_PAGE = "cloudballoon/index.html";
+
 const FOREST_PAGE = "cloudforest/index.html";
+
 const FOREST_DECK_PAGE = "cloudforest/deck.html";
+
 const HOST = "https://example.test/";
 
 it("with no base, links to another product use relative routes", () => {
@@ -283,8 +294,10 @@ it("a part with no anchor is refused, naming the part", () => {
 });
 
 const DOM_ID_ALPHABET = /^[A-Za-z0-9_-]+$/;
+
 // the characters the data's ids hold, and the ones that tempt a naive form, for the exhaustive pass
 const ID_SYMBOLS = ["a", "A", "1", "-", "_", "/", ":", "#", "."];
+
 const LONGEST_ID_IN_THE_PASS = 4;
 
 const idsUpTo = (length) => {

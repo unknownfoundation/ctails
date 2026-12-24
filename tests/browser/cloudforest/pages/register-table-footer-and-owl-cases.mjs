@@ -1,8 +1,8 @@
-import { test, usingBrowser } from "../../shared/support/register-case.mjs";
 import assert from "node:assert/strict";
-import { openTable } from "../support/table-page.mjs";
-import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
+import { tableLayoutSettings as tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 import { calculateDeckArrowBox as deckArrowBox } from "../../../../src/cloudforest/features/table/engine/layout/table-heap.mjs";
+import { test, usingBrowser } from "../../shared/support/register-case.mjs";
+import { openTable } from "../support/table-page.mjs";
 
 const registerShowsFooterUnderTableBelowCases = ({ liveBindings, read }) => {
 	const createShowsFooterUnderTableBelowFirstCase =
@@ -126,7 +126,7 @@ const prepareCreateClearsTitleToolsOwlSpeechPlateCase = ({
 				);
 				const neighbouringSeats = [
 					...document.querySelectorAll(
-						".table > .title,.table > .tools,.table .creature-owl,.table-speech,.seat .plate",
+						".table > .title,.table > .tools,.table .critter-owl,.table-speech,.seat .plate",
 					),
 				]
 					.filter((el) => el.checkVisibility())
@@ -169,7 +169,7 @@ const prepareCreateClearsTitleToolsOwlSpeechPlateCase = ({
 			for (const name of [
 				"title",
 				"tools",
-				"creature-owl",
+				"critter-owl",
 				"table-speech",
 				"plate",
 			]) {

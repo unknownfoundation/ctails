@@ -8,5 +8,3 @@ export const isQuestionReady = (question) =>
 export const isQuestionShowing = (question) => question && !question.hidden;
 
 export const isQuestionHidden = (question) => question.hidden;
-
-export const readTableCover = (table) => table.dataset.cover;

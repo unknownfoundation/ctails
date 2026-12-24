@@ -1,15 +1,16 @@
-import { startLiveTable } from "../../../fixtures/cloudforest/live-table-fixture.mjs";
 import assert from "node:assert/strict";
-import { it, describe } from "node:test";
+import { describe, it } from "node:test";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import {
+	resolveOwlPrompt as constellateOwl,
 	resolveOwlPrompt,
 	selectNextOwlLine,
-	resolveOwlPrompt as constellateOwl,
 } from "../../../../src/cloudforest/engine/owl-prompt.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { startLiveTable } from "../../../fixtures/cloudforest/live-table-fixture.mjs";
 import { tableSceneFor } from "../../../fixtures/cloudforest/scene-fixture.mjs";
 
 const MISSING_OWL_VARIANTS_CHOOSE_PATTERN = /Missing owl variants for choose/;
+
 const ADA_LOUD_SAY_PATTERN = /Ada.*(loud|say)/;
 
 it("draws a different line when woken again even if the next random value repeats", () => {
@@ -76,7 +77,7 @@ it("names an owl prompt that has no authored line", () => {
 });
 
 {
-	startPageInputs();
+	readPageInputs();
 
 	const start = startLiveTable;
 

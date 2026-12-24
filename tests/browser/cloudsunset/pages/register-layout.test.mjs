@@ -11,9 +11,12 @@ import {
 import { openPreviewSession } from "../../shared/support/preview-fixture.mjs";
 import { test } from "../../shared/support/register-case.mjs";
 
-const checkLesson = ({ lesson, stepState }) => {
-	lesson({
-		id: "E9",
+const registerStickySectionsAndLogoCases = ({
+	registerLayoutCase,
+	stepState,
+}) => {
+	registerLayoutCase({
+		id: "sticky-section-rails",
 		title:
 			"the section heads stick and every section, versions included, starts its list on one rail",
 		state: "",
@@ -40,8 +43,8 @@ const checkLesson = ({ lesson, stepState }) => {
 		},
 	});
 
-	lesson({
-		id: "K5",
+	registerLayoutCase({
+		id: "logo-no-restart",
 		title:
 			"a press on the logo while its sun still sinks starts nothing, as on the other sites",
 		state: "",
@@ -71,9 +74,12 @@ const checkLesson = ({ lesson, stepState }) => {
 	});
 };
 
-const checkLesson2 = ({ lesson, stepState }) => {
-	lesson({
-		id: "K4",
+const registerEndedYearsAndScheduleCases = ({
+	registerLayoutCase,
+	stepState,
+}) => {
+	registerLayoutCase({
+		id: "ended-year-rows",
 		title: "ended version years open like Ended and make their rows reachable",
 		state: "",
 		selector: "#versions-gone-2026",
@@ -123,8 +129,8 @@ const checkLesson2 = ({ lesson, stepState }) => {
 		},
 	});
 
-	lesson({
-		id: "FN.10",
+	registerLayoutCase({
+		id: "schedule-tile-width",
 		title: "schedule links have equal tile widths and keep a label on one line",
 		state: "#lambda-nodejs22-x",
 		selector: ".section-lists",
@@ -157,9 +163,13 @@ const checkLesson2 = ({ lesson, stepState }) => {
 };
 
 const TOLERANCE = 1;
+
 const SERVICE_SLOTS = 3;
+
 const COMPACT_DESKTOP = { width: 1024, height: 900, wait: VIEWS[0].wait };
+
 const INTERMEDIATE = { width: 768, height: 900, wait: VIEWS[0].wait };
+
 const frames = process.env.SUNSET_LAYOUT_FRAMES;
 
 const readStops = async () => {
@@ -289,7 +299,48 @@ test.describe("Cloud Sunset register layout", () => {
 		browser(PORT, { settled: true, steady: true }),
 	);
 
-	const lesson = ({ id, title, state, selector, views, check }) => {
+	test("a disclosure displaces every visible following row on a tall display", async () => {
+		const { tab } = browserSession;
+		await tab.load(builtAddress("cloudsunset", ""), {
+			...VIEWS[1],
+			height: 2400,
+		});
+		const before = await tab.js(`(() => {
+			const row = document.querySelector('#cognito-sync');
+			row.scrollIntoView({block:'start',behavior:'instant'});
+			scrollBy(0,-150);
+			const following = [...row.parentElement.parentElement.children].slice(1);
+			const visible = following.filter(element => element.getBoundingClientRect().top < innerHeight);
+			const knob = row.querySelector('.row-knob');
+			const bounds = knob.getBoundingClientRect();
+			const centre = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+			window.addEventListener('click', () => {
+				window.disclosedRows = {
+					opened: row.querySelector('.row-knob').getAttribute('aria-expanded'),
+					motion: visible.map(element => ({
+						animated: element.classList.contains('is-flip'),
+						offset: parseFloat(element.style.getPropertyValue('--flip'))
+					}))
+				};
+			}, {once:true});
+			return { count:visible.length, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
+				centre, hit:knob.contains(document.elementFromPoint(centre.x, centre.y)) };
+		})()`);
+		assert.ok(before.count >= 17, JSON.stringify(before));
+		assert.equal(before.reduced, false);
+		assert.ok(before.hit);
+		// The rows were measured in this viewport; centring the knob would change which rows are visible.
+		await tab.page.mouse.click(before.centre.x, before.centre.y);
+		const result = await tab.js("window.disclosedRows");
+		assert.equal(result.opened, "true");
+		assert.equal(result.motion.length, before.count);
+		assert.ok(
+			result.motion.every(({ animated, offset }) => animated && offset < 0),
+			JSON.stringify(result),
+		);
+	});
+
+	const registerLayoutCase = ({ id, title, state, selector, views, check }) => {
 		const createRegisterLayoutViewCase =
 			({ view }) =>
 			async () => {
@@ -315,8 +366,8 @@ test.describe("Cloud Sunset register layout", () => {
 		}
 	};
 
-	lesson({
-		id: "FN.08",
+	registerLayoutCase({
+		id: "next-to-go-fixed-size",
 		title: "Next to go and the boxes below it keep their size at every stop",
 		state: "",
 		selector: ".next",
@@ -332,8 +383,8 @@ test.describe("Cloud Sunset register layout", () => {
 		},
 	});
 
-	lesson({
-		id: "FN.09",
+	registerLayoutCase({
+		id: "entry-source-column",
 		title: "entry source links fit in the right column at wide widths",
 		state: "#snowball-edge",
 		selector: "#snowball-edge .card",
@@ -375,13 +426,13 @@ test.describe("Cloud Sunset register layout", () => {
 		},
 	});
 
-	checkLesson({
-		lesson,
+	registerStickySectionsAndLogoCases({
+		registerLayoutCase,
 		stepState: browserSession,
 	});
 
-	checkLesson2({
-		lesson,
+	registerEndedYearsAndScheduleCases({
+		registerLayoutCase,
 		stepState: browserSession,
 	});
 });

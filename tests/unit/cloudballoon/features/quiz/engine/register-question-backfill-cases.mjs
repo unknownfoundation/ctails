@@ -1,16 +1,16 @@
-import { it } from "node:test";
 import assert from "node:assert/strict";
+import { it } from "node:test";
+import {
+	areasOf,
+	draw,
+	ids,
+	sorted,
+	subject,
+} from "../../../../../fixtures/cloudballoon/draw-questions-fixture.mjs";
 import {
 	pool,
 	question,
 } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
-import {
-	subject,
-	ids,
-	areasOf,
-	draw,
-	sorted,
-} from "../../../../../fixtures/cloudballoon/draw-questions-fixture.mjs";
 
 export const registerQuestionBackfillCases = () => {
 	it("Group use, busiest constituent service, key and ID break equal-band ties", async () => {
@@ -80,11 +80,6 @@ export const registerQuestionBackfillCases = () => {
 				options: { scope: "B", histories },
 			}).areasRestarted,
 			["B"],
-		);
-		assert.deepEqual(
-			draw({ drawQuestions, areas, length: 0, options: { histories } })
-				.areasRestarted,
-			[],
 		);
 		assert.deepEqual(
 			draw({

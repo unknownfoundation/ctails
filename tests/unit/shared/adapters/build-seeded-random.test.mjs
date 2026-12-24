@@ -11,8 +11,11 @@ import assert from "node:assert/strict";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
 
 const SEEDS = [0, 1, 42, 2024, 4294967295];
+
 const SEED_LIMIT = 4294967296;
+
 const A_FRACTION = 1.5;
+
 // the first draws of three seeds, as the family's generator gave them when a seed's replay across builds became a rule
 const FIRST_DRAWS = [
 	[
@@ -37,13 +40,21 @@ const FIRST_DRAWS = [
 		],
 	],
 ];
+
 const DRAWS = 100000;
+
 const SHORT_RUN = 10;
+
 const LONG_RUN = 100;
+
 const CYCLE_RUN = 1000;
+
 const TENTHS = 10;
+
 const SPREAD_TOLERANCE = 0.01;
+
 const MEAN = 0.5;
+
 const SEED_ERROR = /seed/;
 
 const draws = (seed, count) => {

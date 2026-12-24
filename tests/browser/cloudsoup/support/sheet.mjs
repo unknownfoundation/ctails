@@ -4,12 +4,15 @@ import { buildSoupSheetPlateAndSourceCases } from "./build-soup-sheet-plate-and-
 import { buildSoupSheetSpacingAndControlCases } from "./build-soup-sheet-spacing-and-control-cases.mjs";
 
 const AREA = "databases/index.html";
+
 const CARD = "databases/amazon-aurora/index.html";
+
 const LONG_SOURCE_CARDS = [
 	"storage/amazon-s3/index.html",
 	"networking/aws-direct-connect/index.html",
 	"compute/amazon-ec2-auto-scaling/index.html",
 ];
+
 const AREA_TITLES = [
 	"networking",
 	"management",
@@ -17,33 +20,46 @@ const AREA_TITLES = [
 	"business-applications",
 	"compute",
 ];
+
 const LOAD_BALANCING = "networking/elastic-load-balancing/index.html";
+
 const WORKSPACES = "business-applications/amazon-workspaces/index.html";
+
 const PHONE_AREA_TYPE = 36;
+
 const SUBPIXEL = 1;
+
 const GROUP_PLATES = [
 	"rgb(42, 110, 0)",
 	"rgb(255, 212, 0)",
 	"rgb(31, 109, 194)",
 	"rgb(196, 55, 26)",
 ];
+
 const KIND_PLATES = [
 	GROUP_PLATES[0],
 	GROUP_PLATES[2],
 	GROUP_PLATES[3],
 	GROUP_PLATES[1],
 ];
+
 const KIND_LIGHT = [
 	"rgb(205, 229, 180)",
 	"rgb(188, 217, 245)",
 	"rgb(251, 214, 204)",
 	"rgb(255, 241, 160)",
 ];
+
 const INK = "rgb(16, 19, 28)";
+
 const PAPER = "rgb(255, 255, 255)";
+
 const MIN_CONTRAST = 4.5;
+
 const PHONE_WIDTH = 360;
-const FOOT_GAPS = [4, 4, 4];
+
+const FOOT_GAPS = [4, 12, 4];
+
 // a panel that closes with its Search the web button leaves one step less: the button's own space makes up the reading gap
 const HEADING_GAPS = {
 	panelToPanel: 48,
@@ -51,19 +67,25 @@ const HEADING_GAPS = {
 	kindToSub: 24,
 	subToItem: 12,
 };
+
 const TYPE = { body: 16, item: 18, subheading: 22 };
+
 const SOURCE_TOLERANCE = 1;
+
 const CONTROL_SIZE = {
 	well: 24,
 	menuIcon: 20,
 	menuWell: 26,
 	menuRadius: 6,
 	button: 44,
-	leading: 24,
+	leading: 20,
 	outline: 3,
 };
+
 const TABLE_PADDING = { block: 12, inline: 16 };
+
 const KIND_COUNT = 4;
+
 const measureSoupSheet = (tolerance) => {
 	const find = (selector) => document.querySelector(selector);
 	const all = (selector) => [...document.querySelectorAll(selector)];

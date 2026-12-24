@@ -4,6 +4,7 @@
 const loader = window.CTales.parts.start({
 	index: document.documentElement.dataset.partList,
 });
+
 const scriptRequests = {};
 
 // every script tag the loader puts in, by the file it asks for, whether or not the file exists
@@ -34,8 +35,12 @@ for (const button of document.querySelectorAll("[data-part] button")) {
 }
 
 window.askFor = (name) => loader.load(name);
+
 window.requestsOf = (file) => scriptRequests[file] || 0;
+
 window.shownState = (name) => itemOf(name).querySelector(".state").textContent;
+
 window.shownReason = (name) =>
 	itemOf(name).querySelector(".reason").textContent;
+
 window.shownRetry = (name) => !itemOf(name).querySelector("button").hidden;

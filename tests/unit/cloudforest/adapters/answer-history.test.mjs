@@ -4,8 +4,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildAnswerHistory } from "../../../../src/cloudforest/adapters/answer-history.mjs";
 import { storeFixture } from "../../../fixtures/cloudforest/table-fixtures.mjs";
-
-const THROWS_TEXT_PATTERN = /A/;
+import {
+	buildPageNavigationProbe,
+	installBrowserGlobals,
+} from "../../../support/shared/install-browser-globals.mjs";
 
 const AREAS = ["one", "two"];
 
@@ -58,11 +60,13 @@ describe("Answer history", () => {
 // Cloud Forest contract cases for answers.
 
 const prefix = "cloudforest.answered.";
+
 const manager = (raw) =>
 	buildAnswerHistory({
 		areas: { one: ["A", "B", "C", "D"], two: ["E"] },
 		store: raw,
 	});
+
 describe("answers", () => {
 	it("rereads concurrent additions and prunes retired IDs when the next card is answered right", () => {
 		const raw = storeFixture(),
@@ -81,28 +85,51 @@ describe("answers", () => {
 			v: 1,
 			ids: ["A", "C", "D", "B"],
 		});
-		assert.throws(
-			() => a.saveAnsweredId("two", "A"),
-			new RegExp(THROWS_TEXT_PATTERN),
-		);
 	});
 });
 
-it("a malformed Forest answer record is removed without touching the healthy area", () => {
-	const store = storeFixture();
-	store.setItem(
-		"cloudforest.answered.one",
-		JSON.stringify({ v: 1, ids: ["a", 4] }),
-	);
-	const healthy = JSON.stringify({ v: 1, ids: ["b"] });
-	store.setItem("cloudforest.answered.two", healthy);
-	assert.deepEqual(
-		buildAnswerHistory({
+it("a malformed or legacy Forest answer record opens a lawful visit without navigation", (test) => {
+	const { location, requests: navigation } = buildPageNavigationProbe();
+	installBrowserGlobals(test, { location });
+	for (const [raw, ids, remaining] of [
+		["{", [], null],
+		["[]", [], null],
+		['{"v":1,"ids":["A",4]}', [], null],
+		['{"v":1,"ids":["retired","B"]}', ["B"], '{"v":1,"ids":["retired","B"]}'],
+		['{"v":1}', [], null],
+		['{"v":1,"ids":["A"],"extra":7}', ["A"], '{"v":1,"ids":["A"],"extra":7}'],
+		['{"v":0,"ids":["A"]}', [], null],
+		['{"v":1,"ids":["C"]}', ["C"], '{"v":1,"ids":["C"]}'],
+	]) {
+		const store = storeFixture();
+		store.setItem(`${prefix}one`, raw);
+		store.setItem(`${prefix}two`, '{"v":1,"ids":["E"]}');
+		store.setItem("sound", "off");
+		const notices = [];
+		const history = buildAnswerHistory({
+			areas: { one: ["A", "B", "C", "D"], two: ["E"] },
 			store,
-			areas: { one: ["a"], two: ["b"] },
-		}).buildAnsweredIds("one"),
-		[],
-	);
-	assert.equal(store.getItem("cloudforest.answered.one"), null);
-	assert.equal(store.getItem("cloudforest.answered.two"), healthy);
+			notice: () => notices.push("unavailable"),
+		});
+		assert.deepEqual(history.buildAnsweredIds("one"), ids, raw);
+		assert.equal(store.getItem(`${prefix}one`), remaining, raw);
+		assert.deepEqual(notices, []);
+		history.saveAnsweredId("one", "D");
+		assert.ok(history.buildAnsweredIds("one").includes("D"));
+		assert.equal(store.getItem(`${prefix}two`), '{"v":1,"ids":["E"]}');
+		assert.equal(store.getItem("sound"), "off");
+		assert.deepEqual(navigation, []);
+	}
+});
+
+it("reads the admitted answers and refuses an unknown area", () => {
+	const history = buildAnswerHistory({
+		areas: { compute: ["card:1"] },
+		store: storeFixture(),
+	});
+	history.saveAnsweredId("compute", "card:1");
+	assert.deepEqual(history.buildAnsweredIds("compute"), ["card:1"]);
+	assert.throws(() => history.buildAnsweredIds("storage"), {
+		message: "Unknown answer area storage",
+	});
 });

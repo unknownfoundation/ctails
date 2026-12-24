@@ -1,23 +1,10 @@
-export function buildComparisonProbe(pageDocument, element) {
-	const node = pageDocument.createElement("span");
-	node.className = "comparison-probe";
-	node.textContent = element.textContent.trim();
-	element.appendChild(node);
-	return {
-		node,
-		minimize: () => node.classList.add("probe-minimum"),
-		paintWidth(width) {
-			node.style.setProperty("--column-width", `${width}px`);
-			node.classList.remove("probe-minimum");
-		},
-		remove: () => node.remove(),
-	};
-}
-
-export function buildComparisonFitView({ pageDocument, findElement }) {
+export const buildComparisonFitView = ({
+	pageDocument,
+	readReferenceElement,
+}) => {
 	return {
 		paintDefaultWidths(table) {
-			findElement("colgroup", table)?.remove();
+			readReferenceElement("colgroup", table)?.remove();
 			table.classList.remove("is-fitted");
 			table.style.removeProperty("--table-width");
 		},
@@ -38,4 +25,4 @@ export function buildComparisonFitView({ pageDocument, findElement }) {
 			else frame.removeAttribute("tabindex");
 		},
 	};
-}
+};

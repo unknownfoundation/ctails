@@ -1,5 +1,7 @@
 // Page builds use the same physical files in the workspace and a detached copy.
 import { spawnSync } from "node:child_process";
+import { compareText } from "../compare-text.mjs";
+import { isSourceRecordFile } from "./source-record.mjs";
 import {
 	existsSync,
 	lstatSync,
@@ -19,38 +21,90 @@ import {
 import { fileURLToPath } from "node:url";
 
 const leadingNegation = /^!/;
+
 const leadingSlash = /^\//;
+
 const sourceLineBreak = /\r?\n/;
+
 export const ROOT = resolve(
 	fileURLToPath(new URL("../../../", import.meta.url)),
 );
+
 export const GIT_MARKER = ".git";
+
 export const SOURCE_IGNORE_FILE = ".gitignore";
+
 export const RECORD_SCHEMA_SUFFIX = ".schema.json";
 
 const MAX_GIT_LIST_BYTES = 64 * 1024 * 1024;
 
 // Readers for one command share a file population and its read counts.
 const sourcesByRoot = new Map();
-const CODE_ROLES = Object.freeze([
-	"build",
-	"pages",
-	"components",
-	"consts",
-	"features",
-	"shared",
-	"lib",
-	"views",
-	"styles",
-	"managers",
-	"adapters",
-	"interaction",
-	"sound",
-	"engine",
-	"chronology",
-	"reference",
-	"config",
-]);
+
+const readPhysicalFileMetadata = (file) =>
+	statSync(file, { throwIfNoEntry: false });
+
+const readPhysicalEntryMetadata = (file) =>
+	lstatSync(file, { throwIfNoEntry: false });
+
+const readPhysicalFileContents = (file, encoding) =>
+	readFileSync(file, encoding);
+
+const hasPhysicalEntry = (file) => existsSync(file);
+
+// The archive has no index; only directory rules govern its fallback source walk.
+const isArchiveFolderIgnored = (path, rules) => {
+	let isIgnored = false;
+
+	for (const rule of rules) {
+		const pattern = rule.replace(leadingNegation, "").slice(0, -1);
+		const anchored = pattern.startsWith("/") || pattern.includes("/");
+		if (
+			matchesGlob(
+				anchored ? path : posix.basename(path),
+				pattern.replace(leadingSlash, ""),
+			)
+		)
+			isIgnored = !rule.startsWith("!");
+	}
+
+	return isIgnored;
+};
+
+const readArchivePopulation = (
+	root,
+	{
+		readRules = (path) =>
+			existsSync(path) ? readFileSync(path, "utf8") : undefined,
+		readEntries = (path) => readdirSync(path, { withFileTypes: true }),
+	} = {},
+) => {
+	const ignoreFile = join(root, SOURCE_IGNORE_FILE);
+	const text = readRules(ignoreFile);
+	if (text === undefined) return null;
+	const rules = text
+		.split(sourceLineBreak)
+		.filter((line) => !line.startsWith("#") && line.endsWith("/"));
+	const files = new Set();
+	const directories = new Set(["."]);
+	const readBranch = (folder) => {
+		for (const entry of readEntries(join(root, folder))) {
+			const path = posix.join(folder, entry.name);
+			if (!entry.isDirectory()) {
+				files.add(path);
+				continue;
+			}
+			if (entry.name === GIT_MARKER || isArchiveFolderIgnored(path, rules))
+				continue;
+			directories.add(path);
+			readBranch(path);
+		}
+	};
+
+	readBranch(".");
+
+	return { files, directories };
+};
 
 export const isRelativePath = (path) => {
 	return (
@@ -77,36 +131,122 @@ export const isAuthoredSource = (path, roots) => {
 	return roots.some((root) => path.startsWith(root));
 };
 
-const compareSourceNames = (left, right) => {
-	if (left < right) return -1;
-	return Number(left > right);
-};
-
 export const listDirectoryEntries = (folder) => {
 	if (!lstatSync(folder, { throwIfNoEntry: false })?.isDirectory()) return [];
 
 	return readdirSync(folder, { withFileTypes: true }).sort((left, right) =>
-		compareSourceNames(left.name, right.name),
+		compareText(left.name, right.name),
 	);
 };
 
-export const listGameRuleNames = (entries) => {
+export const listSourceRecordNames = (entries) => {
 	return entries
 		.map(({ name }) => name)
 		.filter(
 			(name) =>
-				name.endsWith(".mjs") ||
-				(name.endsWith(".json") && !name.endsWith(RECORD_SCHEMA_SUFFIX)),
+				isSourceRecordFile(name) && !name.endsWith(RECORD_SCHEMA_SUFFIX),
 		);
 };
 
-const readPhysicalFileMetadata = (file) =>
-	statSync(file, { throwIfNoEntry: false });
-const readPhysicalEntryMetadata = (file) =>
-	lstatSync(file, { throwIfNoEntry: false });
-const readPhysicalFileContents = (file, encoding) =>
-	readFileSync(file, encoding);
-const hasPhysicalEntry = (file) => existsSync(file);
+export const readGitTree = (
+	root,
+	{ readRealPath = realpathSync, runGit = spawnSync } = {},
+) => {
+	const physicalRoot = readRealPath(root);
+	const options = {
+		cwd: physicalRoot,
+		encoding: "utf8",
+		env: {
+			...process.env,
+			LC_ALL: "C",
+		},
+		maxBuffer: MAX_GIT_LIST_BYTES,
+	};
+	const top = runGit("git", ["rev-parse", "--show-toplevel"], options);
+
+	if (top.status !== 0) {
+		if (top.stderr?.startsWith("fatal: not a git repository"))
+			return { repository: null, isTracked: false };
+		throw new Error(top.error?.message ?? top.stderr.trim());
+	}
+
+	const repository = readRealPath(top.stdout.trim());
+
+	if (repository === physicalRoot) return { repository, isTracked: true };
+
+	const indexed = runGit(
+		"git",
+		["ls-files", "-z", "--cached", "--", "."],
+		options,
+	);
+
+	if (indexed.status !== 0)
+		throw new Error(indexed.error?.message ?? indexed.stderr.trim());
+
+	return { repository, isTracked: indexed.stdout.length > 0 };
+};
+
+export const requireGitTree = (root, git) => {
+	const { repository, isTracked } = readGitTree(root, git);
+
+	if (!isTracked) {
+		throw new Error(
+			root +
+				": not a Git working tree" +
+				(repository ? `; untracked by enclosing repository ${repository}` : ""),
+		);
+	}
+
+	return repository;
+};
+
+export const readSourcePopulation = (
+	root,
+	{
+		hasEntry = existsSync,
+		readRules,
+		readEntries,
+		readRealPath = realpathSync,
+		runGit = spawnSync,
+	} = {},
+) => {
+	// An independent source copy without its own Git index supplies its population through its own files.
+	if (!hasEntry(join(root, GIT_MARKER)))
+		return readArchivePopulation(root, { readRules, readEntries });
+	requireGitTree(root, { readRealPath, runGit });
+
+	const result = runGit(
+		"git",
+		[
+			"-C",
+			root,
+			"ls-files",
+			"-z",
+			"--cached",
+			"--others",
+			"--exclude-standard",
+		],
+		{ encoding: "utf8", maxBuffer: MAX_GIT_LIST_BYTES },
+	);
+
+	if (result.status !== 0)
+		throw new Error(result.error?.message ?? result.stderr.trim());
+
+	const files = new Set(result.stdout.split("\0").filter(Boolean));
+	const directories = new Set(["."]);
+
+	for (const file of files) {
+		for (
+			let folder = posix.dirname(file);
+			!directories.has(folder);
+			folder = posix.dirname(folder)
+		) {
+			directories.add(folder);
+		}
+	}
+
+	return { files, directories };
+};
 
 const buildSourceReader = (
 	root,
@@ -193,7 +333,7 @@ const buildSourceReader = (
 			...listFolderEntries(name)
 				.filter((entry) => entry.isDirectory())
 				.flatMap((entry) => listRoleFiles(posix.join(name, entry.name))),
-		].sort(compareSourceNames);
+		].sort(compareText);
 	};
 	const hasPath = (path) => {
 		return hasEntry(resolvePhysicalFile(path));
@@ -219,8 +359,8 @@ const buildSourceReader = (
 		hasPath,
 		resolveImportPath,
 		entries: listFolderEntries,
-		codeRoles: CODE_ROLES,
-		listGameRuleFiles: (folder) => listGameRuleNames(listFolderEntries(folder)),
+		listSourceRecordFiles: (folder) =>
+			listSourceRecordNames(listFolderEntries(folder)),
 		listRoleFiles,
 		recordRead: writeSourceRead,
 		countReads: (roots) =>
@@ -239,156 +379,4 @@ export const buildSourceFileReader = (sourceRoot = ROOT, readFiles) => {
 	if (!sourcesByRoot.has(root))
 		sourcesByRoot.set(root, buildSourceReader(root));
 	return sourcesByRoot.get(root);
-};
-
-export const readGitTree = (
-	root,
-	{ readRealPath = realpathSync, runGit = spawnSync } = {},
-) => {
-	const physicalRoot = readRealPath(root);
-	const options = {
-		cwd: physicalRoot,
-		encoding: "utf8",
-		env: {
-			...process.env,
-			LC_ALL: "C",
-		},
-		maxBuffer: MAX_GIT_LIST_BYTES,
-	};
-	const top = runGit("git", ["rev-parse", "--show-toplevel"], options);
-
-	if (top.status !== 0) {
-		if (top.stderr?.startsWith("fatal: not a git repository"))
-			return { repository: null, isTracked: false };
-		throw new Error(top.error?.message ?? top.stderr.trim());
-	}
-
-	const repository = readRealPath(top.stdout.trim());
-
-	if (repository === physicalRoot) return { repository, isTracked: true };
-
-	const indexed = runGit(
-		"git",
-		["ls-files", "-z", "--cached", "--", "."],
-		options,
-	);
-
-	if (indexed.status !== 0)
-		throw new Error(indexed.error?.message ?? indexed.stderr.trim());
-
-	return { repository, isTracked: indexed.stdout.length > 0 };
-};
-
-export const requireGitTree = (root, git) => {
-	const { repository, isTracked } = readGitTree(root, git);
-
-	if (!isTracked) {
-		throw new Error(
-			root +
-				": not a Git working tree" +
-				(repository ? `; untracked by enclosing repository ${repository}` : ""),
-		);
-	}
-
-	return repository;
-};
-
-// The archive has no index; only directory rules govern its fallback source walk.
-const isArchiveFolderIgnored = (path, rules) => {
-	let isIgnored = false;
-
-	for (const rule of rules) {
-		const pattern = rule.replace(leadingNegation, "").slice(0, -1);
-		const anchored = pattern.startsWith("/") || pattern.includes("/");
-		if (
-			matchesGlob(
-				anchored ? path : posix.basename(path),
-				pattern.replace(leadingSlash, ""),
-			)
-		)
-			isIgnored = !rule.startsWith("!");
-	}
-
-	return isIgnored;
-};
-
-export const readArchivePopulation = (
-	root,
-	{
-		readRules = (path) =>
-			existsSync(path) ? readFileSync(path, "utf8") : undefined,
-		readEntries = (path) => readdirSync(path, { withFileTypes: true }),
-	} = {},
-) => {
-	const ignoreFile = join(root, SOURCE_IGNORE_FILE);
-	const text = readRules(ignoreFile);
-	if (text === undefined) return null;
-	const rules = text
-		.split(sourceLineBreak)
-		.filter((line) => !line.startsWith("#") && line.endsWith("/"));
-	const files = new Set();
-	const directories = new Set(["."]);
-	const readBranch = (folder) => {
-		for (const entry of readEntries(join(root, folder))) {
-			const path = posix.join(folder, entry.name);
-			if (!entry.isDirectory()) {
-				files.add(path);
-				continue;
-			}
-			if (entry.name === GIT_MARKER || isArchiveFolderIgnored(path, rules))
-				continue;
-			directories.add(path);
-			readBranch(path);
-		}
-	};
-
-	readBranch(".");
-
-	return { files, directories };
-};
-
-export const readSourcePopulation = (
-	root,
-	{
-		hasEntry = existsSync,
-		readArchive = readArchivePopulation,
-		readRealPath = realpathSync,
-		runGit = spawnSync,
-	} = {},
-) => {
-	// An independent source copy without its own Git index supplies its population through its own files.
-	if (!hasEntry(join(root, GIT_MARKER))) return readArchive(root);
-	requireGitTree(root, { readRealPath, runGit });
-
-	const result = runGit(
-		"git",
-		[
-			"-C",
-			root,
-			"ls-files",
-			"-z",
-			"--cached",
-			"--others",
-			"--exclude-standard",
-		],
-		{ encoding: "utf8", maxBuffer: MAX_GIT_LIST_BYTES },
-	);
-
-	if (result.status !== 0)
-		throw new Error(result.error?.message ?? result.stderr.trim());
-
-	const files = new Set(result.stdout.split("\0").filter(Boolean));
-	const directories = new Set(["."]);
-
-	for (const file of files) {
-		for (
-			let folder = posix.dirname(file);
-			!directories.has(folder);
-			folder = posix.dirname(folder)
-		) {
-			directories.add(folder);
-		}
-	}
-
-	return { files, directories };
 };

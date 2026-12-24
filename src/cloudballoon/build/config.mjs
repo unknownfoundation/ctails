@@ -1,5 +1,6 @@
-import { ALL_AREAS_SCOPE } from "../consts/quiz-vocabulary.mjs";
 // Outputs and resource settings for the site build.
+import { ALL_AREAS_SCOPE } from "../consts/quiz-vocabulary.mjs";
+
 export const PAGE_CONFIG = Object.freeze({
 	styles: Object.freeze({
 		out: "cloudballoon/cloudballoon.css",

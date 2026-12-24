@@ -14,18 +14,17 @@ import {
 	readTextContent as textOfNode,
 } from "../../../src/shared/build/html.mjs";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
-
 import {
 	APP,
 	BUILT_PAGE,
 	BUILT_SCRIPT,
 	BUILT_STYLES,
+	built,
 	CHECKED_ON,
 	DAY_MS,
-	NOON,
-	built,
 	daysFrom,
 	makeBrowser,
+	NOON,
 	openBuiltRegister,
 } from "../../fixtures/cloudsunset/built-page-fixture.mjs";
 
@@ -41,16 +40,26 @@ const endOfCssRule = (source, open, to) => {
 
 const ROW_METADATA_GAP_VAR_PATTERN =
 	/\.row-metadata\s*\{[^}]*row-gap:\s*var\(--space-1\);/;
+
 const SLICE_PATTERN = /^[\s\S]*;/;
+
 const SINCE_UNKNOWN_PATTERN = /^since-(?:\d{4}|unknown)$/;
+
 const NO_CLOSING_DATE_ANNOUNCED_PATTERN = /with no closing date announced/;
+
 const ROW_MAIN_GAP_VAR_PATTERN = /\.row-main\s*\{[^}]*gap:\s*var\(--space-1\);/;
+
 const WHITESPACE_PATTERN = /\s+/;
+
 const ROW_NAME_WHEN_MOVE_PATTERN = /^(row-name|row-when|row-move)$/;
+
 const BUTTON_PATTERN = /<button\b/;
+
 const ROW_NAME_WHEN_MOVE_EXPRESSION =
 	/\.row-(?:name|when|move)[^{}]*\{[^{}]*\bmargin(?:-[\w-]+)?\s*:/;
+
 const ANNOUNCED_PATTERN = /^Announced \d/;
+
 const PASSED_KEY_PATTERN = /\bpassedKey\b/;
 
 const LOCALES = join(APP, "locales");
@@ -122,13 +131,13 @@ const textOf = (markup) =>
 		.trim();
 
 // a day as the page writes it: the day of the month, the month's short word, the year
-function written(iso) {
+const written = (iso) => {
 	const [year, month, day] = iso.split("-").map(Number);
 	return `${day} ${MONTH_WORDS[month - 1]} ${year}`;
-}
+};
 
 // the button that brings the day back stands beside the plate that follows the sun, not in it: it keeps one place
-function dialButton(html) {
+const dialButton = (html) => {
 	const plate = PLATE.exec(html);
 	assert.ok(plate, "the page holds no dial plate");
 	assert.doesNotMatch(
@@ -140,11 +149,11 @@ function dialButton(html) {
 	const button = axis && BUTTON.exec(axis[1]);
 	assert.ok(button, "the dial holds no button beside its plate");
 	return { attrs: button[1], inner: button[2], plate: plate[1] };
-}
+};
 
 // the rules of a stylesheet that hold at every width: every rule outside a conditional block (@media, @supports, …),
 // a @layer's rules included, each as its selector and its body
-function rulesAtEveryWidth(css) {
+const rulesAtEveryWidth = (css) => {
 	const rules = [];
 	const source = css.replace(/\/\*[\s\S]*?\*\//g, "");
 	const walk = (from, to) => {
@@ -165,7 +174,7 @@ function rulesAtEveryWidth(css) {
 	};
 	walk(0, source.length);
 	return rules;
-}
+};
 
 it("puts each entry of No new customers under a heading its row agrees with", () => {
 	const nodes = [...listMarkupNodes(parseHtml(built(BUILT_PAGE)))].filter(
@@ -231,6 +240,7 @@ it("shows no context for the list as it opens by itself", async () => {
 it("clearing an empty search reveals the full register again", async () => {
 	const { document } = await openBuiltRegister("?q=zzzz");
 	const rows = document.querySelectorAll("main .row");
+	assert.equal(document.getElementById("find-input").value, "zzzz");
 	assert.ok(rows.length > MIN_REGISTER_ROWS);
 	assert.ok(
 		rows.every((row) => row.parentElement.hidden),
@@ -239,14 +249,7 @@ it("clearing an empty search reveals the full register again", async () => {
 	assert.equal(document.getElementById("find-empty").hidden, false);
 	await document.querySelector(".find-clear").click();
 	assert.equal(rows.filter((row) => row.parentElement.hidden).length, 0);
-});
-
-it("clearing an empty search resets the finder and its feedback", async () => {
-	const { document } = await openBuiltRegister("?q=zzzz");
 	const field = document.getElementById("find-input");
-	assert.equal(field.value, "zzzz");
-	assert.equal(document.getElementById("find-empty").hidden, false);
-	await document.querySelector(".find-clear").click();
 	assert.equal(field.value, "");
 	assert.equal(document.getElementById("find-empty").hidden, true);
 	assert.equal(document.querySelector(".find-status").textContent, "");

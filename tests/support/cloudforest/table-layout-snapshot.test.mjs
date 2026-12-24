@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { closeSync, openSync, writeSync } from "node:fs";
 import { it } from "node:test";
+import { tableLayoutSettings as tableLayout } from "../../../src/cloudforest/build/content/page-settings.mjs";
+import { readPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
 import { calculateTableLayout } from "../../../src/cloudforest/features/table/engine/layout/table-layout.mjs";
 import { calculateTableLights } from "../../../src/cloudforest/features/table/engine/layout/table-lights.mjs";
-import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
-import { tableLayout } from "../../../src/cloudforest/build/content/page-settings.mjs";
 import snapshot from "../../fixtures/cloudforest/table-layout-snapshot.json" with {
 	type: "json",
 };
 import { buildTableLayoutSnapshot } from "./table-layout-snapshot.mjs";
 
-startPageInputs();
+readPageInputs();
 
 const digests = Object.fromEntries(
 	Object.entries(snapshot.groups).flatMap(([group, hashes]) =>

@@ -8,7 +8,7 @@ import {
 } from "../consts/register-selectors.mjs";
 import { readRegister, readRegisterBrowser } from "./register-page.mjs";
 
-export function readRetirementLinks() {
+export const readRetirementLinks = () => {
 	const { document } = readRegisterBrowser();
 	const { calculateDayIndex } = readRegister();
 	return [
@@ -32,7 +32,7 @@ export function readRetirementLinks() {
 			when: row.querySelector(ROW_WHEN),
 		};
 	});
-}
+};
 
 export const readLinkDate = (when) =>
 	when.querySelector(DATE_LABEL).textContent +

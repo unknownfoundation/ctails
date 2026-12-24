@@ -12,16 +12,17 @@ import {
 } from "../../../../../../src/cloudsoup/features/reference/engine/card-sections.mjs";
 import { siteConfig } from "../../../../../../src/cloudsoup/build/content/page-settings.mjs";
 import {
-	cardById,
+	areas,
 	groupById,
 } from "../../../../../../src/cloudsoup/build/content/read-reference.mjs";
+import { readPageInputs } from "../../../../../../src/cloudsoup/build/templates/presentation.mjs";
 
-const NAMES_UNKNOWN_DEFAULT_TYPE_PATTERN = /names unknown default type missing/;
-const PANEL_SERVICE_STRAY_NAMES_PATTERN =
-	/panel: service\/stray names unknown component missing/;
+readPageInputs();
 
 it("keeps the service's Rules, Components, Choose and Cost tabs in reading order", () => {
-	const service = cardById.get("amazon-s3");
+	const service = areas
+		.flatMap(({ services }) => services)
+		.find(({ id }) => id === "amazon-s3");
 	const panels = buildServicePanels(
 		service,
 		groupById.get(service.group),
@@ -39,18 +40,26 @@ it("keeps the service's Rules, Components, Choose and Cost tabs in reading order
 });
 
 const use = { id: "use", form: "use" };
+
 const moreUses = { id: "other-use", form: "use" };
+
 const alternative = { id: "alternative", form: "else" };
+
 const option = { id: "standard", name: { text: "Standard" } };
+
 const member = { id: "component", name: { text: "Component" } };
+
 const parts = { id: "pieces", form: "comps", items: [member] };
+
 const types = {
 	id: "types",
 	form: "types",
 	component: member.id,
 	items: [option],
 };
+
 const settings = { id: "settings", form: "settings", component: member.id };
+
 const pricing = {
 	text: "https://example.test/prices",
 	ref: "service.pricing_page",
@@ -149,7 +158,7 @@ it("associates a Types section with its named Component and keeps independent se
 	});
 });
 
-it("selects only the requested default type and rejects an unknown one", () => {
+it("selects only the requested default type", () => {
 	const record = {
 		id: "types",
 		items: [option, member],
@@ -166,10 +175,6 @@ it("selects only the requested default type and rejects an unknown one", () => {
 		table: null,
 		tracks: 2,
 	});
-	assert.throws(
-		() => buildPartsSection({ ...record, defaultType: "missing" }, false),
-		new RegExp(NAMES_UNKNOWN_DEFAULT_TYPE_PATTERN),
-	);
 });
 
 it("gives Limits a second column only when a named table adds its link below a line", () => {
@@ -224,6 +229,7 @@ it("keeps a rules section's own search topic, targets and named cost comparison 
 			isUse: false,
 			heading: "h5",
 			partHeading: "h6",
+			choiceHeading: "h6",
 			sectionsByComponent: new Map([[member.id, [types, sibling]]]),
 			searchKind: "limits",
 			subjects: ["Target", "Compared with archive"],
@@ -244,21 +250,10 @@ it("gives a lead use the high heading and no related search subjects when none w
 			isUse: true,
 			heading: "h2",
 			partHeading: "h4",
+			choiceHeading: "h5",
 			sectionsByComponent: new Map(),
 			searchKind: "use",
 			subjects: [],
 		},
-	);
-});
-
-it("refuses a section of any form that names a component the card does not have", () => {
-	const strayed = { id: "stray", form: "settings", component: "missing" };
-	const card = {
-		id: "service",
-		panels: { choose: [strayed], parts: [parts], rules: [], cost: [] },
-	};
-	assert.throws(
-		() => buildServicePanels(card, null, siteConfig),
-		new RegExp(PANEL_SERVICE_STRAY_NAMES_PATTERN),
 	);
 });

@@ -6,10 +6,15 @@ import { SCREEN_STANDARD } from "../../shared/config/screen-standard.mjs";
 import { isTokenFile } from "../../shared/repository/source-entries.mjs";
 
 const QUERY_NAME = /^--condition-[a-z-]+$/;
+
 const AUTHORED_CSS = /\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g;
+
 const CSS_QUERIES = /@(media|container)\b\s*([^{}]+)\{/gi;
+
 const CSS_DECLARATIONS = /(?:^|[;{])\s*(--condition-[a-z-]+)\s*:/g;
+
 const NAMED_CONDITION = /\((--condition-[a-z-]+)\)/g;
+
 const TOKEN_FILE_EXTENSION = /\.tokens\.(?:mjs|json)$/;
 
 const normalize = (predicate) =>

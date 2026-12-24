@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
-import { runLinks } from "../../../../check/links/links.mjs";
+import { runLinks } from "../../../../check/links.mjs";
 import { REPOSITORY_SCRATCH } from "../../../../shared/config/repository-scratch.mjs";
 import { buildSettingsReader } from "../../../../shared/testing/fixtures/build-settings-reader.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
 const TWO_LINKS_CLEAN_PATTERN = /2 links to pages read, 0 findings$/;
+
 const ONE_LINK_CLEAN_PATTERN = /1 links to pages read, 0 findings$/;
 
 const inspectLinks = (
@@ -27,9 +28,12 @@ const inspectLinks = (
 };
 
 const SUNSET = "dist/cloudsunset/index.html";
+
 const SOUP = "dist/cloudsoup/storage/index.html";
+
 const SOUP_PAGE =
 	'<html><body><article id="amazon-ebs">Block storage</article></body></html>';
+
 const buildPageMarkup = (links) =>
 	`<html><body>${links.map((href) => `<a href="${href}">x</a>`).join("")}</body></html>`;
 

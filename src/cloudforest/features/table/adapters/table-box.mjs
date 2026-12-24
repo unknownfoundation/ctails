@@ -3,24 +3,36 @@ import {
 	HAND_CARD_ITEM,
 	OPENING_DEAL,
 	PLATE,
+	REAR_CLOUD,
 	RETIRED_HAND_CARDS,
 	TABLE_TITLE,
 } from "../consts/table-markup.mjs";
 
 export const readTableBox = (table) => table.getBoundingClientRect();
 
-export function bindTableBox({
+export const readTableContentWidth = (
+	table,
+	measureStyle = globalThis.getComputedStyle,
+) => {
+	const style = measureStyle(table);
+	return (
+		table.clientWidth -
+		parseFloat(style.paddingInlineStart) -
+		parseFloat(style.paddingInlineEnd)
+	);
+};
+
+export const bindTableBox = ({
 	table,
 	stump,
 	onResize,
 	observer: Observer = globalThis.ResizeObserver,
-}) {
-	if (typeof Observer !== "function") return;
+}) => {
 	const observer = new Observer(onResize);
 	observer.observe(table);
 	observer.observe(stump);
 	return observer;
-}
+};
 
 export const readTableStump = (table, findElement) =>
 	findElement(".stump", table);
@@ -45,7 +57,7 @@ export const readLayoutCardId = (element) => element.dataset.card;
 
 export const isOpeningDeal = (table) => table.hasAttribute(OPENING_DEAL);
 
-export function readCloudClearance({ page, table, findElement }) {
+export const readCloudClearance = ({ page, table, findElement }) => {
 	const words = [];
 	const walk = page.createTreeWalker(
 		findElement(TABLE_TITLE, table),
@@ -68,4 +80,14 @@ export function readCloudClearance({ page, table, findElement }) {
 		table,
 	)?.getBoundingClientRect();
 	return { words, plate };
-}
+};
+
+export const readStumpMatrix = (stump) => stump.getScreenCTM();
+
+export const readStumpClouds = (stump, selectElements) =>
+	selectElements(".moss > g", stump);
+
+export const readCloudBox = (cloud) => cloud.getBBox();
+
+export const readRearCloudBounds = (cloud) =>
+	cloud.querySelector(REAR_CLOUD) ? cloud.getBoundingClientRect() : undefined;

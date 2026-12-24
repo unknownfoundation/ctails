@@ -2,7 +2,8 @@
 import { spawnSync } from "node:child_process";
 import { realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { isRecord, readRecord, readRootRecord } from "./read-root-inputs.mjs";
+import { readRecord, readRootRecord } from "./read-root-inputs.mjs";
+import { isRecord } from "../../../src/shared/is-record.mjs";
 import { readScope } from "./read-scope.mjs";
 import { EXACT_PACKAGE_VERSION } from "./type-compiler.mjs";
 
@@ -123,7 +124,7 @@ export const readInstallation = (
 	};
 };
 
-/** @param {string} root @param {CompilerRoot} compilerRoot @param {string} config */
+/** @param {string} root @param {CompilerRoot} compilerRoot @param {{config: string, settings: {module: string, target: string, libraries: Record<"node" | "dom", string[]>, typeFolder: string}, write?: typeof writeFileSync}} inputs */
 export const writeCompilerConfig = (
 	root,
 	compilerRoot,

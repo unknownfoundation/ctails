@@ -37,7 +37,6 @@ it("projects the alternate area roles through the area's scope boundary", () => 
 	const readers = {
 		hasPath: (file) => file === path,
 		load: () => ({
-			// biome-ignore lint/style/useNamingConvention: Match the exported area policy field name.
 			AREA_ROLES: roles,
 		}),
 	};

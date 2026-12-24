@@ -10,8 +10,11 @@ const root = fileURLToPath(new URL("../../../../../", import.meta.url)).replace(
 	/\/$/,
 	"",
 );
+
 const commit = "accepted-commit";
+
 const selection = "previous";
+
 const prepareRelease = ({
 	version = "1.1.0",
 	previous = '{"version":"1.0.0"}',

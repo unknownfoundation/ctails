@@ -107,13 +107,13 @@ test("keyboard and then pointer focus switch the finder's focus ring", (t) => {
 	assert.equal(field.hasAttribute("data-quiet-focus"), true);
 });
 
-async function openOldServiceFromPage(t) {
+const openOldServiceFromPage = async (t) => {
 	const page = registerFixture(t, { globals: true });
 	startPage(page.settings);
 	const knob = page.find("#old-service .row-knob");
 	await knob.click();
 	return { page, knob };
-}
+};
 
 test("a press on the disclosure knob opens its card through the app", async (t) => {
 	const { knob } = await openOldServiceFromPage(t);
@@ -150,20 +150,36 @@ test("the app arms the group drawing when its observer is available", (t) => {
 	);
 });
 
-test("the app exposes the dial after setting the script class", (t) => {
+test("the app exposes the date dial and marks the page ready", (t) => {
 	const page = registerFixture(t, { globals: true });
-	const root = page.document.documentElement;
-	const query = page.document.querySelector.bind(page.document);
-	const states = [];
-	page.document.querySelector = (selector) => {
-		if (selector === ".section-lists")
-			states.push(root.classList.contains("script-ready"));
-		return query(selector);
-	};
+	assert.equal(page.find(".dial").hidden, true);
 	startPage(page.settings);
-	assert.deepEqual(states, [true]);
+	assert.equal(
+		page.document.documentElement.classList.contains("script-ready"),
+		true,
+	);
 	assert.equal(page.find(".dial").hidden, false);
 });
+
+for (const [address, pecks] of [
+	["", false],
+	["?peck", true],
+]) {
+	test(`the app opens with peck animation ${pecks ? "on sight" : "after the natural delay"}`, (t) => {
+		const page = registerFixture(t, { globals: true, address });
+		startPage(page.settings);
+		const bird = page.find(".hero-heron");
+		assert.equal(bird.classList.contains("is-peck"), false);
+		page.observers
+			.find(({ targets }) => targets.includes(bird))
+			.receive([{ target: bird, isIntersecting: true }]);
+		assert.equal(bird.classList.contains("is-peck"), pecks);
+		if (pecks) {
+			page.emit(bird, "animationend", { animationName: "peck-tilt" });
+			assert.equal(bird.classList.contains("is-peck"), false);
+		}
+	});
+}
 
 test("counts recount after the reader enters a search", (t) => {
 	const page = registerFixture(t, { globals: true });
@@ -176,4 +192,14 @@ test("counts recount after the reader enters a search", (t) => {
 		[count.textContent, count.classList.contains("is-recount")],
 		["1", true],
 	);
+});
+
+test("an unknown query key or window leaves the register at its plain day", (t) => {
+	for (const address of ["", "?foo=bar", "?dialog=nothing"]) {
+		const page = registerFixture(t, { globals: true, address });
+		startPage(page.settings);
+		assert.equal(page.select("when").value, "1", address);
+		assert.equal(page.select("find-input").value, "", address);
+		assert.equal(page.select("about").open, false, address);
+	}
 });

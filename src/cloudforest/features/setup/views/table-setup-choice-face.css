@@ -3,7 +3,7 @@
 	--press-face: var(--paper-dark);
 	--press-ink: var(--paper-ink);
 	--press-edge: var(--paper-edge);
-	--press-padding: var(--space-2) var(--space-3);
+	--press-padding: var(--button-compact-padding);
 }
 .set-choice input {
 	position: absolute;
@@ -45,5 +45,5 @@
 }
 .set-choices.row .set-choice > span {
 	justify-content: center;
-	white-space: nowrap;
+	white-space: normal;
 }

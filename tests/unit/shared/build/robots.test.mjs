@@ -11,9 +11,12 @@ import { listElements } from "../../../support/shared/read-family-markup.mjs";
 
 const ALREADY_PRESENT_OUTSIDE_FAMILY_PATTERN =
 	/already present outside the family template/;
+
 const NEEDS_LIST_CRAWLER_NAMES_PATTERN = /needs a list of crawler names/;
+
 const NEEDS_DISTINCT_CRAWLER_NAMES_PATTERN =
 	/needs distinct crawler names other than robots/;
+
 const NEEDS_PAGE_HEAD_CHARACTER_PATTERN =
 	/needs a page head with its character encoding/;
 

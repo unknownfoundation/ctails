@@ -1,7 +1,7 @@
 // A hook repeated in live script must be distinguishable from a mention in a comment.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { runHooks } from "../../../../check/hooks/hooks.mjs";
+import { runHooks } from "../../../../check/hooks.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 import {
 	buildModuleValues,
@@ -19,8 +19,10 @@ const inspectHooks = (files) => {
 };
 
 const BUILD = { scripts: { entry: "src/soup/features/find.mjs" } };
+
 const buildFeatureTree = (source) =>
 	`import "./core.mjs"; export function startPage() {${source}}`;
+
 const buildTree = (changes = {}) => ({
 	"src/soup/build/config.mjs": BUILD,
 	"src/soup/features/core.mjs":

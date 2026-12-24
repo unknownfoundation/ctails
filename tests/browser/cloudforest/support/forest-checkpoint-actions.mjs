@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { findCheckpointKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
+import { findCheckpointKey } from "../../../../src/cloudforest/adapters/checkpoint-keys.mjs";
 import { forestControl } from "../../shared/support/addresses/measure-forest-control.mjs";
 
 const GAME_KEY = "cloudforest.current-table-key";

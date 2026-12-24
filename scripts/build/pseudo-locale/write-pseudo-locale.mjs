@@ -1,8 +1,10 @@
 // Short marks preserve realistic control widths, and slot fills cannot inherit a locale word’s provenance.
 const PLACEHOLDER_TOKEN = /^\{\w+\}$/;
+
 const UNICODE_LETTER = /\p{L}/u;
 
 const TOKEN = /\{\w+\}|[\p{L}\p{N}\p{M}]+|[^\s]/gu;
+
 const SLOT = /\{\w+\}/g;
 
 export const formatPseudoWords = (value, form = "", reorder = true) => {

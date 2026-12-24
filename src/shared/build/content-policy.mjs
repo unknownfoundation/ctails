@@ -1,9 +1,11 @@
 // Every delivered page names what it may load: its own host and nothing else, so a script or a resource from outside is refused by the browser itself.
 import { createHash } from "node:crypto";
-import { HEAD_START } from "./robots.mjs";
+import { HEAD_START } from "./page-head.mjs";
 
 const inlineScript = /<script([^>]*)>([\s\S]*?)<\/script>/g;
+
 const dataBlock = /\btype="application\/(?:ld\+)?json"/;
+
 const hasAddress = /\bsrc=/;
 
 // A page's inline executable scripts are allowed by the hash of their text; a data block is never run and needs no allowance.

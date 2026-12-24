@@ -1,22 +1,23 @@
 // Calendar quarters and newest-first order of register entries.
-import { KIND_RENAME } from "../../../consts/register-vocabulary.mjs";
+import { compareText } from "../../../../shared/compare-text.mjs";
 import {
-	compareOrdered,
-	formatUtcDay,
+	calculateUtcDayIndex,
 	DECEMBER,
 	formatIsoMonth,
+	formatUtcDay,
 	formatUtcDayIndex,
-	resolveLaterDate,
 	parseDateParts,
 	readYear,
-	calculateUtcDayIndex,
+	resolveLaterDate,
 } from "../../../engine/calendar.mjs";
+import { nameFieldsByKind } from "./entry-details.mjs";
 import { resolveKeyDay } from "./entry-status.mjs";
 
 const QUARTER_MONTHS = 3;
+
 const NO_DAY = "";
 
-function listWindowQuarters(windowStart, windowEnd) {
+const listWindowQuarters = (windowStart, windowEnd) => {
 	const out = [];
 	const [windowStartYear, windowStartMonth] = parseDateParts(windowStart);
 	let quarter = formatUtcDay(
@@ -38,53 +39,53 @@ function listWindowQuarters(windowStart, windowEnd) {
 		quarter = next;
 	}
 	return out;
-}
+};
 
-// Keep period boundaries fixed at build so rewinding the dial can bring an ended period back.
-function listAheadPeriods(checkedOn, windowStart, windowEnd) {
-	let ahead = listWindowQuarters(windowStart, windowEnd).filter(
-		(quarter) => quarter[1] > checkedOn,
-	);
-	// With no period ahead, keep the last day as the destination for rows reopened by a rewind.
-	if (!ahead.length) ahead = [[windowEnd, windowEnd]];
-	return ahead.map(([first, last], periodIndex) => {
-		const shownFirst =
-			periodIndex === 0 && checkedOn < last ? checkedOn : first;
-		return {
-			id: `ends-${formatIsoMonth(shownFirst)}`,
-			first,
-			last,
-			shownFirst,
-			reachesBack: periodIndex === 0,
-		};
-	});
-}
 const resolveSortName = (registerEntry) =>
-	(registerEntry.kind === KIND_RENAME
-		? registerEntry.record.old_name
-		: registerEntry.record.name
-	).toLowerCase();
+	registerEntry.record[nameFieldsByKind[registerEntry.kind]].toLowerCase();
 
 // newest first by the day a row shows, a name's order among the same day; an entry without a day last
-function listNewestFirst(registerEntries) {
+const listNewestFirst = (registerEntries) => {
 	const byName = [...registerEntries].sort((first, second) =>
-		compareOrdered(resolveSortName(first), resolveSortName(second)),
+		compareText(resolveSortName(first), resolveSortName(second)),
 	);
 	return byName.sort((first, second) =>
-		compareOrdered(
-			resolveKeyDay(second)[0] ?? NO_DAY,
-			resolveKeyDay(first)[0] ?? NO_DAY,
+		compareText(
+			resolveKeyDay(second)?.[0] ?? NO_DAY,
+			resolveKeyDay(first)?.[0] ?? NO_DAY,
 		),
 	);
-}
+};
 
-function listQuarterTicks(windowStart, windowEnd) {
+const listQuarterTicks = (windowStart, windowEnd) => {
 	return listWindowQuarters(windowStart, windowEnd)
 		.filter(([first]) => first !== windowStart)
 		.map(([day]) => ({
 			day,
 			year: parseDateParts(day)[1] === 1 ? readYear(day) : null,
 		}));
-}
+};
 
-export { listAheadPeriods, listQuarterTicks, resolveSortName, listNewestFirst };
+export const shouldPeriodReachBack = (periodIndex) => periodIndex === 0;
+
+// Keep period boundaries fixed at build so rewinding the dial can bring an ended period back.
+const listAheadPeriods = (checkedOn, windowStart, windowEnd) => {
+	let ahead = listWindowQuarters(windowStart, windowEnd).filter(
+		(quarter) => quarter[1] > checkedOn,
+	);
+	// With no period ahead, keep the last day as the destination for rows reopened by a rewind.
+	if (!ahead.length) ahead = [[windowEnd, windowEnd]];
+	return ahead.map(([first, last], periodIndex) => {
+		const reachesBack = shouldPeriodReachBack(periodIndex);
+		const shownFirst = reachesBack && checkedOn < last ? checkedOn : first;
+		return {
+			id: `ends-${formatIsoMonth(shownFirst)}`,
+			first,
+			last,
+			shownFirst,
+			reachesBack,
+		};
+	});
+};
+
+export { listAheadPeriods, listNewestFirst, listQuarterTicks, resolveSortName };

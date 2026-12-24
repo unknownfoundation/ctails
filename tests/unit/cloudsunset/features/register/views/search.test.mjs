@@ -6,7 +6,7 @@ import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs
 test("the finder starts with its supplied label and no result announcement", () => {
 	const doc = builtDocument(
 		renderSearch({
-			drawing: () => "<svg></svg>",
+			renderDrawing: () => "<svg></svg>",
 			renderLabelledWord: (_key, options) =>
 				options?.tag === "label"
 					? '<label for="find-input">Find a retirement</label>'

@@ -2,19 +2,21 @@
 import { VERDICT_RIGHT } from "../../../../consts/game-vocabulary.mjs";
 import { applyQuestionVerdict } from "./question-ledger.mjs";
 
-export function buildSeatAnswerCounts(seats, results) {
+const resolveAnswerCounter = (outcome) =>
+	outcome === VERDICT_RIGHT ? "rightAnswers" : "missedAnswers";
+
+const formatMissKey = (seat, id) => JSON.stringify([seat, id]);
+
+export const buildSeatAnswerCounts = (seats, results) => {
 	const counts = Object.fromEntries(
 		seats.map(({ id }) => [id, { rightAnswers: 0, missedAnswers: 0 }]),
 	);
 	for (const { seat, outcome } of results)
-		counts[seat][
-			outcome === VERDICT_RIGHT ? "rightAnswers" : "missedAnswers"
-		]++;
+		counts[seat][resolveAnswerCounter(outcome)]++;
 	return counts;
-}
+};
 
-export function buildMergedMisses(earlier, results) {
-	const formatMissKey = (seat, id) => JSON.stringify([seat, id]);
+export const buildMergedMisses = (earlier, results) => {
 	const misses = new Map(
 		earlier.map(({ seat, id, count }) => [
 			formatMissKey(seat, id),
@@ -29,25 +31,20 @@ export function buildMergedMisses(earlier, results) {
 		else misses.set(key, { seat, id, count: 1 });
 	}
 	return [...misses.values()];
-}
+};
 
-export function applyRetainedOpenedPass(tablePosition, opened, game) {
+export const applyRetainedOpenedPass = (tablePosition, opened) => {
 	const dropped = opened.ledger.discarded - tablePosition.ledger.discarded;
 	const retired = tablePosition.results.splice(0, dropped);
-	game.applyRetainedVerdictTotals?.(tablePosition, retired);
 	if (dropped)
 		tablePosition.earlierMisses = buildMergedMisses(
 			tablePosition.earlierMisses,
 			retired,
 		);
-	for (const { seat, outcome } of retired) {
-		const summary = tablePosition.earlierAnswers[seat];
-		summary[outcome === VERDICT_RIGHT ? "rightAnswers" : "missedAnswers"]++;
-	}
 	tablePosition.ledger = opened.ledger;
-}
+};
 
-export function applyAcceptedResults(tablePosition, accepted, usesPlaces) {
+export const applyAcceptedResults = (tablePosition, accepted, usesPlaces) => {
 	tablePosition.results.push(...accepted);
 	if (usesPlaces)
 		tablePosition.ledger = applyQuestionVerdict(
@@ -55,23 +52,6 @@ export function applyAcceptedResults(tablePosition, accepted, usesPlaces) {
 			accepted[0].outcome,
 		);
 	for (const { seat, outcome } of accepted) {
-		tablePosition.answerCounts[seat][
-			outcome === VERDICT_RIGHT ? "rightAnswers" : "missedAnswers"
-		]++;
+		tablePosition.answerCounts[seat][resolveAnswerCounter(outcome)]++;
 	}
-}
-
-export function hasValidAnswerCounts(seats, results, counts) {
-	const expected = buildSeatAnswerCounts(seats, results);
-	return (
-		Boolean(counts) &&
-		Object.keys(counts).length === seats.length &&
-		seats.every(
-			({ id }) =>
-				Object.keys(counts[id] ?? {}).length ===
-					Object.keys(expected[id]).length &&
-				counts[id].rightAnswers === expected[id].rightAnswers &&
-				counts[id].missedAnswers === expected[id].missedAnswers,
-		)
-	);
-}
+};

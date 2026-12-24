@@ -1,62 +1,122 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
-import "../../../../../../src/cloudforest/features/table/managers/seat-lights.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import {
+	bindTableSeats,
+	startGameTables,
+} from "../../../../../../src/cloudforest/adapters/game-tables.mjs";
+import { tableLayoutSettings as layout } from "../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { readPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { resolveTableArrangement } from "../../../../../../src/cloudforest/features/layout/layout.mjs";
+import {
+	applySeatLightOrder,
+	applySeatLights,
+	applyTurnLightHold,
+	clearTurnLightHold,
+} from "../../../../../../src/cloudforest/features/table/managers/seat-lights.mjs";
+import { applyStoredTableScene } from "../../../../../../src/cloudforest/features/table/managers/table-painting.mjs";
+import {
+	applyTableLayout,
+	bindTableScenery,
+	startTableScenery,
+} from "../../../../../../src/cloudforest/features/table/managers/table-scenery.mjs";
+import { active } from "../../../../../fixtures/cloudforest/browser-stores-fixture.mjs";
 import { calculateTableLayout } from "../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import { tableLayout as layout } from "../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import { resolveLayoutSettings } from "../../../../../../src/cloudforest/engine/layout-settings.mjs";
 
-it("keeps the previous hand light through a flight while refreshing the lantern", () => {
-	const notices = [];
-	const lantern = { left: 30, top: 20, width: 10, height: 8 };
+it("keeps the previous hand light through a flight while refreshing the lantern", async (test) => {
+	const { page, play } = await active({ test, gameId: "last-card" });
+	const surface = page.getElementById("table"),
+		lantern = { left: 30, top: 20, width: 10, height: 8 };
 	const turn = { key: "hand:0", x: 25, y: 30, width: 20, height: 10 };
 	const deck = { key: "deck", x: 40, y: 15, width: 10, height: 8 };
-	const state = runForestModules({
-		paths: ["features/table/managers/seat-lights.mjs"],
-		source:
-			"applySeatLightOrder(['3']); ({ applySeatLights, applyTurnLightHold, clearTurnLightHold })",
-		sandbox: {
-			table: {},
-			readTableTurnSeat: () => ({ id: "3" }),
-			readSeatId: (seat) => seat.id,
-			readTableBox: () => ({ left: 10, top: 3, width: 100 }),
-			isHandTable: () => true,
-			readLanternLight: () => lantern,
-			paintLanternMask: (_, bounds) => notices.push(["lantern", bounds]),
-			paintTurnLightState: (_, dim) => notices.push(["shade", dim]),
-			paintTurnLight: (_, __, bounds) => notices.push(["hand", bounds]),
-			paintActionLights: (_, bounds) => notices.push(["actions", bounds]),
-			tableLayout: { turnLight: turn },
-			tableScene: { lights: { actor: "3", seats: ["3"], deck: true } },
-			gameData: { layout: {} },
-			readBoardViews: () => ({
-				layout: {
-					resolveLayoutSettings,
-					tableLights: (_settings, _layout, targetState) => {
-						assert.equal(targetState.actor, 0);
-						assert.deepEqual([...targetState.seats], [0]);
-						assert.equal(targetState.deck, true);
-						return [turn, deck];
-					},
-				},
-			}),
-		},
+	surface.getBoundingClientRect = () => ({
+		left: 10,
+		top: 3,
+		width: 900,
+		height: 700,
 	});
-	state.applyTurnLightHold();
-	state.applySeatLights();
-	assert.deepEqual(JSON.parse(JSON.stringify(notices)), [
-		["lantern", { x: 25, y: 21, width: 10, height: 8 }],
-	]);
-	state.clearTurnLightHold();
-	state.applySeatLights();
-	assert.equal(notices[2][1], false);
-	assert.deepEqual(Array.from(notices[3][1]), [deck]);
-	assert.equal(notices[4][1], turn);
+	surface.setAttribute("data-hand-table", "");
+	surface.querySelector(".glow").getBoundingClientRect = () => lantern;
+	const seats = surface.querySelectorAll(".seat");
+	for (const seat of seats) {
+		seat.classList.toggle("is-turn", seat.dataset.seat === "3");
+		const hand = seat.querySelector(".hand");
+		hand.replaceChildren(
+			...(play.table.zones[`hand:${seat.dataset.seat}`] ?? []).map((id) => {
+				const row = page.createElement("li");
+				row.dataset.card = id;
+				return row;
+			}),
+		);
+	}
+	startGameTables(() => "tablet");
+	bindTableSeats(seats);
+	globalThis.window.requestAnimationFrame = () => undefined;
+	globalThis.window.scrollY = 0;
+	page.createElementNS = (_namespace, tag) => page.createElement(tag);
+	const boardLayout = globalThis.window.CTales.forestBoards.layout;
+	boardLayout.tableLights = (_settings, _layout, targetState) => {
+		assert.equal(targetState.actor, 0);
+		assert.deepEqual([...targetState.seats], [0]);
+		assert.equal(targetState.deck, true);
+		return [turn, deck];
+	};
+	bindTableScenery({
+		resolveArrangement: resolveTableArrangement,
+		applySeatLights: () => undefined,
+		applySeatLightOrder,
+	});
+	test.after(() => Reflect.deleteProperty(globalThis, "ResizeObserver"));
+	globalThis.ResizeObserver = class {
+		observe = () => undefined;
+	};
+	startTableScenery();
+	applyTableLayout(play.table);
+	applySeatLightOrder(["3"]);
+	applyStoredTableScene({ lights: { actor: "3", seats: ["3"], deck: true } });
+	const shadeLantern = surface.querySelector(".shade-lantern"),
+		shadeHand = surface.querySelector(".shade-hand"),
+		glow = surface.querySelector(".turn-light");
+	const before = shadeHand.outerHTML;
+	applyTurnLightHold();
+	applySeatLights();
+	assert.deepEqual(
+		[
+			shadeLantern.getAttribute("cx"),
+			shadeLantern.getAttribute("cy"),
+			shadeLantern.getAttribute("rx"),
+			shadeLantern.getAttribute("ry"),
+		],
+		["25", "21", "5", "4"],
+	);
+	assert.equal(shadeHand.outerHTML, before);
+	assert.equal(surface.querySelector(".shade-actions").children.length, 0);
+	clearTurnLightHold();
+	applySeatLights();
+	assert.equal(glow.hasAttribute("data-dim"), false);
+	const hole = surface.querySelector(".shade-actions").children[0];
+	assert.equal(hole.dataset.key, "deck");
+	assert.deepEqual(
+		[
+			hole.getAttribute("cx"),
+			hole.getAttribute("cy"),
+			hole.getAttribute("rx"),
+			hole.getAttribute("ry"),
+		],
+		["40", "15", "5", "4"],
+	);
+	assert.deepEqual(
+		[
+			shadeHand.getAttribute("cx"),
+			shadeHand.getAttribute("cy"),
+			shadeHand.getAttribute("rx"),
+			shadeHand.getAttribute("ry"),
+		],
+		["25", "30", "10", "5"],
+	);
 });
 
 {
-	startPageInputs();
+	readPageInputs();
 
 	const gamesWithHands = ["last-card", "ladder", "collect"];
 

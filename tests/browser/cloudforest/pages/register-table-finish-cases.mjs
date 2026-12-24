@@ -1,8 +1,8 @@
 import { test } from "../../shared/support/register-case.mjs";
 import { openTablePreview } from "../support/table-preview.mjs";
 import { openTable, forestIndex } from "../support/table-page.mjs";
-import { createTablePolishCases } from "./create-table-polish-cases.mjs";
-import { registerTablePolishCases } from "./register-table-polish-cases.mjs";
+import { createTableSetupAndResultsCases } from "./create-table-setup-and-results-cases.mjs";
+import { registerTableSetupAndResultsCases } from "./register-table-setup-and-results-cases.mjs";
 
 const prepareSpeech = () => {
 	const speech = () => {
@@ -100,10 +100,10 @@ const prepareSpeech = () => {
 const checkShuffle = ({
 	liveBindings,
 	heights,
-	readTablePolish,
+	readTable,
 	plateMeasurements,
 	open,
-	gamesTablePolish,
+	gameAddresses,
 	caseHowWorksWhatWhichPattern,
 	corners,
 	casePlaceLeaderLeadsPattern,
@@ -147,12 +147,12 @@ const checkShuffle = ({
 		openTablePreview((preview) => {
 			liveBindings.page = preview;
 		});
-		const cases = createTablePolishCases({
+		const cases = createTableSetupAndResultsCases({
 			heights,
-			readTablePolish,
+			readTable,
 			plateMeasurements,
 			open,
-			gamesTablePolish,
+			gameAddresses,
 			howWorksWhatWhichPattern: caseHowWorksWhatWhichPattern,
 			corners,
 			placeLeaderLeadsPattern: casePlaceLeaderLeadsPattern,
@@ -172,11 +172,11 @@ const checkShuffle = ({
 				},
 			),
 		});
-		registerTablePolishCases({
+		registerTableSetupAndResultsCases({
 			...cases,
-			gamesTablePolish,
+			gameAddresses,
 			open,
-			readTablePolish,
+			readTable,
 			plateMeasurements,
 			speechStates,
 			speech,
@@ -198,7 +198,7 @@ export const registerTableFinishCases = ({
 	liveBindings,
 }) => {
 	// The measurements use the same review positions a player can open from the catalogue.
-	const gamesTablePolish = [
+	const gameAddresses = [
 		"?state=choose",
 		"?game=collect&state=ready",
 		"?game=ladder&state=choose",
@@ -218,7 +218,7 @@ export const registerTableFinishCases = ({
 			? new URL("../cloudballoon/index.html", forestIndex)
 			: new URL("../../../../dist/cloudballoon/index.html", import.meta.url);
 
-	const readTablePolish = (fn, ...args) =>
+	const readTable = (fn, ...args) =>
 		liveBindings.page.js(`(${fn})(...${JSON.stringify(args)})`);
 	const open = (query, width) =>
 		openTable({
@@ -297,10 +297,10 @@ export const registerTableFinishCases = ({
 	checkShuffle({
 		liveBindings,
 		heights,
-		readTablePolish,
+		readTable,
 		plateMeasurements,
 		open,
-		gamesTablePolish,
+		gameAddresses,
 		caseHowWorksWhatWhichPattern,
 		corners,
 		casePlaceLeaderLeadsPattern,

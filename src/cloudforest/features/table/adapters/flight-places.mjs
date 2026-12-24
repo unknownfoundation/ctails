@@ -5,20 +5,12 @@ import {
 	HAND_TOGGLE,
 	PILE_STACK,
 	SEAT,
-	SUIT_WINDOW,
-	SUITS_BUTTON,
 	TABLE_CENTRE,
 	TOP_CARD,
 } from "../consts/table-markup.mjs";
 
 export const readFlightBounds = (place) =>
 	place.getBoundingClientRect ? place.getBoundingClientRect() : place;
-
-export const readSuitWindow = (table, findElement) =>
-	findElement(SUIT_WINDOW, table);
-
-export const readSuitButton = (table, findElement) =>
-	findElement(SUITS_BUTTON, table);
 
 export const readPileOrigin = (pile) =>
 	pile?.getClientRects().length ? pile.getBoundingClientRect() : null;
@@ -36,7 +28,7 @@ export const readPileFace = ({
 	table,
 	findElement,
 	id,
-	escapeSelector = globalThis.CSS?.escape,
+	escapeSelector = globalThis.CSS.escape,
 }) => findElement(`${PILE_STACK} [data-card="${escapeSelector(id)}"]`, table);
 
 export const readDeckLaunchBounds = (deck, table, findElement) =>
@@ -49,12 +41,12 @@ export const readHandFlightWidth = (
 	measureStyle = globalThis.getComputedStyle,
 ) => parseFloat(measureStyle(table).getPropertyValue("--table-hand-width"));
 
-export function readDealFaces({
+export const readDealFaces = ({
 	table,
 	findElement,
 	selectElements,
 	readCardOf,
-}) {
+}) => {
 	const hands = selectElements(HAND_CARD_ITEM, table).flatMap((row) => {
 		const seat = row.closest(SEAT);
 		return seat.hidden
@@ -75,4 +67,4 @@ export function readDealFaces({
 		{ face: row.firstElementChild, slot: row, fallback: row },
 	]);
 	return new Map([...hands, ...board]);
-}
+};

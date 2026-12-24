@@ -17,7 +17,10 @@ export default {
 			product: "Cloud Forest",
 			holds: "the area's card IDs answered right",
 			written: "a right verdict is accepted",
-			format: 1,
+			format: {
+				file: "src/cloudforest/adapters/answer-history.mjs",
+				export: "ANSWER_HISTORY_VERSION",
+			},
 			manager: "Forest answers",
 		},
 		{
@@ -27,10 +30,12 @@ export default {
 				"the Last card game in progress, including the turn and the clocks",
 			written:
 				"after each accepted move, removed when the game ends, game choice opens or the game expires",
-			format: 18,
+			format: {
+				file: "src/cloudforest/engine/checkpoint-version.mjs",
+				export: "CHECKPOINT_VERSION",
+			},
 			manager: "Forest saved-game",
 			retired: [
-				"cloudforest.table-checkpoint.v18.last-card",
 				"cloudforest.game.v18.last-card",
 				"cloudforest.game.v17.last-card",
 				"cloudforest.game.v16.last-card",
@@ -42,10 +47,12 @@ export default {
 			holds: "the Ladder game in progress, including the turn and the clocks",
 			written:
 				"after each accepted move, removed when the game ends, game choice opens or the game expires",
-			format: 18,
+			format: {
+				file: "src/cloudforest/engine/checkpoint-version.mjs",
+				export: "CHECKPOINT_VERSION",
+			},
 			manager: "Forest saved-game",
 			retired: [
-				"cloudforest.table-checkpoint.v18.ladder",
 				"cloudforest.game.v18.ladder",
 				"cloudforest.game.v17.ladder",
 				"cloudforest.game.v16.ladder",
@@ -57,10 +64,12 @@ export default {
 			holds: "the Collect game in progress, including the turn and the clocks",
 			written:
 				"after each accepted move, removed when the game ends, game choice opens or the game expires",
-			format: 18,
+			format: {
+				file: "src/cloudforest/engine/checkpoint-version.mjs",
+				export: "CHECKPOINT_VERSION",
+			},
 			manager: "Forest saved-game",
 			retired: [
-				"cloudforest.table-checkpoint.v18.collect",
 				"cloudforest.game.v18.collect",
 				"cloudforest.game.v17.collect",
 				"cloudforest.game.v15.collect",
@@ -73,13 +82,12 @@ export default {
 				"the Flash cards game in progress, including the turn and the clocks",
 			written:
 				"after each accepted move, removed when the game ends, game choice opens or the game expires",
-			format: 18,
+			format: {
+				file: "src/cloudforest/engine/checkpoint-version.mjs",
+				export: "CHECKPOINT_VERSION",
+			},
 			manager: "Forest saved-game",
-			retired: [
-				"cloudforest.table-checkpoint.v18.flash",
-				"cloudforest.game.v18.flash",
-				"cloudforest.game.v15.flash",
-			],
+			retired: ["cloudforest.game.v18.flash", "cloudforest.game.v15.flash"],
 		},
 		{
 			key: "cloudforest.current-table-key",
@@ -95,9 +103,11 @@ export default {
 			product: "Cloud Forest",
 			holds: "typed names by slot and the current table settings",
 			written: "a name changes, a game starts, or game choice opens",
-			format: 7,
+			format: {
+				file: "src/cloudforest/adapters/table-settings.mjs",
+				export: "SETTINGS_VERSION",
+			},
 			manager: "Forest settings",
-			retired: ["cloudforest.settings.v7"],
 		},
 		{
 			key: "sound",
@@ -125,7 +135,7 @@ export default {
 			manager: "Forest saved-game",
 			owner: "the product (its logic)",
 			file: "src/cloudforest/adapters/checkpoint-store.mjs",
-			keyFile: "src/cloudforest/engine/checkpoint-keys.mjs",
+			keyFile: "src/cloudforest/adapters/checkpoint-keys.mjs",
 			can: "restore, replace and clear the game in progress, and prune unused snapshots of the current format and remove retired snapshots",
 		},
 		{

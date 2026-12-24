@@ -237,16 +237,12 @@
 }
 .column-main
 	a:where(
-		:not(
-			.press-control,
-			.action-button,
-			.section-source,
-			.source-link,
-			.web-search-mark
-		)
+		:not(.press-control, .action-button, .source-link, .web-search-mark)
 	) {
 	line-height: var(--line-height-inline-link);
-	box-decoration-break: clone;
+	@supports (box-decoration-break: clone) {
+		box-decoration-break: clone;
+	}
 }
 .see a {
 	font-family: var(--face-display);
@@ -306,61 +302,14 @@
 	}
 }
 
-.section-source svg {
-	inline-size: var(--mark-glyph);
-	block-size: var(--mark-glyph);
-	stroke-width: var(--line-2);
-}
-:is(.section-source, .web-search-mark) {
-	border: var(--line-3) solid var(--ink);
-	border-radius: var(--radius-1);
-	background: var(--paper);
-	box-shadow: 0 var(--mark-depth) var(--ink);
-	text-decoration: none;
-	transition: transform calc(var(--duration-1) * var(--motion-share))
-		var(--easing-out);
-}
-:is(.section-source, .web-search-mark):focus-visible {
-	outline: var(--focus-width) solid var(--button-ring);
-	outline-offset: var(--focus-off);
-	box-shadow: 0 0 0 var(--focus-off) var(--paper);
-}
+/* These links keep Soup’s ink on the family quiet face. */
 .web-search-mark {
-	display: inline-flex;
-	align-items: center;
+	--local-background: var(--paper);
+	--local-edge: var(--ink);
+	--local-ink: var(--ink);
+	--local-link: var(--ink);
+	--local-focus: var(--button-ring);
 	justify-self: start;
-	justify-content: center;
-	gap: var(--space-2);
-	min-block-size: var(--target);
-	padding-inline: var(--space-2);
-	color: var(--ink);
-	font:
-		var(--weight-strong) var(--type-1) / var(--line-height-text) var(--face);
-}
-.web-search-mark:focus-visible {
-	box-shadow:
-		0 var(--mark-depth) var(--ink),
-		0 0 0 var(--focus-off) var(--paper);
-}
-.section-source {
-	inline-size: var(--icon-medium);
-	block-size: var(--icon-medium);
-	color: var(--ink);
-}
-:is(.section-source, .web-search-mark):active {
-	transform: translateY(var(--press-travel));
-	box-shadow: 0 calc(var(--mark-depth) - var(--press-travel)) var(--ink);
-}
-@media (--condition-precise-hover) {
-	.web-search-mark:hover {
-		text-decoration: underline;
-		text-decoration-thickness: var(--underline-thickness);
-		text-underline-offset: var(--underline-offset);
-	}
-	:is(.section-source, .web-search-mark):hover:not(:active) {
-		transform: translateY(calc(-1 * var(--press-travel)));
-		box-shadow: 0 calc(var(--mark-depth) + var(--press-travel)) var(--ink);
-	}
 }
 @media (--condition-forced-colors) {
 	.marks a {

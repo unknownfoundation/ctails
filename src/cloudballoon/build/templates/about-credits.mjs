@@ -1,13 +1,16 @@
 // Credit facts and licence words are prepared for the About sheet.
+
 import { ABOUT_DIALOG_ID } from "../../features/quiz/quiz.mjs";
+import { PRODUCT_ID } from "../../consts/quiz-vocabulary.mjs";
 import { NEW_TAB_ATTRIBUTES } from "../../../shared/markup/link-target.mjs";
 import { formatHtmlText } from "../../../shared/markup/escape.mjs";
 import {
-	renderLabelledWord,
-	formatWord,
 	aboutWords,
+	formatWord,
+	renderLabelledWord,
 } from "../content/locales.mjs";
-import { aboutRecord } from "../content/read-catalogue.mjs";
+import { bundledAssetCredits } from "../content/read-catalogue.mjs";
+import { aboutRecord } from "../content/read-quiz-data.mjs";
 import { renderMakerLink } from "../../../shared/windows/render-maker-link.mjs";
 import {
 	renderAwsDocumentation,
@@ -16,32 +19,36 @@ import {
 } from "../../../shared/windows/credits.mjs";
 import { renderAboutBody } from "../../../shared/windows/render-about-body.mjs";
 import { renderNamedSourceLink } from "../../../shared/sources/source-links.mjs";
+import {
+	isAwsHost,
+	resolveSourcePageAddress,
+} from "../../../shared/sources/source-addresses.mjs";
 
-const dataLabelPattern = /data-label="([^"]+)"/;
-const awsHostPattern = /(^|\.)aws\.amazon\.com$/;
-
-function renderOutsideLink(address, title) {
-	if (awsHostPattern.test(new URL(address).hostname)) {
-		const [, label] = title.match(dataLabelPattern);
+const renderOutsideLink = (address, title, label) => {
+	if (label && isAwsHost(new URL(address).hostname)) {
 		return renderNamedSourceLink({
+			address: resolveSourcePageAddress(address),
 			source: { address, label, name: formatWord(label) },
 			word: formatWord,
 			escape: formatHtmlText,
 		});
 	}
 	return `<a href="${formatHtmlText(address)}"${NEW_TAB_ATTRIBUTES}>${title} ${renderLabelledWord("common.newTab", {}, { tag: "span", attributes: ' class="visually-hidden"' })}</a>`;
-}
+};
 
 const attribution = {
-	product: "cloudballoon",
+	product: PRODUCT_ID,
 	...aboutRecord,
+	credits: bundledAssetCredits,
 	readWord: formatWord,
 	licenceWordKey: "attribution.documentationLicence",
 	outLink: renderOutsideLink,
 };
+
 const renderCreditRow = (term, content) =>
 	`${renderLabelledWord(term, {}, { tag: "dt" })}<dd>${content}</dd>`;
-function renderCredits() {
+
+const renderCredits = () => {
 	return (
 		renderAwsLicences(attribution) +
 		renderBundledCredits(attribution) +
@@ -54,13 +61,13 @@ function renderCredits() {
 			),
 		].join("")}</dl></li></ul>`
 	);
-}
+};
 
-export function renderQuizAboutBody() {
+export const renderQuizAboutBody = () => {
 	return renderAboutBody({
 		id: ABOUT_DIALOG_ID,
 		about: aboutWords,
-		product: "cloudballoon",
+		product: PRODUCT_ID,
 		label: renderLabelledWord,
 		facts: renderAwsDocumentation(attribution).replace(
 			"<p>",
@@ -78,4 +85,4 @@ export function renderQuizAboutBody() {
 			renderOutsideLink,
 		),
 	});
-}
+};

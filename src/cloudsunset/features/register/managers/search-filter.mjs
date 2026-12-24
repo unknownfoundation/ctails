@@ -1,20 +1,21 @@
 // Matches stay visible while the register changes its groups.
+
+import { formatWordWithSlots } from "../../../../shared/words/format-word.mjs";
 import { readRegisterCounts } from "../adapters/count-index.mjs";
 import { readRegister } from "../adapters/register-page.mjs";
 import {
+	bindSearchInput,
+	buildSearchBindings,
 	focusSearchField,
 	hasSearchRows,
-	bindSearchInput,
-	readSearchField,
 	readSearchHolders,
 	readSearchNames,
 	readSearchRows,
 	readSearchText,
 	readSearchYears,
-	scrollToFinder,
+	scrollToSearchContainer,
 	writeSearchText,
 } from "../adapters/search-field.mjs";
-import { formatWordSlots } from "../engine/register-days.mjs";
 import { buildSearchMatches } from "../engine/search-matches.mjs";
 import {
 	paintNoMatches,
@@ -27,26 +28,21 @@ import { showRegisterCounts } from "./counts.mjs";
 
 let statusTargets;
 
-function formatSearchStatus(registerPayload, { query, count, raw }) {
+const formatSearchStatus = (registerPayload, { query, count, raw }) => {
 	let text;
 	if (!query) {
 		text = "";
 	} else {
 		if (count) {
-			text = formatWordSlots(
-				count === 1 ? registerPayload.foundOne : registerPayload.foundMany,
-				{
-					n: count,
-				},
-			);
+			text = formatWordWithSlots(registerPayload.found, { n: count });
 		} else {
-			text = formatWordSlots(registerPayload.none, { q: raw.trim() });
+			text = formatWordWithSlots(registerPayload.none, { q: raw.trim() });
 		}
 	}
 	return text;
-}
+};
 
-export function applySearchFilter(raw, animate = true) {
+export const applySearchFilter = (raw, animate = true) => {
 	const { root, registerPayload } = readRegister();
 	const { query, matches, count } = buildSearchMatches(raw, readSearchNames());
 	const filtering = Boolean(query);
@@ -73,28 +69,28 @@ export function applySearchFilter(raw, animate = true) {
 		showEmpty: filtering && count === 0,
 	});
 	showRegisterCounts(animate);
-}
+};
 
-export function clearSearchFilter() {
+export const clearSearchFilter = () => {
 	writeSearchText("");
 	applySearchFilter("");
-}
+};
 
-export function applyAddressedSearch(query) {
+export const applyAddressedSearch = (query) => {
 	if (!query) return;
 	writeSearchText(query);
 	applySearchFilter(query);
-}
+};
 
-export function scrollToAddressedSearch(query) {
-	if (query && readSearchText() === query) scrollToFinder();
-}
+export const applyAddressedSearchLanding = (query) => {
+	if (query && readSearchText() === query) scrollToSearchContainer();
+};
 
-export function bindRegisterSearch() {
+export const bindRegisterSearch = () => {
 	const { goneBy } = readRegisterCounts();
-	statusTargets = readSearchField(goneBy);
+	statusTargets = buildSearchBindings(goneBy);
 	bindSearchInput(applySearchFilter, () => {
 		clearSearchFilter();
 		focusSearchField();
 	});
-}
+};

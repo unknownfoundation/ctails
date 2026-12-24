@@ -3,11 +3,14 @@ import { it } from "node:test";
 import { measureComparisonColumn } from "../../../../../../src/cloudsoup/features/reference/managers/measure-comparison-columns.mjs";
 
 const heading = { max: 30, min: 16, padding: 9 };
+
 const cell = { padding: 11 };
+
 const number = { max: 51, min: 20, padding: 5 };
+
 const marker = {};
 
-function geometry(content) {
+const geometry = (content) => {
 	const probes = [];
 	return {
 		probes,
@@ -35,7 +38,7 @@ function geometry(content) {
 			readMarkerWidth: () => 15,
 		},
 	};
-}
+};
 
 it("adds heading padding to both bounds and releases its measurement probe", () => {
 	const { layout, probes } = geometry(null);

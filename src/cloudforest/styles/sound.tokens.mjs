@@ -4,54 +4,14 @@ export default {
 			selector: ":root",
 			tokens: [
 				{
-					$comment:
-						"sound: the envelopes of the page's tones (not motion; read by board.js)",
-				},
-				{
-					name: "--sound-strike",
-					$value: "3ms",
-					$type: "duration",
+					$comment: "Forest playback envelopes and lengths",
 				},
 				{
 					name: "--sound-click",
 					$value: "12ms",
 					$type: "duration",
-				},
-				{
-					name: "--sound-tick",
-					$value: "60ms",
-					$type: "duration",
-				},
-				{
-					name: "--sound-note",
-					$value: "140ms",
-					$type: "duration",
-				},
-				{
-					name: "--sound-limiter-attack",
-					$value: "3ms",
-					$type: "duration",
-				},
-				{
-					name: "--sound-limiter-release",
-					$value: "120ms",
-					$type: "duration",
-				},
-				{
-					name: "--sound-horn",
-					$value: "420ms",
-					$type: "duration",
-					$description: "the horn when an answer's time is up",
-				},
-				{
-					name: "--sound-attack",
-					$value: "6ms",
-					$type: "duration",
-				},
-				{
-					name: "--sound-soft",
-					$value: "10ms",
-					$type: "duration",
+					$description:
+						"a 12 ms click gives the knock's contact, then the falling body tones decay over 160 ms.",
 				},
 				{
 					name: "--sound-knock",
@@ -59,29 +19,25 @@ export default {
 					$type: "duration",
 				},
 				{
-					name: "--sound-tap",
-					$value: "30ms",
-					$type: "duration",
-				},
-				{
 					name: "--sound-gap",
 					$value: "170ms",
 					$type: "duration",
-				},
-				{
-					name: "--sound-bar",
-					$value: "420ms",
-					$type: "duration",
+					$description:
+						"the 30-second warning's notes come 170 ms apart, slower than the 140 ms step of the other cues, so the warning sounds unhurried and apart from a verdict.",
 				},
 				{
 					name: "--sound-ping",
 					$value: "90ms",
 					$type: "duration",
+					$description:
+						"the critter's chirp lasts 90 ms, shorter than a note, so it marks the critter without sounding like a cue of play.",
 				},
 				{
 					name: "--sound-swish",
 					$value: "200ms",
 					$type: "duration",
+					$description:
+						"the Forest swish is a quick 200 ms, a card's brush, riffle or flip, half the quiz's aerostat swish.",
 				},
 			],
 		},

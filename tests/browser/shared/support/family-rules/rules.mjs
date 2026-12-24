@@ -1,6 +1,6 @@
 // Judge the rendered-state observations without a browser, one verdict per rule and element.
 import { listProductsInBarOrder } from "../../../../../src/shared/build/places.mjs";
-import { buildSourceAddressLabel as sourceAddressLabel } from "../../../../../src/shared/sources/build-source-address-label.mjs";
+import { resolveSourcePageAddress } from "../../../../../src/shared/sources/source-addresses.mjs";
 import { findAppearanceFindings } from "./appearance.mjs";
 import { findSpacingFindings } from "./spacing.mjs";
 import {
@@ -18,19 +18,14 @@ const prepareHrefRawHrefTargetRelSiteBar = ({
 	selector,
 	productUrl,
 }) => {
-	const {
-		href,
-		rawHref,
-		target,
-		rel,
-		siteBar,
-		sourceAddresses,
-		addressLabel,
-		fullAddress,
-	} = link;
-	const shortened =
-		sourceAddresses && sourceAddressLabel(href, sourceAddresses);
-	const listedLabel = shortened && fullAddress ? href : shortened;
+	const { href, rawHref, target, rel, siteBar, sourceAddresses, addressLabel } =
+		link;
+	const listedLabel =
+		sourceAddresses &&
+		URL.canParse(href) &&
+		["http:", "https:"].includes(new URL(href).protocol)
+			? resolveSourcePageAddress(href)
+			: null;
 	const wrongAddress = sourceAddresses
 		? (addressLabel ?? text) !== listedLabel
 		: RAW_ADDRESS.test(text) ||
@@ -65,17 +60,26 @@ const ROUND_PATTERN = /\bround\b/;
 
 // A CSS pixel absorbs the rounding difference between client dimensions and fractional DOM rectangles.
 const PIXEL = 1;
+
 const RAW_ADDRESS =
 	/^(?:(?:[a-z][a-z\d+.-]*:|\/\/|www\.)\S+|(?:[\w-]+\.)+[a-z]{2,}(?:[/?#]\S*)?)$/i;
+
 const RELATIVE_ADDRESS = /^(?:[.#/]|\S+\.html(?:[?#]|$))/i;
+
 const SAFE_REL = new Set(["noopener", "noreferrer"]);
+
 const WORD_OR_NUMBER = /[\p{L}\p{N}]/u;
+
 // A name made of several words (snake_case, kebab-case or camelCase) cannot be mistaken for a word of the language.
 const COMPOUND_NAME = /[_-]|[a-z][A-Z]/;
+
 const PERCENT = "%";
+
 // CSS writes a whole dimension as 100%; an inset in percent is a share of it.
 const FULL_PERCENT = 100;
+
 const INSET_CALL = /^inset\(([^)]*)\)$/;
+
 const CLIP_RECTANGLE = /^rect\(([^)]*)\)$/;
 
 const measureCut = (box, bounds) => {
@@ -95,11 +99,8 @@ const fits = ({ box, bounds }) => {
 	);
 };
 
-const isOutside = (box, { width, height }) => {
-	return (
-		box.right <= 0 || box.left >= width || box.bottom <= 0 || box.top >= height
-	);
-};
+const isOutside = (box, { width, height }) =>
+	box.right <= 0 || box.left >= width || box.bottom <= 0 || box.top >= height;
 
 // A point beyond the view cannot be pressed for a control larger than the view on that axis, wherever it is scrolled.
 const isBeyondOversizeControl = ({ x, y }, box, { width, height }) => {
@@ -143,8 +144,8 @@ const isClippedAway = ({ clipPath = "none", clip = "auto" } = {}, box) => {
 	return right <= left || bottom <= top;
 };
 
-const findMissedPoints = ({ box, points }, viewport) => {
-	return points.filter(
+const findMissedPoints = ({ box, points }, viewport) =>
+	points.filter(
 		(point) =>
 			!(
 				point.reaches ||
@@ -154,7 +155,6 @@ const findMissedPoints = ({ box, points }, viewport) => {
 				isBeyondOversizeControl(point, box, viewport)
 			),
 	);
-};
 
 // A bar pinned over the page covers what the position the page leaves a control at puts under it, and a visitor scrolls
 // on. A control the bar covers where the page landed it or where the gate centred it is no finding when the scroll that

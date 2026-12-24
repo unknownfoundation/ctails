@@ -1,10 +1,10 @@
+// Usage:
+// The stump's box on a desktop is the earlier build's: the table's whole box, from behind the head to the foot, and its browns are the earlier build's.
 import { test } from "../../shared/support/register-case.mjs";
 import assert from "node:assert/strict";
 import { openTable } from "../support/table-page.mjs";
 import { loadPreviewPage } from "../../shared/support/load-preview-page.mjs";
 
-// Usage:
-// The stump's box on a desktop is the earlier build's: the table's whole box, from behind the head to the foot, and its browns are the earlier build's.
 const registerStumpObservations = () => {
 	const LAST_CARD_TABLE = "?state=choose";
 	const DESKTOP = [1440, 900];
@@ -83,7 +83,7 @@ const registerStumpObservations = () => {
 			test(
 				"fills the table of a laptop's window of " +
 					window.join("x") +
-					" as a desktop's does: one model from 1000 px wide",
+					" as a desktop's does: one model from 1024 px wide",
 				createFillsTableLaptopSWindowDesktopCase({ window }),
 			);
 	});

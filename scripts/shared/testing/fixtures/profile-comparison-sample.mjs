@@ -3,8 +3,10 @@ import { frame } from "./review-fixture.mjs";
 import { join } from "node:path";
 
 const SAMPLE_ADDRESS = "cloudballoon/index.html";
+
 const CATALOGUE =
 	'<article><h3><a href="?step=3&amp;game=ladder">Setup</a></h3></article><td><a href="../cloudballoon/index.html?state=review">Quiz</a></td><a href="credits.html">Foot</a>';
+
 const REVIEW_CATALOGUE = CATALOGUE.replace(
 	'href="?step',
 	'href="index.html?step',
@@ -46,20 +48,6 @@ export const PROFILE_SAMPLE = {
 };
 
 export const IMAGE_SAMPLE = { png: frame([0]) };
-
-export const BROWSER_SAMPLE = {
-	debugTarget: { mode: 0o700, port: 9366 },
-	animationTimes: { running: 300, driftDuration: 2400, crop: 1200 },
-	driftCount: 6,
-	firstSeededDraw: 0.35861058719456196,
-	clip: { x: 0, y: 1, width: 360, height: 1, scale: 1 },
-	runningPhase: 300,
-	missingAnimation: {
-		error: { code: -32000, message: "Could not find animation with given id" },
-	},
-	mediaBeforeNavigation: -2,
-	view: { width: 768, height: 900, wait: 0, touch: true },
-};
 
 export const writeProfileComparisonSample = (
 	work,

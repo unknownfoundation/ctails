@@ -16,7 +16,6 @@ it("marks the play screen, game, hands and seat count together", () => {
 	});
 	assert.deepEqual(main.dataset, { screen: "play", seats: "4" });
 	assert.deepEqual(table.dataset, {
-		engine: "ladder",
 		game: "ladder",
 		seats: "4",
 	});

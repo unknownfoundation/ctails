@@ -2,7 +2,9 @@
 // Usage: [--root=<folder>]
 import {
 	readSourceRecord,
+	readProductRecordValue,
 	resolveSourceRecordPath,
+	resolveProductRecordPath,
 } from "../../../src/shared/build/source-record.mjs";
 import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
 import {
@@ -16,16 +18,23 @@ import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { join } from "node:path";
 
 const JAVASCRIPT_EXTENSION = /\.m?js$/;
+
 const KEY_SCOPE_PLACEHOLDER = /<(area|game)>$/;
 
 const ALL_AREAS = "all";
+
 const AREA_SLOT = "<area>";
+
 const GAME_SLOT = "<game>";
+
 const STORE = /\b(localStorage|sessionStorage|indexedDB|document\.cookie)\b/;
+
 const STORE_CALL =
 	/\b(?:localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*(?:['"]([^'"]+)['"]|([A-Za-z_$][\w$]*))/g;
+
 const KEY_CONSTANT =
 	/\b(?:const|var|let)\s+([A-Za-z_$][\w$]*)\s*=\s*['"]([^'"]+)['"]/g;
+
 const resolveUncommentedText = (text) =>
 	text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
 
@@ -159,11 +168,24 @@ export const runKeys = ({
 		(file) => hasPath(join(root, file)),
 	);
 	const registryFile = join(root, registryPath);
-	const soupIndex = join(root, COMMAND_PATHS.referenceIndex);
-	const balloonIndex = join(root, COMMAND_PATHS.quizCatalogue);
+	const exists = (path) => hasPath(join(root, path));
+	const soupIndex = resolveProductRecordPath(
+		"cloudsoup",
+		COMMAND_PATHS.indexFile,
+		{ exists },
+	);
+	const balloonIndex = resolveProductRecordPath(
+		"cloudballoon",
+		COMMAND_PATHS.catalogueFile,
+		{ exists },
+	);
 	const findings = [];
-	const readJson = (file, fallback) =>
-		hasPath(file) ? JSON.parse(readFileText(file)) : fallback;
+	const readJson = (path, fallback) => {
+		const file = join(root, path);
+		return hasPath(file)
+			? readProductRecordValue(readFileText(file), file)
+			: fallback;
+	};
 	const reg = hasPath(registryFile)
 		? readSourceRecord(readFileText(registryFile))
 		: { managers: [], keys: [] };
@@ -227,7 +249,7 @@ export const runKeys = ({
 	for (const area of new Set(readJson(balloonIndex, {}).areas ?? []))
 		if (area !== ALL_AREAS && !areas.has(area))
 			findings.push(
-				`${COMMAND_PATHS.quizCatalogue}: the quiz area "${area}" is no area of Cloud Soup's`,
+				`${balloonIndex}: the quiz area "${area}" is no area of Cloud Soup's`,
 			);
 	return buildCheckReport("keys", findings, [
 		[reg.keys.length, "registry keys", `${registryPath} holds none`],
@@ -236,7 +258,7 @@ export const runKeys = ({
 			"script files",
 			"no script file under an app or the shared folder",
 		],
-		[areas.size, "areas", `${COMMAND_PATHS.referenceIndex} holds none`],
+		[areas.size, "areas", `${soupIndex} holds none`],
 	]);
 };
 

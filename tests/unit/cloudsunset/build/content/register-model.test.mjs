@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-	buildAheadGroups,
+	buildRegisterModel,
 	calculateLinePosition,
 } from "../../../../../src/cloudsunset/build/content/register-model.mjs";
 
 test("maps checked-day quarters to the same calendar end around mid-November", () => {
-	const group = buildAheadGroups("2026-11-16")[0];
+	const group = buildRegisterModel("2026-11-16").groups[0];
 	assert.equal(group.last, "2026-12-31");
 });
 

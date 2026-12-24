@@ -1,30 +1,33 @@
 // Play and reload a table through the page's session.
-import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
-import { buildTableEngine as tableEngine } from "../../../../../../src/cloudforest/features/table/engine/table.mjs";
-import { it } from "node:test";
+
 import assert from "node:assert/strict";
-import { buildPlaySession } from "../../../../../../src/cloudforest/features/table/managers/play-session.mjs";
+import { it } from "node:test";
+import { buildAnswerHistory } from "../../../../../../src/cloudforest/adapters/answer-history.mjs";
+import { buildTableSettings } from "../../../../../../src/cloudforest/adapters/table-settings.mjs";
 import {
 	forest,
 	ruleBook,
 } from "../../../../../../src/cloudforest/build/content/page-data.mjs";
-import { buildAreaCardRecords } from "../../../../../../src/cloudforest/build/content/game-data.mjs";
-import { buildAnswerHistory } from "../../../../../../src/cloudforest/adapters/answer-history.mjs";
+import { readPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../../../../src/cloudforest/config/checkpoint.mjs";
+import { buildTableEngine as tableEngine } from "../../../../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildPlaySession } from "../../../../../../src/cloudforest/features/table/managers/play-session.mjs";
+import { buildSeededRandom } from "../../../../../../src/shared/adapters/build-seeded-random.mjs";
+import { buildAreaCardRecords } from "../../../../../fixtures/cloudforest/area-card-records.mjs";
+import {
+	chooseFlashCard,
+	flashSession,
+	openSession,
+} from "../../../../../fixtures/cloudforest/play-session-fixture.mjs";
 import {
 	buildCheckpointStore,
 	storeFixture,
 } from "../../../../../fixtures/cloudforest/table-fixtures.mjs";
-import { buildTableSettings } from "../../../../../../src/cloudforest/adapters/table-settings.mjs";
-import { ladderGame as ladder } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { lastCardGame } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { buildSeededRandom } from "../../../../../../src/shared/adapters/build-seeded-random.mjs";
-
-import {
-	flashSession,
-	chooseFlashCard,
-	openSession,
-} from "../../../../../fixtures/cloudforest/play-session-fixture.mjs";
 import { registerPlaySessionSettingsCase } from "./register-play-session-settings-case.mjs";
 
 const checkMoveMovePageTableReport = async ({
@@ -59,7 +62,7 @@ const checkMoveMovePageTableReport = async ({
 			const before = structuredClone(stepState.page.table);
 			assert.equal(before.activeMs, 17000);
 			stepState.page = open();
-			await stepState.page.loadPlayCheckpoint();
+			await stepState.page.applyPlayCheckpoint();
 			assert.deepEqual(stepState.page.table.question, before.question);
 			assert.deepEqual(stepState.page.table.zones, before.zones);
 			assert.equal(stepState.page.table.answerLeftMs, before.answerLeftMs);
@@ -134,7 +137,7 @@ const checkMoveMovePageTableReport = async ({
 
 const PAINT_REFUSED_QUESTION_PATTERN = /Paint refused the question/;
 
-startPageInputs();
+readPageInputs();
 
 for (const [game, way] of [
 	[lastCardGame, "pick"],
@@ -153,6 +156,7 @@ for (const [game, way] of [
 			const areaOrder = forest.parts.map((part) => part.id);
 			const rule = ruleBook.games[game.id];
 			const engine = tableEngine({
+				checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 				game,
 				rule,
 				cards,
@@ -171,7 +175,7 @@ for (const [game, way] of [
 			const keeper = buildCheckpointStore({
 				store,
 				exclusive: (f) => f(),
-				isCheckpointValid: engine.isCheckpointValid,
+				validate: engine.isCheckpointValid,
 			});
 			let instant = 0;
 			const events = [];
@@ -260,6 +264,7 @@ it("a flight counts towards table time and answer time starts when the question 
 		rule = ruleBook.games[game.id],
 		shared = ruleBook.shared;
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		game,
 		rule,
 		cards,
@@ -443,7 +448,7 @@ registerPlaySessionSettingsCase();
 it("opens an empty saved head without a question or inherited answer timer", async () => {
 	const { page } = flashSession();
 	await assert.doesNotReject(async () =>
-		assert.deepEqual(await page.loadPlayCheckpoint(), {
+		assert.deepEqual(await page.applyPlayCheckpoint(), {
 			table: null,
 			events: [],
 		}),
@@ -465,7 +470,7 @@ it("a queued clock checkpoint cannot discard a hide on the same table", async ()
 	assert.equal(page.table.activeMs, 5001);
 	at(3605001);
 	const restored = open();
-	await restored.loadPlayCheckpoint();
+	await restored.applyPlayCheckpoint();
 	assert.deepEqual(restored.table.covers, ["pause"]);
 	assert.equal(restored.table.activeMs, 5001);
 });

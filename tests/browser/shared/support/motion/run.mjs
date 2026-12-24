@@ -34,14 +34,19 @@ import { settleSunsetFrame } from "../frames/sunset-arrival-settle.mjs";
 import { readFrameLayout } from "../frames/read-frame-layout.mjs";
 
 const DEFAULT_PORT = 9280;
+
 const HELD = 150; // ms for a held page to paint before its frame
 
 // the rest before a second take of a case whose A differed from itself
 const RETAKE_REST = 3000;
+
 // how many more takes of B a case gets whose A is steady and whose B was not the same
 const RETAKES = 2;
+
 const SETTLED_WALK_LIMIT = 6000;
+
 const momentName = (at) => (at === "settled" ? "settled final" : `${at} ms`);
+
 // two held frames are the same: the same count of animations and the same picture
 const sameHeld = (p, q) =>
 	Boolean(
@@ -104,6 +109,7 @@ const held = async ({
 		errors: page.errors(),
 	};
 };
+
 // the animations one page holds and the other does not, each once
 const parted = (x, y) => {
 	const left = [...y.list],
@@ -292,7 +298,3 @@ export const compareMotion = async (args, givenCases) => {
 		tail: steadied ? `, ${steadied} steady on a second take` : "",
 	});
 };
-
-if (import.meta.main) {
-	process.exitCode = await compareMotion(process.argv.slice(2));
-}

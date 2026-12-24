@@ -25,19 +25,28 @@ import {
 } from "../../../../shared/testing/fixtures/search-link-markup.mjs";
 
 const LAST_PATTERN = /last/;
+
 const LISTED_PLACE_PATTERN = /listed place/;
+
 const NEEDS_ONE_SEARCH_THE_WEB_LINK_PATTERN = /needs one Search the web link/;
+
 const NEEDS_ONE_ENCODED_QUESTION_PATTERN = /needs one encoded question/;
+
 const BEFORE_AN_ANSWER_PATTERN = /before an answer/;
+
 const SWITCHED_OFF_PATTERN = /switched off/;
+
 const FAMILY_SEARCH_LINK_PATTERN = /family search link/;
+
 const NEW_TAB_PATTERN = /new tab/;
+
 const NO_LISTED_PLACE_PATTERN = /no listed place/;
 
 const retirementLink = link.replace(
 	href.replace("&", "&amp;"),
 	WEB_SEARCH_URL_PREFIX.replace("&", "&amp;"),
 );
+
 const readFindings = (product, html, enabled = true) =>
 	checkWebSearchPlacement(
 		{

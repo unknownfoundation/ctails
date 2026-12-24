@@ -9,13 +9,19 @@ import {
 } from "../../../../scripts/shared/testing/fixtures/check-tree.mjs";
 
 const MISSING_TXT_PATTERN = /missing.txt/;
+
 const SHARD_PATTERN = /--shard/;
 
 const first = { page: "a/first.html", state: "" };
+
 const anchored = { ...first, state: "#details" };
+
 const search = { ...first, state: "?search" };
+
 const other = { page: "a/other.html", state: "" };
+
 const secondSite = { page: "b/first.html", state: "" };
+
 const cases = [other, search, first, anchored];
 
 describe("runner state selection", () => {

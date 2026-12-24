@@ -4,8 +4,8 @@ import { spawnSync } from "node:child_process";
 import { cpSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
 import {
-	ROOT,
 	copySourceTree,
+	ROOT,
 } from "../../../scripts/shared/testing/roots.mjs";
 
 const BUILD_INPUTS = [
@@ -18,10 +18,12 @@ const BUILD_INPUTS = [
 	// Loading the site registry also loads each product's settings.
 	"src/sites.mjs",
 	"src/cloudsoup/build/config.mjs",
+	"src/cloudsoup/consts/record-kinds.mjs",
 	"src/cloudballoon/build/config.mjs",
 	"src/cloudballoon/consts/quiz-vocabulary.mjs",
 	"src/cloudforest/build/config.mjs",
 	"src/cloudforest/consts/resource-addresses.mjs",
+	"src/cloudforest/consts/game-vocabulary.mjs",
 	"src/cloudsunset/build/config.mjs",
 	"src/cloudsunset/consts/register-vocabulary.mjs",
 ];

@@ -8,7 +8,9 @@ import { readSourceNames } from "../../shared/repository/read-source-names.mjs";
 import { NAME_GRAMMAR_SITES, NAME_ROLE_SITES } from "./settings.mjs";
 
 const SCRIPT = /\.m?js$/;
+
 const BINDINGS = new Set(["export", "binding", "method"]);
+
 const RULES = new Map([
 	["verb-dictionary", "name-verb"],
 	["role-verb", "name-role"],

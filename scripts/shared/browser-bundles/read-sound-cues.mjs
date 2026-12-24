@@ -33,14 +33,32 @@ const isSoundCall = (callee, bindings) => {
 		if (bindings.constants.readLocalConstant(callee) === undefined)
 			return !bindings.imports.has(callee.name);
 
-		return (
-			bindings.constants.isModuleBinding(callee) &&
-			bindings.module.body.some(
-				(node) =>
-					node.type === "ExportNamedDeclaration" &&
-					node.declaration?.type === "FunctionDeclaration" &&
-					node.declaration.id.name === "play",
-			)
+		if (!bindings.constants.isModuleBinding(callee)) return false;
+		const declaration = bindings.module.body.find((node) => {
+			const declared =
+				node.type === "ExportNamedDeclaration" ? node.declaration : node;
+			return (
+				(declared?.type === "FunctionDeclaration" &&
+					declared.id.name === "play") ||
+				(declared?.type === "VariableDeclaration" &&
+					declared.kind === "const" &&
+					declared.declarations.some(
+						({ id, init }) =>
+							id.type === "Identifier" &&
+							id.name === "play" &&
+							init?.type === "ArrowFunctionExpression",
+					))
+			);
+		});
+		return Boolean(
+			declaration &&
+				(declaration.type === "ExportNamedDeclaration" ||
+					bindings.module.body.some(
+						(node) =>
+							node.type === "ExportNamedDeclaration" &&
+							node.source === null &&
+							node.specifiers.some(({ local }) => local.name === "play"),
+					)),
 		);
 	}
 	if (

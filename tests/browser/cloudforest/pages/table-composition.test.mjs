@@ -1,16 +1,14 @@
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import { test } from "../../shared/support/register-case.mjs";
 import assert from "node:assert/strict";
-import { openTablePreview } from "../support/table-preview.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { test } from "../../shared/support/register-case.mjs";
+import { pressNext, startGame } from "../support/live-table.mjs";
 import { openTable, pressRulesLink } from "../support/table-page.mjs";
-
-import { startGame, pressNext } from "../support/live-table.mjs";
-
-import { registerTableFooterAndOwlCases } from "./register-table-footer-and-owl-cases.mjs";
-import { registerStumpAndHandCompositionCases } from "./register-stump-and-hand-composition-cases.mjs";
+import { openTablePreview } from "../support/table-preview.mjs";
 import { registerFlashGridAndCatalogueCases } from "./register-flash-grid-and-catalogue-cases.mjs";
 import { registerHandAndLadderCompositionCases } from "./register-hand-and-ladder-composition-cases.mjs";
+import { registerStumpAndHandCompositionCases } from "./register-stump-and-hand-composition-cases.mjs";
 import { registerStumpObservations } from "./register-stump-observations.mjs";
+import { registerTableFooterAndOwlCases } from "./register-table-footer-and-owl-cases.mjs";
 
 const checkQuestionThrowsQuestionFalseAssertSame = async ({
 	first,
@@ -25,7 +23,8 @@ const checkQuestionThrowsQuestionFalseAssertSame = async ({
 
 const SUIT_MARKED_CORNER_PATTERN = /suit marked in its corner/;
 
-startPageInputs();
+readPageInputs();
+
 test.describe("The playing table composition", () => {
 	const previewSession = { page: undefined };
 	openTablePreview((preview) => {
@@ -51,16 +50,20 @@ test.describe("The playing table composition", () => {
 });
 
 // Usage:
-// The deck, the pile's place and the lantern each keep one fixed place for the whole game (an owner's frame of Last card after the first 'last-card': they
-// stood in other places than before it). The pile's empty place and a pile with cards have the same box; nothing in the middle is laid out again
+// The deck, the pile's place and the lantern each keep one fixed place for the whole game.
+// The pile's empty place and a pile with cards have the same box; nothing in the middle is laid out again
 // when a card arrives, when the deck runs low or empties, or when the pile's rule label appears or changes (the label has its own place).
 const WIDTHS = [
 	{ width: 1440, height: 900 },
 	{ width: 360, height: 740 },
 ];
+
 const ROUNDING = 1;
+
 const THROWS_TO_WATCH = 5;
+
 const PRESSES_AT_MOST = 400;
+
 const OBJECTS = [
 	".heap",
 	".heap .deck",
@@ -68,6 +71,7 @@ const OBJECTS = [
 	".heap .pile-stack",
 	".heap .timer",
 ];
+
 const BOXES = `(() => {
   const table = document.querySelector('#table').getBoundingClientRect();
   const heap = document.querySelector('.heap').getBoundingClientRect();
@@ -101,6 +105,7 @@ const assertSame = (before, after, label) => {
 };
 
 let page;
+
 test.describe("The middle of the table", () => {
 	openTablePreview((preview) => {
 		page = preview;
@@ -243,8 +248,10 @@ test.describe("The middle of the table", () => {
 
 // An ordinary discard has no second suit marker.
 const WIDTHS_PILE_RULE = [360, 840, 1440];
+
 // The deck is a button only while a refill is owed; before that it is shown as no action at all.
 const NO_DECK_ACTION = null;
+
 const STATES = [
 	"choose",
 	"picked",
@@ -373,6 +380,7 @@ test.describe("The deck and pile in play", () => {
 // On the wide table the game's name is the page's title under the logo, with its deal or round line under the name, from the table's
 // top left, as the earlier build had it; not beside the logo.
 const LAST_CARD_TABLE = "?state=choose";
+
 const DESKTOP = [1440, 900];
 
 // the earlier build's head at 1440 x 900, measured from the table's top left corner: the logo, the game's name and its line
@@ -381,6 +389,7 @@ const EARLIER = {
 	name: { x: 24, y: 56 },
 	line: { x: 24, y: 97.4 },
 };
+
 const BOXES_TITLE_PLACE = `(() => {
   const table = document.querySelector('#table').getBoundingClientRect();
   const box = element => {

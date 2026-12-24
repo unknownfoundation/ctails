@@ -1,4 +1,4 @@
-import { runCheckSelection } from "../../../check/all/all.mjs";
+import { runCheckSelection } from "../../../check/all.mjs";
 
 export const collectCheckSelection = (request, readReport, readScope) => {
 	const lines = [];

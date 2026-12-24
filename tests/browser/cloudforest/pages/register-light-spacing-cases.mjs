@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
+import {
+	screenClasses,
+	tableLayoutSettings as tableLayout,
+} from "../../../../src/cloudforest/build/content/page-settings.mjs";
 import { test } from "../../shared/support/register-case.mjs";
 import {
 	openTable,
+	SEAT_NUMBERS,
 	setSeatInTurn,
 	tableWithSeats,
-	SEAT_NUMBERS,
 } from "../support/table-page.mjs";
-import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 
 const checkQuery = async ({ game, seats, liveBindings, width, tolerance }) => {
 	const query =
@@ -30,7 +33,7 @@ const checkQuery = async ({ game, seats, liveBindings, width, tolerance }) => {
 		`${query} ${JSON.stringify(measured)}`,
 	);
 	const minimum =
-		width < 1000
+		width < screenClasses.tablet.below
 			? tableLayout.centre.stackedGap
 			: Math.round(tableLayout.leastCardWidth * tableLayout.centre.gapShare);
 	assert.ok(

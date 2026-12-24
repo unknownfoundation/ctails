@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { runRules } from "../../../../check/rules/rules.mjs";
+import {
+	buildNumericRuleLine as numericRuleLine,
+	runRules,
+} from "../../../../check/rules/rules.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
 const BALLOON_RULE_READ_FAILURE_PATTERN =
 	/^rules: 0 rule keys read, 0 rules files read, 1 finding in balloon$/;
+
 const SEATS_HAS_NO_CODE_CONSUMER_PATTERN = /"seats" has no code consumer/;
 
 const inspectRules = (files, { args = [] } = {}) => {
@@ -200,8 +204,7 @@ describe("rules check", () => {
 					type: "object",
 				},
 				[`${forestSourceFolder}/config/rules/notes.txt`]: "About the rules",
-				[`${forestSourceFolder}/features/rules/engine/rule-sheet.mjs`]:
-					"export {};",
+				[`${forestSourceFolder}/features/rules/views/rules.mjs`]: "export {};",
 				[`${forestSourceFolder}/build/content/rules.mjs`]:
 					"export const read = rules => [rules.heights, rules.base, rules.note, rules.mode];",
 				[`${forestSourceFolder}/locales/rules.json`]: locale,
@@ -236,22 +239,6 @@ describe("rules check", () => {
 		assert.equal(result.code, 1, result.stderr);
 		assert.deepEqual(result.lines, [
 			"rules: src/soup/locales/rules.json: rules.intro.ready holds a figure; a rule's value is a slot",
-			"rules: 1 rule keys read, 1 rules files read, 1 finding",
-		]);
-	});
-
-	it("requires compact sections in the Forest rules sheet", () => {
-		const result = inspectRules({
-			"src/cloudforest/config/rules/ladder.json": { mode: "open" },
-			"src/cloudforest/features/rules/engine/rule-sheet.mjs": "export {};",
-			"src/cloudforest/build/content/rules.mjs":
-				"export const mode = rules => rules.mode;",
-			"src/cloudforest/locales/rules.mjs": { sheet: {} },
-		});
-
-		assert.equal(result.code, 1, result.stderr);
-		assert.deepEqual(result.lines, [
-			"rules: locales/rules.json#sheet: the rules use compact sections only",
 			"rules: 1 rule keys read, 1 rules files read, 1 finding",
 		]);
 	});
@@ -346,7 +333,7 @@ describe("rules check", () => {
 		const root = {
 			"src/soup/config/rules/throw.json": { spare: 6 },
 			"src/soup/build/content/rules.mjs": 'const KEYS = ["spare"];',
-			"docs/soup/rules/throw.md": "| `spare` | For the logic |",
+			"docs/soup/throw.md": "| `spare` | For the logic |",
 		};
 		const result = inspectRules(root, { args: ["soup"] });
 
@@ -405,12 +392,12 @@ describe("rules check", () => {
 		],
 	};
 	const buildSecondFinding = (path) =>
-		`rules: ${path}: a second file of rule-sections.json; its one home is data/soup/content/rule-sections.json`;
+		`rules: ${path}: a second file of rule-sections.json; its one home is src/soup/config/records/content/rule-sections.mjs`;
 
 	it("passes the one rule-sections.json of an app in its content folder, and a file of a like name beside it", () => {
 		const result = inspectRules(
 			buildTree({
-				"data/soup/content/rule-sections.json": ruleSections,
+				"src/soup/config/records/content/rule-sections.mjs": ruleSections,
 				"data/soup/review/old-rule-sections.json": ruleSections,
 				"data/soup/review/rule-sections.json.bak": "[]",
 			}),
@@ -427,7 +414,7 @@ describe("rules check", () => {
 		]) {
 			const result = inspectRules(
 				buildTree({
-					"data/soup/content/rule-sections.json": ruleSections,
+					"src/soup/config/records/content/rule-sections.mjs": ruleSections,
 					[copy]: ruleSections,
 				}),
 			);
@@ -437,7 +424,7 @@ describe("rules check", () => {
 
 		const built = inspectRules(
 			buildTree({
-				"data/soup/content/rule-sections.json": ruleSections,
+				"src/soup/config/records/content/rule-sections.mjs": ruleSections,
 				"dist/soup/rule-sections.json": ruleSections,
 			}),
 		);
@@ -469,4 +456,43 @@ describe("rules check", () => {
 			),
 		);
 	});
+});
+
+it("maps a Ladder rule field without taking inherited game or field names", () => {
+	assert.equal(numericRuleLine("ladder", "aceWeight"), "ladder.ace");
+	assert.equal(numericRuleLine("ladder", "wrongDrawCount"), null);
+	assert.equal(numericRuleLine("ladder", "toString"), null);
+	assert.equal(numericRuleLine("constructor", "name"), null);
+});
+
+it("counts a Last card rule read through the effect-field vocabulary", () => {
+	const file = "src/cloudforest/config/rules/last-card.json";
+	const reader = "src/cloudforest/build/content/rules.mjs";
+	const readField = "LAST_CARD_EFFECT_COUNT_FIELDS[kind];";
+	const input = {
+		[file]: { queenExtraCount: 1 },
+		[reader]: "rules[LAST_CARD_EFFECT_COUNT_FIELDS[kind]];",
+	};
+	assert.equal(inspectRules(input).code, 0);
+	for (const [change, missing] of [
+		[{ [file]: { queenExtraCount: 1, unlisted: "unused" } }, "unlisted"],
+		[{ [reader]: readField }, "queenExtraCount"],
+	]) {
+		const refused = inspectRules({ ...input, ...change });
+		assert.equal(refused.code, 1);
+		assert.equal(
+			refused.lines[0],
+			`rules: ${file}: "${missing}" has no code consumer`,
+		);
+	}
+});
+
+it("links Flash point values and the quota to the lines that explain them", () => {
+	assert.equal(
+		numericRuleLine("flash", "pointsByPrintedBand.low"),
+		"flash.chooseCard",
+	);
+	assert.equal(numericRuleLine("flash", "hardPlacesPerBoard"), "flash.board");
+	assert.equal(numericRuleLine("flash", "initialScore"), "flash.chooseCard");
+	assert.equal(numericRuleLine("flash", "unlisted"), null);
 });

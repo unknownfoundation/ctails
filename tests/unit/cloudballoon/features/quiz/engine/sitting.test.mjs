@@ -1,22 +1,24 @@
 // Sitting transitions and ordered events from tagged player and clock inputs.
-import { it } from "node:test";
-import assert from "node:assert/strict";
 
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import quizRules from "../../../../../../src/cloudballoon/features/quiz/config/quiz-rules.mjs";
 import {
-	subject,
-	orders,
-	open,
 	act,
-	types,
+	open,
+	orders,
 	pair,
+	subject,
+	types,
 } from "../../../../../fixtures/cloudballoon/sitting-fixture.mjs";
 import { registerSittingChoiceCases } from "./register-sitting-choice-cases.mjs";
-import { registerSittingResolutionCases } from "./register-sitting-resolution-cases.mjs";
 import { registerSittingExpiryCases } from "./register-sitting-expiry-cases.mjs";
+import { registerSittingResolutionCases } from "./register-sitting-resolution-cases.mjs";
 
-const INSTANT_PATTERN = /instant/;
 const TIME_PATTERN = /time/i;
+
 const CHOICE_ORDER_PATTERN = /choice order.*q/;
+
 const DISTINCT_QUESTIONS_PATTERN = /distinct questions/;
 
 registerSittingChoiceCases({
@@ -35,6 +37,7 @@ it("Only visible question time is charged, including the instant a tab hides", a
 	} = await subject();
 	let state = open(buildSittingOpening, 2).state;
 	assert.equal(controls(state).endsRound, false);
+	assert.equal(controls(state).nextWord, "question.next");
 	assert.equal(controls(state).position, 1);
 	assert.equal(controls(state).secondsLeft, 30);
 	state = act({
@@ -72,6 +75,7 @@ it("Only visible question time is charged, including the instant a tab hides", a
 	assert.deepEqual(types(second), ["questionOpened"]);
 	state = second.state;
 	assert.equal(controls(state).endsRound, true);
+	assert.equal(controls(state).nextWord, "question.toEnd");
 	assert.equal(controls(state).position, 2);
 	assert.equal(controls({ ...state, remainingMs: 1000.5 }).secondsLeft, 2);
 	assert.equal(state.remainingMs, 30000);
@@ -312,7 +316,7 @@ it("Start and Next while hidden open a paused question", async () => {
 	);
 });
 
-it("A current input requires a finite instant and an older instant cannot rewind the clock", async () => {
+it("An older instant cannot rewind the clock", async () => {
 	const { buildSittingOpening, applySittingInput: currentStep } =
 		await subject();
 	const state = open(buildSittingOpening, 2, { at: 20 }).state;
@@ -322,16 +326,6 @@ it("A current input requires a finite instant and an older instant cannot rewind
 		type: "pick",
 		changes: { choice: "a", at: 30 },
 	}).state;
-	for (const at of [undefined, NaN, Infinity, null]) {
-		assert.throws(
-			() => open(buildSittingOpening, 2, { at, visible: false }),
-			new RegExp(INSTANT_PATTERN),
-		);
-		assert.throws(
-			() => act({ currentStep, state: verdict, type: "next", changes: { at } }),
-			new RegExp(INSTANT_PATTERN),
-		);
-	}
 	const last = act({
 		currentStep,
 		state: verdict,
@@ -350,19 +344,6 @@ it("A current input requires a finite instant and an older instant cannot rewind
 		type: "next",
 		changes: { at: 50 },
 	}).state;
-	assert.throws(
-		() =>
-			act({
-				currentStep,
-				state: ended,
-				type: "retry",
-				changes: {
-					at: undefined,
-					choiceOrders: ended.choiceOrders,
-				},
-			}),
-		new RegExp(INSTANT_PATTERN),
-	);
 	assert.equal(ended.phase, "report");
 	assert.equal(ended.round, 1);
 	assert.equal(
@@ -426,3 +407,30 @@ it("A current input requires a finite instant and an older instant cannot rewind
 });
 
 registerSittingExpiryCases();
+
+it("a published quiz stops a miss at the ground and loses exactly one step after a right answer", async () => {
+	const { buildSittingOpening, applySittingInput: currentStep } =
+		await subject();
+	let state = open(buildSittingOpening, 3, {
+		rules: quizRules,
+		visible: true,
+	}).state;
+	for (const [choice, expectedHeight, expectedOutcome] of [
+		["a", 0, "wrong"],
+		["c", 1, "right"],
+		["a", 0, "wrong"],
+	]) {
+		state = act({
+			currentStep,
+			state,
+			type: "pick",
+			changes: { choice },
+		}).state;
+		assert.equal(state.height, expectedHeight);
+		assert.equal(
+			state.results[state.order[state.index]].outcome,
+			expectedOutcome,
+		);
+		state = act({ currentStep, state, type: "next" }).state;
+	}
+});

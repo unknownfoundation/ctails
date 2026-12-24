@@ -1,41 +1,41 @@
 // What the browser stores keep when a game finishes and when the browser refuses a read or a write.
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import {
-	storeFixture,
+	act,
+	active,
+	answerKey,
+	BOARD_SIZE,
+	current,
+	defaults,
+	draft,
+	finished,
+	flashKey,
+	ids,
+	ladderDraft,
+	ladderEngine,
+	ladderKey,
+	newKeeper,
+	oneBoardEngine,
+	settingsKey,
+	soundKey,
+	visit,
+} from "../../../fixtures/cloudforest/browser-stores-fixture.mjs";
+import {
 	storedSnapshot,
+	storeFixture,
 } from "../../../fixtures/cloudforest/table-fixtures.mjs";
 import { catalogue } from "../../../support/cloudforest/read-setup-catalogue.mjs";
 
-import {
-	current,
-	settingsKey,
-	answerKey,
-	soundKey,
-	flashKey,
-	ladderKey,
-	ids,
-	BOARD_SIZE,
-	draft,
-	oneBoardEngine,
-	ladderDraft,
-	ladderEngine,
-	defaults,
-	newKeeper,
-	visit,
-	act,
-	active,
-	finished,
-} from "../../../fixtures/cloudforest/browser-stores-fixture.mjs";
-
 const RESET_OPEN_PATTERN = /reset\.open/;
 
-startPageInputs();
+readPageInputs();
 
 const DURABLE_LADDER_REVISION = 3;
 
-async function refuseNextFlashCheckpoint({ store, play }) {
+const refuseNextFlashCheckpoint = async ({ store, play }) => {
 	const write = store.setItem;
 	store.setItem = (key, value) => {
 		if (key === flashKey) throw new Error("checkpoint write denied");
@@ -46,7 +46,7 @@ async function refuseNextFlashCheckpoint({ store, play }) {
 	} finally {
 		store.setItem = write;
 	}
-}
+};
 
 for (const leaving of [
 	{
@@ -121,7 +121,7 @@ it("reload resumes the final Flash verdict and Continue clears the save while ke
 	await act(play, "mark", { outcome: "right" });
 
 	const judged = visit(store, oneBoardEngine);
-	const restored = await judged.play.loadPlayCheckpoint();
+	const restored = await judged.play.applyPlayCheckpoint();
 	assert.equal(store.getItem(current), flashKey);
 	assert.equal(restored.table?.phase, "judged");
 	assert.deepEqual(restored.table.covers, ["pause"]);
@@ -141,7 +141,7 @@ it("reload resumes the final Flash verdict and Continue clears the save while ke
 	assert.equal(store.getItem(current), null);
 	assert.equal(store.getItem(flashKey), null);
 	const reloaded = visit(store, oneBoardEngine);
-	await reloaded.play.loadPlayCheckpoint();
+	await reloaded.play.applyPlayCheckpoint();
 	assert.equal(reloaded.play.table, null);
 	assert.deepEqual(reloaded.history.buildAnsweredIds("one"), [
 		firstId,
@@ -221,7 +221,7 @@ it("a refused checkpoint reloads the previous table with both successful name ed
 	assert.equal(prior.revision, 0);
 	assert.deepEqual(storedSnapshot(store), prior);
 	const reloaded = visit(store);
-	await reloaded.play.loadPlayCheckpoint();
+	await reloaded.play.applyPlayCheckpoint();
 	assert.deepEqual(reloaded.play.table, { ...prior, covers: ["pause"] });
 	assert.deepEqual(reloaded.preferences.readSettingsForTable(prior.tableId), {
 		...draft,
@@ -253,7 +253,7 @@ it("End in a volatile visit leaves a later Start and its accepted answer intact 
 
 	assert.deepEqual(ended.events, [{ type: "abandoned" }]);
 	const reloaded = visit(first.store, ladderEngine);
-	await reloaded.play.loadPlayCheckpoint();
+	await reloaded.play.applyPlayCheckpoint();
 	assert.deepEqual(
 		[reloaded.play.table?.tableId, reloaded.play.table?.revision],
 		["newer-durable-ladder", DURABLE_LADDER_REVISION],
@@ -317,7 +317,7 @@ for (const hasReplacement of [false, true]) {
 	const result = hasReplacement
 		? "preserves the later Ladder checkpoint and setup"
 		: "clears its own checkpoint and keeps its setup";
-	it(`E-R03 a volatile Flash board finishes with no stock and ${result}`, async () => {
+	it(`a volatile Flash board finishes with no stock and ${result}`, async () => {
 		const first = await active();
 		const { store, play } = first;
 		await refuseNextFlashCheckpoint(first);
@@ -347,7 +347,7 @@ for (const hasReplacement of [false, true]) {
 		if (hasReplacement) {
 			const scheduleMotionTask = visit(store, ladderEngine);
 			assert.equal(
-				(await scheduleMotionTask.play.loadPlayCheckpoint()).table?.tableId,
+				(await scheduleMotionTask.play.applyPlayCheckpoint()).table?.tableId,
 				"later-ladder",
 			);
 			assert.deepEqual(
@@ -357,7 +357,7 @@ for (const hasReplacement of [false, true]) {
 		} else {
 			const scheduleMotionTask = visit(store);
 			assert.equal(
-				(await scheduleMotionTask.play.loadPlayCheckpoint()).table,
+				(await scheduleMotionTask.play.applyPlayCheckpoint()).table,
 				null,
 			);
 			assert.deepEqual(scheduleMotionTask.preferences.read().table, draft);

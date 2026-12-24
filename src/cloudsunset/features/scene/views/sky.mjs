@@ -1,7 +1,7 @@
 // The first screen's scene: the one striped sun at the date, the family's cloud crossing it, and the heron at the end
 // of the line; flat bands of dusk behind (the hero's sky); nothing in it is counted one by one.
 
-function renderSkyScene(drawing) {
+const renderSkyScene = (renderDrawing) => {
 	return `<div class="sky-stage" aria-hidden="true">
     <div class="sky-stripes">
       <div class="axis">
@@ -10,10 +10,10 @@ function renderSkyScene(drawing) {
       </div>
     </div>
     <div class="axis">
-      <div class="carrier cloud-carrier">${drawing("cloud")}</div>
+      <div class="carrier cloud-carrier">${renderDrawing("cloud")}</div>
     </div>
-    ${drawing("heron")}
+    ${renderDrawing("heron")}
   </div>`;
-}
+};
 
 export { renderSkyScene };

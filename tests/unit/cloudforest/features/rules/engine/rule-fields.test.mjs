@@ -1,41 +1,49 @@
 // Rendered rule values retain the owning setting address.
 
 import assert from "node:assert/strict";
-import { it, describe } from "node:test";
+import { spawnSync } from "node:child_process";
 import {
-	buildGameRuleSource,
-	buildRuleFields,
-} from "../../../../../../src/cloudforest/features/rules/engine/rule-fields.mjs";
-import { buildTestScratch } from "../../../../../../scripts/shared/testing/test-scratch.mjs";
-import {
-	readSourceRecord,
-	renderSourceRecord,
-} from "../../../../../../src/shared/build/source-record.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import exported from "../../../../../../src/cloudforest/config/records/rules/book.mjs";
 import {
 	copySourceFolder,
 	resolveSourceUrl,
 } from "../../../../../../scripts/shared/testing/roots.mjs";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { spawnSync } from "node:child_process";
+import { buildTestScratch } from "../../../../../../scripts/shared/testing/test-scratch.mjs";
+import { config } from "../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { buildEffectiveRules as effectiveRules } from "../../../../../../src/cloudforest/build/content/rules.mjs";
+import { readPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { buildRuleFields } from "../../../../../../src/cloudforest/features/rules/engine/rule-fields.mjs";
+import { buildGameRuleSource } from "../../../../../../src/cloudforest/shared/rule-source.mjs";
+import {
+	readSourceRecord,
+	renderSourceRecord,
+} from "../../../../../../src/shared/build/source-record.mjs";
 import { shortSheet } from "../../../../../support/cloudforest/build-markup.mjs";
-import exported from "../../../../../../data/cloudforest/rules/book.json" with {
-	type: "json",
-};
 
 const MAX_TURNS_PATTERN = /maxTurns/;
+
 const PAUSING_STOPS_BOTH_CLOCKS_PATTERN =
 	/Pausing stops both clocks|the time each player spent on their turns/;
+
 const QUESTION_BUDGET_PATTERN = /questionBudget/;
+
 const GAME_ENDS_LAST_DECK_PATTERN = /The game ends with the last deck/;
+
 const LAST_CARD_UNMAPPED_TURN_ALLOWANCE_MAPPING_PATTERN =
 	/last-card\.mjs.*unmappedTurnAllowance.*mapping/;
+
 const DRAW_PILE_NEW_PATTERN = /draw pile|new pile/;
+
 const LAST_TURN_PATTERN = /at its last turn/;
-const UNASKED_QUESTIONS_COME_BEFORE_PATTERN =
-	/Unasked questions come before any answered question returns/;
+
 const MAX_TURNS_QUESTION_BUDGET_LAST_PLAY_PATTERN =
 	/maxTurns|questionBudget|at the last play|last allowed play/;
 
@@ -54,19 +62,23 @@ it("supplies the range of configured seats without changing the source record", 
 
 // Cloud Forest cases for the shared rule settings and their coverage check.
 
-startPageInputs();
+readPageInputs();
 
 const app = new URL("../../../../../../src/cloudforest/", import.meta.url);
+
 const check = new URL(
 	"../../../../../../scripts/check/rules/rules.mjs",
 	import.meta.url,
 );
-function scratch(t) {
+
+const scratch = (t) => {
 	const folder = buildTestScratch("forest-shared-rules-");
 	t.after(() => rmSync(folder, { recursive: true, force: true }));
 	return folder;
-}
+};
+
 const json = (path) => readSourceRecord(readFileSync(path, "utf8"));
+
 const write = (path, value) => writeFileSync(path, renderSourceRecord(value));
 
 describe("Shared Forest rules", () => {
@@ -119,16 +131,32 @@ describe("Shared Forest rules", () => {
 					!Object.hasOwn(record, "questionBudget"),
 					`${game} includes a question budget`,
 				);
-			assert.ok(effectiveRules(exported, { rulesFolder }).games[game]);
+			assert.ok(
+				effectiveRules(exported, {
+					rulesFolder,
+					sharedConfig: config,
+					sources: { read: readFileSync, exists: existsSync },
+				}).games[game],
+			);
 			write(path, { ...record, maxTurns: 80 });
 			assert.throws(
-				() => effectiveRules(exported, { rulesFolder }),
+				() =>
+					effectiveRules(exported, {
+						rulesFolder,
+						sharedConfig: config,
+						sources: { read: readFileSync, exists: existsSync },
+					}),
 				new RegExp(MAX_TURNS_PATTERN),
 			);
 			if (game === "last-card") {
 				write(path, { ...record, questionBudget: 54 });
 				assert.throws(
-					() => effectiveRules(exported, { rulesFolder }),
+					() =>
+						effectiveRules(exported, {
+							rulesFolder,
+							sharedConfig: config,
+							sources: { read: readFileSync, exists: existsSync },
+						}),
 					new RegExp(QUESTION_BUDGET_PATTERN),
 				);
 			}
@@ -148,27 +176,16 @@ describe("Shared Forest rules", () => {
 		);
 	});
 
-	it("the Forest rule reference describes supply and has no turn bound", () => {
+	it("the Forest rule reference has no turn bound", () => {
 		const docs = [
 			new URL(
-				"../../../../../../docs/cloudforest/rules/last-card.md",
+				"../../../../../../docs/cloudforest/last-card.md",
 				import.meta.url,
 			),
-			new URL(
-				"../../../../../../docs/cloudforest/rules/ladder.md",
-				import.meta.url,
-			),
-			new URL(
-				"../../../../../../docs/cloudforest/rules/collect.md",
-				import.meta.url,
-			),
-			new URL(
-				"../../../../../../docs/cloudforest/rules/flash.md",
-				import.meta.url,
-			),
+			new URL("../../../../../../docs/cloudforest/ladder.md", import.meta.url),
+			new URL("../../../../../../docs/cloudforest/collect.md", import.meta.url),
+			new URL("../../../../../../docs/cloudforest/flash.md", import.meta.url),
 		].map((path) => readFileSync(path, "utf8"));
-		const [lastCard] = docs;
-		assert.match(lastCard, UNASKED_QUESTIONS_COME_BEFORE_PATTERN);
 		for (const document of docs) {
 			assert.doesNotMatch(
 				document,

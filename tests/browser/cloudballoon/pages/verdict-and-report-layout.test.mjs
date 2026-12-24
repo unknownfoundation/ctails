@@ -1,8 +1,7 @@
-// The owners' Balloon cases on the built quiz at phone and desktop widths.
 import assert from "node:assert/strict";
 import { test } from "../../shared/support/register-case.mjs";
 import { VIEWS } from "../../shared/support/look/catalogue-page.mjs";
-import { openBalloonOwnerPreview } from "../../shared/support/look/balloon-preview.mjs";
+import { openBalloonPreview } from "../../shared/support/look/balloon-preview.mjs";
 import {
 	assertBalloonModalRule,
 	readModal,
@@ -14,14 +13,18 @@ const VERDICTS = [
 	"state=paired-services",
 	"state=statements",
 ];
+
 const REMOVED_HEADINGS = ["Groups in this quiz", "Right answers by service"];
 
 const COMPACT_PAD = "16px";
+
 const COMPACT_TOP_PAD = "8px";
+
 const SHEET_EDGE_TOLERANCE = 1;
+
 const NARROW_PHONE = { ...VIEWS[0], width: 320 };
 
-const readView = openBalloonOwnerPreview();
+const readView = openBalloonPreview();
 
 const readLinkOffsets = () => {
 	return [...document.querySelectorAll(".is-current .choices > li")]
@@ -134,7 +137,7 @@ const readConfirmationWidths = () => {
 	return { actual, short, naturalShort, cap: width() };
 };
 
-test.describe("Cloud Balloon owner cases", () => {
+test.describe("Cloud Balloon verdict and report layout", () => {
 	for (const view of [NARROW_PHONE, ...VIEWS]) {
 		test(`the leave actions use compact padding at ${view.width}`, async () => {
 			const pads = await readView(

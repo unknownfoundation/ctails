@@ -1,54 +1,69 @@
 // Exercise count-only setup, the released minute snapshot and the answer timer.
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { resolveSourceUrl } from "../../../../../../scripts/shared/testing/roots.mjs";
+import { buildTableSettings } from "../../../../../../src/cloudforest/adapters/table-settings.mjs";
+import { ruleBook } from "../../../../../../src/cloudforest/build/content/page-data.mjs";
+import { readPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { ladderGame as ladder } from "../../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../../../../src/cloudforest/config/checkpoint.mjs";
+import {
+	buildOpeningSettings,
+	resolveSelectedOffer,
+} from "../../../../../../src/cloudforest/engine/offer.mjs";
+import { buildTableEngine as tableEngine } from "../../../../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildSeededRandom } from "../../../../../../src/shared/adapters/build-seeded-random.mjs";
 import { readPageRegistry } from "../../../../../../src/shared/build/read-page-registry.mjs";
-import { buildOpeningSettings } from "../../../../../../src/cloudforest/engine/offer.mjs";
 import { buildSourceFileReader } from "../../../../../../src/shared/build/source-files.mjs";
 import {
 	readSourceRecord,
 	resolveSourceRecordPath,
 } from "../../../../../../src/shared/build/source-record.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
-import { resolveSourceUrl } from "../../../../../../scripts/shared/testing/roots.mjs";
-import { buildTableEngine as tableEngine } from "../../../../../../src/cloudforest/features/table/engine/table.mjs";
-import { resolveSelectedOffer } from "../../../../../../src/cloudforest/engine/offer.mjs";
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { describe, it } from "node:test";
-import { ruleBook } from "../../../../../../src/cloudforest/build/content/page-data.mjs";
-import { buildTableSettings } from "../../../../../../src/cloudforest/adapters/table-settings.mjs";
-import { ladderGame as ladder } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { buildSeededRandom } from "../../../../../../src/shared/adapters/build-seeded-random.mjs";
-import { tableSetup } from "../../../../../support/cloudforest/build-markup.mjs";
 import {
 	card,
 	makeSeats,
 	storeFixture,
 } from "../../../../../fixtures/cloudforest/table-fixtures.mjs";
+import { tableSetup } from "../../../../../support/cloudforest/build-markup.mjs";
 
 const DATA_LABEL_SETUP_TIMER_PAUSE_PATTERN = /data-label="setup.timerPause"/;
+
 const UNIT_MINUTES_PATTERN = /UNIT_MINUTES/;
+
 const LENGTH_TAB_LENGTH_TABS_PATTERN = /lengthTab|LENGTH_TABS/;
+
 const LENGTH_MINUTES_MINUTE_PAUSE_PATTERN =
 	/length-minutes|minute-pause|length-panel/;
 
-startPageInputs();
+readPageInputs();
 
 const siteSourceFolder = new URL(
 	"../../../../../../src/cloudforest/",
 	import.meta.url,
 );
+
 const read = (path) =>
 	readFileSync(resolveSourceUrl(new URL(path, siteSourceFolder)), "utf8");
+
 const sources = buildSourceFileReader();
+
 const {
 	games: { ladder: ladderRule },
 	shared,
 } = ruleBook;
+
 const AREAS = ["one"];
+
 const HEIGHT = 10;
+
 const rule = ladderRule;
+
 const cards = Array.from({ length: 12 }, (_, index) =>
 	card(String(index), { band: index === 0 ? "ace" : "low" }),
 );
+
 const DRAFT = {
 	game: "ladder",
 	seats: makeSeats(1),
@@ -56,10 +71,12 @@ const DRAFT = {
 	answerSeconds: 180,
 	height: HEIGHT,
 };
+
 const START = { tableId: "count-length", seed: 8, now: 0 };
 
-function engine() {
+const engine = () => {
 	return tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		game: ladder,
 		rule,
 		shared,
@@ -68,9 +85,9 @@ function engine() {
 		seeded: buildSeededRandom,
 		fingerprint: "count-length-fixture",
 	});
-}
+};
 
-function hasLengthTab(value) {
+const hasLengthTab = (value) => {
 	if (value === "lengthTab") return true;
 
 	return (
@@ -79,7 +96,7 @@ function hasLengthTab(value) {
 		(Object.hasOwn(value, "lengthTab") ||
 			Object.values(value).some(hasLengthTab))
 	);
-}
+};
 
 describe("Count-only lengths", () => {
 	it("setup offers the three ladder heights", () => {

@@ -1,7 +1,10 @@
 // Count finished games and distribute one first-place credit per finish.
-import playedGamesSettings from "../../../src/cloudforest/config/played-games.mjs";
+import playedGamesSettings from "./settings.mjs";
+
 const UPPER_PERCENTILE = 0.9;
+
 const GOALS = ["empty-hand", "top", "list-met"];
+
 const FINISHES = [...GOALS, "supply-exhausted", "board-empty", "decks-spent"];
 
 const COLUMNS = [

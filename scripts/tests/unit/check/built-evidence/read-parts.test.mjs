@@ -1,9 +1,9 @@
+// Planted pages exercise the local text check against the records and locale words it receives.
 import {
 	inspectTextMarkings as inspect,
 	soupRow,
 	buildTreeWithRecords,
 } from "../../../../shared/testing/fixtures/text-marking-values.mjs";
-// Planted pages exercise the local text check against the records and locale words it receives.
 
 import { BUILT_EVIDENCE } from "../../../../check/built-evidence/settings.mjs";
 import { describe, it } from "node:test";
@@ -13,16 +13,24 @@ import { resolvePartMarkup } from "../../../../check/built-evidence/read-parts.m
 
 const PART_TEXT_FINDING_SUMMARY_PATTERN =
 	/1 pages read, 2 parts read, 4 text nodes read, 1 marked elements read, 0 computed dates read, 1 finding$/;
+
 const ONE_PART_TEXT_FINDING_PATTERN =
 	/1 pages read, 1 parts read, 2 text nodes read, .*1 finding$/;
+
 const DATA_FIELD_CLOUDSOUP_AREAS_STORAGE_JSON_NAME_PATTERN =
 	/data-field="cloudsoup\/areas\/storage\.json#name".*Storage/;
+
 const AN_AUTHORED_QUESTION_PATTERN = /An authored question/;
+
 const INVALID_QUIZ_AREA_STORAGE_PATTERN = /Invalid quiz area storage/;
+
 const TRAILING_1_FINDING_IN_CLOUDSOUP_PATTERN = /1 finding in cloudsoup$/;
+
 const TRAILING_0_FINDINGS_IN_CLOUDSOUP_PATTERN = /0 findings in cloudsoup$/;
+
 const TWO_PART_TEXT_FINDINGS_PATTERN =
 	/1 pages read, 1 parts read, 2 text nodes read, .*2 findings$/;
+
 const FOREST_PART_FINDINGS_PATTERN =
 	/1 pages read, 2 parts read, 2 text nodes read, .*4 findings in cloudforest$/;
 

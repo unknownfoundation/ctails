@@ -3,6 +3,7 @@ import { rmSync } from "node:fs";
 import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
 import { browser } from "../support/browser-session.mjs";
 import { addressPage } from "../support/addresses/page.mjs";
+
 export const registerPlantBrowser = ({ prefix, port, view, opened }) => {
 	let folder, tab;
 	test.beforeAll(async () => {

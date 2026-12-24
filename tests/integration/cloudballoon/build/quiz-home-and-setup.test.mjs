@@ -1,37 +1,36 @@
 // The built Balloon home, its setup times and the result and missed rows of a finished quiz.
-import { it } from "node:test";
+
 import assert from "node:assert/strict";
-
 import { join } from "node:path";
-
+import { it } from "node:test";
 import {
-	parseHtml,
 	listMarkupNodes,
+	parseHtml,
 } from "../../../../src/shared/build/html.mjs";
+import {
+	build,
+	built,
+	openBuiltQuiz,
+	plant,
+	read,
+	registerRenderPagesFixture,
+	scratch,
+} from "../../../fixtures/cloudballoon/render-pages-fixture.mjs";
 import { builtDocument } from "../../../fixtures/shared/built-document.mjs";
 import { openArea } from "../../../support/cloudballoon/startup-page.mjs";
-import { resolveSourcePath } from "../../../../scripts/shared/testing/roots.mjs";
-
-import {
-	registerRenderPagesFixture,
-	app,
-	scratch,
-	read,
-	built,
-	build,
-	plant,
-	openBuiltQuiz,
-} from "../../../fixtures/cloudballoon/render-pages-fixture.mjs";
 
 const QUIET_BUTTON_PATTERN = /quiet-button/;
+
 const QUESTIONS_PATTERN = /\b\d+\s+questions?\b/i;
+
 const QUESTIONS_EXPRESSION = /^\d+ questions$/;
+
 const QUESTIONS_TEXT_PATTERN = /^\d+ questions?$/;
+
 const QZ_LEFT_QUESTION_ALL_LEFT_PATTERN =
 	/qz-left|question\.(?:left|allLeft|fullCount)\b/;
-const ADD_EVENT_LISTENER_PATTERN = /addEventListener/;
+
 const QUESTION_PATTERN = /Question 1 of 20/;
-const CHOICE_NOTE_PATTERN = /\.choice-note\b/;
 
 registerRenderPagesFixture();
 
@@ -77,7 +76,7 @@ it("the home lists quiz names and starts play from its area rows", async () => {
 });
 
 it("a topic without service artwork draws its letter tile", (t) => {
-	plant(t, "data/cloudballoon/catalogue.json", (catalogue) => {
+	plant(t, "src/cloudballoon/config/records/catalogue.mjs", (catalogue) => {
 		catalogue.quizzes.find((quiz) => quiz.id === "cost").icons = [];
 	});
 	const run = build();
@@ -94,11 +93,6 @@ it("a topic without service artwork draws its letter tile", (t) => {
 		["svg"],
 	);
 	assert.equal(tile.querySelector("svg text").textContent, "C");
-});
-
-it("the Balloon page selection rule has no retired choice note", () => {
-	const css = read(resolveSourcePath(join(app, "styles/page.css")));
-	assert.doesNotMatch(css, CHOICE_NOTE_PATTERN);
 });
 
 it("setup selects two minutes by default and honours the other offered times", async () => {
@@ -212,17 +206,6 @@ it("missed rows fold independently", async () => {
 	);
 });
 
-it("the shipped quiz rejects a missing Start control", async () => {
-	const withoutStart = (name) =>
-		name === "index.html"
-			? built(name).replace('data-do="start"', 'data-do="missing-start"')
-			: built(name);
-	await assert.rejects(
-		openBuiltQuiz("?state=setup", withoutStart).ready,
-		new RegExp(ADD_EVENT_LISTENER_PATTERN),
-	);
-});
-
 it("the shipped reading marks each displayed explanation and both source chips", () => {
 	const questions = [...listMarkupNodes(parseHtml(built("index.html")))].filter(
 		(node) => node.attributes?.class === "question",
@@ -246,15 +229,11 @@ it("the shipped reading marks each displayed explanation and both source chips",
 				(node) => node.attributes?.class === "source-link",
 			);
 			assert.ok(links.length <= 2);
-			// a source opens with noopener; web search also names no referring page
 			assert.ok(
 				links.every(
 					({ attributes }) =>
 						attributes.target === "_blank" &&
-						attributes.rel ===
-							(Object.hasOwn(attributes, "data-web-search")
-								? "noopener noreferrer"
-								: "noopener") &&
+						attributes.rel === "noopener noreferrer" &&
 						attributes["data-stands-on"] &&
 						attributes["data-field-aria"],
 				),

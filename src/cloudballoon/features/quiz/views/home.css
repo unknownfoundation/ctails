@@ -29,27 +29,27 @@
 	gap: var(--space-1);
 }
 .service-icon {
-	inline-size: var(--tile);
-	block-size: var(--tile);
-	padding: var(--line);
-	border-radius: var(--service-frame-corner);
-	background: var(--well);
-}
-.service-icon :is(img, svg) {
-	inline-size: var(--icon-small);
-	block-size: var(--icon-small);
+	--service-mark-size: var(--icon-small);
+	--local-backing: var(--well);
 }
 /* Equal icon slots keep each label on its tile’s axis. */
 @media (--condition-compact) {
 	.quiz-row {
 		--quiz-icons-width: calc(2 * var(--tile) + var(--space-1));
-		--press-padding: var(--space-2);
+		--press-padding: var(--button-compact-padding);
 	}
 	.quiz-row:has(.quiz-icons > :only-child) {
 		--quiz-icons-width: var(--tile);
 	}
 	.quiz-row > .press-face {
 		column-gap: var(--space-1);
+		grid-template-columns:
+			minmax(var(--tile), var(--quiz-icons-width))
+			minmax(min-content, 1fr)
+			minmax(var(--tile), var(--quiz-icons-width));
+	}
+	.quiz-name {
+		overflow-wrap: normal;
 	}
 	/* Three marks wrap within their slot so a long area name has room for its words. */
 	.quiz-row .quiz-icons {
@@ -62,9 +62,6 @@
 	--letter-tile-ink: var(--color-tile-letter);
 	--letter-tile-face: var(--face-name);
 }
-.service-icon.letter-tile svg {
-	display: block;
-}
 .quiz-name {
 	font: var(--type-section);
 }
@@ -72,5 +69,7 @@
 	margin: var(--space-4) 0 0;
 	color: var(--local-soft);
 	line-height: var(--line-height-wrap);
-	text-wrap: pretty;
+	@supports (text-wrap: pretty) {
+		text-wrap: pretty;
+	}
 }

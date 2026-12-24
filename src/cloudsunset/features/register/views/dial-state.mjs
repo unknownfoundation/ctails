@@ -4,19 +4,9 @@ export const paintDialHeld = (root, held) => {
 	else root.classList.remove("is-held");
 };
 
-export function paintSliderPlacement(dial, input, wide) {
+export const paintSliderPlacement = (dial, input, wide) => {
 	if (wide) dial.prepend(input);
 	else dial.append(input);
-}
-
-export function paintPeriodFacts(button) {
-	const facts = button.previousElementSibling;
-	button.querySelector(".cell-facts").prepend(...facts.childNodes, " ");
-	facts.remove();
-}
-
-export const paintPeriodJump = (button) => {
-	button.hidden = false;
 };
 
 export const paintDialVisible = (dial) => {

@@ -1,20 +1,32 @@
 // Plants distinguish unmarked and falsely marked text from lawful lookalikes.
 
 const PARTS = "cloudsoup/areas/storage.json#services[id=amazon-ebs].parts";
+
 const FOREST_TIMER = "cloudforest/config#shared.timer.chosen";
+
 const FOREST_TIMER_SECONDS = 180;
+
 const SOURCE_ADDRESS =
 	"https://docs.aws.amazon.com/efs/latest/ug/features.html";
-const SOURCE_PATH = "docs.aws.amazon.com/…/features.html";
+
+const SOURCE_PATH = "https://docs.aws.amazon.com/efs/latest/ug/features.html";
 
 const FOREST_SCORE = "cloudforest/config#games.all.scoreText.wrongSure";
+
 const NAME = "cloudsoup/areas/storage.json#services[id=amazon-ebs].name";
+
 const SENTENCE = "cloudsoup/areas/storage.json#services[id=amazon-ebs].lead";
+
 const TEMPLATE = "cloudforest/asks.json#asks[0].wording";
+
 const CHECKED_ON = "cloudsunset/register.json#checked_on";
+
 const ENDS = "cloudsunset/register.json#retirements[id=x].ends";
+
 const MIGRATION = "cloudballoon/index.json#groups[0].area_name";
+
 const COST = "cloudballoon/index.json#groups[1].area_name";
+
 const DATA = {
 	[MIGRATION]: "Migration",
 	[COST]: "Cost",
@@ -26,25 +38,29 @@ const DATA = {
 	[PARTS]: ["one", "two"],
 	[TEMPLATE]: "Which {kind} is {name}?",
 };
+
 const SUPPLEMENTS = {
 	"cloud-line": "An unofficial reference",
 	"cloud-line#extra": "More words",
 };
+
 const WORDS = {
 	"timer.reading": "{clock}",
 	"all.wrong": "Wrong: {points}",
 	"question.progress": "{counter} · {score}",
 	"question.counter": "Question {n} of {m}",
-	"question.score": "{count} right",
+	"question.right": "{n} right",
 	"end.of": "{n} of {m} right",
 	"home.noQuestions": "No questions on {areas}.",
 	"common.title": "Storage & more",
-	"common.skip": "Skip to the content",
+	"common.action": "Open the menu",
 	"common.service": "service",
 	"common.count": { one: "One service", many: "{count} services" },
 	"common.checked": "Checked {date}",
 };
+
 const RANGE_DASH = "⁠–⁠";
+
 const ALLOWED_ROWS = [
 	{ text: "·", element: "span", why: "a separator between two marked texts" },
 	{
@@ -54,7 +70,9 @@ const ALLOWED_ROWS = [
 		why: "the dash of a month range",
 	},
 ];
+
 const CHECKED = '{"date":{"day":"2026-11-22"}}';
+
 const CHECKED_FIELD = `{"date":{"day":{"field":"${CHECKED_ON}"}}}`;
 
 const context = {
@@ -75,13 +93,18 @@ const context = {
 		return { found: false, why: "the planted config holds no such setting" };
 	},
 };
+
 const KIND_AND_NAME = `{"kind":{"label":"common.service"},"name":{"field":"${NAME}"}}`;
+
 const EMPTY_AREAS = JSON.stringify({
 	areas: { disjunction: [MIGRATION, COST] },
 });
 
+const range = `<time datetime="2027-03">Mar 2027</time>${RANGE_DASH}<time datetime="2027-07">Jul 2027</time>`;
+
 const buildPageMarkup = (body) =>
 	`<!doctype html>\n<html lang="en">\n<head>\n<title>A title no page shows as text</title>\n</head>\n<body>\n${body}\n</body>\n</html>`;
+
 const buildPlant = (name, body, expect = []) => ({
 	name,
 	pages: { "index.html": buildPageMarkup(body) },
@@ -95,14 +118,16 @@ const buildPlant = (name, body, expect = []) => ({
 		})),
 	},
 });
+
 const buildProgressMarkup = (text) =>
-	`<p data-label="question.progress" data-label-fill='{"counter":{"label":"question.counter","fill":{"m":8,"n":2}},"score":{"label":"question.score","fill":{"count":1}}}'>${text}</p>`;
+	`<p data-label="question.progress" data-label-fill='{"counter":{"label":"question.counter","fill":{"m":8,"n":2}},"score":{"label":"question.right","fill":{"n":1}}}'>${text}</p>`;
+
 const calculateScore = (text) =>
 	`<p data-label="end.of" data-label-fill='{"m":8,"n":2}'>${text}</p>`;
-const range = `<time datetime="2027-03">Mar 2027</time>${RANGE_DASH}<time datetime="2027-07">Jul 2027</time>`;
 
 const buildTimerMarkup = (reference, shown) =>
 	`<span data-label="timer.reading" data-label-fill='{"clock":{"clock":{"setting":"${reference}"}}}'>${shown}</span>`;
+
 const buildWrongVerdictMarkup = (shown) =>
 	`<span data-label="all.wrong" data-label-fill='{"points":{"setting":"${FOREST_SCORE}"}}'>Wrong: ${shown}</span>`;
 
@@ -152,13 +177,10 @@ export const PLANTS = [
 			`<p data-field="${NAME}">Amazon EBS</p>`,
 			`<p data-field="${NAME}">Amazon <b>EBS</b></p>`,
 			`<p data-field="${NAME}">\n  Amazon\n  EBS\n</p>`,
-			'<p data-label="common.skip">Skip <span>to the content</span></p>',
-			// biome-ignore lint/security/noSecrets: Check plant for a plural service count.
+			'<p data-label="common.action">Open <span>the menu</span></p>',
 			'<p data-label="common.count" data-label-fill=\'{"count":4}\'>4 services</p>',
-			// biome-ignore lint/security/noSecrets: Check plant for a singular service count.
 			'<p data-label="common.count" data-label-fill=\'{"count":1}\'>One service</p>',
-			'<div hidden><p data-label="common.skip">Skip to the content</p></div>',
-			// biome-ignore lint/security/noSecrets: Check plant for a hidden punctuation marker.
+			'<div hidden><p data-label="common.action">Open the menu</p></div>',
 			'<span aria-hidden="true">·</span>',
 			'<script>var shown = "not a text of the page";</script><style>.a::after { content: "not a text" }</style>',
 			"<template><p>kept for a script</p></template><noscript>kept for a browser without a script</noscript>",
@@ -180,7 +202,6 @@ export const PLANTS = [
 	),
 	buildPlant(
 		"a text in a heading no mark holds",
-		// biome-ignore lint/security/noSecrets: Check plant for a visible heading.
 		'<h2 class="lead">Storage</h2>',
 		['"Storage" lies in no element marked'],
 	),
@@ -222,8 +243,10 @@ export const PLANTS = [
 	),
 	buildPlant(
 		"a word shown in a text that is not its own",
-		'<p data-label="common.skip">Costs nothing, used by 4 million teams</p>',
-		['shows "Costs nothing, used by 4 million teams" for the word common.skip'],
+		'<p data-label="common.action">Costs nothing, used by 4 million teams</p>',
+		[
+			'shows "Costs nothing, used by 4 million teams" for the word common.action',
+		],
 	),
 	buildPlant(
 		"a key that names no word",
@@ -305,10 +328,9 @@ export const PLANTS = [
 	),
 	buildPlant(
 		"a text with two sources",
-		`<p data-label="common.skip" data-field="${NAME}">Amazon EBS</p>`,
+		`<p data-label="common.action" data-field="${NAME}">Amazon EBS</p>`,
 		["one source a text"],
 	),
-	// biome-ignore lint/security/noSecrets: Check plant for a mark with an empty field.
 	buildPlant("a mark with no value", '<p data-field="">Amazon EBS</p>', [
 		"with no value",
 	]),
@@ -323,13 +345,11 @@ export const PLANTS = [
 	buildPlant(
 		"a day, a month, a year, a range and a count written as the page writes them, a word filled with a day, a drawing hidden",
 		[
-			// biome-ignore lint/security/noSecrets: Check plant for short and full machine-readable dates.
 			'<p><time datetime="2026-12-07" data-now>7 Dec 2026</time> <time datetime="2026-11">Nov 2026</time> <time datetime="2027">2027</time></p>',
 			`<p class="period"><time datetime="2027-03">Mar</time>${RANGE_DASH}<time datetime="2027-07">Jul 2027</time> </p><section><span data-count="rows">1</span><div class="row"></div></section>`,
 			`<p data-label="common.checked" data-label-fill='${CHECKED}'>Checked <time datetime="2026-11-22" data-now>22 Nov 2026</time></p>`,
 			`<p data-label="common.checked" data-label-fill='${CHECKED_FIELD}'>Checked <time datetime="2026-11-22" data-field="${CHECKED_ON}">22 Nov 2026</time></p>`,
 			`<p><time datetime="2027-06-30" data-field="${ENDS}">30 Jun 2027</time></p>`,
-			// biome-ignore lint/security/noSecrets: Check plant for the text in a letter tile.
 			'<span class="row-icon letter-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><text x="12" y="17">D</text></svg></span>',
 		].join("\n"),
 	),
@@ -341,7 +361,6 @@ export const PLANTS = [
 	buildPlant(
 		"a day of the data invented in its <time>",
 		`<p><time datetime="2031-01-01" data-field="${ENDS}">1 Jan 2031</time></p>`,
-		// biome-ignore lint/security/noSecrets: Expected check plant diagnostic for a mismatched date.
 		['datetime="2031-01-01" differs from its field'],
 	),
 	buildPlant(
@@ -351,19 +370,16 @@ export const PLANTS = [
 	),
 	buildPlant(
 		"words in a drawing hidden from a screen reader that is no letter tile",
-		// biome-ignore lint/security/noSecrets: Check plant for a hidden date illustration.
 		'<span aria-hidden="true"><svg viewBox="0 0 24 24"><text>Shut down 2025</text></svg></span>',
 		['"Shut down 2025" lies in no element marked'],
 	),
 	buildPlant(
 		"a letter tile holding more than one letter",
-		// biome-ignore lint/security/noSecrets: Check plant for a hidden two-letter tile.
 		'<span class="letter-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><text>DB</text></svg></span>',
 		['"DB" lies in no element marked'],
 	),
 	buildPlant(
 		"an abbreviated month across years",
-		// biome-ignore lint/security/noSecrets: Check plant for short markup within a date range.
 		'<p class="period"><time datetime="2026-12">Dec</time>' +
 			RANGE_DASH +
 			'<time datetime="2027-01">Jan 2027</time></p>',
@@ -371,7 +387,6 @@ export const PLANTS = [
 	),
 	buildPlant(
 		"a reversed range",
-		// biome-ignore lint/security/noSecrets: Check plant for the end of a date range.
 		'<p class="period"><time datetime="2027-07">Jul 2027</time>' +
 			RANGE_DASH +
 			'<time datetime="2027-03">Mar 2027</time></p>',
@@ -384,7 +399,7 @@ export const PLANTS = [
 	),
 	buildPlant(
 		"a fill gives two sources",
-		`<p data-field="${TEMPLATE}" data-field-fill='{"name":{"field":"${NAME}","label":"common.skip"},"kind":{"label":"common.service"}}'>Which service is Amazon EBS?</p>`,
+		`<p data-field="${TEMPLATE}" data-field-fill='{"name":{"field":"${NAME}","label":"common.action"},"kind":{"label":"common.service"}}'>Which service is Amazon EBS?</p>`,
 		["one source"],
 	),
 	buildPlant(
@@ -394,7 +409,6 @@ export const PLANTS = [
 	),
 	buildPlant(
 		"multiple single letters in a tile",
-		// biome-ignore lint/security/noSecrets: Check plant for hidden letters in an illustration.
 		'<span class="letter-tile" aria-hidden="true"><svg><text>A</text><text>B</text></svg></span>',
 		[
 			'the text "A" lies in no element marked',
@@ -441,7 +455,6 @@ export const PLANTS = [
 	),
 	buildPlant(
 		"a count that is no whole number",
-		// biome-ignore lint/security/noSecrets: Check plant for a numeric count marker.
 		'<span data-count="rows">17 rows</span>',
 		['shows "17 rows" for a count, which is a whole number alone'],
 	),
@@ -457,24 +470,22 @@ export const PLANTS = [
 	),
 	buildPlant(
 		"a word filled with a day that is no day",
-		// biome-ignore lint/security/noSecrets: Check plant for a malformed date replacement.
 		'<p data-label="common.checked" data-label-fill=\'{"date":{"day":"tomorrow"}}\'>Checked tomorrow</p>',
 		['gives {date} the day "tomorrow", which is no day'],
 	),
 	buildPlant(
 		"a text hidden from a screen reader that is no drawing",
-		// biome-ignore lint/security/noSecrets: Check plant for hidden duplicate text.
 		'<span aria-hidden="true">Storage</span>',
 		['"Storage" lies in no element marked'],
 	),
 	buildPlant(
 		"a link that shows the path of its own address, broken at its slashes",
-		`<a data-address-path href="${SOURCE_ADDRESS}#billing">docs.aws.amazon.com/<wbr>…/<wbr>features.html</a>`,
+		`<a data-address-path href="${SOURCE_ADDRESS}#billing">https://docs.aws.amazon.com/<wbr>efs/latest/ug/<wbr>features.html</a>`,
 	),
 	buildPlant(
 		"a link marked as its address path that shows another path",
 		`<a data-address-path href="${SOURCE_ADDRESS}">/efs/latest/ug/other.html</a>`,
-		["for the abbreviated address of its href"],
+		["for the full address of its href"],
 	),
 	buildPlant(
 		"the address path mark on an element with no href",
@@ -489,6 +500,6 @@ export const PLANTS = [
 	buildPlant(
 		"the path of an address shown with no mark",
 		`<a href="${SOURCE_ADDRESS}">${SOURCE_PATH}</a>`,
-		[`"${SOURCE_PATH}" lies in no element marked`],
+		[`"https://docs.aws.amazon.com/efs/latest/u..." lies in no element marked`],
 	),
 ];

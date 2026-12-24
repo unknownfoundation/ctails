@@ -1,29 +1,40 @@
 // Prepare the same comparison model for type rows and adjacent services.
+
+import {
+	CELL_NIL,
+	CELL_YES_NO,
+	CELL_NUMERIC,
+	CELL_TEXT,
+	TRACK_TABLE,
+} from "../consts/comparison.mjs";
 import { resolveSectionColumns } from "./section-columns.mjs";
 
 const measured = ["number", "range"];
+
 const FLAG = "flag";
 
 // Rows align numerically only when a measured column has an actual magnitude to compare.
-function selectFigureColumns(table) {
+const selectFigureColumns = (table) => {
 	return table.columns.map(
 		(column, index) =>
 			Boolean(column.unit) &&
 			measured.includes(column.kind) &&
 			table.rows.some((row) => Number.isFinite(row.cells[index]?.maximum)),
 	);
-}
+};
 
-function resolveComparisonCellForm(value, column, hasFigures) {
-	if (value === null) return "nil";
-	if (column.kind === FLAG && value.flag !== null) return "yes-no";
-	return hasFigures && Number.isFinite(value.maximum) ? "numeric" : "txt";
-}
+const resolveComparisonCellForm = (value, column, hasFigures) => {
+	if (value === null) return CELL_NIL;
+	if (column.kind === FLAG && value.flag !== null) return CELL_YES_NO;
+	return hasFigures && Number.isFinite(value.maximum)
+		? CELL_NUMERIC
+		: CELL_TEXT;
+};
 
-export function buildComparisonTable(
+export const buildComparisonTable = (
 	table,
 	{ rowPrefix, items, reportProblem },
-) {
+) => {
 	const detailsById = new Map(items?.map((item) => [item.id, item]));
 	for (const item of detailsById.values()) {
 		if (!table.rows.some((row) => row.type === item.id))
@@ -61,6 +72,6 @@ export function buildComparisonTable(
 		rows,
 		figureColumnsByIndex,
 		columnCount: table.columns.length + 1,
-		tracks: resolveSectionColumns("table", rows.length),
+		tracks: resolveSectionColumns(TRACK_TABLE, rows.length),
 	};
-}
+};

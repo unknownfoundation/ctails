@@ -1,6 +1,10 @@
 // Area records supply exactly the parts the product can render.
-import { join } from "node:path";
-import { listLeftOutIds } from "./select-held-records.mjs";
+import {
+	readProductRecordValue,
+	resolveProductRecordPath,
+} from "./source-record.mjs";
+import { buildPartOutputPath } from "./places.mjs";
+import { listLeftOutIds, formatRecordListLabel } from "./left-out-report.mjs";
 import { buildSourceFileReader } from "./source-files.mjs";
 
 // The records file is named by its path in the data folder: the site, then the file inside it. The report names the records the build left out of it.
@@ -9,7 +13,7 @@ const listLeftOutAreaIds = (root, { file, list }) => {
 
 	return listLeftOutIds(
 		site,
-		`${inside.join("/")}${list ? `.${list}` : ""}`,
+		formatRecordListLabel(inside.join("/"), list),
 		root,
 	);
 };
@@ -18,8 +22,14 @@ export const resolveParts = (root, parts, distributionFolder) => {
 	if (!parts?.areaRecords) return parts;
 
 	const { file, list, populated, omit, prefix = "" } = parts.areaRecords;
-	const path = file;
-	const records = JSON.parse(buildSourceFileReader(root).read(path, "utf8"));
+	const [, product, ...inside] = file.split("/");
+	const sources = buildSourceFileReader(root);
+	const path = file.startsWith("data/")
+		? resolveProductRecordPath(product, inside.join("/"), {
+				exists: sources.exists,
+			})
+		: file;
+	const records = readProductRecordValue(sources.read(path, "utf8"), path);
 	const rows = list ? records[list] : records;
 
 	if (!Array.isArray(rows))
@@ -35,7 +45,10 @@ export const resolveParts = (root, parts, distributionFolder) => {
 	const files = areas.map(({ id }) => {
 		const name = prefix + id;
 
-		return { name, source: join(distributionFolder, parts.out, `${name}.js`) };
+		return {
+			name,
+			source: buildPartOutputPath(distributionFolder, parts.out, name),
+		};
 	});
 
 	return { ...parts, files: [...(parts.files ?? []), ...files] };

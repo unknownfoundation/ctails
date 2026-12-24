@@ -1,24 +1,24 @@
 import assert from "node:assert/strict";
-import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
+import { tableLayoutSettings as tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 import {
-	TABLE_VIEWPORTS,
-	VERDICT_TIME,
-	FOLD_TIME,
-	FLIGHT_SHADOW,
 	DRAW_FLIGHT,
-	TURN_STAGES,
+	FLIGHT_SHADOW,
+	FOLD_TIME,
 	KING_PHONE_STEPS,
 	PHONE_HAND_STEP,
 	PHONE_RAIL_WIDTH,
+	TABLE_VIEWPORTS,
+	TURN_STAGES,
+	VERDICT_TIME,
 } from "./forest-case-values.mjs";
+import { TABLE } from "./forest-checkpoint-actions.mjs";
 import {
-	move,
-	shown,
-	QUESTION,
 	enabled,
 	exists,
+	move,
+	QUESTION,
+	shown,
 } from "./forest-page-observations.mjs";
-import { TABLE } from "./forest-checkpoint-actions.mjs";
 
 const prepareFirst = async ({ page, state }) => {
 	const first = ".seat.is-turn button.pick:has([data-playable])";
@@ -300,7 +300,7 @@ export const registerCardTransferCases = ({ testAtViews, page }) => {
 							scrolled: scroll - PHONE_RAIL_WIDTH,
 							lastFace,
 						},
-						"Z.01 King opens the eight-card rail",
+						"King opens the eight-card rail",
 					);
 				}
 			},

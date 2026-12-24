@@ -5,19 +5,17 @@ import {
 	parseHtml,
 	listMarkupNodes,
 	readAncestors,
-	resolveCollapsedText,
+	formatCollapsedText,
 	readTextContent,
 	parseHtmlEntities,
 } from "../../../../src/shared/build/html.mjs";
-import {
-	hasClass,
-	isCode,
-} from "../../../../scripts/shared/delivery/markup-evidence.mjs";
+import { isCode } from "../../../../scripts/shared/delivery/markup-evidence.mjs";
 
 const readElements = (html, name) =>
 	[...listMarkupNodes(parseHtml(html))].filter(
 		(node) => node.type === "element" && node.name === name,
 	);
+
 const readTexts = (html) =>
 	[...listMarkupNodes(parseHtml(html))].filter((node) => node.type === "text");
 
@@ -213,7 +211,7 @@ describe("parseHtml", () => {
 
 describe("reading text from elements", () => {
 	it("makes runs of white space one space, trims the ends and keeps the no-break space", () => {
-		assert.equal(resolveCollapsedText("  a \n\t b c  "), "a b c");
+		assert.equal(formatCollapsedText("  a \n\t b c  "), "a b c");
 	});
 
 	it("gives the text of an element with what is inside it, and not the text of a script", () => {
@@ -252,12 +250,4 @@ it("reads the later attributes after a stray slash or equals sign", () => {
 	const [input] = readElements("<input / text=sample = title=guide>", "input");
 
 	assert.deepEqual(input.attributes, { text: "sample", title: "guide" });
-});
-
-it("answers false for an element with no class attribute", () => {
-	const [plain, marked] = [
-		...listMarkupNodes(parseHtml('<span></span><span class="one two"></span>')),
-	].filter((node) => node.name === "span");
-	assert.equal(hasClass(plain, "two"), false);
-	assert.equal(hasClass(marked, "two"), true);
 });

@@ -2,6 +2,7 @@
 import { isUtf8 } from "node:buffer";
 
 const LINE_BREAK = /\r\n|\n|\r/g;
+
 const FINAL_LINE_BREAK = /[\r\n]$/;
 
 export const measureFileLines = (bytes) => {

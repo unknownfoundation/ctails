@@ -1,11 +1,11 @@
 import { gzipSync } from "node:zlib";
-import { startQuizPage } from "../../../src/cloudballoon/adapters/core.mjs";
+import { writeQuizPageBindings } from "../../../src/cloudballoon/adapters/page-elements.mjs";
 import { readQuizElements } from "../../../src/cloudballoon/features/quiz/quiz.mjs";
 
 export const gzip = (value) =>
 	gzipSync(JSON.stringify(value)).toString("base64");
 
-export function supplyGlobals(test, values) {
+export const supplyGlobals = (test, values) => {
 	for (const [name, value] of Object.entries(values)) {
 		const previous = Object.getOwnPropertyDescriptor(globalThis, name);
 		Object.defineProperty(globalThis, name, {
@@ -18,9 +18,9 @@ export function supplyGlobals(test, values) {
 			else delete globalThis[name];
 		});
 	}
-}
+};
 
-export function supplyQuizDocument(
+export const supplyQuizDocument = (
 	test,
 	{
 		nodes = {},
@@ -34,7 +34,7 @@ export function supplyQuizDocument(
 		window = {},
 		globals = {},
 	} = {},
-) {
+) => {
 	const document = {
 		documentElement,
 		querySelector(selector) {
@@ -59,7 +59,7 @@ export function supplyQuizDocument(
 		}),
 		...globals,
 	});
-	startQuizPage(
+	writeQuizPageBindings(
 		{
 			params: {
 				state: "state",
@@ -73,4 +73,4 @@ export function supplyQuizDocument(
 		readQuizElements,
 	);
 	return document;
-}
+};

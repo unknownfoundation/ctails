@@ -3,21 +3,31 @@ import { it } from "node:test";
 import { readPageRegistry } from "../../../../src/shared/build/read-page-registry.mjs";
 
 const INVALID_STATE_AREA_REGISTRY_PATTERN = /invalid state in area registry/;
+
 const BUILD_REGISTRIES_COMPUTE_REGISTRY_PATTERN =
 	/build\/registries\/compute-registry\.mjs.*missing\.html.*\?state=away/;
+
 const DUPLICATE_PARAMETER_RECORD_PATTERN = /duplicate parameter record/;
+
 const UNREGISTERED_PAGE_PATTERN = /unregistered page/;
+
 const DUPLICATE_PAGE_DECLARATION_COMPUTE_PATTERN =
 	/duplicate page declaration compute\/index\.html/;
+
 const DUPLICATE_STATE_BUILD_REGISTRIES_PATTERN =
 	/duplicate state.*build\/registries\/compute-registry\.mjs.*build\/registries\/storage-registry\.mjs/;
+
 const DUPLICATE_INLINE_PARAMETERS_PATTERN = /duplicate inline parameters/;
+
 const INVALID_AREA_REGISTRY_REFERENCE_PATTERN =
 	/invalid area registry reference/;
+
 const DUPLICATE_PAGE_DECLARATION_PATTERN = /duplicate page declaration/;
 
 const file = "example/page-registry.mjs";
+
 const parameterFile = "example/parameters.mjs";
+
 const record = {
 	name: "find",
 	pages: ["index.html"],
@@ -25,11 +35,13 @@ const record = {
 	readers: ["search.mjs"],
 	writers: [],
 };
+
 const pages = {
 	parameterRegistry: "parameters.mjs",
 	pages: { "index.html": { name: "Home" } },
 	states: [{ page: "index.html", state: "?find=x", shows: "Search" }],
 };
+
 const read =
 	(parameters, registry = pages) =>
 	(path) =>
@@ -65,23 +77,28 @@ it("refuses duplicate names, unknown pages and an inline duplicate registry", ()
 });
 
 const areaPath = "build/registries/compute-registry.mjs";
+
 const secondAreaPath = "build/registries/storage-registry.mjs";
+
 const areaRegistry = {
 	pages: { "compute/index.html": { name: "Compute" } },
 	states: [
 		{ page: "compute/index.html", state: "", shows: "Compute overview" },
 	],
 };
+
 const secondAreaRegistry = {
 	pages: { "storage/index.html": { name: "Storage" } },
 	states: [
 		{ page: "storage/index.html", state: "", shows: "Storage overview" },
 	],
 };
+
 const areaParameter = {
 	...record,
 	pages: ["index.html", "compute/index.html"],
 };
+
 const readArea =
 	(main, area = areaRegistry, secondArea = secondAreaRegistry) =>
 	(path) =>

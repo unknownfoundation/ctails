@@ -75,11 +75,7 @@
 		"wrongDrawCount": {
 			"type": "integer"
 		},
-		"deckSize": {
-			"unit": "Count",
-			"type": "integer"
-		},
-		"deckRebuildLimit": {
+		"deckCount": {
 			"unit": "Count",
 			"type": "integer"
 		},
@@ -112,8 +108,7 @@
 		"ways",
 		"answerBandsByType",
 		"wrongDrawCount",
-		"deckSize",
-		"deckRebuildLimit",
+		"deckCount",
 		"jackSkipCount",
 		"queenExtraCount",
 		"kingDrawCount",

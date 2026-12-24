@@ -1,8 +1,8 @@
 /* a sheet: flat, rounded, one corner left square, on a flat coral block down and right; its items cut into it */
 .next-sheet {
 	background: var(--row);
-	border-radius: var(--radius-3) var(--radius-3) 0 var(--radius-3);
-	box-shadow: var(--shadow-off) var(--shadow-off) 0 var(--coral);
+	border-radius: var(--sheet-corner);
+	box-shadow: var(--sheet-shadow);
 	padding: var(--panel-padding);
 }
 .next {

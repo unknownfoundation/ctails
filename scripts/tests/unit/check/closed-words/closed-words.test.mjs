@@ -5,14 +5,21 @@ import { runClosedWords } from "../../../../check/closed-words/closed-words.mjs"
 
 const TWO_CLOSED_WORD_FINDINGS_PATTERN =
 	/1 pages read, 1 parts read, 1 shown values read, 2 findings$/;
+
 const EXPECTED_1_SITES_HELD_PAGES_READ_PATTERN = /1 sites held, 1 pages read/;
+
 const TRAILING_IN_CLOUDSOUP_PATTERN = / in cloudsoup$/;
+
 const EXPECTED_0_SITES_HELD_PAGES_READ_PATTERN = /0 sites held, 0 pages read/;
+
 const SOUP_CLEAN_WORD_SUMMARY_PATTERN =
 	/1 shown values read, 0 findings in cloudsoup$/;
+
 const CLOUDFOREST_AREAS_SIZE_PATTERN = /cloudforest\/areas#size/;
+
 const SINGLE_SHOWN_VALUE_SUMMARY_PATTERN =
 	/1 sites held, 1 pages read, 0 parts read, 1 shown values read/;
+
 const CLOSED_WORD_FINDING_SUMMARY_PATTERN =
 	/1 pages read, 1 parts read, 1 shown values read, 1 finding$/;
 
@@ -29,6 +36,7 @@ const inspect = (
 };
 
 const SET = "cloudsoup/areas#size";
+
 const SETS = [
 	{
 		product: "cloudsoup",
@@ -39,15 +47,18 @@ const SETS = [
 		values: ["small", "large"],
 	},
 ];
+
 const MAP = { [SET]: { small: "size.small", large: "size.large" } };
+
 const buildShownWord = (value, key, { text, set = SET }) =>
 	`<b data-closed-set="${set}" data-closed-value="${value}"${key ? ` data-label="${key}"` : ""}>${text}</b>`;
+
 const buildTreeWithRecords = (page, files = {}) => ({
-	"data/cloudsoup/schemas/closed-sets.schema.json": {
+	"src/cloudsoup/config/records/closed-sets.schema.json": {
 		type: "array",
 		minItems: 1,
 	},
-	"data/cloudsoup/closed-sets.json": SETS,
+	"src/cloudsoup/config/records/closed-sets.mjs": SETS,
 	"dist/cloudsoup/index.html": page,
 	"src/cloudsoup/build/config.mjs": {},
 	...files,
@@ -89,8 +100,10 @@ describe("closed-words check", () => {
 		const root = buildTreeWithRecords(
 			buildShownWord("small", "size.small", { text: "Small" }),
 			{
-				"data/cloudforest/schemas/closed-sets.schema.json": { type: "array" },
-				"data/cloudforest/closed-sets.json": [
+				"src/cloudforest/config/records/closed-sets.schema.json": {
+					type: "array",
+				},
+				"src/cloudforest/config/records/closed-sets.mjs": [
 					{ ...SETS[0], product: "cloudforest" },
 				],
 				"src/cloudforest/build/config.mjs": {},

@@ -1,11 +1,14 @@
+import { WEB_SEARCH_SITE_ROUTES } from "../../../../src/sites.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { checkWebSearchRules } from "../../../../src/shared/build/check-web-search-rules.mjs";
 import { readFixtureLocale } from "../../../support/shared/read-family-markup.mjs";
-import { compareAsText } from "../../../support/compare-as-text.mjs";
+import { calculateTextOrder } from "../../../../scripts/shared/repository/calculate-text-order.mjs";
 
 const ROUTES = "_rules";
+
 const ANSWER_TEMPLATE = "{context} {ask} {answer} {picked} {phrase}";
+
 const ANSWER_SLOTS =
 	"answer.template must bind each of context, ask, answer, picked, phrase";
 
@@ -72,15 +75,19 @@ const buildCatalogue = () => {
 		},
 	};
 };
+
 const inspect = (catalogue = buildCatalogue()) =>
-	checkWebSearchRules(catalogue.webSearch);
+	checkWebSearchRules(catalogue.webSearch, WEB_SEARCH_SITE_ROUTES);
 
 it("the search catalogue permits declared omissions and reports unexpected omissions in route order", () => {
 	const catalogue = readFixtureLocale("search").webSearch;
-	assert.deepEqual(checkWebSearchRules(catalogue), { findings: [], rules: 44 });
+	assert.deepEqual(checkWebSearchRules(catalogue, WEB_SEARCH_SITE_ROUTES), {
+		findings: [],
+		rules: 44,
+	});
 	catalogue.section._rules.use = "works";
 	catalogue.section._rules.settings = "omitLink";
-	assert.deepEqual(checkWebSearchRules(catalogue), {
+	assert.deepEqual(checkWebSearchRules(catalogue, WEB_SEARCH_SITE_ROUTES), {
 		findings: [
 			"Missing or invalid Search the web rule section._rules.use",
 			"Missing or invalid Search the web rule section._rules.settings",
@@ -99,7 +106,7 @@ it("reports unknown routes, malformed templates and phrases that cannot produce 
 	catalogue.section.phrases[catalogue.section._rules.settings] =
 		"configure {unresolved}";
 
-	const { findings } = checkWebSearchRules(catalogue);
+	const { findings } = checkWebSearchRules(catalogue, WEB_SEARCH_SITE_ROUTES);
 	for (const expected of [
 		"section.template must bind each of service, subHeading, parent, items, phrase",
 		"answer.picked must bind the pick",
@@ -116,7 +123,7 @@ it("reports unknown routes, malformed templates and phrases that cannot produce 
 
 it("characterizes the family search catalogue's section kinds and retirement statuses", () => {
 	const { section, entry } = readFixtureLocale("search").webSearch;
-	assert.deepEqual(Object.keys(section._rules).sort(compareAsText), [
+	assert.deepEqual(Object.keys(section._rules).sort(calculateTextOrder), [
 		"access",
 		"best-practices",
 		"comparison",
@@ -133,17 +140,17 @@ it("characterizes the family search catalogue's section kinds and retirement sta
 		"what-is-paid-for",
 		"what-makes-the-bill-grow",
 	]);
-	assert.deepEqual(Object.keys(entry._rules).sort(compareAsText), [
+	assert.deepEqual(Object.keys(entry._rules).sort(calculateTextOrder), [
 		"entry",
 		"rename",
 		"version",
 	]);
-	assert.deepEqual(Object.keys(entry._rules.entry).sort(compareAsText), [
+	assert.deepEqual(Object.keys(entry._rules.entry).sort(calculateTextOrder), [
 		"end-date-set",
 		"no-new-customers",
 		"shut-down",
 	]);
-	assert.deepEqual(Object.keys(entry._rules.version).sort(compareAsText), [
+	assert.deepEqual(Object.keys(entry._rules.version).sort(calculateTextOrder), [
 		"end-date-set",
 		"no-new-customers",
 		"shut-down",

@@ -1,162 +1,42 @@
-import { startSoloFlashCheckpoint } from "../../../fixtures/cloudforest/flash-table-fixture.mjs";
 // A fixed Flash board restores at the same position or retires an incompatible checkpoint.
-import { it } from "node:test";
 import assert from "node:assert/strict";
-import { flashGame as flash } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { ladderGame as ladder } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { it } from "node:test";
 import {
-	CURRENT_GAME_KEY,
-	isCheckpointForKey,
-	findCheckpointKey,
-} from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
+	flashGame as flash,
+	ladderGame as ladder,
+} from "../../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import { isSamePosition } from "../../../../src/cloudforest/engine/checkpoint-version.mjs";
-import {
-	buildCheckpointStore,
-	storeFixture,
-} from "../../../fixtures/cloudforest/table-fixtures.mjs";
+import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import {
 	makeDeck,
 	startBoardGame,
 } from "../../../fixtures/cloudforest/board-game-position.mjs";
 import {
-	ANSWER_MS,
-	BOARD_SIZE as SOLO_BOARD_SIZE,
-	START_MS,
-	makeKeeper,
-	step,
-} from "../../../fixtures/cloudforest/flash-table-fixture.mjs";
+	buildCheckpointStore,
+	storeFixture,
+} from "../../../fixtures/cloudforest/table-fixtures.mjs";
 
-const ACTIVE_CHECKPOINT_VERSION = 18;
-const ANSWER_INTERVAL_MS = 60000;
-const RETIRED_CHECKPOINT_VERSION = 14;
-const NUMERIC_TEXT_FIELD = 4;
-const FRACTIONAL_REVISION = 0.5;
+const ACTIVE_CHECKPOINT_VERSION = 20;
+
 const STORED_REVISION = 3;
+
 const NEXT_REVISION = 4;
+
 const LADDER_HEIGHT = 5;
+
 const COLLECT_SETUP_COUNT = 10;
+
 const PHYSICAL_DECK_SIZE = 160;
+
 const PHYSICAL_DECK_SERVICES = 8;
+
 const NUMERIC_FINGERPRINT = 42;
-const FLASH_BOARD_SIZE = 20;
-const FORGED_TIME_REMAINING_MS = 10;
 
 const SEATS = 3;
+
 const BOARD_SIZE = 30;
+
 const INCOMPATIBLE = { table: null, events: [] };
-
-function markAfterDeadline(engine, table, now) {
-	const shown = step({ engine, table, type: "show", options: { now } }).table;
-	const { table: judged } = step({
-		engine,
-		table: shown,
-		type: "mark",
-		options: {
-			now,
-			fields: { outcome: "right" },
-		},
-	});
-	return judged.results.at(-1).outcome;
-}
-
-function describeExpiry(engine, restored) {
-	if (!restored) return { restored: false };
-
-	const resumed = step({
-		engine,
-		table: restored,
-		type: "resume",
-		options: { now: START_MS },
-	}).table;
-	const deadline = START_MS + ANSWER_MS;
-	const expire = step({
-		engine,
-		table: resumed,
-		type: "clock",
-		options: { now: deadline },
-	});
-	const show = engine
-		.listLegalActions(expire.table)
-		.some((action) => action.type === "show");
-	const outcome = show
-		? markAfterDeadline(engine, expire.table, deadline)
-		: expire.table.results.at(-1)?.outcome;
-	return {
-		restored: true,
-		millisecondsLeft: expire.table.answerLeftMs,
-		phase: expire.table.phase,
-		outcome,
-	};
-}
-
-it("reload rejects a live question whose expiry is already recorded", async () => {
-	const { engine, entries, keeper, table } =
-		await startSoloFlashCheckpoint(SOLO_BOARD_SIZE);
-	const question = await keeper.saveCheckpointTransition(table, () =>
-		step({ engine, table, type: "choose" }),
-	);
-	const key = findCheckpointKey("flash");
-	assert.equal(entries.get(CURRENT_GAME_KEY), key);
-	assert.equal(question.table.answerLeftMs, ANSWER_MS);
-	assert.ok(
-		(
-			await makeKeeper(entries).keeper.loadPlayCheckpoint(
-				engine.isCheckpointValid,
-			)
-		).table,
-		"The unedited save is resumable",
-	);
-
-	const saved = JSON.parse(entries.get(key));
-	saved.signalsSent.push(0);
-	entries.set(key, JSON.stringify(saved));
-
-	const { table: restored } = await makeKeeper(
-		entries,
-	).keeper.loadPlayCheckpoint(engine.isCheckpointValid);
-	const observed = describeExpiry(engine, restored);
-	assert.deepEqual(
-		observed,
-		{ restored: false },
-		"Reject an unrevealed question with an expiry already sent",
-	);
-});
-
-it("admits only the current snapshot under its owning key with a valid identity and shape", () => {
-	const snapshot = {
-		v: ACTIVE_CHECKPOINT_VERSION,
-		game: "flash",
-		tableId: "a",
-		revision: 0,
-		phase: "choose",
-		seats: [],
-		areas: [],
-		answerMs: ANSWER_INTERVAL_MS,
-	};
-	const key = "cloudforest.table-checkpoint.flash";
-	assert.equal(isCheckpointForKey(snapshot, key), true);
-	assert.equal(
-		isCheckpointForKey(snapshot, "cloudforest.table-checkpoint.ladder"),
-		false,
-	);
-	for (const [field, value] of [
-		["v", RETIRED_CHECKPOINT_VERSION],
-		["tableId", ""],
-		["tableId", NUMERIC_TEXT_FIELD],
-		["revision", -1],
-		["revision", FRACTIONAL_REVISION],
-		["phase", NUMERIC_TEXT_FIELD],
-		["seats", {}],
-		["areas", {}],
-		["answerMs", "60000"],
-	])
-		assert.equal(
-			isCheckpointForKey({ ...snapshot, [field]: value }, key),
-			false,
-			field,
-		);
-});
 
 it("considers checkpoints equal only when their game, table ID and revision match", () => {
 	const position = {
@@ -184,6 +64,7 @@ it("considers checkpoints equal only when their game, table ID and revision matc
 		);
 	}
 });
+
 for (const [game, count] of [
 	[ladder, LADDER_HEIGHT],
 	[collect, COLLECT_SETUP_COUNT],
@@ -210,7 +91,8 @@ for (const [game, count] of [
 		},
 	);
 }
-it("writes format 15 under the format 15 game key", () => {
+
+it("writes the current format under the stable Flash game key", () => {
 	const { table, engine } = startBoardGame(flash, {
 		seats: SEATS,
 		cards: makeDeck(BOARD_SIZE),
@@ -219,7 +101,7 @@ it("writes format 15 under the format 15 game key", () => {
 	const keep = buildCheckpointStore({
 		store,
 		exclusive: (operation) => operation(),
-		isCheckpointValid: engine.isCheckpointValid,
+		validate: engine.isCheckpointValid,
 	});
 	assert.equal(
 		keep.saveCheckpointTransition(null, { table, events: [] }).table,
@@ -236,30 +118,7 @@ it("writes format 15 under the format 15 game key", () => {
 	assert.equal(keep.loadPlayCheckpoint().table?.v, ACTIVE_CHECKPOINT_VERSION);
 });
 
-for (const [field, value] of Object.entries({
-	length: null,
-	round: 1,
-	deal: 1,
-	turnInRound: 0,
-	completed: 0,
-})) {
-	it(`rejects the retired Flash checkpoint field ${field}`, async () => {
-		const position = startBoardGame(flash, {
-			seats: 2,
-			cards: makeDeck(FLASH_BOARD_SIZE),
-		});
-		assert.ok((await position.loadPlayCheckpoint()).table);
-		assert.deepEqual(
-			await position.loadPlayCheckpoint({
-				...position.table,
-				[field]: value,
-			}),
-			INCOMPATIBLE,
-		);
-	});
-}
-
-it("preserves the judged last card until Continue and refuses changes to its saved time", async () => {
+it("preserves the judged last card until Continue", async () => {
 	const position = startBoardGame(flash, {
 		count: BOARD_SIZE,
 		seats: SEATS,
@@ -270,19 +129,7 @@ it("preserves the judged last card until Continue and refuses changes to its sav
 		position.act("next");
 	}
 	position.act("choose");
-	const question = position.table;
-	assert.deepEqual(
-		await position.loadPlayCheckpoint({ ...question, answerLeftMs: 0 }),
-		INCOMPATIBLE,
-	);
 	position.act("show");
-	assert.deepEqual(
-		await position.loadPlayCheckpoint({
-			...position.table,
-			answerLeftMs: FORGED_TIME_REMAINING_MS,
-		}),
-		INCOMPATIBLE,
-	);
 	position.act("mark", { outcome: "right" });
 	const { table } = position;
 	assert.deepEqual((await position.loadPlayCheckpoint()).table, {

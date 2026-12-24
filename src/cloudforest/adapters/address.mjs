@@ -1,5 +1,7 @@
 // Read review query inputs without acting on the page or changing the query.
-export function listTableAddressParameters(parameterNames) {
+import { ACTION_ABANDON } from "../consts/game-vocabulary.mjs";
+
+export const listTableAddressParameters = (parameterNames) => {
 	return [
 		parameterNames.state,
 		parameterNames.screen,
@@ -8,16 +10,16 @@ export function listTableAddressParameters(parameterNames) {
 		parameterNames.turn,
 		parameterNames.critter,
 	];
-}
+};
 
-export function hasTableAddress(query, parameters) {
+export const hasTableAddress = (query, parameters) => {
 	return listTableAddressParameters(parameters).some((name) => query.has(name));
-}
+};
 
-export function readReviewNormalization(query, parameters, isKnownGame) {
+export const readReviewNormalization = (query, parameters, isKnownGame) => {
 	return {
 		invalidGame:
 			query.has(parameters.game) && !isKnownGame(query.get(parameters.game)),
-		legacyPause: query.get(parameters.state) === "abandon",
+		legacyPause: query.get(parameters.state) === ACTION_ABANDON,
 	};
-}
+};

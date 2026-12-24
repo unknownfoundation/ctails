@@ -12,7 +12,8 @@ it("rounds the measured reading-tab height up to cover fractional pixels", () =>
 				assert.equal(target, marks);
 				return { height: 45.25 };
 			},
-			canResizeObserve: () => false,
+			bindSizeObservation: () => undefined,
+			bindBarObservation: () => undefined,
 		},
 		{ paintTabsHeight: (height) => writes.push(height) },
 	).bindHeaderSizes();
@@ -27,7 +28,6 @@ it("updates both bar heights from the same observation", () => {
 		{
 			readTabs: () => tabs,
 			readBounds: () => ({ height: 0 }),
-			canResizeObserve: () => true,
 			bindSizeObservation: (callback, element) =>
 				observations.push({ callback, element }),
 			bindBarObservation: (callback) => observations.push({ callback }),

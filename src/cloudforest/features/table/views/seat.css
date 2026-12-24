@@ -215,7 +215,9 @@
 	padding: 0 var(--space-1) var(--space-2);
 	list-style: none;
 	overflow: auto hidden;
-	overscroll-behavior-x: contain;
+	@supports (overscroll-behavior-x: contain) {
+		overscroll-behavior-x: contain;
+	}
 	scroll-padding-inline: var(--space-1);
 	scroll-snap-type: inline proximity;
 	scrollbar-width: thin;
@@ -227,7 +229,9 @@
 .hand[data-hand-drag] {
 	cursor: grabbing;
 	scroll-snap-type: none;
-	user-select: none;
+	@supports (user-select: none) {
+		user-select: none;
+	}
 }
 .hand[hidden] {
 	display: none;
@@ -316,7 +320,7 @@
 	.plate .score .figure {
 		font-size: var(--type-1);
 	}
-	.table[data-hand-table]:where(:not([data-engine="collect"]))
+	.table[data-hand-table]:where(:not([data-game="collect"]))
 		.seat:not(.is-turn)
 		.hand-toggle {
 		grid-column: 3;
@@ -340,13 +344,13 @@
 	.hand-toggle[aria-expanded="true"] svg {
 		rotate: calc(-1 * var(--quarter-turn));
 	}
-	.table[data-hand-table]:where(:not([data-engine="collect"]))
+	.table[data-hand-table]:where(:not([data-game="collect"]))
 		.seat:not(.is-turn)
 		.hand-count {
 		display: inline;
 		font-size: var(--type-1);
 	}
-	.table[data-hand-table]:where(:not([data-engine="collect"]))
+	.table[data-hand-table]:where(:not([data-game="collect"]))
 		.seat:not(.is-turn):not([data-hand-open])
 		.hand {
 		display: none;
@@ -362,24 +366,6 @@
 	stroke-linejoin: round;
 	overflow: visible;
 }
-/* An effect seal keeps the same mark and readable size even on the smallest card. */
-.seal {
-	display: inline-grid;
-	place-items: center;
-	inline-size: var(--seal);
-	block-size: var(--seal);
-	border-radius: var(--radius-round);
-	background: var(--gold);
-	color: var(--gold-ink);
-	box-shadow: inset 0 0 0 var(--line) var(--paper-ink);
-	font: 800 var(--type-1) / 1 var(--display);
-}
-.seal svg {
-	inline-size: var(--game-icon);
-	block-size: var(--game-icon);
-	fill: currentColor;
-}
-
 .double-badge {
 	display: inline-grid;
 	place-items: center;

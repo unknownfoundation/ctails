@@ -15,8 +15,10 @@ const OUTSIDE_OR_UNOWNED_INPUT_ARCHIVE_ROUND_MJS_PATTERN =
 	/outside or unowned input: archive\/round\.mjs/;
 
 const WORDMARK_COMMAND = "scripts/build/wordmarks/wordmarks.mjs";
+
 const WORDMARK_IMPORT =
 	'import { readFont } from "harfbuzzjs";\nexport const font = readFont();\n';
+
 const WORDMARK_DECLARATION = "node_modules/harfbuzzjs/index.d.mts";
 
 const buildWordmarkValues = (files = {}) => {
@@ -40,12 +42,14 @@ const buildWordmarkValues = (files = {}) => {
 
 const reason = (file, location, message) =>
 	`${file}(${location}): error ${message}`;
+
 const wrongArgument = (file) =>
 	reason(
 		file,
 		"3,29",
 		"TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.",
 	);
+
 const diagnostics = (report) =>
 	report.messages.flatMap(({ line }) => (line ? [JSON.parse(line)] : []));
 

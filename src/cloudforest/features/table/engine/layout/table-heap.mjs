@@ -1,29 +1,71 @@
 // The deck, pile, lantern and take arrow reserve room through every turn.
 import {
-	RIGHT_SIDE,
-	calculateBottomEdge,
-	buildRectangle,
-	calculateRightEdge,
-} from "./table-geometry.mjs";
+	ARRANGEMENT_UNFITTED,
+	FOOT_SEAT_PLACE,
+	LEFT_SEAT_PLACE,
+	RIGHT_SEAT_PLACE,
+	TOP_SEAT_PLACE,
+} from "../../../../consts/game-vocabulary.mjs";
+import { calculateTurnCardWidth } from "./hand-rows.mjs";
+import { calculateBottomEdge, calculateRightEdge } from "./table-geometry.mjs";
 
-export function calculateDeckArrowBox(config, deck) {
+// The lantern's light lies opposite the deck, its centre on the deck's middle line, at the centre's right end; the lantern
+// stands with its foot on that centre, so it rises above the line.
+const calculateLanternTop = ({ config, deckHeight, width, height }) => {
+	return (deckHeight - height) / 2 - width * config.centre.lanternFootShare;
+};
+
+const calculateTurnHandHeight = (config, waitingWidth, tiltDown) => {
+	return (
+		calculateTurnCardWidth(config, waitingWidth) * config.cardHeightShare +
+		tiltDown
+	);
+};
+
+export const calculateDeckArrowBox = (config, deck) => {
 	const { size, travel } = config.centre.deckArrow;
 	const height = size + travel;
-	return buildRectangle({
+	return {
 		x: deck.x + (deck.width - size) / 2,
 		y: deck.y - config.air - height,
 		width: size,
 		height,
-	});
-}
+	};
+};
 
-export function calculateMiddlePlacement({
+const buildMiddleObjects = ({ config, box, gap, deck, width, height }) => {
+	const lantern = {
+		x: calculateRightEdge(box) - width,
+		y:
+			deck.y +
+			calculateLanternTop({ config, deckHeight: deck.height, width, height }),
+		width,
+		height,
+	};
+	const top = Math.min(box.y, lantern.y);
+	return {
+		box: {
+			x: box.x,
+			y: top,
+			width: box.width,
+			height:
+				Math.max(calculateBottomEdge(box), calculateBottomEdge(lantern)) - top,
+		},
+		gap,
+		deck,
+		arrow: calculateDeckArrowBox(config, deck),
+		pile: { ...deck, x: calculateRightEdge(deck) + gap },
+		lantern,
+	};
+};
+
+export const calculateMiddlePlacement = ({
 	config,
 	scene,
 	top,
 	foot,
 	hasTopHand,
-}) {
+}) => {
 	const { cardWidth, waitingWidth, bark } = scene;
 	const { labelHeight, gapShare, lanternShare, lanternAspect, deckArrow } =
 		config.centre;
@@ -45,8 +87,7 @@ export function calculateMiddlePlacement({
 	});
 	const topHandBottom =
 		top.outerLine +
-		waitingWidth * config.turnCardShare * config.cardHeightShare +
-		scene.tilt.down;
+		calculateTurnHandHeight(config, waitingWidth, scene.tilt.down);
 	const y = Math.max(
 		bandMiddle - line / 2,
 		top.outerLine + scene.cardHeight + config.centre.topClearance,
@@ -54,13 +95,13 @@ export function calculateMiddlePlacement({
 			? topHandBottom + config.airToMiddle + height - lanternTop - line
 			: 0,
 	);
-	const box = buildRectangle({ x: bark.x - width / 2, y, width, height: line });
-	const deck = buildRectangle({
+	const box = { x: bark.x - width / 2, y, width, height: line };
+	const deck = {
 		x: box.x,
 		y: calculateBottomEdge(box) - height,
 		width: waitingWidth,
 		height,
-	});
+	};
 	return buildMiddleObjects({
 		config,
 		box,
@@ -69,49 +110,18 @@ export function calculateMiddlePlacement({
 		width: lanternWidth,
 		height: lanternHeight,
 	});
-}
-
-// The lantern's light lies opposite the deck, its centre on the deck's middle line, at the centre's right end; the lantern
-// stands with its foot on that centre, so it rises above the line.
-function calculateLanternTop({ config, deckHeight, width, height }) {
-	return (deckHeight - height) / 2 - width * config.centre.lanternFootShare;
-}
-
-function buildMiddleObjects({ config, box, gap, deck, width, height }) {
-	const lantern = buildRectangle({
-		x: calculateRightEdge(box) - width,
-		y:
-			deck.y +
-			calculateLanternTop({ config, deckHeight: deck.height, width, height }),
-		width,
-		height,
-	});
-	const top = Math.min(box.y, lantern.y);
-	return {
-		box: buildRectangle({
-			x: box.x,
-			y: top,
-			width: box.width,
-			height:
-				Math.max(calculateBottomEdge(box), calculateBottomEdge(lantern)) - top,
-		}),
-		gap,
-		deck,
-		arrow: calculateDeckArrowBox(config, deck),
-		pile: { ...deck, x: calculateRightEdge(deck) + gap },
-		lantern,
-	};
-}
+};
 
 // Size the hands against their reserved middle first. The drawn centre can use
 // the space between those lanes without taking room from any hand.
-export function calculateMiddleSpread(config, scene, plateHeights) {
+export const calculateMiddleSpread = (config, scene, plateHeights) => {
 	const { centre, seats, tilt, bark, cardWidth, waitingWidth } = scene;
-	const top = seats.find((seat) => seat.at === "top");
-	if (!(centre && top) || config.arrangement === "unfitted") return centre;
-	const foot = seats.find((seat) => seat.at === "foot");
-	const left = seats.find((seat) => seat.at === "left");
-	const rightSeat = seats.find((seat) => seat.at === RIGHT_SIDE);
+	const top = seats.find((seat) => seat.at === TOP_SEAT_PLACE);
+	if (!(centre && top) || config.arrangement === ARRANGEMENT_UNFITTED)
+		return centre;
+	const foot = seats.find((seat) => seat.at === FOOT_SEAT_PLACE);
+	const left = seats.find((seat) => seat.at === LEFT_SEAT_PLACE);
+	const rightSeat = seats.find((seat) => seat.at === RIGHT_SEAT_PLACE);
 	const reach =
 		Math.min(
 			left ? bark.x - left.lane[1] : bark.x,
@@ -131,8 +141,7 @@ export function calculateMiddleSpread(config, scene, plateHeights) {
 	const calculatePlateMiddle = (seat) =>
 		seat.plate.y + (plateHeights[seat.index] ?? seat.plate.height) / 2;
 	const midpoint = (calculatePlateMiddle(top) + calculatePlateMiddle(foot)) / 2;
-	const handHeight =
-		waitingWidth * config.turnCardShare * config.cardHeightShare + tilt.down;
+	const handHeight = calculateTurnHandHeight(config, waitingWidth, tilt.down);
 	const highestDeck = top.outerLine + handHeight + config.airToMiddle;
 	const lowestBottom = foot.outerLine - handHeight - config.airToMiddle;
 	const y = Math.min(
@@ -140,13 +149,13 @@ export function calculateMiddleSpread(config, scene, plateHeights) {
 		Math.max(highestDeck, midpoint - height / 2),
 	);
 	if (y < highestDeck) return centre;
-	const box = buildRectangle({ x: bark.x - width / 2, y, width, height });
-	const deck = buildRectangle({
+	const box = { x: bark.x - width / 2, y, width, height };
+	const deck = {
 		x: box.x,
 		y: box.y + (height - oldDeck.height) / 2,
 		width: oldDeck.width,
 		height: oldDeck.height,
-	});
+	};
 	const spread = buildMiddleObjects({
 		config,
 		box,
@@ -156,4 +165,4 @@ export function calculateMiddleSpread(config, scene, plateHeights) {
 		height: lanternHeight,
 	});
 	return spread.box.y >= highestDeck ? spread : centre;
-}
+};

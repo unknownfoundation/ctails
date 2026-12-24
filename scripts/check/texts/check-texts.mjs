@@ -1,11 +1,14 @@
 // Check rendered words against their provenance without reading product data directly.
 import {
+	MONTH_KEYS,
+	formatDayMonthYear,
+} from "../../../src/shared/build/dates.mjs";
+import {
 	listMarkupNodes,
 	readAncestors,
-	resolveCollapsedText,
+	formatCollapsedText,
 } from "../../../src/shared/build/html.mjs";
 import { isCode } from "../../shared/delivery/markup-evidence.mjs";
-import { formatDayMonthYear } from "../../../src/shared/build/dates.mjs";
 import {
 	formatMonthYear,
 	formatDateMonthName,
@@ -21,45 +24,42 @@ import { readLogicalScriptAddress } from "../../shared/delivery/script-addresses
 const WHITESPACE_SEPARATOR = /\s+/;
 
 const MARKS = ["data-label", "data-field", "data-supplement"];
+
 const FIELD_FILL = "data-field-fill";
+
 const LABEL_FILL = "data-label-fill";
+
 const COUNT = "count";
-const isNumericSlot = (name, attribute) =>
-	name === COUNT ||
-	(attribute === LABEL_FILL && (name === "n" || name === "m"));
+
 const SOURCES = ["field", "label", "supplement", "setting"];
+
 const DISJUNCTION = new Intl.ListFormat("en-GB", { type: "disjunction" });
+
 const GROUPED_NUMBER = new Intl.NumberFormat("en-US");
+
 const TIME = "time",
 	DATETIME = "datetime",
 	COUNT_MARK = "data-count";
+
 const DAY = /^\d{4}-\d{2}-\d{2}$/,
 	MONTH = /^\d{4}-(0[1-9]|1[0-2])$/,
 	YEAR = /^\d{4}$/,
 	WHOLE = /^\d+$/;
+
 const ISO_DAY_LENGTH = 10;
-const MONTH_KEYS = [
-	"jan",
-	"feb",
-	"mar",
-	"apr",
-	"may",
-	"jun",
-	"jul",
-	"aug",
-	"sep",
-	"oct",
-	"nov",
-	"dec",
-];
+
 // The drawing owns a letter tile’s visible glyph, independently of its accessibility label.
 const DRAWING = "svg",
 	HIDDEN_FROM_READER = "aria-hidden",
 	LETTER_TILE = "letter-tile";
+
 const ONE_LETTER = /^[A-Za-z0-9]$/;
+
 const EN_DASH = "–",
 	WORD_JOINERS = /⁠/g;
+
 const FIELD = "data-field";
+
 // Hidden states can reveal reader text, so their subtrees remain part of the proof.
 const HIDDEN_ELEMENTS = new Set([
 	"head",
@@ -68,18 +68,27 @@ const HIDDEN_ELEMENTS = new Set([
 	"defs",
 	"symbol",
 ]);
+
 const UNKNOWN_ENTITY = /&[a-zA-Z][a-zA-Z0-9]*;/;
+
 const PLACEHOLDER = /\{(\w+)\}/g;
 
+const isNumericSlot = (name, attribute) =>
+	name === COUNT ||
+	(attribute === LABEL_FILL && (name === "n" || name === "m"));
+
 const readMarks = (node) => MARKS.filter((mark) => mark in node.attributes);
+
 const readSlots = (template) =>
 	[...template.matchAll(PLACEHOLDER)].map((match) => match[1]);
+
 const isWord = (word) =>
 	typeof word === "string" ||
 	(word !== null &&
 		typeof word === "object" &&
 		typeof word.one === "string" &&
 		typeof word.many === "string");
+
 const isText = (value) =>
 	typeof value === "string" || typeof value === "number";
 
@@ -88,57 +97,18 @@ const isDay = (value) =>
 	Number.isFinite(Date.parse(`${value}T00:00:00Z`)) &&
 	new Date(`${value}T00:00:00Z`).toISOString().slice(0, ISO_DAY_LENGTH) ===
 		value;
+
 const isTime = (node) => node.name === TIME && DATETIME in node.attributes;
+
 const isTimeElement = (node) => node.type === "element" && isTime(node);
+
 const isDerived = (node) =>
 	isTime(node) ||
 	COUNT_MARK in node.attributes ||
 	ADDRESS_PATH_MARK in node.attributes;
+
 const readClasses = (node) =>
 	(node.attributes?.class ?? "").split(WHITESPACE_SEPARATOR);
-
-export const isShown = (node) => {
-	const ancestors = [...readAncestors(node.parent)];
-
-	if (ancestors.some((ancestor) => HIDDEN_ELEMENTS.has(ancestor.name)))
-		return false;
-	if (
-		node.parent.name !== "text" ||
-		!ONE_LETTER.test(resolveCollapsedText(node.text))
-	)
-		return true;
-
-	const svg = ancestors.find((ancestor) => ancestor.name === DRAWING);
-
-	if (!svg) return true;
-
-	const tile = ancestors.find((ancestor) =>
-		readClasses(ancestor).includes(LETTER_TILE),
-	);
-
-	if (
-		tile &&
-		tile.attributes[HIDDEN_FROM_READER] === "true" &&
-		[...readAncestors(svg)].includes(tile)
-	) {
-		return (
-			[...listMarkupNodes(tile)].filter(
-				(textNode) =>
-					textNode.type === "text" && resolveCollapsedText(textNode.text),
-			).length !== 1
-		);
-	}
-
-	// Decorative bowl initials belong to the drawing’s letter groups.
-	return !(
-		readClasses(svg).includes("bowl") &&
-		svg.attributes[HIDDEN_FROM_READER] === "true" &&
-		ancestors.some((ancestor) =>
-			readClasses(ancestor).includes("bowl-letter"),
-		) &&
-		node.parent.children.length === 1
-	);
-};
 
 const resolveRangeEnd = (node, allowedNodes) => {
 	const siblings = node.parent?.children ?? [];
@@ -147,7 +117,7 @@ const resolveRangeEnd = (node, allowedNodes) => {
 		next = siblings[at + 2];
 	const isDash =
 		allowedNodes.has(dash) &&
-		resolveCollapsedText(dash.text).replace(WORD_JOINERS, "") === EN_DASH;
+		formatCollapsedText(dash.text).replace(WORD_JOINERS, "") === EN_DASH;
 
 	return isDash && next?.type === "element" && isTime(next)
 		? next.attributes[DATETIME]
@@ -171,6 +141,7 @@ const findClosestClass = (node, name) =>
 	[...readAncestors(node)].find((ancestor) =>
 		readClasses(ancestor).includes(name),
 	);
+
 const countClass = (root, name) =>
 	root &&
 	[...listMarkupNodes(root)].filter((node) => readClasses(node).includes(name))
@@ -296,16 +267,6 @@ const readComputedDays = (fill) => {
 	);
 };
 
-const readVisibleText = (element) => {
-	let out = "";
-
-	for (const member of listMarkupNodes(element))
-		if (member.type === "text" && !isCode(member) && isShown(member))
-			out += member.text;
-
-	return resolveCollapsedText(out);
-};
-
 const resolveDay = (name, day, context) => {
 	let value = day;
 
@@ -328,6 +289,191 @@ const resolveDay = (name, day, context) => {
 	return typeof value === "string" && isDay(value)
 		? { text: formatDayMonthYear(value, readMonthNames(context)) }
 		: { error: `gives {${name}} the day "${value}", which is no day` };
+};
+
+const readGroupedValue = (name, description, context) => {
+	const field = description?.field;
+
+	if (typeof field !== "string" || Object.keys(description).length !== 1) {
+		return {
+			error: `gives {${name}} a grouped number without a field reference`,
+		};
+	}
+
+	const found = context.resolve(field);
+
+	if (!found.found)
+		return {
+			error: `gives {${name}} from "${field}", which names no field: ${found.why}`,
+		};
+	if (!Number.isSafeInteger(found.value) || found.value < 0) {
+		return {
+			error: `gives {${name}} from "${field}", which holds no nonnegative whole number`,
+		};
+	}
+
+	return { text: GROUPED_NUMBER.format(found.value), number: found.value };
+};
+
+const readMonthName = (child) =>
+	child?.name === TIME && MONTH.test(child.attributes[DATETIME]);
+
+const hasMatchingRow = (row, node, text) => {
+	if (row.text !== text) return false;
+
+	const [tag, className] = row.element.split(".");
+	const parent = node.parent;
+
+	if (
+		parent.name !== tag ||
+		(className && !readClasses(parent).includes(className))
+	)
+		return false;
+	if (!row.between) return true;
+
+	const at = parent.children.indexOf(node);
+
+	return (
+		row.between === TIME &&
+		readMonthName(parent.children[at - 1]) &&
+		readMonthName(parent.children[at + 1])
+	);
+};
+
+const writeUsedSeparator = ({ node, owner, row, used }) => {
+	// A separator between marked fields can belong to their checked sentence.
+	const siblings = node.parent.children;
+	const at = siblings.indexOf(node);
+
+	if (
+		!owner ||
+		(siblings[at - 1]?.attributes?.[FIELD] &&
+			siblings[at + 1]?.attributes?.[FIELD])
+	)
+		used.add(row);
+};
+
+const writeAllowedSeparators = (page, separators, allowedNodes) => {
+	if (separators.length)
+		for (const node of listMarkupNodes(page.tree)) {
+			if (
+				node.type === "text" &&
+				separators.some((row) =>
+					hasMatchingRow(row, node, formatCollapsedText(node.text)),
+				)
+			)
+				allowedNodes.add(node);
+		}
+};
+
+const readMarkFill = (node, mark, { where, findings }) => {
+	const attribute = mark === "data-label" ? LABEL_FILL : FIELD_FILL;
+	let fill;
+	let computedDates = 0;
+
+	if (attribute in node.attributes) {
+		try {
+			fill = JSON.parse(node.attributes[attribute]);
+		} catch {
+			findings.push(`${where} ${attribute} is not JSON`);
+
+			return { valid: false };
+		}
+		computedDates += readComputedDays(fill);
+	}
+
+	return { valid: true, fill, computedDates };
+};
+
+export const isShown = (node) => {
+	const ancestors = [...readAncestors(node.parent)];
+
+	if (ancestors.some((ancestor) => HIDDEN_ELEMENTS.has(ancestor.name)))
+		return false;
+	if (
+		node.parent.name !== "text" ||
+		!ONE_LETTER.test(formatCollapsedText(node.text))
+	)
+		return true;
+
+	const svg = ancestors.find((ancestor) => ancestor.name === DRAWING);
+
+	if (!svg) return true;
+
+	const tile = ancestors.find((ancestor) =>
+		readClasses(ancestor).includes(LETTER_TILE),
+	);
+
+	if (
+		tile &&
+		tile.attributes[HIDDEN_FROM_READER] === "true" &&
+		[...readAncestors(svg)].includes(tile)
+	) {
+		return (
+			[...listMarkupNodes(tile)].filter(
+				(textNode) =>
+					textNode.type === "text" && formatCollapsedText(textNode.text),
+			).length !== 1
+		);
+	}
+
+	// Decorative bowl initials belong to the drawing’s letter groups.
+	return !(
+		readClasses(svg).includes("bowl") &&
+		svg.attributes[HIDDEN_FROM_READER] === "true" &&
+		ancestors.some((ancestor) =>
+			readClasses(ancestor).includes("bowl-letter"),
+		) &&
+		node.parent.children.length === 1
+	);
+};
+
+const readVisibleText = (element) => {
+	let out = "";
+
+	for (const member of listMarkupNodes(element))
+		if (member.type === "text" && !isCode(member) && isShown(member))
+			out += member.text;
+
+	return formatCollapsedText(out);
+};
+
+const findDayMarkupProblem = (fill, text, element) => {
+	const dayField = fill?.day?.field;
+
+	if (
+		dayField &&
+		![...listMarkupNodes(element)].some(
+			(child) => isTimeElement(child) && child.attributes[FIELD] === dayField,
+		)
+	) {
+		if (readVisibleText(element).includes(text))
+			return {
+				error: `the day must carry data-field="${dayField}" on its time`,
+			};
+	}
+
+	return null;
+};
+
+const checkDerivedMark = (
+	node,
+	{ months, context, allowedNodes, nodesById, findings, where },
+) => {
+	let days = 0;
+
+	if (isTime(node) && !(FIELD in node.attributes)) days++;
+
+	const reason = checkDerived(node, readVisibleText(node), {
+		months,
+		context,
+		allowedNodes,
+		byId: nodesById,
+	});
+
+	if (reason) findings.push(`${where} ${reason}`);
+
+	return days;
 };
 
 export const resolveClockText = (input, resolve, setting) => {
@@ -363,28 +509,14 @@ const readClockValue = (name, clockInput, context) => {
 		: { text };
 };
 
-const readGroupedValue = (name, description, context) => {
-	const field = description?.field;
-
-	if (typeof field !== "string" || Object.keys(description).length !== 1) {
-		return {
-			error: `gives {${name}} a grouped number without a field reference`,
-		};
-	}
-
-	const found = context.resolve(field);
-
-	if (!found.found)
-		return {
-			error: `gives {${name}} from "${field}", which names no field: ${found.why}`,
-		};
-	if (!Number.isSafeInteger(found.value) || found.value < 0) {
-		return {
-			error: `gives {${name}} from "${field}", which holds no nonnegative whole number`,
-		};
-	}
-
-	return { text: GROUPED_NUMBER.format(found.value), number: found.value };
+// An unused separator row could excuse unrelated text in the same position.
+export const readStaleRows = (allowed, used) => {
+	return allowed
+		.filter((row) => !used.has(row))
+		.map(
+			(row) =>
+				`${row.file}: <${row.element}> uses no allowed text "${row.text}" (${row.why})`,
+		);
 };
 
 const readDisjunctionValue = (name, references, options) => {
@@ -515,24 +647,6 @@ const readValue = (name, valueDescription, options) => {
 	return readSourcedValue(name, valueDescription, options);
 };
 
-const findDayMarkupProblem = (fill, text, element) => {
-	const dayField = fill?.day?.field;
-
-	if (
-		dayField &&
-		![...listMarkupNodes(element)].some(
-			(child) => isTimeElement(child) && child.attributes[FIELD] === dayField,
-		)
-	) {
-		if (readVisibleText(element).includes(text))
-			return {
-				error: `the day must carry data-field="${dayField}" on its time`,
-			};
-	}
-
-	return null;
-};
-
 const checkSlotValue = (name, description, options) => {
 	const { attribute, element } = options;
 	const value = readValue(name, description, options);
@@ -634,85 +748,6 @@ const resolveExpectedWord = (element, word, { context, fill }) => {
 	return { texts, forms, reason };
 };
 
-// An unused separator row could excuse unrelated text in the same position.
-export const readStaleRows = (allowed, used) => {
-	return allowed
-		.filter((row) => !used.has(row))
-		.map(
-			(row) =>
-				`${row.file}: <${row.element}> uses no allowed text "${row.text}" (${row.why})`,
-		);
-};
-
-const hasMatchingRow = (row, node, text) => {
-	if (row.text !== text) return false;
-
-	const [tag, className] = row.element.split(".");
-	const parent = node.parent;
-
-	if (
-		parent.name !== tag ||
-		(className && !readClasses(parent).includes(className))
-	)
-		return false;
-	if (!row.between) return true;
-
-	const at = parent.children.indexOf(node);
-	const readMonthName = (child) =>
-		child?.name === TIME && MONTH.test(child.attributes[DATETIME]);
-
-	return (
-		row.between === TIME &&
-		readMonthName(parent.children[at - 1]) &&
-		readMonthName(parent.children[at + 1])
-	);
-};
-
-const writeUsedSeparator = ({ node, owner, row, used }) => {
-	// A separator between marked fields can belong to their checked sentence.
-	const siblings = node.parent.children;
-	const at = siblings.indexOf(node);
-
-	if (
-		!owner ||
-		(siblings[at - 1]?.attributes?.[FIELD] &&
-			siblings[at + 1]?.attributes?.[FIELD])
-	)
-		used.add(row);
-};
-
-const writeAllowedSeparators = (page, separators, allowedNodes) => {
-	if (separators.length)
-		for (const node of listMarkupNodes(page.tree)) {
-			if (
-				node.type === "text" &&
-				separators.some((row) =>
-					hasMatchingRow(row, node, resolveCollapsedText(node.text)),
-				)
-			)
-				allowedNodes.add(node);
-		}
-};
-
-const readMarkFill = (node, mark, { where, findings }) => {
-	const attribute = mark === "data-label" ? LABEL_FILL : FIELD_FILL;
-	let fill;
-	let computedDates = 0;
-
-	if (attribute in node.attributes) {
-		try {
-			fill = JSON.parse(node.attributes[attribute]);
-		} catch {
-			findings.push(`${where} ${attribute} is not JSON`);
-
-			return { valid: false };
-		}
-		computedDates += readComputedDays(fill);
-	}
-
-	return { valid: true, fill, computedDates };
-};
-
 const checkMarkedWord = (
 	node,
 	{ mark, value, seen, fill },
@@ -730,8 +765,7 @@ const checkMarkedWord = (
 
 	const expected = resolveExpectedWord(node, word, { context, fill });
 
-	if (expected.texts.some((text) => resolveCollapsedText(text) === seen))
-		return;
+	if (expected.texts.some((text) => formatCollapsedText(text) === seen)) return;
 	if (expected.reason)
 		findings.push(`${where} ${mark}="${value}": ${expected.reason}`);
 	else
@@ -763,9 +797,9 @@ const checkMarkedField = (
 
 		return;
 	}
-	if (seen !== resolveCollapsedText(expected.text))
+	if (seen !== formatCollapsedText(expected.text))
 		findings.push(
-			`${where} shows "${formatDiagnosticText(seen)}", which differs from its field ${value}: "${formatDiagnosticText(resolveCollapsedText(expected.text))}"`,
+			`${where} shows "${formatDiagnosticText(seen)}", which differs from its field ${value}: "${formatDiagnosticText(formatCollapsedText(expected.text))}"`,
 		);
 };
 
@@ -789,26 +823,6 @@ const checkNodeMark = (node, mark, evidence) => {
 	else checkMarkedField(node, content, evidence);
 
 	return computedDates;
-};
-
-const checkDerivedMark = (
-	node,
-	{ months, context, allowedNodes, nodesById, findings, where },
-) => {
-	let days = 0;
-
-	if (isTime(node) && !(FIELD in node.attributes)) days++;
-
-	const reason = checkDerived(node, readVisibleText(node), {
-		months,
-		context,
-		allowedNodes,
-		byId: nodesById,
-	});
-
-	if (reason) findings.push(`${where} ${reason}`);
-
-	return days;
 };
 
 export const checkMarks = ({
@@ -889,7 +903,7 @@ export const checkTextMarkings = ({
 		const allowedNodes = new Set();
 		for (const node of listMarkupNodes(page.tree)) {
 			if (node.type !== "text" || isCode(node) || !isShown(node)) continue;
-			const text = resolveCollapsedText(node.text);
+			const text = formatCollapsedText(node.text);
 			if (text === "") continue;
 			textNodes++;
 			if (UNKNOWN_ENTITY.test(text))

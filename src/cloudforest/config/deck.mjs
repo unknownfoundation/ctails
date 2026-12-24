@@ -23,6 +23,12 @@ export default {
 		{ creature: "tree", art: "oak" },
 	],
 	playSuits: ["cone", "leaf", "acorn", "mushroom"],
+	questionSuitByPrintedSuit: {
+		cone: "what",
+		leaf: "how",
+		acorn: "when",
+		mushroom: "which",
+	},
 	rankKinds: {
 		number: ["2", "3", "4", "5", "6", "7", "8", "9", "10"],
 		jack: ["J"],
@@ -41,6 +47,7 @@ export default {
 	},
 	jokerPictureIds: ["moth", "firefly", "ladybird", "crow"],
 	numberPrintBands: {
+		// 2–7 form the low band and 8–10 the middle band, which set a number card's question band and its Flash points.
 		low: ["2", "3", "4", "5", "6", "7"],
 		middle: ["8", "9", "10"],
 	},

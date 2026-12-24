@@ -92,13 +92,13 @@ const checkOpenCountingPlain = async ({
 	await sleep(Math.max(0, FIRST_NATURAL_PECK - elapsed));
 	await page.until(
 		(parts) => window.__pecks.length >= parts,
-		"SM.02 D10 the natural heron peck did not start",
+		"the natural heron peck did not start",
 		PECK_PARTS.length,
 	);
 	const delay = await page.read(() => window.__heronPeckAt);
 	assert.ok(
 		delay >= FIRST_NATURAL_PECK && delay <= LAST_NATURAL_PECK,
-		`T.26 natural onset was ${Math.round(delay)} ms after opening`,
+		`natural onset was ${Math.round(delay)} ms after opening`,
 	);
 	await letThePeckEnd();
 	assert.deepEqual(
@@ -137,7 +137,7 @@ const checkOpenCountingPlain = async ({
 	);
 	await page.until(
 		(parts) => window.__pecks.length >= parts,
-		"RR.06 R092 the second press did not peck",
+		"the second press did not peck",
 		PECK_PARTS.length * PECKS_BEFORE_FLIGHT,
 	);
 	assert.ok(
@@ -151,11 +151,11 @@ const checkOpenCountingPlain = async ({
 				.getAnimations()
 				.some((animation) => animation.animationName === "fly-up"),
 		),
-		"RR.06 R092 the third press sends the heron away even while the second peck is playing",
+		"the third press sends the heron away even while the second peck is playing",
 	);
 	await page.until(
 		() => document.querySelector(".hero-heron").classList.contains("is-gone"),
-		"R092 the heron did not leave the scene",
+		"the heron did not leave the scene",
 	);
 	// the address's own peck waits for the heron where it stands below the opening view, and comes once
 	const shortView = Math.floor(heronTop / 2);

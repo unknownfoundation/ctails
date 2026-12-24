@@ -387,21 +387,16 @@ a.step:hover {
 	margin: var(--space-1) 0 0;
 }
 @container (--condition-card-tight) {
-	/* Let the state and replacement use the width under their drawings. */
-	.retire.is-part > :is(.status-mark, .replacement) {
-		display: grid;
+	/* Let each part read down the available width before the next part starts. */
+	.retire-parts {
 		grid-template-columns: minmax(0, 1fr);
-		justify-items: start;
-		gap: var(--space-1);
 	}
-	.retire.is-part > .status-mark {
-		grid-template-columns: minmax(min-content, 1fr);
-	}
-	.retire.is-part > :is(.part-name, .status-mark, .source-link) {
+	.retire.is-part {
+		grid-template-columns: minmax(0, 1fr);
 		overflow-wrap: normal;
 	}
-	.retire.is-part > .source-link {
-		--source-link-padding: var(--space-1);
+	.retire.is-part > :is(.status-mark, .replacement, .source-link) {
+		grid-column: 1;
 	}
 }
 @container (--condition-card-multiple-tracks) {

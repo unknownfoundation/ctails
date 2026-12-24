@@ -26,7 +26,7 @@ it("the Collect deck ending shows two shared first places with exact list entrie
 			screen: "end",
 			elements: {
 				"#end": { dataset: { game: endGame } },
-				"#table": { dataset: { engine: "collect" } },
+				"#table": { dataset: { game: "collect" } },
 				"#end .end-owl": { textContent: reason },
 				"#end-again": painted,
 				"#end-other": painted,
@@ -83,7 +83,7 @@ it("the specified game and seats reach setup and the ready table", () => {
 	const ready = (engine, seats, gameState) =>
 		forestAt("cloudforest/index.html?game=collect&state=ready&seats=3", {
 			elements: {
-				"#table": { dataset: { engine, seats, gameState: gameState } },
+				"#table": { dataset: { game: engine, seats, gameState: gameState } },
 			},
 		});
 	assert.equal(setup("collect", "3"), true);
@@ -100,7 +100,7 @@ it("the selected seat acts and the requested pause cover stays distinct", () => 
 		forestAt(`cloudforest/index.html${address}`, {
 			elements: {
 				"#table": {
-					dataset: { engine: "last-card", gameState: gameState, cover },
+					dataset: { game: "last-card", gameState: gameState, cover },
 				},
 				"#table .seat.is-turn": { dataset: { seat: seat } },
 			},
@@ -176,7 +176,7 @@ it("the plain and blocked-storage addresses show their own setup controls", () =
 		forestAt("cloudforest/index.html?notice=1", {
 			screen: "play",
 			elements: {
-				"#table": { dataset: { engine: "last-card" } },
+				"#table": { dataset: { game: "last-card" } },
 				'.page-notice:popover-open [data-label="notice.lost"]': painted,
 			},
 		}),
@@ -189,7 +189,7 @@ it("the Ladder choose review shows its real turn and its playing table", () => {
 	const check = (turn, seat) =>
 		forestAt(`cloudforest/index.html?game=ladder&state=choose&turn=${turn}`, {
 			elements: {
-				"#table": { dataset: { engine: "ladder", gameState: "choose" } },
+				"#table": { dataset: { game: "ladder", gameState: "choose" } },
 				"#table .seat.is-turn": { dataset: { seat: seat } },
 			},
 		});
@@ -201,14 +201,14 @@ it("a rules address needs its own game and visible rules", () => {
 	const rules = (extra) =>
 		forestAt("cloudforest/rules-ladder.html", {
 			elements: {
-				main: { dataset: { engine: "ladder" } },
+				main: { dataset: { game: "ladder" } },
 				"main h1": { ...painted, textContent: "Ladder" },
 				"main .rules-page": painted,
 				...extra,
 			},
 		});
 	assert.equal(rules({}), true);
-	assert.equal(rules({ main: { dataset: { engine: "collect" } } }), false);
+	assert.equal(rules({ main: { dataset: { game: "collect" } } }), false);
 	assert.equal(rules({ "main h1": { ...painted, textContent: "" } }), false);
 	assert.equal(rules({ "main .rules-page": null }), false);
 });
@@ -222,7 +222,7 @@ it("a question needs a painted prompt and controls", () => {
 			elements: {
 				[prompt]: { ...painted, textContent: "Name the service" },
 				[controls]: painted,
-				"#table": { dataset: { engine: "collect", gameState: "question" } },
+				"#table": { dataset: { game: "collect", gameState: "question" } },
 				...extra,
 			},
 		});
@@ -235,7 +235,7 @@ it("a late Flash answer shows its verdict with zero points", () => {
 	const reached = (points, state = "late") =>
 		forestAt(`cloudforest/index.html?game=flash&state=${state}`, {
 			elements: {
-				"#table": { dataset: { engine: "flash", gameState: state } },
+				"#table": { dataset: { game: "flash", gameState: state } },
 				"#question-window #question-heading": {
 					...painted,
 					textContent: "The answer",

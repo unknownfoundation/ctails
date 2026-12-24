@@ -1,15 +1,14 @@
-import { it } from "node:test";
 import assert from "node:assert/strict";
-import { rules } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
+import { it } from "node:test";
 import {
 	buildSittingOpening as buildOpening,
 	applySittingInput as step,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
+import { rules } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
 import {
-	subject,
-	orders,
-	open,
 	act,
+	open,
+	orders,
 } from "../../../../../fixtures/cloudballoon/sitting-fixture.mjs";
 
 export const registerSittingResolutionCases = () => {
@@ -49,7 +48,7 @@ export const registerSittingResolutionCases = () => {
 			state = act({ currentStep: step, state, type: "next" }).state;
 		}
 		assert.equal(report(state).right, 3);
-		assert.equal(report(state).n, 4);
+		assert.equal(report(state).questionCount, 4);
 		state = act({
 			currentStep: step,
 			state,
@@ -79,7 +78,7 @@ export const registerSittingResolutionCases = () => {
 		);
 	});
 
-	it("Stale tags leave the clock untouched and locked controls emit nothing", async () => {
+	it("Stale tags leave the clock untouched and locked controls emit nothing", () => {
 		const s = open(buildOpening, 1).state;
 		for (const stale of [{ sittingId: "x" }, { round: 2 }, { id: "q2" }]) {
 			const result = act({
@@ -153,7 +152,5 @@ export const registerSittingResolutionCases = () => {
 			}).events,
 			[],
 		);
-		const { buildQuestionControls: controls } = await subject();
-		assert.equal(controls(end).required, 0);
 	});
 };

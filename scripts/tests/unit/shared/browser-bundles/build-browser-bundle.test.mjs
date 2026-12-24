@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { runInNewContext } from "node:vm";
-
 import { BUNDLE_SETTINGS } from "../../../../shared/config/bundles.mjs";
 import {
 	buildBrowserBundle,
@@ -10,6 +9,7 @@ import {
 
 const INVALID_BROWSER_ENTRY_OUTPUT_PATTERN =
 	/browser entry must produce one script without imports/;
+
 const NO_MATCHING_EXPORT_COUNT_PATTERN = /No matching export.*count/s;
 
 it("keeps one classic script and its inputs and refuses retained module imports", () => {
@@ -61,9 +61,13 @@ it("keeps one classic script and its inputs and refuses retained module imports"
 });
 
 const root = "/browser-values";
+
 const entry = "src/demo/page.mjs";
+
 const dependency = "src/demo/feature.mjs";
+
 const contents = `import { startPage } from "./${entry}"; startPage();`;
+
 const classic = (text, inputs) => ({
 	outputFiles: [{ text }],
 	metafile: { outputs: { "app.js": { imports: [] } }, inputs },

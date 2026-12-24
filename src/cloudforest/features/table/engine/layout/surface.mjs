@@ -1,11 +1,19 @@
 // Only the surface knows how the stump's outline determines its edges.
 import {
-	HALF_TURN,
-	calculateRadians,
+	LEFT_SEAT_PLACE,
+	TOP_SEAT_PLACE,
+} from "../../../../consts/game-vocabulary.mjs";
+import {
 	calculateEllipseHalfChord,
+	calculateRadians,
+	HALF_TURN,
 } from "./table-geometry.mjs";
 
-export function buildTableSurface(config, box) {
+const calculateSurfacePoint = (bark, { x, y }) => {
+	return [(x - bark.x) / bark.radiusX, (y - bark.y) / bark.radiusY];
+};
+
+export const buildTableSurface = (config, box) => {
 	const bark = {
 		x: box.width * config.surface.centreX,
 		y: box.height * config.surface.centreY,
@@ -18,34 +26,30 @@ export function buildTableSurface(config, box) {
 		radiusY: bark.radiusY - config.seats.ring.inset,
 	};
 	return { bark, ring };
-}
+};
 
-export function calculateSurfaceHalfWidth(surface, distanceDown) {
+export const calculateSurfaceHalfWidth = (surface, distanceDown) => {
 	return calculateEllipseHalfChord(
 		surface.radiusX,
 		distanceDown,
 		surface.radiusY,
 	);
-}
+};
 
-export function calculateSurfaceHalfHeight(surface, distanceAcross) {
+export const calculateSurfaceHalfHeight = (surface, distanceAcross) => {
 	return calculateEllipseHalfChord(
 		surface.radiusY,
 		distanceAcross,
 		surface.radiusX,
 	);
-}
+};
 
-export function calculateSurfacePoint(bark, { x, y }) {
-	return [(x - bark.x) / bark.radiusX, (y - bark.y) / bark.radiusY];
-}
-
-export function calculateSurfaceDistanceSquared(bark, point) {
+export const isPointOnSurface = (bark, point, slack) => {
 	const [horizontal, vertical] = calculateSurfacePoint(bark, point);
-	return horizontal ** 2 + vertical ** 2;
-}
+	return horizontal ** 2 + vertical ** 2 <= 1 + slack;
+};
 
-export function calculateSurfaceAnchor(ring, share, place) {
+export const calculateSurfaceAnchor = (ring, share, place) => {
 	const angle = calculateRadians(place.angle),
 		turn = calculateRadians(place.rotate ?? 0);
 	const x = Math.sin(angle) + ((place.dx ?? 0) * share) / ring.radiusX;
@@ -59,9 +63,9 @@ export function calculateSurfaceAnchor(ring, share, place) {
 			ring.y +
 			(ring.radiusY * (x * Math.sin(turn) + y * Math.cos(turn))) / radius,
 	};
-}
+};
 
-export function calculateSurfaceAngle(ring, anchor) {
+export const calculateSurfaceAngle = (ring, anchor) => {
 	return (
 		((Math.atan2(
 			(anchor.x - ring.x) / ring.radiusX,
@@ -72,10 +76,16 @@ export function calculateSurfaceAngle(ring, anchor) {
 			2 * HALF_TURN) %
 		(2 * HALF_TURN)
 	);
-}
+};
 
-export function calculateCardinalSurfaceAnchor(ring, at, hasSidePlate) {
+export const calculateCardinalSurfaceAnchor = (ring, at, hasSidePlate) => {
 	return hasSidePlate
-		? { x: ring.x + (at === "left" ? -1 : 1) * ring.radiusX, y: ring.y }
-		: { x: ring.x, y: ring.y + (at === "top" ? -1 : 1) * ring.radiusY };
-}
+		? {
+				x: ring.x + (at === LEFT_SEAT_PLACE ? -1 : 1) * ring.radiusX,
+				y: ring.y,
+			}
+		: {
+				x: ring.x,
+				y: ring.y + (at === TOP_SEAT_PLACE ? -1 : 1) * ring.radiusY,
+			};
+};

@@ -39,5 +39,5 @@ it("Soup ships the search loader separately from its main entry", () => {
 });
 
 it("the reference page exposes its initializer to the entry", () => {
-	assert.equal(typeof referencePage.startReferencePage, "function");
+	assert.equal(typeof referencePage.buildReferencePageBindings, "function");
 });

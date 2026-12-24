@@ -37,7 +37,7 @@ it("keeps area order and the order the data gives its services while retaining t
 	assert.equal(index.areas[0].cards[1].definition, definition);
 });
 
-it("records the first whole-service retirement status beside its searchable names", () => {
+it("retains the input card for markup without duplicating its status in the search record", () => {
 	const card = {
 		name: { text: "Service" },
 		shortName: { text: "Short" },
@@ -58,6 +58,7 @@ it("records the first whole-service retirement status beside its searchable name
 			resolveAreaCycle: () => 1,
 		},
 	);
-	assert.equal(index.areas[0].cards[0].status, "ending");
+	assert.equal(Object.hasOwn(index.areas[0].cards[0], "status"), false);
+	assert.equal(index.areas[0].cards[0].card, card);
 	assert.equal(index.areas[0].cards[0].names, "service short former");
 });

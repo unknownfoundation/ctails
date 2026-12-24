@@ -14,7 +14,7 @@ test("indexes end dates and Next to go separately from the grouped rows", (t) =>
 	buildRegisterCountIndex();
 	const { dated, datedRecords, registerRows } = readRegisterCounts();
 	assert.deepEqual(
-		dated.map(({ id, end, isNext }) => [id, end, isNext]),
+		dated.map(({ id, end, isInNextList }) => [id, end, isInNextList]),
 		[
 			["old-service", 3, true],
 			[undefined, 3, false],
@@ -38,8 +38,8 @@ test("keeps the first displayed quarter label and tile together", (t) => {
 	const page = registerFixture(t);
 	startRegisterPage(page.settings, undefined, page.browser);
 	buildRegisterCountIndex();
-	const { cells, firstQuarterLabel } = readRegisterCounts();
-	assert.equal(firstQuarterLabel.original, "January");
+	const { cells, firstPeriodLabel } = readRegisterCounts();
+	assert.equal(firstPeriodLabel.original, "January");
 	assert.equal(cells[0].group.id, "ends-january");
 });
 

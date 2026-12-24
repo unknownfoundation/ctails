@@ -1,12 +1,19 @@
 // Check commands describe their inputs in the opening comment and report work through a terminal count.
 
 import { calculateTextOrder } from "./calculate-text-order.mjs";
+
 const SHEBANG_LINE = /^#![^\n]*\n/;
+
 const PYTHON_HEADER_TEXT = /^("""|''')([\s\S]*?)\1/;
+
 const JAVASCRIPT_HEADER_TEXT = /^(?:\/\/[^\n]*(?:\n|$))+/;
+
 const CHECK_FINDING_COUNT = /\b\d+ findings?\b/;
+
 const FINDING_COUNT_SEPARATOR = /, \d+ findings?/;
+
 const NONZERO_READ_COUNT = /(?:^|[ ,])[1-9]\d*\b/;
+
 const ZERO_FINDINGS = /\b0 findings\b/;
 
 export const readOpeningComment = (source, path) => {

@@ -1,15 +1,74 @@
+import { MILLISECONDS_PER_SECOND } from "../../../../../src/shared/consts/time.mjs";
+import quizRules from "../../../../../src/cloudballoon/features/quiz/config/quiz-rules.mjs";
+import { reachedState } from "../addresses/registered.mjs";
+
+export const BALLOON_SETTLE_LIMIT = 4000;
+
+// One Chromium layout unit, as in the family appearance checks.
+const LAYOUT_UNIT = 1 / 64;
+
+export const balloonFrameSignal = (site, target, mode) =>
+	site === "cloudballoon" &&
+	mode === "review" &&
+	target.searchParams.get("state") === "question"
+		? target.searchParams.get("signal")
+		: null;
+
+// A signal frame is still: the pinned clock and stopped animation timeline keep the same bar reading.
+export const holdBalloonSignal = async (tab, target, signal) => {
+	const answer = await tab.send("Animation.setPlaybackRate", {
+		playbackRate: 0,
+	});
+	if (answer?.code || answer?.message)
+		throw Error(`Animation.setPlaybackRate: ${JSON.stringify(answer)}`);
+	await tab.settle({ holdLoops: true });
+	const duration = Number(
+		target.searchParams.get("time") ?? quizRules.time.chosen,
+	);
+	const fraction = Number(signal) / duration;
+	const held = await tab.js(`(() => {
+		const timer = document.querySelector(".question.is-current .timer");
+		const fill = timer?.querySelector(".bar-fill");
+		const barWidth = timer?.querySelector(".bar")?.getBoundingClientRect().width;
+		const fillWidth = fill?.getBoundingClientRect().width;
+		const transition = fill?.getAnimations().find(
+			(animation) => ["width", "inline-size"].includes(animation.transitionProperty)
+		);
+		return timer?.dataset.signal === ${JSON.stringify(signal)} &&
+			Number(timer.style.getPropertyValue("--run")) === ${Number(signal) * MILLISECONDS_PER_SECOND} &&
+			transition?.effect.getComputedTiming().progress === 0 &&
+			barWidth > 0 && fillWidth > 0 &&
+			Math.abs(fillWidth - barWidth * ${fraction}) <= ${LAYOUT_UNIT};
+	})()`);
+	if (!held) throw Error("Balloon signal bar did not reach its held reading");
+};
+
 // The cloud's end starts the sun's reply, so a first animation finish is not the final still scene.
-export const settleBalloonFrame = async (limit) => {
+const settleBalloonFrame = async (
+	limit,
+	{ state, mode },
+	checkReachedState,
+) => {
 	const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-	const deadline = performance.now() + limit;
+	const started = await frame();
+	let timestamp = started;
 	let stable = 0;
-	while (stable < 2 && performance.now() < deadline) {
-		await frame();
+	const noScript = mode === "review" && state === "noscript";
+	while (stable < 2 && timestamp - started < limit) {
 		const world = document.querySelector(".world");
-		const ready =
-			world?.classList.contains("settled") &&
-			!world.matches(".entering, .parted, .sun-right, .sun-wrong");
+		const ready = noScript
+			? checkReachedState({
+					product: "cloudballoon",
+					address: "cloudballoon/index.html?state=noscript",
+				})
+			: world?.classList.contains("settled") &&
+				!world.matches(".entering, .parted, .sun-right, .sun-wrong");
 		stable = ready ? stable + 1 : 0;
+		if (stable < 2) timestamp = await frame();
 	}
 	return stable === 2;
 };
+
+// Serialize the same registered-state predicate used by the address checks.
+export const balloonArrivalExpression = (limit, state, mode) =>
+	`(${settleBalloonFrame})(${limit}, ${JSON.stringify({ state, mode })}, (${reachedState}))`;

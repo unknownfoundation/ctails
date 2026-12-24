@@ -1,4 +1,4 @@
-.table[data-engine="collect"] .deck .deck-label {
+.table[data-game="collect"] .deck .deck-label {
 	display: none;
 }
 #draw-card {
@@ -22,18 +22,18 @@
 		outline-color: Highlight;
 	}
 }
-.table[data-engine="collect"] .plate {
+.table[data-game="collect"] .plate {
 	padding-block: var(--space-2);
 }
 @scope (
 	:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])
 ) {
-	.table[data-engine="collect"] .hand > .picked .card {
+	.table[data-game="collect"] .hand > .picked .card {
 		translate: 0 calc(-1 * var(--hand-gap));
 	}
 	/* On the table the plate is every game's plate; the list of services to collect stands as its own bar right under
      it, in the room the layout keeps for it (plateBar in the table layout config). */
-	.table[data-engine="collect"] .plate {
+	.table[data-game="collect"] .plate {
 		row-gap: 0;
 		overflow: visible;
 	}

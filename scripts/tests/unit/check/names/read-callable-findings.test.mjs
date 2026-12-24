@@ -23,10 +23,12 @@ const names = `## Generic verbs
 | attrs | attributes |
 | href | link address |
 `;
+
 const glossary = `## Domain action verbs
 | Verb | Meaning |
 | answer | Confirm a choice |
 `;
+
 const path = "src/cloudsoup/views/card.mjs";
 
 const inspect = (source, roleSites = []) =>

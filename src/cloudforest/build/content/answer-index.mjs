@@ -2,9 +2,9 @@
 import { formatPackedJson } from "../../../shared/build/packed-parts.mjs";
 import { forest } from "./page-data.mjs";
 
-export function buildPackedAnswerIndex() {
+export const buildPackedAnswerIndex = () => {
 	const ids = Object.fromEntries(
 		forest.parts.map(({ id, cards }) => [id, cards.map((card) => card.id)]),
 	);
 	return formatPackedJson(ids);
-}
+};

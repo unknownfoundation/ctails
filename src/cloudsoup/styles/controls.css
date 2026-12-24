@@ -1,40 +1,22 @@
 /* Soup dresses the family Button and Service button with the sheet’s ink block. */
-[data-product="cloudsoup"]
-	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
-	:is(.action-button, .press-control) {
+[data-product="cloudsoup"] :is(.action-button, .press-control) {
 	--button-face: var(--paper);
 	--button-ink: var(--ink);
 	--button-edge: var(--block);
 	--button-shadow-depth: var(--press-depth);
 	--control-hover-lift: calc(-1 * var(--press-travel));
-}
-[data-product="cloudsoup"]
-	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
-	.press-control {
-	--press-padding: 0 var(--space-4);
-}
-[data-product="cloudsoup"]
-	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
-	.action-button {
 	--button-padding: var(--button-compact-padding);
 }
 [data-product="cloudsoup"]
-	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 	:is(.action-button > span, .press-control > .press-face) {
 	box-shadow: inset 0 0 0 var(--line-3) var(--ink);
-	line-height: var(--line-height-text);
 }
-[data-product="cloudsoup"]
-	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
-	:is(.action-button, .press-control):focus-visible {
+[data-product="cloudsoup"] :is(.action-button, .press-control):focus-visible {
 	outline: var(--focus-width) solid var(--button-ring);
 	outline-offset: var(--focus-off);
 	box-shadow: 0 0 0 var(--focus-off) var(--paper);
 }
-[data-product="cloudsoup"]
-	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
-	.action-button
-	svg {
+[data-product="cloudsoup"] .action-button svg {
 	inline-size: var(--icon-small);
 	block-size: var(--icon-small);
 	fill: none;
@@ -43,7 +25,6 @@
 	stroke-linecap: round;
 }
 [data-product="cloudsoup"]
-	:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 	:is(.action-button, .press-control):active
 	> :is(span, .press-face) {
 	transform: translateY(var(--press-travel));
@@ -64,7 +45,6 @@
 
 @media (--condition-precise-hover) {
 	[data-product="cloudsoup"]
-		:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 		:is(.action-button, .press-control):hover:not(:disabled)
 		> :is(span, .press-face) {
 		text-decoration: underline;
@@ -74,7 +54,6 @@
 }
 @media (--condition-imprecise-input) {
 	[data-product="cloudsoup"]
-		:where(main, .drawer, .soup-bar, .soup-search, .dialog-sheet, #foot)
 		:is(.action-button, .press-control):hover:not(:active)
 		> :is(span, .press-face) {
 		transform: none;

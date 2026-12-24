@@ -1,12 +1,10 @@
 // Tooling tests run through the selected unit or integration folder.
 // Usage: [unit|integration] [<files>]
-import "../../shared/node/require-node-version.mjs";
+import { SHARED_PATHS } from "../../shared/config/command-paths.mjs";
+import "../../shared/require-node-version.mjs";
 import { relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-	runSuiteCommand,
-	scriptTestGroup,
-} from "../site-test-suites/site-test-suites.mjs";
+import { runSuiteCommand, scriptTestGroup } from "../site-test-suites.mjs";
 import {
 	TEST_CONCURRENCY_FLAG,
 	discoverTests,
@@ -16,7 +14,15 @@ import { buildTestChildEnvironment } from "./build-test-child-environment.mjs";
 import { SCRIPT_TEST_LEVELS } from "./settings.mjs";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const TEST_SUFFIXES = Object.freeze([".test.mjs"]);
+
+const TEST_SUFFIXES = Object.freeze([SHARED_PATHS.unitTestSuffix]);
+
+const runTestFiles = (selected, { environment, runSuite }) =>
+	runSuite(
+		process.execPath,
+		["--test", "--test-reporter=tap", TEST_CONCURRENCY_FLAG, ...selected],
+		buildTestChildEnvironment(environment),
+	);
 
 export const selectScriptTests = (root, files, { folder, inventory }) => {
 	const eligible = inventory.filter(
@@ -36,13 +42,6 @@ export const selectScriptTests = (root, files, { folder, inventory }) => {
 
 	return selected;
 };
-
-const runTestFiles = (selected, { environment, runSuite }) =>
-	runSuite(
-		process.execPath,
-		["--test", "--test-reporter=tap", TEST_CONCURRENCY_FLAG, ...selected],
-		buildTestChildEnvironment(environment),
-	);
 
 export const runScriptTests = async (
 	[level, ...files],

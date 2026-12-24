@@ -70,20 +70,23 @@ const buildStickyTabsLeaveLandingsFocusCases = ({
 				`${s3}#amazon-s3--parts`,
 				`${caseEfs}#amazon-efs--file-system-comparison`,
 				`${caseEfs}#amazon-efs--throughput-modes`,
+				`${s3}#amazon-s3--choosing`,
 			]) {
 				await visit(address);
-				const { tabsBottom, targetTop, margin } = await page.read(() => ({
-					tabsBottom: document.querySelector(".marks").getBoundingClientRect()
-						.bottom,
-					targetTop: document
-						.getElementById(location.hash.slice(1))
-						.getBoundingClientRect().top,
-					margin: parseFloat(
-						getComputedStyle(document.documentElement).scrollPaddingTop,
-					),
-				}));
+				const { tabsBottom, targetTop, margin, viewportBottom } =
+					await page.read(() => ({
+						tabsBottom: document.querySelector(".marks").getBoundingClientRect()
+							.bottom,
+						targetTop: document
+							.getElementById(location.hash.slice(1))
+							.getBoundingClientRect().top,
+						viewportBottom: innerHeight,
+						margin: parseFloat(
+							getComputedStyle(document.documentElement).scrollPaddingTop,
+						),
+					}));
 				assert.ok(
-					targetTop >= tabsBottom,
+					targetTop >= tabsBottom && targetTop < viewportBottom,
 					address +
 						": the section lands under the tabs (" +
 						targetTop +
@@ -91,6 +94,13 @@ const buildStickyTabsLeaveLandingsFocusCases = ({
 						tabsBottom +
 						")",
 				);
+				if (address.endsWith("--choosing"))
+					await page.until(
+						() =>
+							document.querySelector(".marks a[aria-current]")?.hash ===
+							location.hash,
+						"the Choosing mark did not become current",
+					);
 				assert.ok(
 					margin >= tabsBottom,
 					address +
@@ -195,10 +205,16 @@ const buildPinnedTabsCoverFullCardCases = ({
 				"About did not close and return focus to its opener",
 			);
 			await page.open(url("index.html#ab-facts"));
-			await page.until(
-				() => Boolean(document.querySelector("#about:modal #ab-facts")),
-				"The bookmarked About heading did not open",
-			);
+			await page.until(() => {
+				const heading = document.querySelector("#about:modal #ab-facts");
+				if (!heading) return false;
+				const box = heading.getBoundingClientRect();
+				const hit = document.elementFromPoint(
+					box.left + box.width / 2,
+					box.top + box.height / 2,
+				);
+				return heading.contains(hit);
+			}, "The bookmarked About heading did not open");
 		},
 	},
 ];

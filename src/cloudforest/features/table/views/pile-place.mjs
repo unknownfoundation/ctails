@@ -6,12 +6,12 @@ import {
 	SUIT_HEADING,
 } from "../consts/table-markup.mjs";
 
-export function paintPileFaces({
+export const paintPileFaces = ({
 	presentation: { table, findElement, selectElements, buildTableElement },
 	ids,
 	topId,
 	paintFace,
-}) {
+}) => {
 	const pile = findElement(PILE, table);
 	const top = findElement(TOP_CARD, pile);
 	for (const layer of selectElements(".pile-layer", pile)) layer.remove();
@@ -36,14 +36,14 @@ export function paintPileFaces({
 		pile.removeAttribute("role");
 		pile.removeAttribute("aria-label");
 	}
-}
+};
 
-export function paintSuitHeading(table, findElement, heading) {
+export const paintSuitHeading = (table, findElement, heading) => {
 	findElement(SUIT_HEADING, table).textContent = heading;
-}
+};
 
-export function paintSuitControls(table, selectElements, suits) {
+export const paintSuitControls = (table, selectElements, suits) => {
 	for (const button of selectElements(SUITS_BUTTON, table)) {
 		button.disabled = !suits.includes(button.dataset.suit);
 	}
-}
+};

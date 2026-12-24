@@ -3,8 +3,11 @@ import { it } from "node:test";
 import { startLocalPreview } from "../../../../serve/local-server/local-server.mjs";
 
 const root = "/preview-root";
+
 const dist = `${root}/dist`;
+
 const landing = `${dist}/index.html`;
+
 const preparePreview = ({
 	includeBuild = true,
 	actualPort = 4321,
@@ -16,7 +19,7 @@ const preparePreview = ({
 		[`${dist}/site/index.html`, "file"],
 		[`${dist}/empty`, "directory"],
 		[`${dist}/style.css`, "file"],
-		[`${dist}/remarks.txt`, "file"],
+		[`${dist}/plain-text.txt`, "file"],
 		[`${dist}/alias.css`, "file"],
 	]);
 	const listeners = new Map();
@@ -167,12 +170,12 @@ it("redirects directory addresses with their query and returns content types and
 		body: undefined,
 	});
 	assert.equal(
-		ready.request("GET", "/remarks.txt").headers["Content-Type"],
+		ready.request("GET", "/plain-text.txt").headers["Content-Type"],
 		"text/plain; charset=utf-8",
 	);
 	assert.deepEqual(ready.streams, [
 		`${dist}/site/index.html`,
-		`${dist}/remarks.txt`,
+		`${dist}/plain-text.txt`,
 	]);
 });
 

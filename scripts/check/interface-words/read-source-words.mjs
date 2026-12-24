@@ -11,17 +11,26 @@ import {
 } from "../../shared/syntax/read-lexemes.mjs";
 
 const EXPRESSION_TAIL_OPERATOR = /[=+?:|&.,]/;
+
 const EXPRESSION_CONTINUATION_OPERATOR = /^[+?.:|&]/;
+
 const LOCALIZED_META_FIELD = /^(?:(?:og|twitter):)?(?:title|description)$/i;
+
 const MARKUP_EXTENSION = /\.(?:html|svg)$/;
 
 const LETTER = /\p{L}/u;
+
 const TAG =
 	/^\s*(?:\0\d+\0\s*)*<(?:\/?(?:[a-z][a-z\d-]*(?=[\s/>\0])|\0)|!--|!doctype)/i;
+
 const SLOT = /\0\d+\0/g;
+
 const TAG_SLOT = /(<\/?)\0\d+\0/g;
+
 const ATTRIBUTE_FRAGMENT = /^\s*[a-z][\w-]*=["']/i;
+
 const ATTRIBUTES = new Set(["aria-label", "title", "alt", "placeholder"]);
+
 const PROPERTIES = new Set([
 	"textContent",
 	"innerText",
@@ -34,6 +43,7 @@ const PROPERTIES = new Set([
 	"alt",
 	"placeholder",
 ]);
+
 const REFLECTED_ATTRIBUTES = new Map([
 	...[
 		"accessKey",
@@ -50,6 +60,7 @@ const REFLECTED_ATTRIBUTES = new Map([
 	),
 	["className", "class"],
 ]);
+
 const ELEMENT_PROPERTIES = new Map([
 	[
 		"button",
@@ -67,6 +78,7 @@ const ELEMENT_PROPERTIES = new Map([
 	["link", new Set(["href", "media", "rel", "type"])],
 	["script", new Set(["src", "type"])],
 ]);
+
 const SETTERS = new Map([
 	["createTextNode", 0],
 	["insertAdjacentText", 1],
@@ -78,15 +90,24 @@ const SETTERS = new Map([
 	["after", -1],
 	["replaceWith", -1],
 ]);
+
 const ASSIGNMENT_OPERATORS = new Set(["=", "+=", "??=", "||=", "&&="]);
+
 const CSS_CONTENT =
 	/(?:^|[;{])\s*content\s*:\s*((?:[^;}"']|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')*)/gi;
+
 const CSS_STRING = /"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'/g;
+
 const CSS_ATTRIBUTE_CALL = /\battr\(\s*([\w-]+)/g;
+
 const CSS_URL = /\burl\([^)]*\)/gi;
+
 const CSS_COMMENT = /\/\*[\s\S]*?\*\//g;
+
 const PROPERTY = /^[\w$]+$/;
+
 const DRAWING_SLOT = /\{\{\w+\}\}/g;
+
 const isMarkupValue = (target) =>
 	target === "innerHTML" ||
 	target === "outerHTML" ||
@@ -124,9 +145,9 @@ const resolveValueEnd = (tokens, start) => {
 };
 
 /**
- * @param {ReturnType<typeof lexemes>} tokens
+ * @param {ReturnType<typeof parseLexemes>} tokens
  * @param {number} start
- * @returns {Map<string, ReturnType<typeof lexemes>>}
+ * @returns {Map<string, ReturnType<typeof parseLexemes>>}
  */
 const readDeclarationBindings = (tokens, start) => {
 	const declarations = new Map();
@@ -170,7 +191,7 @@ const readMemberAt = (tokens, index) => {
 		: undefined;
 };
 
-/** @param {ReturnType<typeof lexemes> | undefined} initializer */
+/** @param {ReturnType<typeof parseLexemes> | undefined} initializer */
 const readCreatedTag = (initializer) => {
 	const [receiver, access, method, call] = initializer ?? [];
 
@@ -192,7 +213,7 @@ const readCreatedTag = (initializer) => {
 /**
  * @param {string | undefined} property
  * @param {ReadonlySet<string>} attributes
- * @param {ReturnType<typeof lexemes> | undefined} initializer
+ * @param {ReturnType<typeof parseLexemes> | undefined} initializer
  */
 const findReaderProperty = (property, attributes, initializer) => {
 	if (property === undefined) return;
@@ -214,18 +235,6 @@ const findReaderProperty = (property, attributes, initializer) => {
 
 const resolveUncommentedCss = (text) => {
 	return text.replace(CSS_COMMENT, (comment) => comment.replace(/[^\n]/g, " "));
-};
-
-export const readContentAttributes = (styles) => {
-	const attributes = new Set(ATTRIBUTES);
-
-	for (const text of styles)
-		for (const [, value] of resolveUncommentedCss(text).matchAll(CSS_CONTENT)) {
-			for (const [, name] of value.matchAll(CSS_ATTRIBUTE_CALL))
-				attributes.add(name.toLowerCase());
-		}
-
-	return attributes;
 };
 
 const checkStylesheet = (text, line, finding) => {
@@ -281,49 +290,6 @@ const checkMarkup = (text, base, { attributes, checkers }) => {
 		});
 };
 
-const checkMarkupText = (
-	text,
-	base,
-	{ markupBindings: { slots, bindings }, collector },
-) => {
-	const { attributes, checkLiteralWords } = collector;
-
-	checkMarkup(text, base, {
-		attributes,
-		checkers: {
-			checkStyle: (source, line) =>
-				checkStylesheet(source, line, checkLiteralWords),
-			checkScript: (source) =>
-				checkScriptTokens(parseLexemes(source), collector, bindings),
-			read(value, target, line) {
-				checkLiteralWords(target, value, line);
-				for (const { mark, tokens } of slots)
-					if (value.includes(mark))
-						checkValue(tokens, target, {
-							valueBindings: { bindings },
-							collector,
-						});
-			},
-		},
-	});
-};
-
-const checkLiteralValue = (token, target, { bindings, collector }) => {
-	const value = parseLiteralValue(token.value);
-	const isMarkup = isMarkupValue(target) || target === "markup text";
-
-	if (isMarkup && (TAG.test(value) || ATTRIBUTE_FRAGMENT.test(value)))
-		checkMarkupText(value, token.line, {
-			markupBindings: { slots: token.slots, bindings },
-			collector,
-		});
-	else {
-		collector.checkLiteralWords(target, value, token.line);
-		for (const { tokens } of token.slots)
-			checkValue(tokens, target, { valueBindings: { bindings }, collector });
-	}
-};
-
 const isJoinedMarkup = (tokens, target) => {
 	return (
 		isMarkupValue(target) &&
@@ -375,6 +341,61 @@ const isUnresolvedName = (token, { previous, next }, seen) => {
 		![".", "?."].includes(previous?.value) &&
 		![".", "?.", "(", "["].includes(next?.value)
 	);
+};
+
+export const readContentAttributes = (styles) => {
+	const attributes = new Set(ATTRIBUTES);
+
+	for (const text of styles)
+		for (const [, value] of resolveUncommentedCss(text).matchAll(CSS_CONTENT)) {
+			for (const [, name] of value.matchAll(CSS_ATTRIBUTE_CALL))
+				attributes.add(name.toLowerCase());
+		}
+
+	return attributes;
+};
+
+const checkMarkupText = (
+	text,
+	base,
+	{ markupBindings: { slots, bindings }, collector },
+) => {
+	const { attributes, checkLiteralWords } = collector;
+
+	checkMarkup(text, base, {
+		attributes,
+		checkers: {
+			checkStyle: (source, line) =>
+				checkStylesheet(source, line, checkLiteralWords),
+			checkScript: (source) =>
+				checkScriptTokens(parseLexemes(source), collector, bindings),
+			read(value, target, line) {
+				checkLiteralWords(target, value, line);
+				for (const { mark, tokens } of slots)
+					if (value.includes(mark))
+						checkValue(tokens, target, {
+							valueBindings: { bindings },
+							collector,
+						});
+			},
+		},
+	});
+};
+
+const checkLiteralValue = (token, target, { bindings, collector }) => {
+	const value = parseLiteralValue(token.value);
+	const isMarkup = isMarkupValue(target) || target === "markup text";
+
+	if (isMarkup && (TAG.test(value) || ATTRIBUTE_FRAGMENT.test(value)))
+		checkMarkupText(value, token.line, {
+			markupBindings: { slots: token.slots, bindings },
+			collector,
+		});
+	else {
+		collector.checkLiteralWords(target, value, token.line);
+		for (const { tokens } of token.slots)
+			checkValue(tokens, target, { valueBindings: { bindings }, collector });
+	}
 };
 
 const checkValue = (

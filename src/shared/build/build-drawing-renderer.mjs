@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { writeBuildProblem } from "./problems.mjs";
 
 const trailingLineBreak = /\n$/;
+
 const slot = /\{\{(\w+)\}\}/g;
+
 const SVG = ".svg";
 
 const buildDrawingRenderer = (folder, root) => {
@@ -28,7 +30,7 @@ const buildDrawingRenderer = (folder, root) => {
 			return match;
 		});
 
-	return { drawing: renderDrawing, file: readDrawingFile };
+	return { renderDrawing, file: readDrawingFile };
 };
 
 export { buildDrawingRenderer };

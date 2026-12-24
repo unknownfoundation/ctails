@@ -1,20 +1,7 @@
 // Forest browser actions trigger a scheduled score. The audio nodes record calls without a speaker.
+import { CHECKPOINT_INTERVAL_MS } from "../../../../src/cloudforest/config/checkpoint.mjs";
+import { setup } from "../../../fixtures/cloudforest/compose-pages-fixture.mjs";
 
-import { readTableProofSource as readOwnedSource } from "../../../support/cloudforest/read-table-page-source.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
-import {
-	ROOT,
-	resolveSourceUrl,
-} from "../../../../scripts/shared/testing/roots.mjs";
-import { runForestModules } from "../../../support/cloudforest/module-probe.mjs";
-import "../../../../src/cloudforest/adapters/sound-cues.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-motion.mjs";
-import {
-	config as sharedConfig,
-	deck,
-} from "../../../../src/cloudforest/build/content/page-settings.mjs";
-import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
@@ -22,24 +9,45 @@ import { runInNewContext } from "node:vm";
 import { buildSoundScript } from "../../../../scripts/shared/browser-bundles/build-sound-script.mjs";
 import { BUNDLE_SETTINGS } from "../../../../scripts/shared/config/bundles.mjs";
 import { DELIVERY_SUPPORT } from "../../../../scripts/shared/config/delivery-support.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import {
+	ROOT,
+	resolveSourceUrl,
+} from "../../../../scripts/shared/testing/roots.mjs";
+import { startBoardPage } from "../../../../src/cloudforest/adapters/board-page.mjs";
+import {
+	bindSoundCues,
+	loadAudioContext,
+	writeSoundCue,
+} from "../../../../src/cloudforest/adapters/sound-cues.mjs";
+import {
+	deck,
+	config as sharedConfig,
+} from "../../../../src/cloudforest/build/content/page-settings.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
+import {
+	bindTableMotion,
+	startSlotFlights,
+	startTableMotionState,
+} from "../../../../src/cloudforest/features/table/managers/table-motion.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
-import { findGameRules as rules } from "../../../../src/cloudforest/build/content/rules.mjs";
+import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import { dealFlights } from "../../../fixtures/cloudforest/deal-flights.mjs";
 import {
 	card,
 	makeSeats,
+	readFixtureGameRules as rules,
 } from "../../../fixtures/cloudforest/table-fixtures.mjs";
+import { readTableProofSource as readOwnedSource } from "../../../support/cloudforest/read-table-page-source.mjs";
 
-// The VM probe exercises these modules with browser and audio doubles.
-
-startPageInputs();
+readPageInputs();
 
 const config = readSourceRecord(
 	readFileSync(resolveSourceUrl("src/cloudforest/config/sounds.mjs")),
 );
 
-function playToAnEmptyHand() {
+const playToAnEmptyHand = () => {
 	const cards = Array.from({ length: 8 }, (_, index) =>
 		card(`card-${index}`, { band: index < 5 ? "ace" : "middle" }),
 	);
@@ -57,6 +65,7 @@ function playToAnEmptyHand() {
 		timer: { ...sharedConfig.timer, choices: [180], signals: [60, 30, 10] },
 	};
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		cards,
 		areaOrder: ["one"],
 		game: lastCardGame,
@@ -102,9 +111,9 @@ function playToAnEmptyHand() {
 	assert.equal(events.filter((event) => event.type === "ended").length, 1);
 	assert.equal(table.report.reason, "empty-hand");
 	return { dealt, standings: table.report.places };
-}
+};
 
-function score({ muted, dealt = [] }) {
+const score = ({ muted, dealt = [] }) => {
 	const events = [];
 	const param = () => ({
 		setValueAtTime: () => undefined,
@@ -161,6 +170,7 @@ function score({ muted, dealt = [] }) {
 	const tick = 0;
 	const flights = dealFlights({ hands: dealt.map((id) => ({ id })) });
 	const window = {
+		addEventListener: () => undefined,
 		AudioContext,
 		matchMedia: () => ({ matches: false }),
 		clearTimeout: (id) => timers.delete(id),
@@ -177,88 +187,88 @@ function score({ muted, dealt = [] }) {
 	};
 	const settings = config;
 	const context = {
-		...flights,
 		window,
 		document,
-		pageDocument: document,
 		URLSearchParams,
-		dealt,
-		showPartError: (error) => {
-			throw error;
-		},
 		localStorage: { getItem: () => (muted ? "off" : null) },
 		location: { search: "" },
 		getComputedStyle: () => ({
 			getPropertyValue: (token) => settings.lengths?.[token] ?? "10ms",
 		}),
 		Math: Object.create(Math),
-		shown: () => true,
-		readMilliseconds: () => 100,
-		RULES_DEPARTURE: "forestRulesTable",
 	};
 	context.Math.random = () => 0.75;
-	runForestModules({
-		paths: [
-			"adapters/sound-cues.mjs",
-			"features/table/managers/table-motion.mjs",
-		],
-		source: "",
-		sandbox: context,
-		options: {
-			before: buildSoundScript(
-				{
-					title: "Fixture score",
-					from: "Forest",
-					settings,
-					api: "forestSound",
-				},
-				ROOT,
-				{
-					bundle: BUNDLE_SETTINGS,
-					support: DELIVERY_SUPPORT,
-					environment: process.env,
-				},
-			),
-		},
-	});
+	runInNewContext(
+		buildSoundScript(
+			{ title: "Fixture score", from: "Forest", settings, api: "forestSound" },
+			ROOT,
+			{
+				bundle: BUNDLE_SETTINGS,
+				support: DELIVERY_SUPPORT,
+				environment: process.env,
+			},
+		),
+		context,
+	);
+
 	return {
-		deal() {
-			runInNewContext(
-				'startAudio(); startSlotFlights({ ids:dealt, kind:"deal" }).catch(showPartError)',
-				context,
+		async deal() {
+			const descriptors = new Map(
+				["document", "window", "getComputedStyle"].map((name) => [
+					name,
+					Object.getOwnPropertyDescriptor(globalThis, name),
+				]),
 			);
-			return events.splice(0);
+			try {
+				globalThis.document = flights.page;
+				globalThis.window = window;
+				globalThis.getComputedStyle = () => ({
+					getPropertyValue: (token) =>
+						({
+							"--motion-preference": "full",
+							"--table-hand-width": "100px",
+							"--deal-tilt": "0deg",
+							"--easing-out": "ease-out",
+						})[token] ?? "100ms",
+				});
+				startBoardPage({ params: {} });
+				bindSoundCues();
+				bindTableMotion({ readReducedMotion: () => false });
+				startTableMotionState();
+				loadAudioContext();
+				await startSlotFlights({ ids: dealt, kind: "deal" });
+				return events.splice(0);
+			} finally {
+				for (const [name, descriptor] of descriptors) {
+					if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+					else Reflect.deleteProperty(globalThis, name);
+				}
+			}
 		},
+
 		cue(name, after) {
 			window.CTales.forestSound.play(name, after);
 			return events.splice(0);
 		},
 	};
-}
+};
 
-it("reports audio unavailable when the family player is absent", () => {
-	const sandbox = {
-		window: {},
-		findElement: () => null,
-		selectElements: () => [],
-	};
-	const status = runForestModules({
-		paths: ["adapters/sound-cues.mjs"],
-		source: "[soundPlayer.isAudioReady(), soundPlayer.isAudioRunning()]",
-		sandbox,
-	});
-	assert.deepEqual(Array.from(status), [false, false]);
+it("silently accepts a cue when the family player is absent", (test) => {
+	setup("", test);
+	globalThis.window.CTales = {};
+	bindSoundCues();
+	assert.doesNotThrow(() => writeSoundCue("sheet"));
 });
 
-it("plays each dealt card and the winner cue and honours mute", () => {
+it("plays each dealt card and the winner cue and honours mute", async () => {
 	const position = playToAnEmptyHand();
 	const enabled = score({ ...position, muted: false });
-	const oneCard = score({ muted: false, dealt: ["only-card"] })
-		.deal()
-		.filter(([kind]) => kind === "noise");
+	const oneCard = (
+		await score({ muted: false, dealt: ["only-card"] }).deal()
+	).filter(([kind]) => kind === "noise");
 	assert.equal(oneCard.length, 1);
 	assert.equal(
-		enabled.deal().filter(([kind]) => kind === "noise").length,
+		(await enabled.deal()).filter(([kind]) => kind === "noise").length,
 		position.dealt.length,
 	);
 	const pitched = (rows) =>
@@ -266,7 +276,7 @@ it("plays each dealt card and the winner cue and honours mute", () => {
 	const winner = pitched(enabled.cue("win"));
 	assert.ok(winner.some(([kind]) => kind === "tone"));
 	const muted = score({ ...position, muted: true });
-	assert.deepEqual(muted.deal(), []);
+	assert.deepEqual(await muted.deal(), []);
 	assert.deepEqual(muted.cue("win"), []);
 	const pitches = (rows) =>
 		rows.filter(([kind]) => kind === "pitch").map((row) => row[1]);
@@ -289,3 +299,20 @@ it("plays each dealt card and the winner cue and honours mute", () => {
 		assert.equal(turn.sweepToHz, undefined);
 	});
 }
+
+it("follows a preference changed by the family sound owner", (test) => {
+	let enabled = true;
+	const heard = [];
+	setup("", test);
+	globalThis.window.CTales.forestSound = {
+		isOn: () => enabled,
+		play: (name) => heard.push(name),
+	};
+	bindSoundCues();
+	writeSoundCue("sheet");
+	enabled = false;
+	writeSoundCue("sheet");
+	enabled = true;
+	writeSoundCue("turn");
+	assert.deepEqual(heard, ["sheet", "turn"]);
+});

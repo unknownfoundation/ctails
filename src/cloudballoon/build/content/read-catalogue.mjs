@@ -1,20 +1,23 @@
 // The page and the review examples use the same offered question pool.
-import { buildReviewSittingReport } from "../review-states/review-sitting.mjs";
-import { buildQuestionPool } from "./quiz/question-pool.mjs";
+
+import { buildBundledAssetCredits } from "../../../shared/windows/bundled-credits.mjs";
 import { selectReviewCases } from "../review-states/review-cases.mjs";
-import { siteConfig, reviewConfig } from "./page-settings.mjs";
+import { buildReviewSittingReport } from "../review-states/review-sitting.mjs";
+import { reviewConfig, siteConfig } from "./page-settings.mjs";
+import { buildQuestionPool } from "./quiz/question-pool.mjs";
 import { quizRules } from "./quiz-rules.mjs";
 import {
-	catalogueRecord,
-	areaFiles,
 	aboutRecord,
-	serviceGroupsById,
-	servicesByCardKey,
-	catalogueLabels,
+	areaFiles,
+	catalogueRecord,
 	leftOutReport,
 } from "./read-quiz-data.mjs";
 
-export { aboutRecord, serviceGroupsById, servicesByCardKey, catalogueLabels };
+export const bundledAssetCredits = buildBundledAssetCredits(
+	aboutRecord.assets,
+	aboutRecord.aws,
+);
+
 const {
 	areaNames: areaNamesById,
 	partIds: areaPartIds,
@@ -27,17 +30,18 @@ const {
 } = buildQuestionPool({
 	catalogue: catalogueRecord,
 	areaFiles,
-	shouldOfferTwoAnswerQuestions: quizRules.shouldOfferTwoAnswerQuestions,
 	defaultArea: siteConfig.quiz,
 });
+
 export {
 	areaNamesById,
 	areaPartIds,
-	questionPool,
-	unlistedFields,
-	quizzes,
 	defaultQuizRow,
+	questionPool,
+	quizzes,
+	unlistedFields,
 };
+
 export const { reviewCases: reviewCasesByState, reviewQuestions } =
 	selectReviewCases({
 		areaFiles,
@@ -47,6 +51,7 @@ export const { reviewCases: reviewCasesByState, reviewQuestions } =
 		length: reviewConfig.lengthCount,
 		report: leftOutReport,
 	});
+
 export const readingReport = buildReviewSittingReport({
 	questions: reviewQuestions,
 	scope: defaultQuizRow.id,

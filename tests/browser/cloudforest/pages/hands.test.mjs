@@ -1,23 +1,27 @@
 // Usage:
 // The incoming cards keep their own tilt as their faces grow to acting size.
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import assert from "node:assert/strict";
-import { test } from "../../shared/support/register-case.mjs";
-import { openTablePreview } from "../support/table-preview.mjs";
-import { openTable, setSeatInTurn } from "../support/table-page.mjs";
-import { calculateLaidTiltShare } from "../../../../src/cloudforest/features/table/engine/layout/laid-tilt.mjs";
-import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 
-import { registerHandsAndStumpCases } from "./register-hands-and-stump-cases.mjs";
-import { registerHandStepCases } from "./register-hand-step-cases.mjs";
+import assert from "node:assert/strict";
+import { tableLayoutSettings as tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { calculateLaidTiltShare } from "../../../../src/cloudforest/features/table/engine/layout/laid-tilt.mjs";
+import { test } from "../../shared/support/register-case.mjs";
+import { openTable, setSeatInTurn } from "../support/table-page.mjs";
+import { openTablePreview } from "../support/table-preview.mjs";
 import { registerActingHandCases } from "./register-acting-hand-cases.mjs";
+import { registerHandStepCases } from "./register-hand-step-cases.mjs";
+import { registerHandsAndStumpCases } from "./register-hands-and-stump-cases.mjs";
 import { registerWaitingAndReviewHandCases } from "./register-waiting-and-review-hand-cases.mjs";
-startPageInputs();
+
+readPageInputs();
 
 const WIDTH = 1440;
+
 const TWO_SEAT_LAST_CARD = "?state=choose&seats=2";
+
 const MARK_THE_CARDS =
 	"[...document.querySelectorAll('.seat .hand > li')].forEach((li,index)=>{li.dataset.mark = index;})";
+
 const MARKS =
 	"[...document.querySelectorAll('.seat .hand > li')].map(li=>li.dataset.mark ?? null)";
 
@@ -41,6 +45,7 @@ const handPose = (seat) => {
 };
 
 const liveBindings = { page: undefined };
+
 test.describe("The hands when the turn passes", () => {
 	openTablePreview((preview) => {
 		liveBindings.page = preview;
@@ -100,13 +105,16 @@ test.describe("The hands when the turn passes", () => {
 		assert.deepEqual(await liveBindings.page.js(MARKS), before);
 	});
 });
+
 const { rounding: ROUNDING } = registerHandsAndStumpCases({
 	liveBindings: liveBindings,
 });
+
 registerHandStepCases({
 	rounding: ROUNDING,
 	liveBindings: liveBindings,
 });
+
 const { lastCardTable: LAST_CARD_TABLE } = registerActingHandCases({
 	liveBindings: liveBindings,
 });

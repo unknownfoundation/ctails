@@ -59,11 +59,11 @@ it("applies the reading heading's quiet focus until the heading blurs", (context
 	buildReadingControls(page, {}).focusTargetHeading(section);
 	assert.equal(document.activeElement, heading);
 	assert.equal(heading.getAttribute("tabindex"), "-1");
-	assert.equal(heading.hasAttribute("data-quiet"), true);
+	assert.equal(heading.hasAttribute("data-quiet-focus"), true);
 	assert.deepEqual(focus, { preventScroll: true });
 	heading.emit("blur");
-	assert.equal(heading.hasAttribute("data-quiet"), false);
-	const link = document.querySelector(".skip");
+	assert.equal(heading.hasAttribute("data-quiet-focus"), false);
+	const link = document.querySelector(".go-side-area");
 	focusWithoutRing(link);
 	assert.equal(link.hasAttribute("tabindex"), false);
 	assert.equal(document.activeElement, link);
@@ -76,8 +76,8 @@ it("resolves a relative CSS length against the page font and trims the underlyin
 		getPropertyValue: (key) => (key === "--length" ? " 1.5rem " : " 3px "),
 	});
 	assert.equal(page.readStyleToken("--length"), "1.5rem");
-	assert.equal(page.calculateTokenPixels("--length"), 24);
-	assert.equal(page.calculateTokenPixels("--pixel"), 3);
+	assert.equal(page.readTokenPixels("--length"), 24);
+	assert.equal(page.readTokenPixels("--pixel"), 3);
 });
 
 it("reports a nonempty native selection without inventing one", (context) => {
@@ -92,11 +92,11 @@ it("reports a nonempty native selection without inventing one", (context) => {
 it("resolves an encoded reading target inside the view and rejects an unrelated or malformed fragment", (context) => {
 	const { document, page } = mountReference(context);
 	assert.equal(
-		page.resolveViewFragment("#%73ection"),
+		page.readViewFragment("#%73ection"),
 		document.getElementById("section"),
 	);
-	assert.equal(page.resolveViewFragment("#about-heading"), null);
-	assert.equal(page.resolveViewFragment("#%"), null);
+	assert.equal(page.readViewFragment("#about-heading"), null);
+	assert.equal(page.readViewFragment("#%"), null);
 });
 
 it("the shared page selectors keep their delivered values", () => {

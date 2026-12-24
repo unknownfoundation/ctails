@@ -6,23 +6,21 @@ import { CHECK_CONTEXT } from "../../../../../../scripts/shared/config/check-con
 import assert from "node:assert/strict";
 import { statSync } from "node:fs";
 import { join } from "node:path";
-import { parseArgs } from "node:util";
-import { listProductsByName } from "../../../../../../src/shared/build/places.mjs";
 import { PSEUDO_BUILD } from "../../../../../../scripts/build/pseudo-locale/settings.mjs";
 import { WEIGHT_BUDGETS_FILE } from "../../../../../../scripts/shared/config/repository-layout.mjs";
 import { readContentAttributes } from "../../../../../../scripts/check/interface-words/read-source-words.mjs";
 import { buildRecordReader } from "../../../../../../scripts/check/texts/read-records.mjs";
 import { buildPseudoLocaleTree } from "../../../../../../scripts/build/pseudo-locale/pseudo-locale.mjs";
-import { browser, viewsOf } from "../../browser-session.mjs";
+import { viewsOf } from "../../browser-session.mjs";
 import {
 	knownAs,
 	ROOT,
 	roots,
-	RUN_FAILED,
 } from "../../../../../../scripts/shared/testing/roots.mjs";
 import { stateSelector } from "../../selection.mjs";
 import { addressPage } from "../page.mjs";
-import { reachedState, registeredAddresses } from "../registered.mjs";
+import { reachedState } from "../registered.mjs";
+import { registeredAddresses } from "../registered-addresses.mjs";
 import { forestStateLabels } from "../forest-state-labels.mjs";
 import { factsForAddress, pageFacts } from "./facts.mjs";
 import { observeInterfaceWords } from "./observe.mjs";
@@ -150,15 +148,11 @@ const checkProveAddressAddressesPageRead = async ({
 	onObservation?.(observation);
 };
 
-const TEXT_PATTERN = /^\d+$/;
-
 const VIEWS = viewsOf("360,1440").map(([, width, height], index) => ({
 	width,
 	height,
 	mobile: index === 0,
 }));
-const DEFAULT_PORT = "9731";
-const LAST_PORT = 65535;
 
 const plantWords = () => {
 	const plant = document.createElement("p");
@@ -368,63 +362,3 @@ export const stateWordSummary = ({
 }) => {
 	return `interface-word states: ${states} states selected, ${attempted} views checked, ${measured} views measured, ${texts} texts read, ${proved} plants proved, ${findings} findings`;
 };
-
-const runInterfaceWordCommand = async (args) => {
-	let tab;
-	try {
-		const {
-			positionals: [product = "all", extra],
-			values,
-		} = parseArgs({
-			args,
-			allowPositionals: true,
-			options: {
-				port: { type: "string", default: DEFAULT_PORT },
-				plant: { type: "boolean" },
-				only: { type: "string" },
-				shard: { type: "string" },
-				root: { type: "string", default: ROOT },
-			},
-		});
-		if (extra || (product !== "all" && !listProductsByName().includes(product)))
-			throw new Error(
-				`choose all or one of ${listProductsByName().join(", ")}`,
-			);
-		const port = Number(values.port);
-		if (!TEXT_PATTERN.test(values.port) || port < 1 || port > LAST_PORT)
-			throw new Error(`invalid debugging port ${values.port}`);
-		const selection = [
-			values.only && `--only=${values.only}`,
-			values.shard && `--shard=${values.shard}`,
-		].filter(Boolean);
-		const pick = stateSelector(selection);
-		const products = product === "all" ? listProductsByName() : [product];
-		const select =
-			values.plant && !values.only
-				? (states) => pick(states).slice(0, 1)
-				: pick;
-		tab = await browser(port, { steady: true, watchConsole: true });
-		const result = await runInterfaceWords({
-			tab,
-			root: values.root,
-			products,
-			select,
-			plant: values.plant,
-			report: (message) => {
-				process.stdout.write(`FOUND ${message}\n`);
-			},
-		});
-		if (!result.states) throw new Error("no registered states selected");
-		process.stdout.write(`${stateWordSummary(result)}\n`);
-		return Number(result.findings > 0);
-	} catch (error) {
-		process.stderr.write(`interface-word states: ${error.message}\n`);
-		return RUN_FAILED;
-	} finally {
-		if (tab) await tab.close();
-	}
-};
-
-if (import.meta.main) {
-	process.exitCode = await runInterfaceWordCommand(process.argv.slice(2));
-}

@@ -14,7 +14,8 @@ import { ROOT } from "../../../scripts/shared/testing/roots.mjs";
 import { readSiteBuild } from "../../../src/shared/build/places.mjs";
 
 let registerBundle;
-function verifiedRegisterBundle() {
+
+const verifiedRegisterBundle = () => {
 	if (registerBundle) return registerBundle;
 	const { scripts } = readSiteBuild(
 		"cloudsunset",
@@ -50,13 +51,15 @@ function verifiedRegisterBundle() {
 		shipped: [...readScriptNodes(parseScript(shipped.text, scripts.out))],
 	};
 	return registerBundle;
-}
-function directCalls(nodes, name) {
+};
+
+const directCalls = (nodes, name) => {
 	return nodes.filter(
 		({ node }) => node.type === "CallExpression" && node.callee.name === name,
 	);
-}
-function declarationsNamed(nodes, name) {
+};
+
+const declarationsNamed = (nodes, name) => {
 	return nodes.filter(
 		({ node }) =>
 			node.id?.name === name &&
@@ -64,7 +67,8 @@ function declarationsNamed(nodes, name) {
 				(node.type === "VariableDeclarator" &&
 					node.init?.type === "ArrowFunctionExpression")),
 	);
-}
+};
+
 it("ships one family decoder with one call from the addressed register", () => {
 	const { readable, shipped } = verifiedRegisterBundle();
 	assert.equal(declarationsNamed(readable, "readFragmentId").length, 1);

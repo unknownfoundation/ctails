@@ -1,22 +1,7 @@
 // A question supply keeps questions with overlapping evidence apart.
-export function selectIndependentQuestions({
-	questions,
-	random,
-	answered,
-	preferred,
-}) {
-	return selectIndependentStock(
-		questions.toSorted((first, second) => first.id.localeCompare(second.id)),
-		random,
-		{ answered, preferred },
-	);
-}
-
-export const countIndependentStock = (cards) =>
-	selectIndependentStock(cards).length;
 
 // Card supply groups shared facts before counting or choosing compatible cards.
-function findEvidenceConflicts(cards) {
+const findEvidenceConflicts = (cards) => {
 	const byPointer = new Map();
 	const conflicts = cards.map(() => new Set());
 	for (const [index, card] of cards.entries()) {
@@ -31,7 +16,7 @@ function findEvidenceConflicts(cards) {
 		}
 	}
 	return conflicts;
-}
+};
 
 function* findConflictComponents(conflicts) {
 	const unseen = new Set(conflicts.keys());
@@ -51,13 +36,13 @@ function* findConflictComponents(conflicts) {
 // game meets the questions its player has not answered before the answered ones.
 // Count the equally good solutions before choosing a branch so that a tie
 // deeper in one branch does not bias the choice of independent stock.
-function selectIndependentStock(
+const selectIndependentStock = (
 	cards,
 	random = null,
-	{ answered = new Set(), preferred } = {},
-) {
+	{ answered, preferred },
+) => {
 	const conflicts = findEvidenceConflicts(cards);
-	function calculateIndependentSelection(ids, memo) {
+	const calculateIndependentSelection = (ids, memo) => {
 		if (!ids.length)
 			return { size: 0, unanswered: 0, preferredCount: 0, count: 1 };
 		const key = ids.join(",");
@@ -82,7 +67,7 @@ function selectIndependentStock(
 		const result = { ...best, count: take + skip, take, skip, compatible };
 		memo.set(key, result);
 		return result;
-	}
+	};
 	const stock = [];
 	for (let ids of findConflictComponents(conflicts)) {
 		const memo = new Map();
@@ -98,4 +83,20 @@ function selectIndependentStock(
 		}
 	}
 	return stock;
-}
+};
+
+export const selectIndependentQuestions = ({
+	questions,
+	random,
+	answered,
+	preferred,
+}) => {
+	// A fixed English order preserves seeded deals across browser languages.
+	return selectIndependentStock(
+		questions.toSorted((first, second) =>
+			first.id.localeCompare(second.id, "en"),
+		),
+		random,
+		{ answered, preferred },
+	);
+};

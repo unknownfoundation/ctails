@@ -2,103 +2,131 @@
 // shared locales folder; here, the pages' front: a word escaped, its {slots} filled from vars, which may hold markup, and a slot
 // given no value left as it is (the script fills it).
 import { join } from "node:path";
+import { buildWordReader } from "../../../shared/build/words.mjs";
 import {
-	buildWordReader,
 	resolveWordForm,
-} from "../../../shared/build/words.mjs";
-import { REPOSITORY_ROOT, siteSourceFolder } from "../paths.mjs";
+	formatWordSlots,
+} from "../../../shared/words/format-word.mjs";
 import { formatHtmlText } from "../../../shared/markup/escape.mjs";
+import { REPOSITORY_ROOT, siteSourceFolder } from "../paths.mjs";
 
-const slot = /\{(\w+)\}/g;
+export const wordSlotPattern = /\{(\w+)\}/g;
 
-let aboutWords, used, findWord, ownWords, ruleSheetWords;
+let aboutWords, used, findWord, ownWords, owlLocale, renderSlotSourceAttribute;
 
-export function startPageLocales() {
-	if (findWord) return;
-	const { productWords: ownWordNames, ...words } = buildWordReader(
-		join(siteSourceFolder, "locales"),
-		REPOSITORY_ROOT,
+export let owlBoardLines, owlVariants;
+
+const buildOwlVariants = (record, minimum, prefix = "") => {
+	return Object.fromEntries(
+		Object.entries(record).flatMap(([key, value]) => {
+			const path = prefix + key;
+			if (!Array.isArray(value))
+				return Object.entries(buildOwlVariants(value, minimum, `${path}.`));
+			if (
+				value.length < minimum ||
+				new Set(value).size !== value.length ||
+				value.some((line) => typeof line !== "string" || !line.trim())
+			)
+				throw new Error(`locales/owl.mjs: ${path}`);
+			return [[path, Object.freeze(value)]];
+		}),
 	);
-	({ aboutWords, used, findWord, ownWords } = words);
-	ruleSheetWords = ownWordNames.rules.sheet;
-}
+};
 
 // Raw locale text for the engine or for escaping at the HTML boundary.
-function readSiteWord(key, count, which) {
+const readSiteWord = (key, count) => {
 	const wordEntry = findWord(key);
 	if (wordEntry === undefined)
 		throw new Error(`Missing Forest locale key ${key}`);
 	used.add(key);
-	return resolveWordForm(wordEntry, count, which);
-}
+	return resolveWordForm(wordEntry, count);
+};
 
-function renderWord(key, values, { count, which } = {}) {
-	return formatHtmlText(readSiteWord(key, count, which)).replace(
-		slot,
-		(match, slotKey) =>
-			values && slotKey in values ? String(values[slotKey]) : match,
+const renderWord = (key, values, { count } = {}) => {
+	return formatWordSlots(
+		formatHtmlText(readSiteWord(key, count)),
+		values ?? {},
 	);
-}
+};
 
-function renderCountMark(key, count) {
+const renderCountMark = (key, count) => {
 	used.add(key);
-	return `data-label="${key}" data-label-fill='{"count":${count}}'`;
-}
-function renderCountWord(key, count) {
+	return `data-label="${key}"${renderSlotSourceAttribute({ count })}`;
+};
+
+const renderCountWord = (key, count) => {
 	return `<span ${renderCountMark(key, count)}>${renderWord(key, { count }, { count })}</span>`;
-}
+};
 
-// Sources of values inserted into a translated sentence, quoted as one HTML attribute.
-export function renderFillMark(values) {
-	return `data-label-fill="${formatHtmlText(JSON.stringify(values))}"`;
-}
-export function renderWordSpan(key, values, { sources, count } = {}) {
-	const fill = sources ? ` ${renderFillMark(sources)}` : "";
-	return `<span data-label="${key}"${fill}>${renderWord(key, values, { count })}</span>`;
-}
-export function buildRuleQuantity(value, unit) {
-	const key = `rules.quantity.${unit}`;
-	return {
-		value: renderWord(key, { count: value }, { count: value }),
-		source: { label: key, fill: { count: value } },
-	};
-}
-export function renderFigureMark(value, signed = false) {
-	const { label, fill } = buildFigureSource(value, signed);
-	return `data-label="${label}" ${renderFillMark(fill)}`;
-}
-
-export function applyUsedWord(key) {
-	used.add(key);
-}
-
-function buildFigureSource(value, signed = false) {
-	let sign;
-	if (value < 0) {
-		sign = "review.sign.loss";
-	} else {
-		if (signed && value > 0) {
-			sign = "review.sign.gain";
-		} else {
-			sign = "review.sign.none";
-		}
-	}
+const buildFigureSource = (value) => {
+	const sign = value < 0 ? "review.sign.loss" : "review.sign.none";
 	used.add(sign);
 	used.add("review.figure");
 	return {
 		label: "review.figure",
 		fill: { sign: { label: sign }, count: Math.abs(value) },
 	};
-}
+};
+
+export const readPageLocales = () => {
+	if (findWord) return;
+	const { productWords: ownWordNames, ...words } = buildWordReader(
+		join(siteSourceFolder, "locales"),
+		REPOSITORY_ROOT,
+	);
+	({ aboutWords, used, findWord, ownWords, renderSlotSourceAttribute } = words);
+	owlLocale = ownWordNames.owl;
+};
+
+export const readOwlVariants = (minimum) => {
+	readPageLocales();
+	const {
+		table: tableLines,
+		pause: pauseLines,
+		detail,
+		receipt,
+		...gameLines
+	} = owlLocale;
+	owlBoardLines = Object.freeze(
+		buildOwlVariants({ table: tableLines, pause: pauseLines }, 1),
+	);
+	owlVariants = Object.freeze(buildOwlVariants(gameLines, minimum));
+};
+
+// Sources of values inserted into a translated sentence, quoted as one HTML attribute.
+export const renderFillMark = (values) => {
+	return renderSlotSourceAttribute(values).trimStart();
+};
+
+export const renderWordSpan = (key, values, { sources } = {}) => {
+	const fill = sources ? ` ${renderFillMark(sources)}` : "";
+	return `<span data-label="${key}"${fill}>${renderWord(key, values)}</span>`;
+};
+
+export const buildRuleQuantity = (value, unit) => {
+	const key = `rules.quantity.${unit}`;
+	return {
+		value: renderWord(key, { count: value }, { count: value }),
+		source: { label: key, fill: { count: value } },
+	};
+};
+
+export const renderFigureMark = (value) => {
+	const { label, fill } = buildFigureSource(value);
+	return `data-label="${label}" ${renderFillMark(fill)}`;
+};
+
+export const applyUsedWord = (key) => {
+	used.add(key);
+};
 
 export {
-	renderWord,
-	renderCountMark,
-	renderCountWord,
 	aboutWords,
 	findWord,
 	ownWords,
-	ruleSheetWords,
 	readSiteWord,
+	renderCountMark,
+	renderCountWord,
+	renderWord,
 	used,
 };

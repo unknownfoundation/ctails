@@ -29,6 +29,7 @@ test("reaching the end of the peck clears its class without treating other anima
 	const page = registerFixture(t);
 	bindHeronVisibility(true, page.browser);
 	const bird = page.find(".hero-heron");
+	page.observers[0].receive([{ target: bird, isIntersecting: true }]);
 	page.emit(bird, "animationend", { animationName: "fly-up" });
 	assert.equal(bird.classList.contains("is-peck"), true);
 	page.emit(bird, "animationend", { animationName: "peck-tilt" });
@@ -50,6 +51,7 @@ test("a natural peck that comes due during a pressed one plays when that one end
 	const page = registerFixture(t);
 	bindHeronVisibility(false, page.browser);
 	const bird = page.find(".hero-heron");
+	page.observers[0].receive([{ target: bird, isIntersecting: true }]);
 	const [timer] = page.timers;
 	bird.classList.add("is-peck");
 	timer.callback();
@@ -60,7 +62,7 @@ test("a natural peck that comes due during a pressed one plays when that one end
 	assert.equal(bird.classList.contains("is-peck"), true);
 });
 
-function bindNaturalPeck(t) {
+const bindNaturalPeck = (t) => {
 	const page = registerFixture(t, { observes: true });
 	bindHeronVisibility(false, page.browser);
 	return {
@@ -69,7 +71,7 @@ function bindNaturalPeck(t) {
 		root: page.document.documentElement,
 		timer: page.timers[0],
 	};
-}
+};
 
 test("a natural peck that came due while the heron slept in view plays when the day wakes it", (t) => {
 	const { page, bird, root, timer } = bindNaturalPeck(t);

@@ -1,21 +1,24 @@
 import { gzipSync } from "node:zlib";
 import { parseHtml } from "../../../../src/shared/build/html.mjs";
 import { BUILT_EVIDENCE } from "../../../check/built-evidence/settings.mjs";
+import { FAMILY_GLOBAL_NAME } from "../../../../src/shared/consts/family-global.mjs";
 
 const makePage = (site, id, words) => {
 	const file = `dist/${site}/index.html`;
 	const text = `<!doctype html><script id="${id}" type="application/json">${JSON.stringify(words)}</script>`;
 	return { file, path: file, kind: "html", text, tree: parseHtml(text) };
 };
+
 const makeAsset = (site, name, text) => {
 	const file = `dist/${site}/parts/${name}`;
 	return { file, path: file, kind: "js", text };
 };
+
 const makePart = (site, name, content) =>
 	makeAsset(
 		site,
 		`${name}.js`,
-		`window.CTales.parts.register(${JSON.stringify(name)},${JSON.stringify(content)});`,
+		`window.${FAMILY_GLOBAL_NAME}.parts.register(${JSON.stringify(name)},${JSON.stringify(content)});`,
 	);
 
 export const buildBrowserSourceInputs = (site, values) => {
@@ -29,7 +32,7 @@ export const buildBrowserSourceInputs = (site, values) => {
 				makeAsset(
 					site,
 					BUILT_EVIDENCE.partDelivery.scriptIndex,
-					'window.CTales.parts.declare([{name:"storage"}]);',
+					`window.${FAMILY_GLOBAL_NAME}.parts.declare([{name:"storage"}]);`,
 				),
 				makePart(site, "storage", compressed),
 			],

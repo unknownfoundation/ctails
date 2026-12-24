@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-
 import { runClassNames } from "../../../../check/class-names/class-names.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
@@ -16,6 +15,7 @@ const dictionary = new Set([
 	"panel",
 	"branch",
 ]);
+
 const trace = (words) => [
 	words.map((word) => ({
 		word,
@@ -23,6 +23,7 @@ const trace = (words) => [
 		found: dictionary.has(word),
 	})),
 ];
+
 const inspectClassNames = (files) =>
 	runClassNames(buildCheckValues(files), () => trace);
 
@@ -205,6 +206,7 @@ const styleDictionary = new Set([
 	"item",
 	"st",
 ]);
+
 const traceStyleWords = (words) => [
 	words.map((word) => ({
 		word,
@@ -212,12 +214,15 @@ const traceStyleWords = (words) => [
 		found: styleDictionary.has(word),
 	})),
 ];
+
 const inspectStyleNames = (files) =>
 	runClassNames(buildCheckValues(files), () => traceStyleWords);
+
 const assertFindings = (result, findings) => {
 	assert.equal(result.code, 1, result.lines.join("\n"));
 	assert.deepEqual(result.lines.slice(0, -1), findings);
 };
+
 const readStyleFinding = (place, subject, reason) =>
 	`class-names: ${place}: ${subject}; ${reason}`;
 
@@ -336,6 +341,7 @@ const clippedDictionary = new Set([
 	"page",
 	"head",
 ]);
+
 const traceClippedWords = (words) => [
 	words.map((word) => ({
 		word,

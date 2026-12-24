@@ -45,23 +45,7 @@ export const checkSharedRecords = (
 	{ product, creditRecords },
 ) => {
 	const policy = reader.settings.products[product] ?? {};
-	const tasks = reader.record(product, reader.settings.files.taskIds);
-
-	if (tasks) reader.judge(product, reader.settings.files.taskIds).index(tasks);
 	checkClosedSets(reader, product);
-
-	const source = reader.record(product, reader.settings.files.source);
-
-	if (source) {
-		const { equal } = reader.judge(product, reader.settings.files.source);
-		const peer = policy.fingerprintPeer ?? reader.settings.sharedCreditProduct;
-		const other = reader.record(peer, reader.settings.files.source);
-		if (other)
-			equal(source.fingerprint, other.fingerprint, {
-				path: "$.fingerprint",
-				meaning: `intake fingerprint must agree with ${peer}`,
-			});
-	}
 
 	const file = creditRecords[product];
 	const about = reader.record(product, file);

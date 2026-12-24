@@ -10,7 +10,7 @@ import {
 	paintQuietFocus,
 } from "../views/search-results.mjs";
 
-export function bindRegisterFocus(isKeyboard = isKeyboardInput) {
+export const bindRegisterFocus = (isKeyboard = isKeyboardInput) => {
 	const searchField = readSearchControl();
 	bindSearchFocus(
 		() => {
@@ -19,4 +19,4 @@ export function bindRegisterFocus(isKeyboard = isKeyboardInput) {
 		},
 		() => paintQuietFocusEnd(searchField),
 	);
-}
+};

@@ -3,8 +3,36 @@ import {
 	checkRecordLists,
 	selectHeldLists,
 } from "../../../shared/build/select-held-records.mjs";
+import {
+	requireValidChoiceIds,
+	requireWrongChoices,
+} from "../../features/table/table.mjs";
 
-/** @typedef {import("../../../shared/build/select-held-records.mjs").LeftOutReport} LeftOutReport */
+/** @typedef {import("../../../shared/build/left-out-report.mjs").LeftOutReport} LeftOutReport */
+/** @typedef {import("../../../shared/build/select-held-records.mjs").CheckedList} CheckedList */
+
+/** @param {CheckedList} pages @param {CheckedList} cards */
+const checkPageServices = (pages, cards) => {
+	const byId = new Map(
+		cards.records.flatMap((record, index) => {
+			if (cards.failures.has(index)) return [];
+			const card = /** @type {Record<string, any>} */ (record);
+			return [[card.id, card.service]];
+		}),
+	);
+	for (const [index, record] of pages.records.entries()) {
+		if (pages.failures.has(index)) continue;
+		const page = /** @type {Record<string, any>} */ (record);
+		const expected = byId.get(page.id);
+		if (expected !== undefined && page.service.id !== expected)
+			pages.failures.set(
+				index,
+				`service.id ${page.service.id} differs from card service ${expected}`,
+			);
+		else if (!(page.prompt.ask.trim() || page.prompt.clue?.trim()))
+			pages.failures.set(index, "prompt: both ask and clue are blank");
+	}
+};
 
 /**
  * @typedef {object} HeldForestRecords
@@ -26,38 +54,95 @@ const listFirstCard = ({ first }) => (first === null ? [] : [`card ${first}`]);
  * @param {object} input
  * @param {(name: string) => any} input.readRecord reads one record of the site's data by its name without the extension
  * @param {(name: string) => any} input.readSchema reads one schema of the site's data by its name without the extension
- * @param {LeftOutReport} [input.report] where what is left out is kept
+ * @param {number} input.wrongChoiceCount the game's configured number of wrong choices
+ * @param {LeftOutReport} input.report where what is left out is kept
  * @returns {HeldForestRecords}
  */
-export const selectHeldForestRecords = ({ readRecord, readSchema, report }) => {
+export const selectHeldForestRecords = ({
+	readRecord,
+	readSchema,
+	wrongChoiceCount,
+	report,
+}) => {
 	/** @param {string} name @param {string[]} listPaths */
-	const checkFile = (name, listPaths) =>
-		checkRecordLists({
+	const checkFile = (name, listPaths) => {
+		const record = readRecord(name);
+		const lists = checkRecordLists({
 			file: `${name}.json`,
-			schema: readSchema(`schemas/${name}.schema`),
-			value: readRecord(name),
+			schema: readSchema(name),
+			value: record,
 			listPaths,
 		});
-	const [pages] = checkFile("deck/pages", [""]);
-	const [cards] = checkFile("deck/cards", [""]);
-	const [areas] = checkFile("deck/areas", [""]);
-	const [places] = checkFile("deck/places", [""]);
-	const reviewRecord = readRecord("deck/review");
-	const [reviewPlaces] = checkRecordLists({
-		file: "deck/review.json",
-		schema: readSchema("schemas/deck/review.schema"),
-		value: reviewRecord,
-		listPaths: ["places"],
+		return { record, lists };
+	};
+	const {
+		lists: [pages],
+	} = checkFile("deck/pages", [""]);
+	const {
+		lists: [cards],
+	} = checkFile("deck/cards", [""]);
+	const cardIds = new Map();
+	for (const record of cards.records) {
+		const id = /** @type {Record<string, any> | null} */ (record)?.id;
+		if (typeof id === "string") cardIds.set(id, (cardIds.get(id) ?? 0) + 1);
+	}
+	cards.records.forEach((record, index) => {
+		if (cards.failures.has(index)) return;
+		const card = /** @type {Record<string, any>} */ (record);
+		if (!card.id.trim() || cardIds.get(card.id) > 1) {
+			cards.failures.set(index, "id: blank or duplicate card identity");
+			return;
+		}
+		if (
+			card.rests_on.some((pointer) => !pointer.trim()) ||
+			new Set(card.rests_on).size !== card.rests_on.length
+		) {
+			cards.failures.set(
+				index,
+				"rests_on: blank or duplicate evidence pointer",
+			);
+			return;
+		}
+		try {
+			requireValidChoiceIds(card);
+			requireWrongChoices(card, wrongChoiceCount);
+			if (
+				[...card.right, ...card.wrong].some(
+					(id) =>
+						!Object.hasOwn(card.choiceLabels, id) ||
+						typeof card.choiceLabels[id] !== "string" ||
+						!card.choiceLabels[id].trim(),
+				)
+			)
+				throw new Error("choiceLabels: missing or blank choice text");
+		} catch (error) {
+			if (!(error instanceof Error)) throw error;
+			cards.failures.set(index, error.message);
+		}
 	});
-	const [names] = checkFile("setup/names", [""]);
-	const [asks] = checkFile("setup/asks", [""]);
-	const bookRecord = readRecord("rules/book");
-	checkRecordLists({
-		file: "rules/book.json",
-		schema: readSchema("schemas/rules/book.schema"),
-		value: bookRecord,
-		listPaths: [],
+	checkPageServices(pages, cards);
+	const {
+		lists: [areas],
+	} = checkFile("deck/areas", [""]);
+	const {
+		lists: [places],
+	} = checkFile("deck/places", [""]);
+	const {
+		record: reviewRecord,
+		lists: [reviewPlaces],
+	} = checkFile("deck/review", ["places"]);
+	const {
+		lists: [names],
+	} = checkFile("setup/names", [""]);
+	names.records.forEach((record, index) => {
+		if (names.failures.has(index)) return;
+		const entry = /** @type {{name: string}} */ (record);
+		if (!entry.name.trim()) names.failures.set(index, "name: blank suggestion");
 	});
+	const {
+		lists: [asks],
+	} = checkFile("setup/asks", [""]);
+	const { record: bookRecord } = checkFile("rules/book", []);
 	// Identities are unique across the lists selected together: a page, a card and a place carry their kind.
 	const [
 		heldPages,
@@ -78,8 +163,6 @@ export const selectHeldForestRecords = ({ readRecord, readSchema, report }) => {
 			{
 				...areas,
 				identify: (area) => area.id,
-				references: (area) =>
-					area.cards.map((/** @type {string} */ id) => `card ${id}`),
 			},
 			{
 				...places,
@@ -96,10 +179,56 @@ export const selectHeldForestRecords = ({ readRecord, readSchema, report }) => {
 		],
 		{ report },
 	);
+	for (const record of heldPages.kept) {
+		const page = /** @type {Record<string, any>} */ (record);
+		if (!page.service.name.trim())
+			report.leftOut.push({
+				file: "deck/pages.json.service.name",
+				id: page.id,
+				error: "Blank service name; name-bearing display left out",
+			});
+		for (const [field, value] of [
+			["prompt.ask", page.prompt.ask],
+			["prompt.clue", page.prompt.clue],
+			["explanation", page.explanation],
+		])
+			if (typeof value === "string" && !value.trim())
+				report.leftOut.push({
+					file: `deck/pages.json.${field}`,
+					id: page.id,
+					error: "Blank text; display left out",
+				});
+	}
+	const keptCards = new Set(
+		heldCards.kept.map(
+			(record) => /** @type {Record<string, any>} */ (record).id,
+		),
+	);
+	const keptAreas = heldAreas.kept.map((record) => {
+		const area = /** @type {Record<string, any>} */ (record);
+		if (!area.name.trim())
+			report.leftOut.push({
+				file: "deck/areas.json.name",
+				id: area.id,
+				error: "Blank area name; label left out",
+			});
+		return {
+			...area,
+			cards: area.cards.filter((/** @type {string} */ id) => {
+				if (keptCards.has(id)) return true;
+				report.leftOut.push({
+					file: "deck/areas.json.cards",
+					id: area.id,
+					followed: [`card ${id}`],
+				});
+				return false;
+			}),
+		};
+	});
 	return {
 		pages: /** @type {Record<string, any>[]} */ (heldPages.kept),
 		cards: /** @type {Record<string, any>[]} */ (heldCards.kept),
-		areas: /** @type {Record<string, any>[]} */ (heldAreas.kept),
+		areas: keptAreas,
 		places: /** @type {Record<string, any>[]} */ (heldPlaces.kept),
 		review: { ...reviewRecord, places: heldReviewPlaces.kept },
 		names: /** @type {Record<string, any>[]} */ (heldNames.kept),

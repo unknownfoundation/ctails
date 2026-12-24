@@ -6,15 +6,8 @@ import {
 	SERVICE_CAPTION_VALUE,
 } from "../../../consts/page-markup.mjs";
 import { PLATE } from "../consts/table-markup.mjs";
-export function readSeatMeasurements(seats, hands) {
-	const plateHeights = seats.map(
-		(seat) => seat.querySelector(PLATE).getBoundingClientRect().height,
-	);
-	const marks = hands.map((hand) => hand.map(measureCardMarks));
-	return { plateHeights, marks };
-}
 
-function measureCardMarks(card) {
+const readCardMarkBoxes = (card) => {
 	const visible = [
 		...card.querySelectorAll(`${CARD_CORNER},${SERVICE_CAPTION_SELECTOR}`),
 	].filter((mark) => mark.offsetWidth);
@@ -33,4 +26,12 @@ function measureCardMarks(card) {
 			isCaption: mark.dataset.caption === SERVICE_CAPTION_VALUE,
 		};
 	});
-}
+};
+
+export const readSeatMeasurements = (seats, hands) => {
+	const plateHeights = seats.map(
+		(seat) => seat.querySelector(PLATE).getBoundingClientRect().height,
+	);
+	const marks = hands.map((hand) => hand.map(readCardMarkBoxes));
+	return { plateHeights, marks };
+};

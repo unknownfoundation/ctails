@@ -2,7 +2,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { runWeight } from "../../../../check/weight/weight.mjs";
+import { runWeight } from "../../../../check/weight.mjs";
 import { findScriptAddress } from "../../../../shared/delivery/script-addresses.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 import { buildSettingsReader } from "../../../../shared/testing/fixtures/build-settings-reader.mjs";
@@ -30,6 +30,7 @@ const inspectWeight = (files, { args = [] } = {}) => {
 };
 
 const reason = "Sunset keeps service icons available as the page scrolls.";
+
 const budgets = {
 	default: 512000,
 	sites: { cloudsunset: { bytes: 946000, reason } },

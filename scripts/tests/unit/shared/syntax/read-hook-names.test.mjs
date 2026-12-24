@@ -79,3 +79,22 @@ it("reads names from strings, lookups and constants of a script and marks a comp
 		],
 	);
 });
+
+it("reads IDs through the site's selector calls and ignores a quoted attribute value", () => {
+	const source = [
+		'findElement("input#find");',
+		'findElements("input#find");',
+		'selectElements("input#find");',
+		'readQuizElement("input#find");',
+		'listQuizElements("input#find");',
+		"findElement('[data-value=\"#find\"]');",
+	].join("\n");
+	assert.deepEqual(readHooks(source, "selectors.mjs"), [
+		{ kind: "id", name: "find", line: 1 },
+		{ kind: "id", name: "find", line: 2 },
+		{ kind: "id", name: "find", line: 3 },
+		{ kind: "id", name: "find", line: 4 },
+		{ kind: "id", name: "find", line: 5 },
+		{ kind: "data attribute", name: "data-value", line: 6 },
+	]);
+});

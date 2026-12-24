@@ -13,7 +13,7 @@ it("reads ordinary and archived file identities and retains stale status", () =>
 	);
 	const hashes = { "page.html": hash };
 	const read = (record) =>
-		readBuildInventory("/delivered", "inventory.json", (file) => {
+		readBuildInventory("/delivered/inventory.json", (file) => {
 			assert.equal(file, "/delivered/inventory.json");
 			return JSON.stringify(record);
 		});

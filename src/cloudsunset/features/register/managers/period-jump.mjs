@@ -2,12 +2,12 @@
 import {
 	bindPeriodJump,
 	readPeriodJumps,
-} from "../adapters/register-controls.mjs";
+} from "../adapters/period-controls.mjs";
 import { readRegister } from "../adapters/register-page.mjs";
-import { paintPeriodFacts, paintPeriodJump } from "../views/dial-state.mjs";
-import { showRegisterDay, showCurrentDayAnnouncement } from "./day-display.mjs";
+import { paintPeriodFacts, paintPeriodJump } from "../views/selected-day.mjs";
+import { showCurrentDayAnnouncement, showRegisterDay } from "./day-display.mjs";
 
-export function bindPeriodJumps() {
+export const bindPeriodJumps = () => {
 	const { calculateDayIndex, span } = readRegister();
 	for (const button of readPeriodJumps()) {
 		paintPeriodFacts(button);
@@ -18,4 +18,4 @@ export function bindPeriodJumps() {
 		});
 		paintPeriodJump(button);
 	}
-}
+};

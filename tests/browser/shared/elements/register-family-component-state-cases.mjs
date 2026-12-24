@@ -334,13 +334,7 @@ export const registerFamilyComponentStateCases = ({
 										(await control(chip)).height < caseTapTarget,
 									"a source link is a chip, smaller than a button",
 								);
-								assert.ok(
-									(await control(".section-source")).height >=
-										caseSourceMarkTarget,
-								);
-								for (const selector of [chip, ".section-source"]) {
-									await checkRest({ control, selector, forceState, page });
-								}
+								await checkRest({ control, selector: chip, forceState, page });
 								await page.send("Emulation.setEmulatedMedia", {
 									features: [{ name: "forced-colors", value: "active" }],
 								});

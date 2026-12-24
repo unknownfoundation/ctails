@@ -16,6 +16,7 @@ import {
 const OUTSIDE_ITS_VIEWPORT_PATTERN = /outside its viewport/;
 
 const { PNG } = createRequire(import.meta.url)("pngjs");
+
 const frame = (brightness, colorType = 2, width = brightness.length) =>
 	PNG.sync.write(
 		{

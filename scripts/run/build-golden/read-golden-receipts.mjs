@@ -1,4 +1,4 @@
-// Golden receipts compare regular delivery files and replace the saved manifest atomically.
+// Golden receipts compare regular delivery files by SHA-256.
 import { createHash } from "node:crypto";
 import {
 	lstatSync,
@@ -11,9 +11,10 @@ import {
 	rmSync,
 	writeFileSync,
 } from "node:fs";
-import { dirname, join, posix, sep } from "node:path";
+import { join, posix, sep } from "node:path";
 
 const SHA256_DIGEST = /^[a-f\d]{64}$/;
+
 export const GOLDEN_RECEIPT_FILES = Object.freeze({
 	lstatSync,
 	mkdtempSync,
@@ -26,15 +27,6 @@ export const GOLDEN_RECEIPT_FILES = Object.freeze({
 	writeFileSync,
 });
 
-export const resolvePathOrder = (left, right) => {
-	if (left < right) {
-		return -1;
-	}
-	if (left > right) {
-		return 1;
-	}
-	return 0;
-};
 const buildMemberKey = ({ distribution, path }) => `${distribution}/${path}`;
 
 const checkFile = (path, { root, distribution, files }) => {
@@ -64,6 +56,16 @@ const checkFile = (path, { root, distribution, files }) => {
 				.digest("hex"),
 		},
 	];
+};
+
+export const resolvePathOrder = (left, right) => {
+	if (left < right) {
+		return -1;
+	}
+	if (left > right) {
+		return 1;
+	}
+	return 0;
 };
 
 export const readBuiltFiles = (
@@ -144,57 +146,6 @@ export const checkGoldenManifest = (
 	}
 	if (complete && coveredMembers.size !== Object.keys(distributionRoots).length)
 		throw new Error("invalid build golden: missing distribution files");
-};
-
-export const saveGolden = (
-	root,
-	revision,
-	{ settings, builtRoot = root, files = GOLDEN_RECEIPT_FILES },
-) => {
-	const golden = {
-		revision,
-		files: readBuiltFiles(builtRoot, true, {
-			roots: settings.distributionRoots,
-			files,
-		}),
-	};
-
-	checkGoldenManifest(golden, settings.distributionRoots);
-
-	const output = join(root, settings.goldenPath);
-
-	files.mkdirSync(dirname(output), { recursive: true });
-
-	const scratch = files.mkdtempSync(
-		join(dirname(output), settings.saveScratchPrefix),
-	);
-
-	try {
-		const next = join(scratch, settings.inventoryFile);
-		files.writeFileSync(next, `${JSON.stringify(golden, null, 2)}\n`);
-		files.renameSync(next, output);
-	} finally {
-		files.rmSync(scratch, { recursive: true });
-	}
-
-	return golden;
-};
-
-export const checkGolden = (
-	root,
-	golden,
-	{
-		settings,
-		roots = settings.distributionRoots,
-		files = GOLDEN_RECEIPT_FILES,
-	},
-) => {
-	checkGoldenManifest(golden, settings.distributionRoots);
-
-	return checkFiles(
-		golden.files,
-		readBuiltFiles(root, false, { roots, files }),
-	);
 };
 
 export const checkFiles = (heldFiles, builtMembers) => {

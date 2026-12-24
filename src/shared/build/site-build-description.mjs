@@ -1,10 +1,16 @@
 // The registry's declared build settings and their conditional requirements.
 const sourcePath = { type: "string", form: "source path" };
+
 const repositorySource = { type: "string", form: "repository source path" };
+
 const browserModule = { type: "string", form: "browser module path" };
+
 const outputPath = { type: "string", form: "joined output path" };
+
 const productOutput = { type: "string", form: "product output path" };
+
 const text = { type: "string" };
+
 const isScriptEntryRequired = ({ registration, config }) => {
 	return (
 		Object.hasOwn(registration, "scripts") ||
@@ -29,6 +35,12 @@ const isDeferredEntryRequired = (context) => {
 	);
 };
 
+export const isSettingsRecord = (value) => {
+	if (value === null || typeof value !== "object") return false;
+	const prototype = Object.getPrototypeOf(value);
+	return prototype === Object.prototype || prototype === null;
+};
+
 const hasScreenStyles = ({ settings }) => {
 	return (
 		isSettingsRecord(settings.screenStyles) &&
@@ -38,12 +50,6 @@ const hasScreenStyles = ({ settings }) => {
 
 const isStyleSettingsRequired = (context) => {
 	return isStylesheetEntryRequired(context) || hasScreenStyles(context);
-};
-
-export const isSettingsRecord = (value) => {
-	if (value === null || typeof value !== "object") return false;
-	const prototype = Object.getPrototypeOf(value);
-	return prototype === Object.prototype || prototype === null;
 };
 
 export const siteBuildDescription = {

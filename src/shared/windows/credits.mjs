@@ -1,7 +1,7 @@
 // The checked AWS links and bundled asset notices in each product's About.
 import { formatHtmlText } from "../markup/escape.mjs";
 import {
-	buildBundledAssetCredits,
+	buildBundledAssetFieldReference,
 	readLicenceWordKey,
 } from "./bundled-credits.mjs";
 
@@ -9,7 +9,7 @@ import {
 const renderCreditWord = (readWord, key) =>
 	`<span data-label="${formatHtmlText(key)}">${formatHtmlText(readWord(key))}</span>`;
 
-const renderCreditParagraph = (text, notice) =>
+export const renderCreditParagraph = (text, notice) =>
 	`<p${notice ? ` data-notice="${notice}"` : ""}>${text}</p>`;
 
 export const renderAwsDocumentation = ({
@@ -38,53 +38,55 @@ export const renderAwsDocumentation = ({
 	);
 };
 
+export const renderLicenceNotices = ({
+	textLicence,
+	licenceLink,
+	marks,
+	marksLink,
+	codeLicence,
+}) =>
+	renderCreditParagraph(`${textLicence} ${licenceLink}`, "text-licence") +
+	renderCreditParagraph(`${marks} ${marksLink}`, "marks") +
+	renderCreditParagraph(codeLicence, "code-licence");
+
 export const renderAwsLicences = ({
 	aws,
 	readWord,
 	licenceWordKey = "credits.textLicence",
 	outLink: renderNewTabLink,
-}) => {
-	return (
-		renderCreditParagraph(
-			renderCreditWord(readWord, licenceWordKey) +
-				" " +
-				renderNewTabLink(
-					aws.documentation_licence,
-					renderCreditWord(readWord, "credits.ownLicence"),
-					"credits.ownLicence",
-				),
-			"text-licence",
-		) +
-		renderCreditParagraph(
-			renderCreditWord(readWord, "credits.awsMarks") +
-				" " +
-				renderNewTabLink(
-					aws.trademark_guidelines,
-					renderCreditWord(readWord, "credits.trademarkGuidelines"),
-					"credits.trademarkGuidelines",
-				),
-			"marks",
-		) +
-		renderCreditParagraph(
-			renderCreditWord(readWord, "credits.codeLicence"),
-			"code-licence",
-		)
-	);
-};
+}) =>
+	renderLicenceNotices({
+		textLicence: renderCreditWord(readWord, licenceWordKey),
+		licenceLink: renderNewTabLink(
+			aws.documentation_licence,
+			renderCreditWord(readWord, "credits.ownLicence"),
+			"credits.ownLicence",
+		),
+		marks: renderCreditWord(readWord, "credits.awsMarks"),
+		marksLink: renderNewTabLink(
+			aws.trademark_guidelines,
+			renderCreditWord(readWord, "credits.trademarkGuidelines"),
+			"credits.trademarkGuidelines",
+		),
+		codeLicence: renderCreditWord(readWord, "credits.codeLicence"),
+	});
 
 export const renderBundledCredits = ({
 	product,
 	aws,
-	assets,
+	credits,
 	readWord,
 	outLink: renderNewTabLink,
+	iconNotice,
 }) => {
 	const renderAssetField = (asset, key) =>
-		`<span data-field="${formatHtmlText(product)}/index.json#bundled_assets[id=${formatHtmlText(asset.id)}].${key}">${formatHtmlText(asset[key])}</span>`;
+		`<span data-field="${formatHtmlText(buildBundledAssetFieldReference(product, asset.id, key))}">${formatHtmlText(asset[key])}</span>`;
 	const renderLicenceLink = (asset) => {
+		const key = readLicenceWordKey(asset);
 		return renderNewTabLink(
 			asset.licence_address,
-			renderCreditWord(readWord, readLicenceWordKey(asset)),
+			renderCreditWord(readWord, key),
+			key,
 		);
 	};
 	const {
@@ -94,8 +96,9 @@ export const renderBundledCredits = ({
 		fontRows,
 		first,
 		hasSharedLicence,
-	} = buildBundledAssetCredits(assets, aws);
-	const contract = renderNewTabLink(
+	} = credits;
+	const renderIconLink = iconNotice?.sourceLink ?? renderNewTabLink;
+	const contract = renderIconLink(
 		aws.architecture_icons,
 		renderCreditWord(readWord, "credits.architectureIcons"),
 		"credits.architectureIcons",
@@ -109,24 +112,25 @@ export const renderBundledCredits = ({
 			)
 		: "";
 	const iconLicence = hasOwnIconLicence ? ` ${renderLicenceLink(icon)}` : "";
-	const terms = renderNewTabLink(
+	const terms = renderIconLink(
 		aws.site_terms,
 		renderCreditWord(readWord, "attribution.siteTerms"),
 		"attribution.siteTerms",
 	);
 	const renderAssetCredit = (asset) =>
 		asset.credit ? ` ${renderAssetField(asset, "credit")}` : "";
-	const icons = renderCreditParagraph(
+	const iconText =
 		renderCreditWord(readWord, "credits.iconsUse") +
-			" " +
-			contract +
-			iconSource +
-			iconLicence +
-			" " +
-			terms +
-			(icon ? renderAssetCredit(icon) : ""),
-		"icons",
-	);
+		" " +
+		(iconNotice ? "" : contract) +
+		iconSource +
+		iconLicence +
+		" " +
+		(iconNotice ? "" : terms) +
+		(icon ? renderAssetCredit(icon) : "");
+	const icons = iconNotice
+		? iconNotice.render(iconText, [contract, terms])
+		: renderCreditParagraph(iconText, "icons");
 
 	if (!first) return icons;
 
@@ -141,6 +145,7 @@ export const renderBundledCredits = ({
 			nameKey
 				? renderCreditWord(readWord, nameKey)
 				: renderAssetField(asset, "id"),
+			nameKey,
 		);
 
 		rows.push(

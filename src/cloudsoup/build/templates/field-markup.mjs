@@ -2,29 +2,19 @@
 import { formatHtmlText } from "../../../shared/markup/escape.mjs";
 import { resolveConditionReference } from "../content/condition-reference.mjs";
 import { renderLabelledWord, renderWord } from "../content/locales.mjs";
-import { formatDayMonthYear } from "../../../shared/build/dates.mjs";
+import {
+	formatDayMonthYear,
+	MONTH_KEYS,
+} from "../../../shared/build/dates.mjs";
 import { renderField } from "./render-field.mjs";
+
+let months;
 
 const renderConditionField = (text, condition, options) =>
 	renderField(
 		{ text: condition, ref: resolveConditionReference(text) },
 		options,
 	);
-
-const months = [
-	"jan",
-	"feb",
-	"mar",
-	"apr",
-	"may",
-	"jun",
-	"jul",
-	"aug",
-	"sep",
-	"oct",
-	"nov",
-	"dec",
-].map((key) => renderWord(`month.${key}`));
 
 const renderReason = (reason) =>
 	renderLabelledWord("service.reason", {
@@ -44,6 +34,10 @@ const renderCheckedDate = (day) =>
 				sources: { date: { day: { field: day.ref } } },
 			})
 		: "";
+
+export const readFieldWords = () => {
+	months = MONTH_KEYS.map((key) => renderWord(`month.${key}`));
+};
 
 export {
 	renderCheckedDate,

@@ -9,6 +9,9 @@ import {
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
 import { built, cardArticle } from "../../support/cloudsoup/page-records.mjs";
+import { readPageInputs } from "../../../src/cloudsoup/build/templates/presentation.mjs";
+
+readPageInputs();
 
 const TH_PATTERN = /^h[1-6]$|^th$/;
 

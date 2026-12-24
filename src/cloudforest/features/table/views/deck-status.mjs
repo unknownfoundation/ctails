@@ -1,23 +1,30 @@
-import { DECKS_LEFT, DECK_STACK, DECK_BADGE } from "../consts/table-markup.mjs";
+import {
+	DECK_BADGE,
+	DECK_STACK,
+	DECKS_LEFT,
+	DECKS_COUNT_CLASS,
+	DECKS_WORDS_CLASS,
+} from "../consts/table-markup.mjs";
 
-export function paintDeckStatus({ table, findElement, counted, readLabels }) {
+export const paintDeckStatus = ({
+	table,
+	findElement,
+	counted,
+	readLabels,
+}) => {
 	const holder = findElement(DECKS_LEFT, table);
 	const badge = findElement(`${DECK_STACK} ${DECK_BADGE}`, table);
 	holder.hidden = !counted;
-	if (badge) badge.hidden = !counted;
+	badge.hidden = !counted;
 	if (!counted) {
-		badge?.closest(DECK_STACK)?.removeAttribute("aria-description");
+		badge.closest(DECK_STACK).removeAttribute("aria-description");
 		return;
 	}
 	const { count, description, isLastDeck, cards, describeCards } = readLabels();
-	findElement(".decks-count", holder).textContent = count;
-	findElement(".decks-words", holder).textContent = description;
+	findElement(`.${DECKS_COUNT_CLASS}`, holder).textContent = count;
+	findElement(`.${DECKS_WORDS_CLASS}`, holder).textContent = description;
 	holder.toggleAttribute("data-last-deck", isLastDeck);
-	if (badge) {
-		badge.textContent = cards;
-		badge.toggleAttribute("data-last-deck", isLastDeck);
-		badge
-			.closest(DECK_STACK)
-			?.setAttribute("aria-description", describeCards());
-	}
-}
+	badge.textContent = cards;
+	badge.toggleAttribute("data-last-deck", isLastDeck);
+	badge.closest(DECK_STACK).setAttribute("aria-description", describeCards());
+};

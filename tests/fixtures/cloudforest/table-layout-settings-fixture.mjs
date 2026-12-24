@@ -1,11 +1,11 @@
-import { readTableLayoutSettings } from "../../../src/cloudforest/build/content/read-table-layout-settings.mjs";
-import {
-	startPageSettings,
-	screenClasses,
-	config,
-} from "../../../src/cloudforest/build/content/page-settings.mjs";
-import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import { readFileSync } from "node:fs";
+import {
+	config,
+	readPageSettings,
+	screenClasses,
+} from "../../../src/cloudforest/build/content/page-settings.mjs";
+import { readTableLayoutSettings } from "../../../src/cloudforest/build/content/read-table-layout-settings.mjs";
+import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 
 const root = new URL("../../../src/cloudforest/", import.meta.url);
 
@@ -14,20 +14,20 @@ export const readLayoutSource = (file) =>
 		readFileSync(new URL(`config/table-layout/${file}`, root), "utf8"),
 	);
 
-export function readLayoutFixture({
+export const readLayoutFixture = ({
 	changed = {},
 	drawing,
 	extraFiles = [],
 	games,
-} = {}) {
-	startPageSettings();
+} = {}) => {
+	readPageSettings();
 	const list = [
 		"table.mjs",
 		...config.games.map((game) => `${game}.mjs`),
 		...extraFiles,
 	];
 	const sources = {
-		listGameRuleFiles: () => list,
+		listSourceRecordFiles: () => list,
 		exists: (file) => list.includes(file.split("/").at(-1)),
 		read: (file) => {
 			const name = file.split("/").at(-1);
@@ -40,6 +40,7 @@ export function readLayoutFixture({
 		sources,
 		siteSourceFolder: new URL(root).pathname,
 		games: games ?? config.games,
+		handSize: config.handSize,
 		screenBounds: screenClasses,
 	});
-}
+};

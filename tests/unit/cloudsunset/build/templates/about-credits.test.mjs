@@ -4,6 +4,7 @@ import { renderAwsReference } from "../../../../../src/cloudsunset/build/templat
 
 const HREF_HTTPS_DOCS_AWS_PATTERN =
 	/href="https:\/\/docs\.aws\.amazon\.com\/"[^>]*target="_blank"/;
+
 const DATA_LABEL_CREDITS_DOCUMENTATION_PATTERN =
 	/data-label="credits.documentation"/;
 

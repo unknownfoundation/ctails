@@ -1,19 +1,30 @@
 // Every record of Soup is checked against its schema; a record that fails, or that refers to one left out, is left out.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, it } from "node:test";
 import { selectHeldReference } from "../../../../../src/cloudsoup/build/content/select-held-reference.mjs";
 import { buildHeldProbe } from "../../../../support/shared/build-held-probe.mjs";
-import { ROOT } from "../../../../../scripts/shared/testing/roots.mjs";
+import { readFixtureProductRecord } from "../../../../../scripts/shared/testing/roots.mjs";
+import { readPageLocales } from "../../../../../src/cloudsoup/build/content/locales.mjs";
+
+readPageLocales();
 
 const CHECKED_ON_PATTERN = /checkedOn/;
 
-const DATA = join(ROOT, "data/cloudsoup");
-const readData = (name) => JSON.parse(readFileSync(join(DATA, name), "utf8"));
+const readData = (name) => {
+	const schema = name.startsWith("schemas/")
+		? name.slice("schemas/".length, -".schema.json".length)
+		: undefined;
+	let file = name;
+	if (schema === "uncovered") file = "search/uncovered.json";
+	else if (schema !== undefined) file = `${schema}.json`;
+	return readFixtureProductRecord("cloudsoup", file, schema);
+};
+
 const select = buildHeldProbe(readData, selectHeldReference);
+
 const listCardIds = ({ areas }) =>
 	areas.flatMap(({ cards }) => cards.map(({ id }) => id));
+
 const listLeftOutCards = ({ leftOut }) =>
 	leftOut.filter(({ file }) => file.startsWith("cards/"));
 
@@ -22,6 +33,29 @@ describe("the records Soup holds", () => {
 
 	it("leaves nothing out of the data as it stands", () => {
 		assert.deepEqual(whole.report.leftOut, []);
+	});
+
+	it("reports an unavailable web search when selecting a held rule section", () => {
+		const { held, report } = select({
+			"cards/storage.json": (cards) => {
+				const card = cards.find(({ id }) => id === "amazon-s3");
+				card.panels.rules.find(({ id }) => id === "how-it-works").id =
+					"new-rule";
+				return cards;
+			},
+		});
+		assert.deepEqual(report.leftOut, [
+			{
+				file: "cards/storage.json.panels.rules",
+				id: "amazon-s3/new-rule",
+				error: "No Search the web rule new-rule",
+			},
+		]);
+		const card = held.areas
+			.find(({ area }) => area.id === "storage")
+			.cards.find(({ id }) => id === "amazon-s3");
+		assert.ok(card.panels.rules.some(({ id }) => id === "new-rule"));
+		assert.ok(card.panels.rules.some(({ id }) => id === "access"));
 	});
 
 	it("leaves out a card that fails its schema, each card whose lines point to it and each group whose rows describe it, and keeps the rest", () => {

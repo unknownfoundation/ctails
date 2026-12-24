@@ -1,16 +1,25 @@
 // Animation time is the single clock for faces, masks and sound receipts.
+
+import { startMotionAnimation } from "../../../../shared/motion/motion.mjs";
 import {
+	findElement,
+	selectElements,
+	table,
+} from "../../../adapters/board-page.mjs";
+import { showGameProblem } from "../../../adapters/notices.mjs";
+import { isSoundOn, writeSoundCue } from "../../../adapters/sound-cues.mjs";
+import { readMilliseconds, readToken } from "../../../adapters/token-reads.mjs";
+import {
+	DEAL_FLIGHT_SCALE,
+	DEAL_VISIBLE_SHARE,
 	FLIGHT_MIDPOINT_SHARE,
 	PILE_LAND_SHARE,
-	DEAL_VISIBLE_SHARE,
 } from "../../../config/table-motion.mjs";
-import { readMilliseconds, readToken } from "../../../adapters/token-reads.mjs";
-import { table, findElement, selectElements } from "../../../board-page.mjs";
-import { soundOn, play } from "../../../adapters/sound-cues.mjs";
-import { showGameProblem } from "../../../adapters/parts.mjs";
-import { playing } from "./table-opening.mjs";
-import { buildTableElement, paintPhysicalCard } from "./question-window.mjs";
-import { calculateFlightDisplacement } from "./flight-geometry.mjs";
+import {
+	EVENT_REBUILT,
+	SOUND_DEAL,
+	ZONE_DECK,
+} from "../../../consts/game-vocabulary.mjs";
 import {
 	readDealFaces,
 	readDeckLaunchBounds,
@@ -20,65 +29,157 @@ import {
 	readPileFace,
 	readPileStack,
 } from "../adapters/flight-places.mjs";
-import { readCardOf } from "./card-names.mjs";
-import { applyTableLayout } from "./table-scenery.mjs";
+import { scrollDrawingCard } from "../adapters/focus-controls.mjs";
+import { buildTableElement } from "../adapters/table-elements.mjs";
+import {
+	MOVE_BOARD_DEAL,
+	MOVE_DEAL,
+	MOVE_DISCARD,
+	MOVE_DROP,
+	MOVE_PLAY,
+	MOVE_TAKE,
+} from "../consts/table-vocabulary.mjs";
+import { calculateFlightDisplacement } from "../engine/flight-geometry.mjs";
+import { resolveCardFaceKind } from "../engine/table-scene.mjs";
 import {
 	paintDealFlight,
-	paintOpeningDealStart,
-	paintOpeningDealEnd,
-	paintMountedPileFlight,
-	paintDeckArrowState,
 	paintDealPosition,
 	paintDealWidth,
+	paintDeckArrowState,
+	paintFlightRemoval,
+	paintMountedPileFlight,
+	paintOpeningDealEnd,
+	paintOpeningDealStart,
 	paintPileFlight,
 	paintTableMotion,
-	paintFlightRemoval,
-	showDrawingCard,
 } from "../views/card-flight.mjs";
-import { startMotionAnimation } from "../../../../shared/motion/motion.mjs";
-import { paintCardMarkup } from "../views/question-panel.mjs";
-import { buildCollectFaceMarkup } from "./collect-face-markup.mjs";
-
+import { readCardOf } from "./card-names.mjs";
+import { applyCardFace } from "./question-window.mjs";
 import { startPileShuffleMotion } from "./start-pile-shuffle-motion.mjs";
+import { playing } from "./table-opening.mjs";
+import { applyTableLayout } from "./table-scenery.mjs";
 
 let readPreviousView;
+
 let applyStoredTableScene;
+
 let readScene;
-let paintTableOwl;
+
+let applyTableOwl;
+
 let readTableScene;
+
 let startOpeningLight;
-let paintHandArrival;
+
+let applyHandArrival;
+
 let readReducedMotion;
 
-export function bindTableMotion({
-	readPreviousView: readPreviousViewInput,
-	applyStoredTableScene: rememberTableSceneInput,
-	readScene: readSceneInput,
-	paintTableOwl: paintTableOwlInput,
-	readTableScene: readTableSceneInput,
-	startOpeningLight: lightUpInput,
-	paintHandArrival: receiveHandCardInput,
-	readReducedMotion: readReducedMotionInput,
-}) {
-	readPreviousView = readPreviousViewInput;
-	applyStoredTableScene = rememberTableSceneInput;
-	readScene = readSceneInput;
-	paintTableOwl = paintTableOwlInput;
-	readTableScene = readTableSceneInput;
-	startOpeningLight = lightUpInput;
-	paintHandArrival = receiveHandCardInput;
-	readReducedMotion = readReducedMotionInput;
-}
-
 let tableAnimations;
+
 export let tableMotionDone;
+
 export let isMotionBusy;
+
 let motionFrozen;
+
 let motionSnapped;
-export function startTrackedMotion(element, frames, timing) {
-	return bindTableAnimation(startMotionAnimation({ element, frames, timing }));
-}
-export function bindTableAnimation(animation) {
+
+const applyMovingCardFace = (face, card, position) => {
+	applyCardFace({
+		container: face,
+		tablePosition: position,
+		id: card.id,
+		faceKind: resolveCardFaceKind(position),
+	});
+};
+
+const shouldSkipCardFlight = () => readReducedMotion();
+
+const readFlightTiming = (kind) => {
+	if (
+		![
+			MOVE_PLAY,
+			MOVE_TAKE,
+			MOVE_DEAL,
+			MOVE_BOARD_DEAL,
+			MOVE_DISCARD,
+			MOVE_DROP,
+		].includes(kind)
+	)
+		throw new Error(`Unknown card flight ${kind}`);
+	return {
+		duration: readMilliseconds(
+			kind === MOVE_BOARD_DEAL ? "--dur-board-card" : "--dur-card-move",
+		),
+		easing: readToken("--easing-out"),
+	};
+};
+
+const measureDealFace = ({ face, slot, fallback }) => {
+	const box = readFlightBounds(face);
+	const bounds = readFlightBounds(slot);
+	const inSlot =
+		box.width && box.left >= bounds.left && box.right <= bounds.right;
+	// A scrolled card lands in its hand. A folded hand receives it at the control that opens it.
+	const target = bounds.width ? bounds : readFlightBounds(fallback);
+	return { face, box: inSlot ? box : target, inSlot };
+};
+
+const buildPileFlightFrames = (from) => [
+	{
+		transform:
+			"translate(" +
+			from.x +
+			"px," +
+			from.y +
+			"px) rotate(" +
+			readToken("--lay-tilt") +
+			") scale(" +
+			from.scale +
+			")",
+	},
+	{
+		offset: FLIGHT_MIDPOINT_SHARE,
+		transform:
+			"translate(" +
+			from.x / 2 +
+			"px, calc(" +
+			from.y / 2 +
+			"px + " +
+			readToken("--arc-lift") +
+			")) rotate(" +
+			readToken("--settle-tilt") +
+			")",
+	},
+	{
+		offset: PILE_LAND_SHARE,
+		transform: `translate(0,${readToken("--lay-rise")})`,
+	},
+	{ transform: "none" },
+];
+
+export const bindTableMotion = ({
+	readPreviousView: readPreviousViewInput,
+	applyStoredTableScene: applyStoredTableSceneInput,
+	readScene: readSceneInput,
+	applyTableOwl: applyTableOwlInput,
+	readTableScene: readTableSceneInput,
+	startOpeningLight: startOpeningLightInput,
+	applyHandArrival: applyHandArrivalInput,
+	readReducedMotion: readReducedMotionInput,
+}) => {
+	readPreviousView = readPreviousViewInput;
+	applyStoredTableScene = applyStoredTableSceneInput;
+	readScene = readSceneInput;
+	applyTableOwl = applyTableOwlInput;
+	readTableScene = readTableSceneInput;
+	startOpeningLight = startOpeningLightInput;
+	applyHandArrival = applyHandArrivalInput;
+	readReducedMotion = readReducedMotionInput;
+};
+
+export const bindTableAnimation = (animation) => {
 	tableAnimations.add(animation);
 	if (motionSnapped) animation.finish();
 	else if (motionFrozen && animation.playState !== "finished")
@@ -86,20 +187,66 @@ export function bindTableAnimation(animation) {
 	const clearTrackedAnimation = () => tableAnimations.delete(animation);
 	animation.finished.then(clearTrackedAnimation, clearTrackedAnimation);
 	return animation;
-}
-export function applyTableMotionFreeze(frozen) {
+};
+
+export const startTrackedMotion = (element, frames, timing) =>
+	bindTableAnimation(startMotionAnimation({ element, frames, timing }));
+
+const startMotionCue = (element, cue, delay) => {
+	if (!isSoundOn()) return;
+	if (!delay) return writeSoundCue(cue);
+	const clock = startTrackedMotion(element, [], { duration: delay });
+	return clock.finished.then(
+		() => writeSoundCue(cue),
+		(error) => {
+			if (error.name !== "AbortError") showGameProblem(error);
+		},
+	);
+};
+
+const startCardFlight = ({ element, frames, kind, timing = {} }) => {
+	return startTrackedMotion(element, frames, {
+		...readFlightTiming(kind),
+		...timing,
+	}).finished.catch((error) => {
+		if (error.name !== "AbortError") throw error;
+	});
+};
+
+const startDrawRoomMotion = ({ faces, slots, before, timing }) => {
+	for (const [id, { face, slot }] of faces) {
+		const was = before.get(id);
+		if (!(was?.width && slots.has(slot))) continue;
+		const { x, y } = calculateFlightDisplacement(was, readFlightBounds(face));
+		if (!(x || y)) continue;
+		const held = { translate: `${x}px ${y}px` };
+		startTrackedMotion(
+			face,
+			[
+				held,
+				{ ...held, offset: FLIGHT_MIDPOINT_SHARE },
+				{ translate: "0px 0px" },
+			],
+			timing,
+		);
+	}
+};
+
+export const applyTableMotionFreeze = (frozen) => {
 	if (motionFrozen === frozen) return;
 	motionFrozen = frozen;
 	for (const animation of tableAnimations) {
 		if (frozen) animation.pause();
 		else animation.play();
 	}
-}
-export function stopTableMotion() {
+};
+
+export const stopTableMotion = () => {
 	motionSnapped = isMotionBusy;
 	for (const animation of tableAnimations) animation.finish();
-}
-export function startTableMotion(paint, onError, settled) {
+};
+
+export const startTableMotion = (paint, onError, settled) => {
 	motionSnapped = false;
 	isMotionBusy = true;
 	paintTableMotion(table, true);
@@ -112,22 +259,24 @@ export function startTableMotion(paint, onError, settled) {
 			paintTableMotion(table, false);
 			settled?.();
 		});
-}
-export function startHandoverDelay() {
+};
+
+export const startHandoverDelay = () => {
 	if (!shouldSkipCardFlight())
 		return startTrackedMotion(table, [], {
 			duration: readMilliseconds("--duration-2"),
 		}).finished;
-}
-export function paintDeckArrow(shown) {
-	paintDeckArrowState(table, findElement, shown);
-}
+};
 
-export async function startPileShuffle({
+export const applyDeckArrow = (shown) => {
+	paintDeckArrowState(table, findElement, shown);
+};
+
+export const startPileShuffle = async ({
 	at,
 	cards,
 	position = playing.table,
-} = {}) {
+} = {}) => {
 	return await startPileShuffleMotion(
 		{ at, cards, position },
 		{
@@ -140,11 +289,12 @@ export async function startPileShuffle({
 			applyMovingCardFace,
 		},
 	);
-}
-export function readPileMoveOrigin(move) {
+};
+
+export const readPileMoveOrigin = (move) => {
 	if (!move) return null;
 	const source =
-		move.from === "deck"
+		move.from === ZONE_DECK
 			? readDeckStack(table, findElement)
 			: readDealFaces({ table, findElement, selectElements, readCardOf }).get(
 					move.card,
@@ -152,9 +302,9 @@ export function readPileMoveOrigin(move) {
 	return source === null || source === undefined
 		? undefined
 		: readFlightBounds(source);
-}
+};
 
-export async function startPileCardFlight(tablePosition, move, origin) {
+export const startPileCardFlight = async (tablePosition, move, origin) => {
 	if (!origin?.width || shouldSkipCardFlight()) return;
 	let face = readPileFace({ table, findElement, id: move.card });
 	if (face && readFlightBounds(face).width) {
@@ -197,59 +347,37 @@ export async function startPileCardFlight(tablePosition, move, origin) {
 	} finally {
 		paintFlightRemoval(face);
 	}
-}
+};
 
-function applyMovingCardFace(face, card, position) {
-	if (position.collect) paintCardMarkup(face, buildCollectFaceMarkup(card));
-	else
-		paintPhysicalCard({
-			container: face,
-			place: card,
-			tablePosition: position,
-		});
-}
-
-export function paintShufflePreview(at) {
+export const startShufflePreview = (at) => {
 	const position = playing.table;
 	applyStoredTableScene(
-		readScene(position, [{ type: "rebuilt", ids: position.zones.deck }]),
+		readScene(position, [
+			{ type: EVENT_REBUILT, ids: position.zones[ZONE_DECK] },
+		]),
 	);
-	paintTableOwl(position, playing.actions(), null);
+	applyTableOwl(position, playing.actions(), null);
 	startTableMotion(
 		() => startPileShuffle({ at }),
 		showGameProblem,
 		() => {
 			applyStoredTableScene(readScene(playing.table, []));
-			paintTableOwl(playing.table, playing.actions(), null);
-			paintDeckArrow(readTableScene().deckArrow);
+			applyTableOwl(playing.table, playing.actions(), null);
+			applyDeckArrow(readTableScene().deckArrow);
 		},
 	);
-}
-export function measureHandsBeforeDraw() {
+};
+
+export const measureHandsBeforeDraw = () => {
 	return new Map(
 		[...readDealFaces({ table, findElement, selectElements, readCardOf })].map(
 			([id, { face }]) => [id, readFlightBounds(face)],
 		),
 	);
-}
-
-export async function startOpeningDealMotion(moves, { started }) {
-	const kind = moves[0].kind;
-	if (started && kind === "deal") await startOpeningLight();
-	const flight = startSlotFlights({
-		ids: moves.map((move) => move.card),
-		kind,
-		beforeDraw: null,
-		onArrival: paintHandArrival,
-	});
-	paintOpeningDealStart(table);
-	await flight;
-	paintOpeningDealEnd(table);
-	applyTableLayout();
-}
+};
 
 // Flight lives over the table so a scrolling hand can clip cards at rest and still show the full deal.
-export function startSlotFlights({ ids, kind, beforeDraw, onArrival }) {
+export const startSlotFlights = ({ ids, kind, beforeDraw, onArrival }) => {
 	if (!ids.length || shouldSkipCardFlight()) {
 		const arrivalCount = ids.length;
 		for (let index = 0; index < arrivalCount; index++) {
@@ -270,7 +398,7 @@ export function startSlotFlights({ ids, kind, beforeDraw, onArrival }) {
 	const cards = ids.flatMap((id) => {
 		const destination = faces.get(id);
 		if (!destination) return [];
-		if (beforeDraw) showDrawingCard(destination);
+		if (beforeDraw) scrollDrawingCard(destination);
 		return [{ id, ...measureDealFace(destination) }];
 	});
 	const { duration, easing } = readFlightTiming(kind);
@@ -283,7 +411,7 @@ export function startSlotFlights({ ids, kind, beforeDraw, onArrival }) {
 		const slots = new Set(
 			ids.flatMap((id) => (faces.has(id) ? [faces.get(id).slot] : [])),
 		);
-		paintDrawRoom({
+		startDrawRoomMotion({
 			faces,
 			slots,
 			before: beforeDraw,
@@ -324,129 +452,49 @@ export function startSlotFlights({ ids, kind, beforeDraw, onArrival }) {
 							offset.y +
 							"px) rotate(" +
 							readToken("--deal-tilt") +
-							") scale(.6)",
+							") " +
+							DEAL_FLIGHT_SCALE,
 						opacity: 0,
 					},
 					{ offset: DEAL_VISIBLE_SHARE, opacity: 1 },
-					{ transform: inSlot ? "none" : "scale(.6)", opacity: inSlot ? 1 : 0 },
+					{
+						transform: inSlot ? "none" : DEAL_FLIGHT_SCALE,
+						opacity: inSlot ? 1 : 0,
+					},
 				],
 				kind,
 				timing,
 			});
 			// the card in its slot stays hidden until its flying copy lands on it, so no face shows before the card arrives
 			startTrackedMotion(face, [{ opacity: 0 }, { opacity: 0 }], timing);
-			if (soundOn) startMotionCue(flight, "deal", delay);
+			startMotionCue(flight, SOUND_DEAL, delay);
 			return landed.finally(() => {
 				paintFlightRemoval(flight);
 				onArrival?.(id);
 			});
 		}),
 	);
-}
-export function startTableMotionState() {
+};
+
+export const startOpeningDealMotion = async (moves, { started }) => {
+	const kind = moves[0].kind;
+	if (started && kind === MOVE_DEAL) await startOpeningLight();
+	const flight = startSlotFlights({
+		ids: moves.map((move) => move.card),
+		kind,
+		beforeDraw: null,
+		onArrival: applyHandArrival,
+	});
+	paintOpeningDealStart(table);
+	await flight;
+	paintOpeningDealEnd(table);
+	applyTableLayout(playing?.table);
+};
+
+export const startTableMotionState = () => {
 	tableAnimations = new Set();
 	tableMotionDone = Promise.resolve();
 	isMotionBusy = false;
 	motionFrozen = false;
 	motionSnapped = false;
-}
-
-function shouldSkipCardFlight() {
-	return readReducedMotion();
-}
-
-function readFlightTiming(kind) {
-	if (!["play", "take", "deal", "board-deal", "discard", "drop"].includes(kind))
-		throw new Error(`Unknown card flight ${kind}`);
-	return {
-		duration: readMilliseconds(
-			kind === "board-deal" ? "--dur-board-card" : "--dur-card-move",
-		),
-		easing: readToken("--easing-out"),
-	};
-}
-
-function startMotionCue(element, cue, delay) {
-	if (!soundOn) return;
-	if (!delay) return play(cue);
-	const clock = startTrackedMotion(element, [], { duration: delay });
-	return clock.finished.then(
-		() => play(cue),
-		(error) => {
-			if (error.name !== "AbortError") showGameProblem(error);
-		},
-	);
-}
-
-function startCardFlight({ element, frames, kind, timing = {} }) {
-	return startTrackedMotion(element, frames, {
-		...readFlightTiming(kind),
-		...timing,
-	}).finished.catch((error) => {
-		if (error.name !== "AbortError") throw error;
-	});
-}
-
-function measureDealFace({ face, slot, fallback }) {
-	const box = readFlightBounds(face);
-	const bounds = readFlightBounds(slot);
-	const inSlot =
-		box.width && box.left >= bounds.left && box.right <= bounds.right;
-	// A scrolled card lands in its hand. A folded hand receives it at the control that opens it.
-	const target = bounds.width ? bounds : readFlightBounds(fallback);
-	return { face, box: inSlot ? box : target, inSlot };
-}
-
-function paintDrawRoom({ faces, slots, before, timing }) {
-	for (const [id, { face, slot }] of faces) {
-		const was = before.get(id);
-		if (!(was?.width && slots.has(slot))) continue;
-		const { x, y } = calculateFlightDisplacement(was, readFlightBounds(face));
-		if (!(x || y)) continue;
-		const held = { translate: `${x}px ${y}px` };
-		startTrackedMotion(
-			face,
-			[
-				held,
-				{ ...held, offset: FLIGHT_MIDPOINT_SHARE },
-				{ translate: "0px 0px" },
-			],
-			timing,
-		);
-	}
-}
-
-function buildPileFlightFrames(from) {
-	return [
-		{
-			transform:
-				"translate(" +
-				from.x +
-				"px," +
-				from.y +
-				"px) rotate(" +
-				readToken("--lay-tilt") +
-				") scale(" +
-				from.scale +
-				")",
-		},
-		{
-			offset: FLIGHT_MIDPOINT_SHARE,
-			transform:
-				"translate(" +
-				from.x / 2 +
-				"px, calc(" +
-				from.y / 2 +
-				"px + " +
-				readToken("--arc-lift") +
-				")) rotate(" +
-				readToken("--settle-tilt") +
-				")",
-		},
-		{
-			offset: PILE_LAND_SHARE,
-			transform: `translate(0,${readToken("--lay-rise")})`,
-		},
-		{ transform: "none" },
-	];
-}
+};

@@ -1,5 +1,5 @@
 // Back can restore before the card's fonts and table columns reach their final positions.
-function isPlainClick(event) {
+const isPlainClick = (event) => {
 	return (
 		!event.defaultPrevented &&
 		event.button === 0 &&
@@ -8,30 +8,29 @@ function isPlainClick(event) {
 		!event.shiftKey &&
 		!event.altKey
 	);
-}
+};
 
-function findLinkTarget(
+const findLinkTarget = (
 	layout,
 	{ link, href: linkAddress, isLocal, isFromSide },
-) {
-	if (isLocal) return layout.resolveViewFragment(linkAddress);
+) => {
+	if (isLocal) return layout.readViewFragment(linkAddress);
 	if (isFromSide && layout.isCurrentPageLink(link)) return layout.readHeading();
 	return null;
-}
+};
 
-export function bindHistory({
+export const bindHistory = ({
 	layout,
 	presentation: { rows, applyCurrentPanel, stopOpeningLayout },
 	onLocalTarget,
 	onAddressChange,
-}) {
+}) => {
 	if (layout.isCard()) layout.bindReadingPosition();
 
 	// Follow local links without competing with the browser's own document navigation.
 	layout.onClick((event) => {
 		const link = layout.readLink(event.target);
 		if (!(link && isPlainClick(event))) return;
-		if (layout.isSkipLink(link)) return;
 
 		const linkAddress = layout.readHref(link);
 		const isLocal = linkAddress.startsWith("#");
@@ -65,11 +64,11 @@ export function bindHistory({
 	layout.onHashChange(() => {
 		// A window left open would cover the place the address names.
 		onAddressChange();
-		const target = layout.resolveViewFragment(layout.readHash());
+		const target = layout.readViewFragment(layout.readHash());
 		if (!target) return;
 		if (layout.isRow(target)) rows.applyRowOpen(target, true, false);
 		rows.showPageTarget(target);
 		layout.focusTargetHeading(target);
 		applyCurrentPanel();
 	});
-}
+};

@@ -7,16 +7,25 @@ import {
 import { describe, it } from "node:test";
 
 const SELECTORS_PATTERN = /,(?![^(]*\))/;
+
 const VAR_PATTERN = /^var\((--[\w-]+)\)$/;
+
 const REM_PX_PATTERN = /^([\d.]+)(rem|px)$/;
+
 const TRIM_PATTERN = /(:[\w-]+(\([^)]*\))?)+$/;
+
 const SOURCE_LINK_PATTERN = /(^|[\s>+~])\.source-link$/;
+
 const SOURCE_LINK_EXPRESSION = /(^|[\s>+~]):is\([^)]*\.source-link[^)]*\)$/;
 
 const WCAG_MINIMUM_TARGET_PX = 24;
+
 const BUTTON_TARGET_PX = 44;
+
 const PIXELS_PER_REM = 16;
+
 const CHIP_HEIGHT_TOKEN = "--space-6";
+
 const SIZE_PROPERTIES = [
 	"min-block-size",
 	"min-height",

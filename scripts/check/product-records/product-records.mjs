@@ -1,4 +1,4 @@
-// Validates generated records against their schemas and checks identities, counts, links and artwork across records.
+// Validates product records against their schemas and checks identities, counts, links and artwork across records.
 // Products: feature convertedRecords
 // Usage: [<product>] [--root=<folder>]
 import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
@@ -21,6 +21,7 @@ const checks = {
 	deck: checkForest,
 	register: checkSunset,
 };
+
 const readRecordEvidence = (
 	{ root, selectedProducts, selectedProduct },
 	sources,
@@ -73,7 +74,7 @@ export const runProductRecords = (
 	}
 	return formatCheckSummary("product-records", findings, {
 		reads: [
-			[files, "data files", "the selected products contain no data JSON"],
+			[files, "record files", "the selected products contain no record files"],
 			[schemas, "schemas", "the selected products contain no schemas"],
 			[reader.count(), "record rules", undefined, "checked"],
 		],

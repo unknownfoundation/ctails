@@ -1,13 +1,24 @@
 // The query can mute one visit while the stored preference governs later visits.
+
+import { FAMILY_GLOBAL_NAME } from "../consts/family-global.mjs";
 import { buildSoundPlayer } from "./build-sound-player.mjs";
 
+const PRESS = "press";
+
 const SOUND_STORAGE_KEY = "sound";
+
 const SOUND_OFF_VALUE = "off";
-const SOUND_PARAMETER = "sound";
+
 export const SOUND_SWITCH = ".fam-sound";
+
 export const readSiteSoundSwitch = (findElement) => findElement(SOUND_SWITCH);
 
-export const startSound = (settings, apiName, soundQuery) => {
+export const buildSoundPreference = ({
+	settings,
+	apiName,
+	soundQuery,
+	soundParameter,
+}) => {
 	const player = buildSoundPlayer(settings, () => isSoundOn, {
 		drawNoise: Math.random,
 		readClock: Date.now,
@@ -22,7 +33,8 @@ export const startSound = (settings, apiName, soundQuery) => {
 		// When storage is unavailable, the sound switch still works for the visit.
 		isSoundOn = true;
 	}
-	if (soundQuery.get(SOUND_PARAMETER) === SOUND_OFF_VALUE) isSoundOn = false;
+	if (soundParameter && soundQuery.get(soundParameter) === SOUND_OFF_VALUE)
+		isSoundOn = false;
 
 	const onSoundSwitchReady = () => {
 		const button = document.querySelector(SOUND_SWITCH);
@@ -47,21 +59,15 @@ export const startSound = (settings, apiName, soundQuery) => {
 	if (document.readyState === "loading")
 		document.addEventListener("DOMContentLoaded", onSoundSwitchReady);
 
-	// Waking audio requires a user gesture and may resume an existing context.
-	let familySound = window.CTales;
-
-	if (familySound === null || familySound === undefined) {
-		familySound = {};
-		window.CTales = familySound;
-	}
+	window[FAMILY_GLOBAL_NAME] ??= {};
+	const familySound = window[FAMILY_GLOBAL_NAME];
 
 	const sound = {
 		play: player.play,
+		press: () => player.play(PRESS),
 		applySoundPreference,
 		isOn: () => isSoundOn,
 		wake: player.wake,
-		isAudioReady: player.isAudioReady,
-		isAudioRunning: player.isAudioRunning,
 	};
 
 	familySound[apiName] = sound;

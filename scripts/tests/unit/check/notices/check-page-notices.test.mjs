@@ -12,20 +12,28 @@ import {
 
 const THE_NOTICE_CODE_LICENCE_SHOWS_NO_TEXT_PATTERN =
 	/the notice code-licence shows no text/;
+
 const MISSING_ICON_NOTICE_PATTERN =
 	/shows an AWS icon \(line 1\) and holds no element marked data-notice="icons"/;
+
 const MISSING_ICON_NOTICE_LINK_PATTERN =
 	/holds no link to https:\/\/aws\.test\/icons \(site\.aws\.architecture_icons\)/;
+
 const DATA_NOTICE_TRUST_US_NAMES_NO_OF_THE_CONTRACT_PATTERN =
 	/data-notice="trust-us" names no notice of the contract/;
+
 const MISSING_TRADEMARK_FIELD_PATTERN =
 	/needs site\.aws\.trademark_guidelines, which the index of soup does not hold/;
+
 const MISSING_TRADEMARK_NOTICE_LINK_PATTERN =
 	/holds no link to https:\/\/aws\.test\/marks \(site\.aws\.trademark_guidelines\)/;
+
 const HOLDS_NO_LINK_TO_HTTPS_LICENCE_TEST_BY_SA_PATTERN =
 	/holds no link to https:\/\/licence\.test\/by-sa /;
+
 const HOLDS_NO_LINK_TO_HTTPS_AWS_TEST_MARKS_PATTERN =
 	/holds no link to https:\/\/aws\.test\/marks/;
+
 const HOLDS_NO_ELEMENT_MARKED_DATA_NOTICE_CODE_LICENCE_PATTERN =
 	/holds no element marked data-notice="code-licence"/;
 
@@ -43,6 +51,7 @@ const run = (
 		},
 		NOTICE_WORDS,
 	);
+
 const readFindings = (body, aws) => run(body, aws).findings;
 
 it("uses Sunset's linked phrase and names a missing word needed to render it", () => {

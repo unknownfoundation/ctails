@@ -2,14 +2,14 @@
 // count to pick, and the choices left when the picks are made.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import {
-	startBoardGame,
 	makeDeck,
+	startBoardGame,
 } from "../../fixtures/cloudforest/board-game-position.mjs";
 
 const PICK_DECK_SIZE = 80;
+
 const LADDER_HEIGHT = 5;
 
 it("a restored full question keeps the same removable picks", async () => {

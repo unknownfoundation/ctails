@@ -2,54 +2,69 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildQuestionView } from "../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import forestSourceWords from "../../../../../src/cloudforest/locales/source.mjs";
-import { resolveSourceTopic } from "../../../../../src/cloudforest/shared/source-topic.mjs";
-import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
+import { renderSourceRow } from "../../../../../src/cloudforest/shared/source-topic.mjs";
 import {
 	listMarkupNodes,
 	parseHtml,
 	readTextContent,
 } from "../../../../../src/shared/build/html.mjs";
-import { readSourcePainterWord } from "../../../../shared/testing/fixtures/source-painter-values.mjs";
+import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
 import { resolveSourcePageAddress } from "../../../../../src/shared/sources/source-addresses.mjs";
 import { renderSourceLinks } from "../../../../../src/shared/sources/source-links.mjs";
-import { listAnswerSourceWordKeys } from "../../../../../src/shared/sources/source-policy.mjs";
+import {
+	buildAnswerSourceLinks,
+	listAnswerSourceWordKeys,
+} from "../../../../../src/shared/sources/source-policy.mjs";
 import { BUILT_EVIDENCE } from "../../../../check/built-evidence/settings.mjs";
 import {
-	readAnchors,
 	findLinkFaults,
+	readAnchors,
 } from "../../../../check/source-links/check-source-link-rules.mjs";
 import { renderBrowserSources } from "../../../../check/source-links/render-browser-sources.mjs";
 import { buildBrowserEvidence } from "../../../../shared/testing/fixtures/browser-source-delivery.mjs";
 import records from "../../../../shared/testing/fixtures/browser-source-records.mjs";
 import { INERT_INLINE_NOTE } from "../../../../shared/testing/fixtures/inline-script-values.mjs";
+import { sourceLinkPolicy } from "../../../../shared/testing/fixtures/source-link-values.mjs";
 import {
 	buildSourceModuleReader,
 	replaceSourceModuleText,
 } from "../../../../shared/testing/fixtures/source-module-values.mjs";
-import { sourceLinkPolicy } from "../../../../shared/testing/fixtures/source-link-values.mjs";
+import { readSourcePainterWord } from "../../../../shared/testing/fixtures/source-painter-values.mjs";
 
 const LIVE_VERDICT_SOURCES_PATTERN = /live verdict sources/;
+
 const ANSWER_PRODUCER_EMITTED_NO_OUTSIDE_EVIDENCE_PATTERN =
 	/answer producer emitted no outside evidence/;
+
 const VERDICT_WEB_SEARCH_POSITION_PATTERN =
 	/Search the web must appear exactly once, as the last link of the verdict’s final answer row/;
+
 const SOURCE_LINK_HAS_NO_EXPECTED_EXPLANATION_PATTERN =
 	/source link has no expected explanation/;
+
 const MISSING_BUILT_CLOUDBALLOON_INDEX_HTML_PATTERN =
 	/missing built cloudballoon\/index\.html/;
+
 const MISSING_PRODUCER_WORD_PATTERN = /Missing producer word [\w.]+/;
+
 const VERDICT_SOURCE_MISMATCH_PATTERN =
 	/board verdict sources must match the card evidence row/;
 
 const balloon = "cloudballoon";
+
 const forest = "cloudforest";
+
 const products = [balloon, forest];
+
 const hosts = "https://docs.aws.amazon.com/";
+
 const forestBoardPainter = "board-presentation.mjs";
+
 const painterPaths = {
 	[balloon]: ["question-presentation.mjs"],
 	[forest]: ["source-topic.mjs", forestBoardPainter],
 };
+
 const render = (site, { root, readModule, pages } = {}) => {
 	const evidence = buildBrowserEvidence(site);
 	return renderBrowserSources(
@@ -66,8 +81,10 @@ const render = (site, { root, readModule, pages } = {}) => {
 		},
 	);
 };
+
 const findFaults = (input, anchor) =>
 	findLinkFaults({ ...input, anchor }, sourceLinkPolicy);
+
 const setSearch = () => {
 	const path = "src/shared/sources/web-search-config.mjs";
 	return {
@@ -78,6 +95,7 @@ const setSearch = () => {
 		),
 	};
 };
+
 const useReplacement = (path, original, replacement) =>
 	buildSourceModuleReader({
 		replacements: {
@@ -90,7 +108,7 @@ it("refuses a game verdict whose only outside link is Search the web", async () 
 	const readModule = useReplacement(
 		"src/cloudforest/features/table/views/board-view.mjs",
 		"return renderSourceRow(cardRecord,",
-		"if (webSearch) return renderSourceLinks({webSearch,word:formatWord,escape:formatHtmlText}); return renderSourceRow(cardRecord,",
+		"if (webSearch) return renderSourceLinks({sources:[],webSearch,word:formatWord,escape:formatHtmlText}); return renderSourceRow(cardRecord,",
 	);
 	await assert.rejects(
 		() => render(forest, { readModule }),
@@ -197,7 +215,8 @@ for (const site of products) {
 			assert.ok(
 				aws.every(
 					({ attributes }) =>
-						attributes.target === "_blank" && attributes.rel === "noopener",
+						attributes.target === "_blank" &&
+						attributes.rel === "noopener noreferrer",
 				),
 			);
 			for (const anchor of aws) {
@@ -240,8 +259,8 @@ it("reads the answer links from the selected renderer source root", async () => 
 			replacements: {
 				[policy]: replaceSourceModuleText(
 					policy,
-					"Unknown source word slot ",
-					"Unknown label ",
+					'const CARD_LABEL = "source.cloudSoup";',
+					"const CARD_LABEL = 'source.cloudSoup';",
 				),
 			},
 			recordRoot: (path) => observedRoots.push(path),
@@ -308,15 +327,23 @@ const readAnswerSourceValues = (site) => {
 				forestSourceWords.pages.ebsUserguideEbsVolumeTypes,
 			],
 		]);
-		const name = resolveSourceTopic(
-			address,
-			(key) => labels.get(key),
-			(key) => labels.has(key),
+		const values = renderSourceRow(
+			{ page },
+			{
+				formatWord: (key) => labels.get(key),
+				hasWord: (key) => labels.has(key),
+				escape: String,
+				render: ({ sources }) => sources,
+			},
 		);
-		assert.equal(name, "EBS volume types");
+		const awsPage = values.find(({ key }) => key === "source.awsPage").source;
+		assert.equal(awsPage.name, "EBS volume types");
+		assert.equal(awsPage.address, address);
 		return {
-			cards: [{ address: page.soup[0], name: page.service }],
-			awsPage: { address, name },
+			cards: values
+				.filter(({ key }) => key !== "source.awsPage")
+				.map(({ source }) => source),
+			awsPage,
 		};
 	}
 	const { questions, services } = records.balloon.storage;
@@ -367,12 +394,12 @@ for (const site of products) {
 				),
 			);
 			const runtime = renderSourceLinks({
-				...record,
+				sources: buildAnswerSourceLinks(record),
 				word: (key) => payload[key]?.one ?? payload[key],
 				escape: formatHtmlText,
 			});
 			const staticReading = renderSourceLinks({
-				...record,
+				sources: buildAnswerSourceLinks(record),
 				word: readSourcePainterWord,
 				escape: formatHtmlText,
 			});
@@ -407,10 +434,13 @@ for (const site of products) {
 }
 
 const evidenceModule = "src/cloudballoon/features/quiz/engine/evidence.mjs";
+
 const originalPage =
 	"awsPage: repeated && offered.has(awsPage?.address) ? undefined : awsPage";
+
 const originalCard =
 	"cards: !card || (repeated && offered.has(card.address)) ? [] : [card]";
+
 for (const [name, original, replacement, refusal] of [
 	[
 		"a wrong choice that stands on another page loses its link",
@@ -473,8 +503,8 @@ for (const [view, links] of [
 ]) {
 	it(`detects an emitted Balloon link that bypasses the family renderer in ${view}`, async () => {
 		const path = `src/cloudballoon/features/quiz/views/${view}.mjs`;
-		const input = `render({\n\t\t\t\t\t...${links},`;
-		const replacement = `(${links}?.awsPage ? '<a href="' + ${links}.awsPage.address.split('#')[0] + '">Planted source</a>' : '') + ${input}`;
+		const input = `render({\n\t\t\t\t\tsources: ${links},`;
+		const replacement = `(${links}?.find(({key}) => key === 'source.awsPage')?.address ? '<a href="' + ${links}.find(({key}) => key === 'source.awsPage').address + '">Planted source</a>' : '') + ${input}`;
 		const readModule = useReplacement(path, input, replacement);
 		const [result] = await render(balloon, { readModule });
 		assert.ok(

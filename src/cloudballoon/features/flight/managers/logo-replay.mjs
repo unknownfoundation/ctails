@@ -1,27 +1,34 @@
 // The logo keeps a press during its entrance and replays after the entrance finishes.
-import { readQuizElement } from "../../../adapters/core.mjs";
+
+import { readQuizElement } from "../../../adapters/page-elements.mjs";
+import {
+	paintLogoRaised,
+	paintLogoReplaying,
+	paintLogoRest,
+} from "../views/logo-replay.mjs";
+
 const ENTRANCE = "masthead-aerostat-rise";
+
 const REPLAY = "masthead-again";
 
-export function bindLogoReplay() {
+export const bindLogoReplay = () => {
 	const aerostat = readQuizElement(".masthead-large .masthead-aerostat");
-	if (!aerostat) return;
 	let replayAfterEntrance = false;
 	let isReplaying = false;
 	const startLogoReplay = () => {
 		isReplaying = true;
-		aerostat.classList.add("is-up", "is-again");
+		paintLogoReplaying(aerostat);
 	};
 	aerostat.addEventListener("animationend", (event) => {
 		if (event.target !== aerostat) return;
 		if (event.animationName === ENTRANCE) {
-			aerostat.classList.add("is-up");
+			paintLogoRaised(aerostat);
 			if (replayAfterEntrance) startLogoReplay();
 			replayAfterEntrance = false;
 		}
 		if (event.animationName === REPLAY) {
 			isReplaying = false;
-			aerostat.classList.remove("is-again");
+			paintLogoRest(aerostat);
 		}
 	});
 	aerostat.closest("svg").addEventListener("click", () => {
@@ -38,4 +45,4 @@ export function bindLogoReplay() {
 			replayAfterEntrance = true;
 		else startLogoReplay();
 	});
-}
+};

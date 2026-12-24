@@ -1,15 +1,22 @@
 // A table driven by accepted actions and an injected clock.
-import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
-import { applyQuestionBinding } from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
+
 import assert from "node:assert/strict";
-import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
-import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
-import { findGameRules as rules } from "../../../src/cloudforest/build/content/rules.mjs";
 import { ruleBook } from "../../../src/cloudforest/build/content/page-data.mjs";
+import { readPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+import {
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../src/cloudforest/config/checkpoint.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { card, makeSeats } from "./table-fixtures.mjs";
+import { applyQuestionBinding } from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
+import {
+	card,
+	makeSeats,
+	readFixtureGameRules as rules,
+} from "./table-fixtures.mjs";
 
 const applyLegalSheetAction = ({ engine, table, action, now }) => {
 	const result = engine.applyTableAction(table, {
@@ -22,9 +29,10 @@ const applyLegalSheetAction = ({ engine, table, action, now }) => {
 	return result;
 };
 
-startPageInputs();
+readPageInputs();
 
 const games = { collect, ladder, "last-card": lastCardGame };
+
 export const cards = Array.from({ length: 240 }, (_, i) =>
 	card(String(i), {
 		service: `service-${Math.floor(i / 30)}`,
@@ -32,18 +40,24 @@ export const cards = Array.from({ length: 240 }, (_, i) =>
 		band: "middle",
 	}),
 );
+
 export const ladderCards = cards.map((record, index) => ({
 	...record,
 	band: index % 8 === 0 ? "ace" : record.band,
 }));
+
 export const lastCardCards = cards.map((record, index) => ({
 	...record,
 	band: ["middle", "court", "ace"][index % 3],
 }));
+
 export const rule = (id) => ({ ...rules(id), id, enabled: true });
+
 export const shared = ruleBook.shared;
+
 export const hand = (table, seat) => table.zones[`hand:${seat}`];
-export function game({
+
+export const game = ({
 	id,
 	seats,
 	length,
@@ -58,9 +72,10 @@ export function game({
 	})(),
 	seed = 17,
 	options: { answerSeconds = 120, decks, histories = {}, services } = {},
-}) {
+}) => {
 	const settings = rule(id);
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		cards: records,
 		areaOrder: ["one"],
 		game: games[id],
@@ -87,18 +102,18 @@ export function game({
 	assert.ok(table, `${id} must admit the sheet length`);
 	const actions = (type) =>
 		engine.listLegalActions(table).filter((action) => action.type === type);
-	function press(action, now = table.runningSince ?? 0) {
+	const press = (action, now = table.runningSince ?? 0) => {
 		assert.ok(action, "expected a legal action");
 		({ table, events } = applyLegalSheetAction({ engine, table, action, now }));
-	}
+	};
 	const choose = (type) => press(actions(type)[0]);
-	function playCard() {
+	const playCard = () => {
 		choose("play");
-	}
-	function answer(outcome) {
+	};
+	const answer = (outcome) => {
 		choose("show");
 		press(actions("mark").find((action) => action.outcome === outcome));
-	}
+	};
 	return {
 		engine,
 		actions,
@@ -116,7 +131,7 @@ export function game({
 			return events;
 		},
 	};
-}
+};
 
 export const lastCardQuestions = Array.from({ length: 120 }, (_, index) =>
 	card(`question-${index}`, {
@@ -134,16 +149,17 @@ export const lastCardQuestions = Array.from({ length: 120 }, (_, index) =>
 	}),
 );
 
-export function lastCardTable({
+export const lastCardTable = ({
 	seats = 2,
 	seed = 17,
 	cards: observedCards = lastCardQuestions,
+	gameRules = rule("last-card"),
 	captionShown = true,
 	areas = ["one"],
-} = {}) {
+} = {}) => {
 	const id = "last-card";
-	const gameRules = rule(id);
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		cards: observedCards,
 		areaOrder: areas,
 		game: lastCardGame,
@@ -164,7 +180,7 @@ export function lastCardTable({
 	let { table, events } = opening;
 	const actions = (type) =>
 		engine.listLegalActions(table).filter((action) => action.type === type);
-	function press(type, fields = {}, now = table.runningSince ?? 0) {
+	const press = (type, fields = {}, now = table.runningSince ?? 0) => {
 		const action = actions(type).find((requestedAction) =>
 			Object.entries(fields).every(
 				([key, value]) => requestedAction[key] === value,
@@ -172,21 +188,21 @@ export function lastCardTable({
 		);
 		assert.ok(action, `expected ${type} ${JSON.stringify(fields)}`);
 		({ table, events } = applyLegalSheetAction({ engine, table, action, now }));
-	}
-	function judge(outcome) {
+	};
+	const judge = (outcome) => {
 		if (outcome === "late")
 			return press("clock", {}, table.runningSince + table.answerMs);
 		press("show");
 		press("mark", { outcome });
-	}
-	function arrange({
+	};
+	const arrange = ({
 		hands,
 		stock = [],
 		reserve = [],
 		follow = "cone",
 		direction = 1,
 		pile = [],
-	}) {
+	}) => {
 		// the opening has no suit to follow; a scene names the suit it plays under
 		assert.ok(
 			table.lastCard.followSuit === null || table.lastCard.pending === null,
@@ -200,11 +216,12 @@ export function lastCardTable({
 			!chosen.some(
 				(other) => other.suit !== place.suit && other.rank === place.rank,
 			);
-		const match = ([kind, suit, area]) => {
+		const match = ([kind, suit, area, rank]) => {
 			const fits = (targetPlace) =>
 				targetPlace.kind === kind &&
 				targetPlace.suit === suit &&
-				(area === undefined || targetPlace.caption === area);
+				(area === undefined || targetPlace.caption === area) &&
+				(rank === undefined || targetPlace.rank === rank);
 			let index = remaining.findIndex(
 				(targetPlace) => fits(targetPlace) && fitsScene(targetPlace),
 			);
@@ -218,6 +235,13 @@ export function lastCardTable({
 		table.turnSeat = seatCount[0];
 		table.lastCard.followSuit = follow;
 		table.lastCard.direction = direction;
+		const order = direction === -1 ? seatCount.toReversed() : seatCount;
+		const start = order.indexOf(table.starter);
+		const round = [...order.slice(start), ...order.slice(0, start)];
+		table.lastCard.playedSeats = round.slice(
+			0,
+			round.indexOf(table.turnSeat) + 1,
+		);
 		const deck = [...stock, ...reserve].map(match);
 		const dealt = hands.map((dealtCards) => dealtCards.map(match));
 		const top = pile.map(match);
@@ -242,7 +266,7 @@ export function lastCardTable({
 		for (const targetId of dealt.flat())
 			applyQuestionBinding(table, targetId, () => 0);
 		return seatCount;
-	}
+	};
 	return {
 		engine,
 		actions,
@@ -259,4 +283,4 @@ export function lastCardTable({
 			table = position;
 		},
 	};
-}
+};

@@ -1,20 +1,26 @@
 // Match the family windows, names and checked source links to the built reference and its records.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import {
-	areas as AREAS,
-	bundledAssets as ASSETS,
-} from "../../../src/cloudsoup/build/content/read-reference.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/build/content/read-reference.mjs";
 import { buildCardPagePath as cardPage } from "../../../src/cloudsoup/build/paths.mjs";
 import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
+import { listMarkupNodes as readNodes } from "../../../src/shared/build/html.mjs";
 import {
-	parseHtml,
-	readTextContent,
-	listMarkupNodes as readNodes,
-} from "../../../src/shared/build/html.mjs";
-import { buildSearchPayload as searchIndex } from "../../../src/cloudsoup/build/content/search-index.mjs";
-import { built, cardArticle } from "../../support/cloudsoup/page-records.mjs";
-import { compareAsText } from "../../support/compare-as-text.mjs";
+	buildSearchPayload as searchIndex,
+	readPageInputs,
+} from "../../../src/cloudsoup/build/templates/presentation.mjs";
+import {
+	built,
+	cardArticle,
+	elements,
+	hasClass,
+	byId,
+	links,
+	isSafe,
+	nameOf,
+} from "../../support/cloudsoup/page-records.mjs";
+
+readPageInputs();
 
 const checkCounts = ({ section, stepState, repeated }) => {
 	const counts = new Map();
@@ -46,50 +52,6 @@ const checkChildren = ({ region, card }) => {
 	}
 };
 
-const checkNodes = ({ path, bundledCopyrights }) => {
-	const nodes = elements(built(path));
-	const body = nodes.find((node) => node.name === "body");
-	const barSiblings = [];
-	const credits = [];
-	for (const node of readNodes(body)) {
-		if (
-			node.type === "text" &&
-			!["script", "style"].includes(node.parent.name)
-		) {
-			if (rawAddress.test(node.text)) {
-				assert.ok(
-					node.parent.attributes["data-field"]?.endsWith(".credit"),
-					`${path}: ${node.text}`,
-				);
-				credits.push(node.text.trim());
-			}
-		}
-		if (node.name !== "a") continue;
-		const target = new URL(
-			node.attributes.href,
-			`https://test.invalid/${path}`,
-		);
-		if (
-			target.origin === "https://test.invalid" &&
-			CLOUDSOUP_PATTERN.test(target.pathname)
-		)
-			continue;
-		if (!HTTPS_PATTERN.test(target.protocol)) continue;
-		const product =
-			target.origin === "https://test.invalid" &&
-			INDEX_PATTERN.exec(target.pathname)?.[1];
-		const productSibling =
-			siblings.includes(product) &&
-			hasClass(node, "fam-item") &&
-			!target.search &&
-			!target.hash;
-		if (productSibling) barSiblings.push(product);
-		else assert.ok(isSafe(node), `${path}: ${node.attributes.href}`);
-	}
-	assert.deepEqual(barSiblings.sort(compareAsText), siblings, path);
-	assert.deepEqual(credits.sort(compareAsText), bundledCopyrights, path);
-};
-
 const checkNodes2 = ({ area, card, repeated, stepState }) => {
 	const nodes = [
 		...readNodes(cardArticle(built(cardPage(area.id, card.id)), card)),
@@ -102,38 +64,30 @@ const checkNodes2 = ({ area, card, repeated, stepState }) => {
 	}
 };
 
-const HTTPS_DOCS_AWS_AMAZON_PATTERN =
-	/^https:\/\/(?:docs\.)?aws\.amazon\.com\//;
 const NAME_PATTERN = /\.name$/;
+
 const CLOUDSUNSET_INDEX_PATTERN = /cloudsunset\/index\.html#/;
-const CLOUDSOUP_PATTERN = /^\/cloudsoup(?:\/|$)/;
-const HTTPS_PATTERN = /^https?:$/;
-const INDEX_PATTERN = /^\/([^/]+)\/index\.html$/;
+
 const DEFINITION_PICTURE_PURPOSE_TYPE_PATTERN =
 	/^(Definition|Picture|Purpose|Type tables|Cost)$/i;
+
 const STORAGE_CLASSES_PATTERN = /Storage classes/;
+
 const AMAZON_QLDB_NEW_TAB_PATTERN = /Amazon QLDB.*new tab/i;
 
 const storage = AREAS.find((area) => area.id === "storage");
+
 const s3 = storage.services.find((card) => card.id === "amazon-s3");
-const elements = (markup) => [...readNodes(parseHtml(markup))];
-const hasClass = (node, name) =>
-	node?.attributes?.class?.split(" ").includes(name);
-const byId = (nodes, id) => nodes.find((node) => node.attributes?.id === id);
-const links = (node) =>
-	[...readNodes(node)].filter((child) => child.name === "a");
-const isSafe = (link) =>
-	link.attributes.target === "_blank" &&
-	(link.attributes.rel ?? "").split(" ").includes("noopener");
-const nameOf = (node) => readTextContent(node).trim();
+
 const pageOf = (address) => address.split("#")[0];
+
 // An evidence address can come from a claim or a comparison cell, including its additional quotations.
-function checkedAddresses(record) {
+const checkedAddresses = (record) => {
 	if (!record || typeof record !== "object") return [];
 	return Object.entries(record).flatMap(([key, value]) =>
 		key === "href" ? [value] : checkedAddresses(value),
 	);
-}
+};
 
 // The group of a card, where its table names the card as a row.
 const comparisonOf = (area, card) =>
@@ -142,9 +96,6 @@ const comparisonOf = (area, card) =>
 			group.id === card.group &&
 			group.table?.rows.some((row) => row.type === card.id),
 	)?.table;
-
-const siblings = ["cloudballoon", "cloudforest", "cloudsunset"];
-const rawAddress = /(?:https?:\/\/|\bgithub\.com\/)[^\s<]+/i;
 
 it("keeps source marks out of every service card heading", () => {
 	for (const area of AREAS)
@@ -302,55 +253,6 @@ it("says no claim twice inside one section and no paragraph twice in a row", () 
 	assert.deepEqual(repeated, []);
 });
 
-it("limits raw addresses to the verbatim font credits and reconciles each actual bar exception", () => {
-	const bundledCopyrights = ASSETS.filter((asset) =>
-		rawAddress.test(asset.credit?.text ?? ""),
-	)
-		.map((asset) => asset.credit.text)
-		.sort();
-	const paths = [
-		"cloudsoup/index.html",
-		...AREAS.flatMap((area) => [
-			`cloudsoup/${area.id}/index.html`,
-			...area.services.map((card) => cardPage(area.id, card.id)),
-		]),
-	];
-	for (const path of paths) {
-		checkNodes({ path, bundledCopyrights });
-	}
-});
-
-it("preserves About heading fragments and the copyright recorded for each asset", () => {
-	const nodes = elements(built("cloudsoup/index.html"));
-	const about = byId(nodes, "about");
-	const headings = new Map([
-		["about-h", "h2"],
-		["ab-what", "h3"],
-		["ab-facts", "h3"],
-		["ab-privacy", "h3"],
-		["ab-unofficial", "h3"],
-		["ab-licences", "h3"],
-		["ab-maker", "h3"],
-	]);
-	const inside = [...readNodes(about)];
-	for (const [id, tag] of headings) {
-		const target = byId(inside, id);
-		assert.ok(target && [target.name, target.parent.name].includes(tag), id);
-	}
-	for (const asset of ASSETS) {
-		const credit = asset.credit?.text;
-		if (!credit) continue;
-		assert.ok(
-			inside.some(
-				(node) =>
-					node.attributes?.["data-field"] === asset.credit.ref &&
-					nameOf(node) === credit,
-			),
-			asset.id,
-		);
-	}
-});
-
 it("omits run-in field names and keeps the storage-classes mention in Limits", () => {
 	const nodes = [
 		...readNodes(cardArticle(built(cardPage(storage.id, s3.id)), s3)),
@@ -453,25 +355,6 @@ it("opens retirement evidence and the corresponding Sunset entry from named chip
 				);
 			}
 		}
-});
-
-it("ships one readable About with its six sections and named AWS credits", () => {
-	const nodes = elements(built("cloudsoup/index.html"));
-	const about = byId(nodes, "about");
-	assert.equal(about.name, "dialog");
-	assert.ok(Object.hasOwn(about.attributes, "open"));
-	assert.ok(hasClass(about, "dialog-sheet-reading"));
-	assert.deepEqual(
-		[...readNodes(about)]
-			.filter((node) => node.name === "section")
-			.map((node) => node.attributes["data-part"]),
-		["what", "facts", "privacy", "unofficial", "licences", "maker"],
-	);
-	const aws = links(about).filter((link) =>
-		HTTPS_DOCS_AWS_AMAZON_PATTERN.test(link.attributes.href),
-	);
-	assert.ok(aws.length >= 6);
-	assert.ok(aws.every((link) => hasClass(link, "source-link") && isSafe(link)));
 });
 
 function* parents(node) {

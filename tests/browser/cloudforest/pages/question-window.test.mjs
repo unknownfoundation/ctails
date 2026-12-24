@@ -1,56 +1,72 @@
 // The review's question, setup, rules and table cases at the two approved widths.
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import assert from "node:assert/strict";
 
-import { test } from "../../shared/support/register-case.mjs";
-import { buildTableBoardView as buildBoardView } from "../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
+import assert from "node:assert/strict";
 import { readSiteWord } from "../../../../src/cloudforest/build/content/locales.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { buildTableBoardView as buildBoardView } from "../../../../src/cloudforest/features/table/managers/board-presentation.mjs";
 import { formatHtmlText } from "../../../../src/shared/markup/escape.mjs";
-import { openTablePreview } from "../support/table-preview.mjs";
+import { test } from "../../shared/support/register-case.mjs";
 import {
 	forestIndex,
 	forestOrigin,
 	openTable,
 } from "../support/table-page.mjs";
-
+import { openTablePreview } from "../support/table-preview.mjs";
 import { registerClockQuestionAndVerdictCases } from "./register-clock-question-and-verdict-cases.mjs";
-import { registerRulesSetupAndLeaveCases } from "./register-rules-setup-and-leave-cases.mjs";
 import { registerPlateAndHoverCases } from "./register-plate-and-hover-cases.mjs";
+import { registerRulesSetupAndLeaveCases } from "./register-rules-setup-and-leave-cases.mjs";
 
 const SHADOW_7PX_0PX_PATTERN = /7px 7px 0px 0px$/;
+
 const MATCH_TEXT_PATTERN = /0:(10|0[1-9])/;
+
 const LEFT_PATTERN = /30 s left/i;
+
 const RING_0PX_3PX_PATTERN = /0px 0px 0px 3px inset/;
 
-startPageInputs();
+readPageInputs();
 
 const WIDTHS = [360, 1440];
+
 const TOLERANCE = 1;
+
 const near = (actual, expected, tolerance = TOLERANCE) =>
 	Math.abs(actual - expected) <= tolerance;
+
 const verdict = "?state=wrong";
+
 const RULES_PAGES = ["last-card", "ladder", "collect", "flash"];
+
 const table = "?state=choose";
+
 const collect = "?game=collect&state=ready";
+
 const PHONE = WIDTHS[0];
+
 const DESKTOP = WIDTHS[1];
 
 const CONTENT_GAP = 16;
+
 const CHOICE_GAP = 12;
+
 // The footer starts one content gap after the reading, and the action sits one window row gap below the rule.
 const ACTION_GAP = 2 * CONTENT_GAP;
+
 const PLAYER_TWO = ".players li:nth-child(2) .draw-animal";
 
 const previewSession = { page: undefined };
+
 const read = async (measure, ...args) => {
 	return await previewSession.page.js(
 		`(${measure})(...${JSON.stringify(args)})`,
 	);
 };
+
 const open = async (query, width) => {
 	await openTable({ page: previewSession.page, query, width });
 	await previewSession.page.settle();
 };
+
 const openRules = async (game, width, fragment = "") => {
 	assert.ok(
 		await previewSession.page.load(
@@ -66,6 +82,7 @@ const openRules = async (game, width, fragment = "") => {
 	);
 	assert.deepEqual(previewSession.page.errors(), [], game);
 };
+
 const pairedVerdict = () => {
 	const picks = ["ebs", "efs"];
 	const right = ["s3", "efs"];
@@ -121,17 +138,20 @@ const pairedVerdict = () => {
 		render: (parts) => parts,
 	}).question();
 };
+
 const showPairedVerdict = async () => {
 	const { body } = pairedVerdict();
 	await previewSession.page.js(
 		`document.querySelector('.question-content').innerHTML=${JSON.stringify(body)}`,
 	);
 };
+
 const rows = (selector) => {
 	return [...document.querySelectorAll(selector)].map((element) =>
 		element.getBoundingClientRect().toJSON(),
 	);
 };
+
 const questionOrder = () => {
 	const box = (selector) =>
 		document
@@ -159,6 +179,7 @@ const questionOrder = () => {
 			.map((item, index) => item.top - items[index].bottom),
 	};
 };
+
 const recordedAnswer = () => {
 	const said = document.querySelector("#question-window .said");
 	const range = document.createRange();
@@ -186,7 +207,7 @@ const recordedAnswer = () => {
 	};
 };
 
-test.describe("Cloud Forest review mends", () => {
+test.describe("Cloud Forest question window", () => {
 	openTablePreview((preview) => {
 		previewSession.page = preview;
 	});
@@ -259,7 +280,9 @@ const GAMES_WITH_THE_PAIR = [
 	["Ladder", "?game=ladder&state=shown&answers=aloud"],
 	["Flash cards", "?game=flash&state=shown"],
 ];
+
 const ORDER = ["wrong", "right"];
+
 const ROUNDING = 1;
 
 // run in the page: the pair as drawn, in the order of the document, with the ground of each and of the window's main action

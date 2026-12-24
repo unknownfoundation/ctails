@@ -2,17 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	resolveDatedEntryGroup,
-	resolveKeyDay,
 	resolveDateWordKey,
 	resolveEntryGroup,
+	resolveKeyDay,
 	resolveStatusOnDay,
 } from "../../../../../../src/cloudsunset/features/register/engine/entry-status.mjs";
 
 const NO_GROUP_PATTERN = /has no group/;
-const SERVICE_KEY_DAY_NOT_PATTERN =
-	/service: key_day 2027-02-01 is not the ends day 2027-03-01/;
-const SERVICE_END_DAY_BUT_PATTERN =
-	/service: has an end day but shows its closed-to-new day/;
 
 test("moves a retirement into Ended on its deadline", () => {
 	const retirement = { ends: "2027-01-04", status: "ending" };
@@ -74,7 +70,7 @@ test("a rename supplies its own key day and word", () => {
 	assert.equal(resolveDateWordKey("renamed", "renamed"), "row.renamed");
 });
 
-test("a retirement shows the day its kind names and refuses a key day from another field", () => {
+test("a retirement shows the day its kind names and omits a conflicting key day", () => {
 	const retirement = (record) => ({ kind: "entry", id: "service", record });
 	assert.deepEqual(
 		resolveKeyDay(
@@ -87,32 +83,30 @@ test("a retirement shows the day its kind names and refuses a key day from anoth
 		),
 		["2027-02-01", "closed-to-new"],
 	);
-	assert.throws(
-		() =>
-			resolveKeyDay(
-				retirement({
-					ends: "2027-03-01",
-					key_day: "2027-02-01",
-					key_day_kind: "ends",
-				}),
-			),
-		new RegExp(SERVICE_KEY_DAY_NOT_PATTERN),
+	assert.equal(
+		resolveKeyDay(
+			retirement({
+				ends: "2027-03-01",
+				key_day: "2027-02-01",
+				key_day_kind: "ends",
+			}),
+		),
+		null,
 	);
 });
 
-test("refuses a retirement that has an end day but shows another kind of day, since its date word follows the end", () => {
-	assert.throws(
-		() =>
-			resolveKeyDay({
-				kind: "entry",
-				id: "service",
-				record: {
-					ends: "2027-03-01",
-					closed_to_new: "2027-02-01",
-					key_day: "2027-02-01",
-					key_day_kind: "closed-to-new",
-				},
-			}),
-		new RegExp(SERVICE_END_DAY_BUT_PATTERN),
+test("omits a key day that does not name the held end date", () => {
+	assert.equal(
+		resolveKeyDay({
+			kind: "entry",
+			id: "service",
+			record: {
+				ends: "2027-03-01",
+				closed_to_new: "2027-02-01",
+				key_day: "2027-02-01",
+				key_day_kind: "closed-to-new",
+			},
+		}),
+		null,
 	);
 });

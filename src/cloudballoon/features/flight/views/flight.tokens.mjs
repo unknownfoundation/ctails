@@ -29,7 +29,8 @@ export default {
 				{
 					name: "--band-high",
 					$value: "38%",
-					$description: "the sky's high band, the darker blue, at its top",
+					$description:
+						"Two bands at 38% and 26% keep the upper sky visible above the three cloud layers.",
 				},
 				{
 					name: "--band-low",
@@ -39,6 +40,8 @@ export default {
 				{
 					name: "--layer-back",
 					$value: "72%",
+					$description:
+						"The layers start at 72%, 82% and 92% of the band so successive clouds overlap at the foot and read as depth.",
 				},
 				{
 					name: "--layer-middle",
@@ -63,38 +66,14 @@ export default {
 				{
 					name: "--sun-grow",
 					$value: "1.6",
-					$description: "the end: the sun grows",
-				},
-				{
-					name: "--ray-rest",
-					$value: "0.6",
 					$description:
-						"the rays folded behind the disc (their tips at 0.6 of 150 units)",
-				},
-				{
-					name: "--ray-wide",
-					$value: "1.3",
-					$description: "the end: the rays open wide",
-				},
-				{
-					name: "--ray-turn",
-					$value: "30deg",
-					$description: "a right answer: the rays turn a twelfth",
-				},
-				{
-					name: "--ray-round",
-					$value: "var(--space-2)",
-					$description:
-						"a ray's tip rounded by its own colour, 8 units of the sun's 200",
-				},
-				{
-					name: "--sun-centre",
-					$value: "100px",
-					$description: "the sun's centre in its own drawing of 200 units",
+						"the sun swells at the summit so the scene answers the ending.",
 				},
 				{
 					name: "--pass-from",
 					$value: "-200px",
+					$description:
+						"in the sun's 200 units, the 147-wide cloud starts fully off one side (−200) and ends fully past the other (230).",
 				},
 				{
 					name: "--pass-to",
@@ -110,7 +89,8 @@ export default {
 				{
 					name: "--fly-start",
 					$value: "calc(var(--space-8) + var(--space-7))",
-					$description: "112 px: where the aerostat starts along the band",
+					$description:
+						"The rail begins clear of the masthead and the logo aerostat.",
 				},
 				{
 					name: "--fly-end",
@@ -119,7 +99,8 @@ export default {
 				{
 					name: "--fly-low",
 					$value: "calc(var(--space-3) + var(--space-2))",
-					$description: "the aerostat's foot above the band's foot",
+					$description:
+						"The aerostat clears the foot of the sky band at its lowest score.",
 				},
 				{
 					name: "--fly-rise",
@@ -130,7 +111,8 @@ export default {
 				{
 					name: "--fly-out",
 					$value: "calc(var(--sky-height) * -1)",
-					$description: "the end: up and out through the band's top",
+					$description:
+						"the aerostat leaves by the band's whole height on a phone and by a whole screen on a desktop.",
 				},
 				{
 					$comment:
@@ -155,12 +137,14 @@ export default {
 				{
 					name: "--sack-scale",
 					$value: "1.8",
-					$description: "the ballast, about 20 px tall on a phone",
+					$description:
+						"the thrown ballast is drawn 1.8× on a phone (about 20 px) and 1.35× beside the larger desktop aerostat, big enough to see it fall.",
 				},
 				{
 					name: "--flag-width",
 					$value: "84px",
-					$description: "the flag's small cloud",
+					$description:
+						"The cloud and pole are sized to stand apart from the aerostat but fit together above the phone panel.",
 				},
 				{
 					name: "--flag-pole-width",
@@ -184,7 +168,8 @@ export default {
 					name: "--flag-foot",
 					$value:
 						"calc(var(--flag-width) * var(--cloud-ratio-height) / var(--cloud-ratio-width) * 0.4)",
-					$description: "the pole stands in the cloud, under its top",
+					$description:
+						"the pole stands 0.4 of the cloud's height into it, so pole and cloud rise as one flag.",
 				},
 				{
 					name: "--flag-from",
@@ -199,6 +184,8 @@ export default {
 				{
 					name: "--part-height",
 					$value: "calc(var(--space-8) * 2 + var(--space-4) + var(--space-1))",
+					$description:
+						"the parting clouds are 148 px tall, about the band's 140 px, so the two halves cover the sky until they part.",
 				},
 				{
 					name: "--part-width",
@@ -223,16 +210,6 @@ export default {
 					$comment: "motion: the family's tempos, a closed list",
 				},
 				{
-					name: "--dur-open",
-					$value: "var(--duration-3)",
-					$description: "a dialog, the notice, a new card landing",
-				},
-				{
-					name: "--dur-say",
-					$value: "var(--duration-4)",
-					$description: "the verdict lands under the choices",
-				},
-				{
 					name: "--dur-step",
 					$value: "var(--duration-5)",
 					$description: "the aerostat climbs or sinks one step",
@@ -254,28 +231,12 @@ export default {
 						"Burner motion: successive presses grow the lift, and the fall duration follows the distance travelled",
 				},
 				{
-					name: "--puff-step",
-					$value: "0.2",
-				},
-				{
-					name: "--puff-grow",
-					$value: "0.25",
-				},
-				{
 					name: "--puff-rise",
 					$value: "var(--duration-5)",
 				},
 				{
-					name: "--puff-hold",
-					$value: "var(--duration-6)",
-				},
-				{
 					name: "--puff-fall",
 					$value: "var(--duration-6)",
-				},
-				{
-					name: "--puff-fall-most",
-					$value: "3.5",
 				},
 				{
 					name: "--dur-end",
@@ -287,6 +248,36 @@ export default {
 					$value: "var(--duration-7)",
 					$description: "the entrance: two clouds part",
 				},
+			],
+		},
+		{
+			media: "(--condition-under-desktop)",
+			selector: '.world:is([data-state="end"], [data-state="summit"])',
+			tokens: [
+				{
+					name: "--sky-height",
+					$value:
+						"calc(2 * (var(--flag-pole-height) + var(--flag-foot) + var(--heading-gap)))",
+					$description:
+						"The phone finish sky needs room for the full pole above its midpoint.",
+				},
+				{ name: "--fly-out", $value: "calc(-1 * var(--sky-height))" },
+			],
+		},
+		{
+			media: "(--condition-under-tablet)",
+			selector:
+				'.script-ready :is([data-state="question"], [data-state="right"], [data-state="wrong"])',
+			tokens: [
+				{
+					name: "--sky-height",
+					$value: "calc(var(--space-8) + var(--space-5))",
+					$description:
+						"A shorter sky band leaves room for the question and its answers.",
+				},
+				{ name: "--aerostat-width", $value: "var(--space-6)" },
+				{ name: "--fly-low", $value: "var(--space-2)" },
+				{ name: "--fly-rise", $value: "var(--space-4)" },
 			],
 		},
 	],

@@ -1,42 +1,59 @@
 import { posix } from "node:path";
-import { describe } from "node:test";
+import { describe, it } from "node:test";
 import { buildBuiltCheckValues } from "../../../../shared/testing/fixtures/built-check-values.mjs";
 import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-selection-values.mjs";
 import assert from "node:assert/strict";
-import { it } from "node:test";
 import { checkPagesWorkflow, runLaws } from "../../../../check/laws/laws.mjs";
 
 const SOUP_TARGET_FINDING_SUMMARY_PATTERN =
 	/2 targets read, 1 delivery files read, 1 finding in cloudsoup$/;
+
 const MALFORMED_PAGES_WORKFLOW_PATTERN =
 	/^\.github\/workflows\/pages\.yml: Flow sequence .* end with a \] at line 1/;
+
 const CLEAN_LAW_PLANT_SUMMARY_PATTERN =
 	/^laws: \d+ planted pages read, 0 sites held, 0 pages read, 0 scanned files read, 0 scanned texts read, 0 targets read, 0 delivery files read, 0 findings$/;
+
 const SOUP_CLEAN_LAW_SUMMARY_PATTERN =
 	/1 sites held, 1 pages read, 2 scanned files read, 1 scanned texts read, 0 targets read, 2 delivery files read, 0 findings in cloudsoup$/;
+
 const LAW_TEXT_FINDING_SUMMARY_PATTERN =
 	/1 sites held, 1 pages read, 1 scanned files read, 3 scanned texts read, 0 targets read, 1 delivery files read, 1 finding$/;
+
 const LEADING_LAWS_CLOUDFOREST_FAMILY_PATTERN =
 	/^laws: (?:cloudforest|family):/;
+
 const CLEAN_FIVE_DELIVERY_FILES_PATTERN =
 	/1 sites held, 1 pages read, .*5 delivery files read, 0 findings$/;
+
 const LEADING_LAWS_CLOUDFOREST_FAMILY_SHARED_PATTERN =
 	/^laws: (?:cloudforest|family|shared):/;
+
 const FOREST_LAW_FINDING_SUMMARY_PATTERN =
 	/1 sites held, 1 pages read, .*1 delivery files read, 1 finding in cloudforest$/;
+
 const DIST_CLOUDFOREST_INDEX_HTML_1_PRICE_PATTERN =
 	/dist\/cloudforest\/index\.html:1:.*price/;
+
 const CLEAN_TEXT_LAW_SUMMARY_PATTERN =
 	/1 sites held, 1 pages read, 1 scanned files read, 3 scanned texts read, 0 targets read, 1 delivery files read, 0 findings$/;
+
 const SOUP_CLEAN_TARGET_SUMMARY_PATTERN =
 	/2 targets read, 1 delivery files read, 0 findings in cloudsoup$/;
+
 const FOREST_DELIVERY_ONLY_SUMMARY_PATTERN =
 	/0 sites held, 0 pages read, .*1 delivery files read, 0 findings in cloudforest$/;
+
 const ROOT_PATH_PATTERN = /root path/;
+
 const OUTSIDE_THE_DELIVERY_PREFIX_PATTERN = /outside the delivery prefix/;
+
 const MISSING_DATA_PART_LIST_PATTERN = /missing data-part-list/;
+
 const MISSING_DATA_BOARD_VIEWS_PATTERN = /missing data-board-views/;
+
 const DATA_BOARD_VIEWS_MUST_NAME_PATTERN = /data-board-views must name/;
+
 const CLEAN_DELIVERY_ONLY_SUMMARY_PATTERN =
 	/0 sites held, 0 pages read, .*2 delivery files read, 0 findings/;
 
@@ -44,26 +61,34 @@ const workflow = [
 	"jobs:",
 	"  build:",
 	"    steps:",
-	`      - uses: actions/checkout@${"a".repeat(40)} # v4.4.0`,
-	"      - run: npm test",
-	"      - run: npm run check",
-	"      - run: npm run test:scripts",
-	"      - run: npm run release:remove-build-inventory",
-	"        if: github.event_name != 'pull_request'",
-	`      - uses: actions/upload-pages-artifact@${"b".repeat(40)} # v3.0.1`,
+	"      - name: Fetch sources",
+	`        uses: actions/checkout@${"a".repeat(40)} # v4.4.0`,
+	"      - name: Install dependencies",
+	"        run: npm ci",
+	"      - name: Check version",
+	'        run: npm run release:version-raised -- "$PREVIOUS_COMMIT"',
+	"      - name: Check site",
+	"        run: npm run check",
+	"      - name: Build for review",
+	"        env:",
+	'          SITE_REVIEW_ADDRESSES: "1"',
+	"        run: npm run build",
+	"      - name: Check review build",
+	"        env:",
+	'          SITE_REVIEW_ADDRESSES: "1"',
+	"        run: npm run check:review-build",
+	"      - name: Build for publication",
+	"        env:",
+	'          SITE_REVIEW_ADDRESSES: "0"',
+	"        run: npm run build",
+	"      - name: Upload the publication",
+	`        uses: actions/upload-pages-artifact@${"b".repeat(40)} # v3.0.1`,
 	"        with:",
 	"          path: dist",
 ].join("\n");
 
-it("keeps checked output behind the release inventory removal in the Pages workflow", () => {
+it("accepts named ordinary and review checks followed by a plain publication build", () => {
 	assert.deepEqual(checkPagesWorkflow(workflow, "dist"), []);
-	const pending = workflow.replace(
-		"npm run release:remove-build-inventory",
-		"npm run build",
-	);
-	assert.deepEqual(checkPagesWorkflow(pending, "dist"), [
-		".github/workflows/pages.yml: run the check and both test suites, then remove the private build inventory before uploading",
-	]);
 });
 
 it("reports YAML syntax errors before inspecting jobs", () => {
@@ -75,8 +100,10 @@ it("reports YAML syntax errors before inspecting jobs", () => {
 
 const ACTION_FINDING =
 	"build step 1 needs an exact action revision and its version comment";
+
 const RELEASE_ORDER =
-	"run the check and both test suites, then remove the private build inventory before uploading";
+	"run the ordinary checks, review build, review checks and a plain build in order before uploading";
+
 for (const [title, source, finding] of [
 	["an unpinned action", workflow.replace(/a{40}/, "latest"), ACTION_FINDING],
 	[
@@ -90,15 +117,86 @@ for (const [title, source, finding] of [
 		"probe needs a list of steps",
 	],
 	[
-		"an unguarded removal step",
-		workflow.replace("        if: github.event_name != 'pull_request'\n", ""),
+		"an unnamed deploy step",
+		`${workflow}\n  deploy:\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@${"c".repeat(40)} # v4.0.5`,
+		"deploy step 1 needs a name",
+	],
+	[
+		"a blank step name",
+		workflow.replace("name: Build for review", 'name: "  "'),
+		"build step 5 needs a name",
+	],
+	[
+		"an extra unit suite in CI",
+		workflow.replace(
+			"      - name: Build for review",
+			"      - name: Test units\n        run: npm test -- unit\n      - name: Build for review",
+		),
 		RELEASE_ORDER,
 	],
 	[
-		"the check ahead of the unit tests",
+		"an extra script suite in CI",
 		workflow.replace(
-			"npm test\n      - run: npm run check",
-			"npm run check\n      - run: npm test",
+			"      - name: Build for review",
+			"      - name: Test scripts\n        run: npm run test:scripts\n      - name: Build for review",
+		),
+		RELEASE_ORDER,
+	],
+	[
+		"an extra integration suite in CI",
+		workflow.replace(
+			"      - name: Check review build",
+			"      - name: Test integration\n        run: npm test -- integration\n      - name: Check review build",
+		),
+		RELEASE_ORDER,
+	],
+	[
+		"the full test gate in place of the ordinary check",
+		workflow.replace("npm run check\n", "npm test -- all\n"),
+		RELEASE_ORDER,
+	],
+	[
+		"an extra Forest matrix in CI",
+		workflow.replace(
+			"      - name: Build for publication",
+			"      - name: Play the Forest matrix\n        run: node scripts/report/played-games/played-games.mjs --matrix --games=1\n      - name: Build for publication",
+		),
+		RELEASE_ORDER,
+	],
+	[
+		"review checks on an ordinary build",
+		workflow.replace(
+			'SITE_REVIEW_ADDRESSES: "1"',
+			'SITE_REVIEW_ADDRESSES: "0"',
+		),
+		RELEASE_ORDER,
+	],
+	[
+		"review checks without the review mode",
+		workflow.replace(
+			'          SITE_REVIEW_ADDRESSES: "1"\n        run: npm run check:review-build',
+			'          SITE_REVIEW_ADDRESSES: "0"\n        run: npm run check:review-build',
+		),
+		RELEASE_ORDER,
+	],
+	[
+		"a missing review check",
+		workflow.replace("npm run check:review-build", "npm run check"),
+		RELEASE_ORDER,
+	],
+	[
+		"a review build in place of the publication build",
+		workflow.replace(
+			'SITE_REVIEW_ADDRESSES: "0"',
+			'SITE_REVIEW_ADDRESSES: "1"',
+		),
+		RELEASE_ORDER,
+	],
+	[
+		"upload without a final build",
+		workflow.replace(
+			'      - name: Build for publication\n        env:\n          SITE_REVIEW_ADDRESSES: "0"\n        run: npm run build\n',
+			"",
 		),
 		RELEASE_ORDER,
 	],
@@ -153,6 +251,7 @@ const inspectLaws = (files, { args = [] } = {}) => {
 	});
 	return { ...result, last: result.lines.at(-1), stderr: "" };
 };
+
 const inspectAggregateLaws = (files, { args = [] } = {}) => {
 	const result = inspectLaws(files, { args });
 	return { ...collectSingleCheck("laws", result), stderr: "" };

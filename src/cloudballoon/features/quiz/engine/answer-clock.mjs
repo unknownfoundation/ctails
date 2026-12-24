@@ -1,30 +1,9 @@
 // Elapsed time advances only while the current question is running.
-import { buildQuizSetup } from "./quiz-setup.mjs";
 import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
+import { formatClockFigure } from "../../../../shared/controls/clock-figure.mjs";
+import { calculateDurationMilliseconds } from "./quiz-setup.mjs";
 
-export function calculateDurationMilliseconds(seconds, rules) {
-	if (!rules.time.choices.includes(seconds))
-		throw new Error(`Unavailable question time ${seconds}`);
-	return seconds * MILLISECONDS_PER_SECOND;
-}
-
-// The clock entry supplies its duration check when callers choose a length and time.
-export function buildClockSetup(options) {
-	return buildQuizSetup(calculateDurationMilliseconds)(options);
-}
-
-export function selectQuizTime(preference, seconds, rules) {
-	calculateDurationMilliseconds(seconds, rules);
-	return { ...preference, seconds };
-}
-
-export function listClockSignals({
-	before,
-	after,
-	rules,
-	signalsSent,
-	signalAt,
-}) {
+const listClockSignals = ({ before, after, rules, signalsSent, signalAt }) => {
 	const signals = [...rules.signals].sort(
 		(first, second) => second.at - first.at,
 	);
@@ -43,15 +22,15 @@ export function listClockSignals({
 			},
 		];
 	});
-}
+};
 
-export function requireClockInstant(at) {
-	if (!Number.isFinite(at)) throw new Error(`Invalid monotonic instant ${at}`);
-	return at;
-}
+export const selectQuizTime = (preference, seconds, rules) => {
+	calculateDurationMilliseconds(seconds, rules);
+	return { ...preference, seconds };
+};
 
-export function applyClockInstant(state, instant) {
-	const at = Math.max(requireClockInstant(instant), state.lastAt);
+export const applyClockInstant = (state, instant) => {
+	const at = Math.max(instant, state.lastAt);
 	if (at === state.lastAt) return { state, events: [] };
 	if (!state.isRunning) return { state: { ...state, lastAt: at }, events: [] };
 	const elapsed = at - state.lastAt;
@@ -76,4 +55,10 @@ export function applyClockInstant(state, instant) {
 		},
 		events,
 	};
-}
+};
+
+export const formatTimerClock = (seconds, formatWord) => {
+	return formatClockFigure(seconds, (fields) =>
+		formatWord("timer.clock", fields),
+	);
+};

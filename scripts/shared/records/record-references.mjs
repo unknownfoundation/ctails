@@ -2,31 +2,14 @@
 
 const SEGMENT =
 	/^(?:\.?([A-Za-z_][A-Za-z0-9_-]*)|\[(\d+)\]|\[([A-Za-z_][A-Za-z0-9_-]*)=([^\]]+)\])/;
+
 const SEPARATOR = "#";
+
 const PRODUCT_END = "/";
+
 // Escape closing brackets and percent signs so a selected value cannot end its own pick.
 const readChoiceIndex = (value) =>
 	value.replaceAll("%5D", "]").replaceAll("%25", "%");
-
-export const parseRecordReference = (reference) => {
-	if (typeof reference !== "string" || reference.trim() === "")
-		return { error: "is empty" };
-
-	const hash = reference.indexOf(SEPARATOR);
-	const file = hash < 0 ? reference : reference.slice(0, hash);
-	const path = hash < 0 ? "" : reference.slice(hash + 1);
-	const slash = file.indexOf(PRODUCT_END);
-
-	if (slash <= 0 || slash === file.length - 1)
-		return { error: `names no <product>/<file> before "${SEPARATOR}"` };
-
-	return {
-		file,
-		path,
-		product: file.slice(0, slash),
-		name: file.slice(slash + 1),
-	};
-};
 
 const readFieldKey = (current, key, walked) => {
 	if (
@@ -88,6 +71,26 @@ const readFieldSegment = (
 		return readFieldPosition(current, position, walked);
 
 	return readFieldPick(current, { key: pickKey, value: pickValue }, walked);
+};
+
+export const parseRecordReference = (reference) => {
+	if (typeof reference !== "string" || reference.trim() === "")
+		return { error: "is empty" };
+
+	const hash = reference.indexOf(SEPARATOR);
+	const file = hash < 0 ? reference : reference.slice(0, hash);
+	const path = hash < 0 ? "" : reference.slice(hash + 1);
+	const slash = file.indexOf(PRODUCT_END);
+
+	if (slash <= 0 || slash === file.length - 1)
+		return { error: `names no <product>/<file> before "${SEPARATOR}"` };
+
+	return {
+		file,
+		path,
+		product: file.slice(0, slash),
+		name: file.slice(slash + 1),
+	};
 };
 
 // A key pick needs exactly one match to identify a record.

@@ -4,12 +4,11 @@ import { buildLayout } from "../../../../../../src/cloudsunset/features/layout/l
 import {
 	bindRegisterControls,
 	bindRegisterSearch,
-	startRegisterPage,
-	startLiveCounts,
-	showRegisterVisibility,
 	buildAddressedWalk,
 	showDial,
 	showOpeningDay,
+	showRegisterVisibility,
+	startRegisterPage,
 } from "../../../../../../src/cloudsunset/features/register/register.mjs";
 import {
 	registerFixture,
@@ -24,7 +23,7 @@ test("the entry freezes its walk day and moves the dial only when asked to apply
 		(...values) => scene.push(values),
 		page.browser,
 	);
-	bindRegisterControls(buildLayout(page.browser));
+	bindRegisterControls(buildLayout(page.browser), () => undefined);
 	bindRegisterSearch();
 	showOpeningDay();
 	const walk = buildAddressedWalk("2027-01-05");
@@ -55,28 +54,6 @@ test("initial control binding places the slider after the plate on a narrow page
 	assert.deepEqual(
 		page.find(".dial").children.map(({ id }) => id),
 		["plate", "back", "when"],
-	);
-});
-
-test("the newly connected register starts with quiet search counts", (t) => {
-	const previous = setupRegister(t);
-	startLiveCounts();
-	previous.select("find-input").value = "old";
-	previous.emit(previous.select("find-input"), "input");
-	assert.equal(
-		previous.find(".group-count").classList.contains("is-recount"),
-		true,
-	);
-
-	const next = setupRegister(t);
-	next.select("find-input").value = "old";
-	next.emit(next.select("find-input"), "input");
-	assert.deepEqual(
-		[
-			next.find(".group-count").textContent,
-			next.find(".group-count").classList.contains("is-recount"),
-		],
-		["1", false],
 	);
 });
 

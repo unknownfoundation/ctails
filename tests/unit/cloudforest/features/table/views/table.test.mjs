@@ -1,13 +1,13 @@
 // The board shell reports its current seat count before the live part mounts.
 
 import assert from "node:assert/strict";
-import { it, describe } from "node:test";
-import { renderTableShell } from "../../../../../../src/cloudforest/features/table/views/table.mjs";
+import { describe, it } from "node:test";
 import { PAGE_ASSETS } from "../../../../../../scripts/build/render-pages/settings.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { readPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { renderTableShell } from "../../../../../../src/cloudforest/features/table/views/table.mjs";
 import {
-	parseHtml,
 	listMarkupNodes,
+	parseHtml,
 } from "../../../../../../src/shared/build/html.mjs";
 import { tablePart } from "../../../../../support/cloudforest/build-markup.mjs";
 
@@ -17,7 +17,7 @@ it("puts the same seat count on the opening shell and the table", () => {
 });
 
 {
-	startPageInputs();
+	readPageInputs();
 
 	const classes = (node, name) =>
 		node.attributes?.class?.split(" ").includes(name);

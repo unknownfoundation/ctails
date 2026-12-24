@@ -1,16 +1,24 @@
 // A made stock and a held save lock keep Flash deals and answer timing deterministic.
+
 import assert from "node:assert/strict";
-import { buildCheckpointStore } from "./table-fixtures.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../src/cloudforest/config/checkpoint.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
+import { buildCheckpointStore, FIXTURE_TIMER } from "./table-fixtures.mjs";
 
 const AREA = "fixture-area";
+
 export const START_MS = 100_000;
+
 const ANSWER_SECONDS = 60;
+
 export const ANSWER_MS = 60_000;
+
 export const BOARD_SIZE = 20;
+
 export const FOUR_SEATS = 4;
+
 const POINTS = Object.freeze({ low: 100, middle: 200, court: 300, ace: 300 });
 
 const rule = {
@@ -37,16 +45,13 @@ const rule = {
 };
 
 const shared = {
-	timer: {
-		choices: [60, 120, 180],
-		signals: [30],
-		lastTicks: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1],
-	},
+	timer: FIXTURE_TIMER,
 	firstPlace: 1,
-	starterAdvance: 1,
+	turnStep: 1,
+	seatNames: { maximumCharacters: 14 },
 };
 
-export function makeCards(bands) {
+export const makeCards = (bands) => {
 	return bands.map((band, index) => {
 		const id = `card-${String(index).padStart(2, "0")}`;
 		return {
@@ -61,9 +66,9 @@ export function makeCards(bands) {
 			rests_on: [`fact-${id}`],
 		};
 	});
-}
+};
 
-export function makeTable({
+export const makeTable = ({
 	cards,
 	seatCount = 1,
 	seed = 0,
@@ -73,13 +78,14 @@ export function makeTable({
 	seedFactory = buildSeededRandom,
 	areaOrder = [AREA],
 	areas = areaOrder,
-} = {}) {
+} = {}) => {
 	const seats = Array.from({ length: seatCount }, (_, slot) => ({
 		id: `seat-${slot + 1}`,
 		slots: [slot],
 		animals: [`animal-${slot}`],
 	}));
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		cards,
 		areaOrder,
 		game: flash,
@@ -91,16 +97,16 @@ export function makeTable({
 	const draft = { game: "flash", seats, areas, way: "aloud", answerSeconds };
 	const inputs = { seed, tableId: `flash-${seed}`, now, histories };
 	return { engine, draft, inputs };
-}
+};
 
-export function startTable(options) {
+export const startTable = (options) => {
 	const { engine, draft, inputs } = makeTable(options);
 	const { table } = engine.start(draft, inputs);
 	assert.ok(table, "Fixture must start a legal Flash table");
 	return { engine, table };
-}
+};
 
-export function availableAction({ engine, table, type, fields = {} }) {
+export const availableAction = ({ engine, table, type, fields = {} }) => {
 	const action = engine
 		.listLegalActions(table)
 		.find(
@@ -119,14 +125,14 @@ export function availableAction({ engine, table, type, fields = {} }) {
 			table.completedTurns,
 	);
 	return action;
-}
+};
 
-export function step({
+export const step = ({
 	engine,
 	table,
 	type,
 	options: { now = table.runningSince ?? START_MS, fields = {} } = {},
-}) {
+}) => {
 	const action = availableAction({ engine, table, type, fields });
 	const result = engine.applyTableAction(table, {
 		...action,
@@ -136,13 +142,13 @@ export function step({
 	});
 	assert.notEqual(result.table, table, `${type} must be accepted`);
 	return result;
-}
+};
 
-export function playTurn(
+export const playTurn = (
 	engine,
 	table,
 	{ choose = {}, outcome = "right" } = {},
-) {
+) => {
 	const answer = step({
 		engine,
 		table,
@@ -165,12 +171,12 @@ export function playTurn(
 		type: "mark",
 		options: { fields: { outcome } },
 	}).table;
-}
+};
 
-export function makeKeeper(
+export const makeKeeper = (
 	entries = new Map(),
 	exclusive = (operation) => operation(),
-) {
+) => {
 	const store = {
 		getItem: (key) => entries.get(key) ?? null,
 		setItem: (key, value) => entries.set(key, value),
@@ -180,13 +186,15 @@ export function makeKeeper(
 		store,
 		keeper: buildCheckpointStore({ store, exclusive }),
 	};
-}
+};
 
-export async function startSoloFlashCheckpoint(size) {
+export const startSoloFlashCheckpoint = async (size) => {
 	const cards = makeCards(Array(size).fill("low"));
 	const { engine, draft, inputs } = makeTable({ cards, seed: 0 });
 	const entries = new Map();
 	const { keeper } = makeKeeper(entries);
-	const { table } = await keeper.start({ engine, draft, inputs });
+	const { table } = await keeper.saveOpeningCheckpoint({
+		start: () => engine.start(draft, inputs),
+	});
 	return { engine, entries, keeper, table };
-}
+};

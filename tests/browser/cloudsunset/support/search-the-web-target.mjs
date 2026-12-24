@@ -3,10 +3,15 @@ import assert from "node:assert/strict";
 import { pixelsAt } from "../../../../scripts/shared/testing/pixels.mjs";
 
 const GEOMETRY_TOLERANCE = 1;
+
 const LIST_GAP = 8;
+
 const ICON_ART = 24;
-const ICON_FRAME = 30;
+
+const ICON_FRAME = 32;
+
 const CORAL = "242,122,93";
+
 const BOARD = Object.freeze({
 	tolerance: GEOMETRY_TOLERANCE,
 	gap: LIST_GAP,
@@ -20,13 +25,14 @@ const reviewGeometry = (address, phone, board) => {
 	const close = (left, right) => Math.abs(left - right) <= board.tolerance;
 	const failures = [];
 	const check = (holds, rule, measured) => {
-		if (!holds) failures.push(`SM.01 ${rule} — ${JSON.stringify(measured)}`);
+		if (!holds)
+			failures.push(`web-search-target ${rule} — ${JSON.stringify(measured)}`);
 	};
 	const url = new URL(address, location.href);
 	if (!(url.hash || url.search)) {
 		check(
 			box(".next").bottom <= box(".sky-stage").top,
-			"D14 the menu comes before the stage",
+			"the menu comes before the stage",
 			[box(".next").bottom, box(".sky-stage").top],
 		);
 		if (!phone) {
@@ -36,7 +42,7 @@ const reviewGeometry = (address, phone, board) => {
 			];
 			check(
 				close(...clearances),
-				"D02 equal clearances from the bar to the plate and from the plate to the stage",
+				"equal clearances from the bar to the plate and from the plate to the stage",
 				clearances,
 			);
 		}
@@ -46,7 +52,7 @@ const reviewGeometry = (address, phone, board) => {
 		const { backgroundColor, color } = getComputedStyle(face);
 		check(
 			backgroundColor === "rgb(242, 122, 93)" && color === "rgb(30, 24, 48)",
-			"D11 Clear has the Main coral face and dark ink",
+			"Clear has the Main coral face and dark ink",
 			[backgroundColor, color],
 		);
 	}
@@ -57,11 +63,7 @@ const reviewGeometry = (address, phone, board) => {
 		const face = (link) => link.getBoundingClientRect();
 		const icon = row.querySelector(".row-head img");
 		if (row.id === "lambda-nodejs22-x") {
-			check(
-				Boolean(icon),
-				"D08 the Lambda row retains its AWS artwork",
-				row.id,
-			);
+			check(Boolean(icon), "the Lambda row retains its AWS artwork", row.id);
 		}
 		if (icon) {
 			const frame = icon.parentElement;
@@ -73,7 +75,7 @@ const reviewGeometry = (address, phone, board) => {
 					frameSize.every((value) => close(value, board.icon)) &&
 					borderTopLeftRadius === "6px" &&
 					backgroundColor === "rgb(94, 76, 148)",
-				"D08 artwork has a 30 px dusk frame",
+				"artwork has a 32 px dusk frame",
 				{ art, frameSize, borderTopLeftRadius, backgroundColor },
 			);
 		}
@@ -83,7 +85,7 @@ const reviewGeometry = (address, phone, board) => {
 		if (["data-pipeline", "aws-cli-v1", "sdk-java-v1"].includes(row.id)) {
 			check(
 				readDay?.textContent.trim() === "AWS announcement read on 21 Nov 2026",
-				"D15 the card identifies the day its announcement was read",
+				"the card identifies the day its announcement was read",
 				readDay?.textContent,
 			);
 		}
@@ -92,7 +94,7 @@ const reviewGeometry = (address, phone, board) => {
 			const gap = face(readDay).top - face(announcement).bottom;
 			check(
 				close(gap, board.gap),
-				"D15 read day is below its announcement with an 8 px gap",
+				"read day is below its announcement with an 8 px gap",
 				gap,
 			);
 		}
@@ -130,7 +132,7 @@ const checkCoralJoin = async ({ page, tab }) => {
 	return cloudStripe.length > 0 &&
 		cloudStripe.toString() === sunStripe.toString()
 		? null
-		: "SM.01 D09 the lowest coral stripe joins the cloud and sun — " +
+		: "the lowest coral stripe joins the cloud and sun — " +
 				JSON.stringify(coralRows);
 };
 
@@ -169,23 +171,23 @@ const checkReadyQuestion = async (page) => {
 			const hit = document.elementFromPoint(left + width / 2, top + height / 2);
 			return link.checkVisibility() && link.contains(hit);
 		},
-		"D12 Search the web did not become a visible pointer target",
+		"Search the web did not become a visible pointer target",
 		selector,
 	);
 	await page.pointer(selector);
 	const activation = await page.until(
 		() => window.sunsetQuestionAtPress,
-		"D12 Search the web did not receive a click",
+		"Search the web did not receive a click",
 	);
 	assert.equal(
 		activation.trusted,
 		true,
-		"D12 Search the web received a real pointer click",
+		"Search the web received a real pointer click",
 	);
 	return context.initial !== context.changed &&
 		context.changed === activation.url
 		? null
-		: "RR.02 SM.01 D12 the changed day prepares the question before activation — " +
+		: "the changed day prepares the question before activation — " +
 				JSON.stringify({ ...context, activation });
 };
 
@@ -208,7 +210,7 @@ const sunsetReviewFindings = async ({ page, tab, address, view }) => {
 			await page.until(
 				(top) =>
 					document.querySelector(".hero").getBoundingClientRect().top < top,
-				"SM.03 D13 Space scrolls from body focus",
+				"Space scrolls from body focus",
 				start,
 			);
 		} catch (error) {

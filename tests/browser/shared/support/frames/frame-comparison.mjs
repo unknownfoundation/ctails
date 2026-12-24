@@ -129,6 +129,7 @@ export const frameReceipt = (frames, rows) => {
 		frames: results,
 	};
 };
+
 export const compareReplays = (frames, first, second) => {
 	const sets = [first, second].map((receipt) => {
 		const records = receipt?.frames ?? [];

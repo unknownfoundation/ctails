@@ -2,14 +2,21 @@
 import { SOUND_SWITCH } from "./sound-preference.mjs";
 import { isInSiteBar } from "../navigation/bind-site-bar.mjs";
 
-const PRESS = "press";
 const CONTROL =
-	// biome-ignore lint/security/noSecrets: These are public selectors for controls that can play the press cue.
 	'button, summary, [role="button"], [role="tab"], [role="switch"], input[type="checkbox"], input[type="radio"], select, a[href^="#"], [data-press]';
 
-export const bindPress = (sound) => {
-	const { play, applySoundPreference, isOn } = sound;
-	const startPressSound = () => play(PRESS);
+export const hasControlSelection = (control) => {
+	const selection = window.getSelection();
+	return Boolean(
+		String(selection).length && control.contains(selection.anchorNode),
+	);
+};
+
+export const bindPress = (
+	sound,
+	{ select = CONTROL, cue = sound.press } = {},
+) => {
+	const { applySoundPreference, isOn } = sound;
 
 	document.addEventListener(
 		"click",
@@ -19,12 +26,12 @@ export const bindPress = (sound) => {
 			if (!target) return;
 			if (target.closest(SOUND_SWITCH)) {
 				applySoundPreference(!isOn());
-				startPressSound();
+				cue();
 
 				return;
 			}
 
-			const control = target.closest(CONTROL);
+			const control = target.closest(select);
 
 			if (
 				!control ||
@@ -35,19 +42,9 @@ export const bindPress = (sound) => {
 			)
 				return;
 
-			const selection = window.getSelection ? window.getSelection() : null;
-
-			if (
-				event.detail > 0 &&
-				selection &&
-				String(selection).length &&
-				control.contains(selection.anchorNode)
-			)
-				return; // a selection, not a press
-			startPressSound();
+			if (event.detail > 0 && hasControlSelection(control)) return; // a selection, not a press
+			cue(control);
 		},
 		true,
 	);
-
-	sound.press = startPressSound;
 };

@@ -1,37 +1,137 @@
 // Bind operations to the owned copy of one table position and its event receipts.
 import {
-	STATE_QUESTION,
-	ANSWERS_ALOUD,
-	ANSWERS_PICK,
+	ACTION_VERDICT,
+	ANSWER_MODE_PICK,
+	EVENT_ANSWER_SHOWN,
+	EVENT_ENDED,
+	EVENT_QUESTION_OPENED,
+	EVENT_VERDICT,
 	PHASE_SHOWN,
+	STATE_QUESTION,
+	ZONE_STOCK,
 } from "../../../consts/game-vocabulary.mjs";
 import { buildPositionRandom } from "./deck/random-draws.mjs";
-import { selectSampledChoices } from "./questions/choice-sampling.mjs";
 import {
-	applyRetainedOpenedPass,
 	applyAcceptedResults,
+	applyRetainedOpenedPass,
 } from "./questions/answer-counts.mjs";
-import { readCardSuit } from "../../../engine/deck/deck-vocabulary.mjs";
+import { selectSampledChoices } from "./questions/choice-sampling.mjs";
 import { buildQuestionAttempt } from "./questions/question-ledger.mjs";
 import { buildTableReport } from "./table-report.mjs";
 
-const questionModes = [ANSWERS_PICK, ANSWERS_ALOUD];
+const buildQuestionOpening = ({
+	tablePosition,
+	usesPlaces,
+	random,
+	shared,
+	requirePlace,
+	requireCard,
+	listQuestionCandidates,
+	applyEvent,
+}) => {
+	const selectQuestion = ({
+		id,
+		seats,
+		boundQuestion,
+		selectQuestionChoices,
+	}) => {
+		let questionId = id,
+			choices;
+		if (usesPlaces) {
+			const opened = buildQuestionAttempt(
+				tablePosition.ledger,
+				requirePlace(tablePosition, id),
+				{
+					candidates: boundQuestion
+						? [tablePosition.ledger.questions[boundQuestion]]
+						: listQuestionCandidates(tablePosition, id),
+					seat: seats[0],
+					random,
+					choices: (question) =>
+						selectQuestionChoices(requireCard(question.id)),
+					answered: new Set(tablePosition.previouslyAnswered),
+				},
+			);
+			applyRetainedOpenedPass(tablePosition, opened);
+			questionId = opened.attempt.questionId;
+			choices = opened.attempt.choices;
+		} else {
+			questionId = tablePosition.flash.slots[id] = boundQuestion;
+			choices = selectQuestionChoices(requireCard(questionId));
+			tablePosition.asked.push(id);
+		}
+		return { questionId, choices };
+	};
+	const applyQuestionOpening = (
+		id,
+		seats,
+		{ mode: answerMode = tablePosition.way, questionId: boundQuestion } = {},
+	) => {
+		const selectQuestionChoices = (question) =>
+			answerMode === ANSWER_MODE_PICK
+				? selectSampledChoices(question, random, shared.wrongChoiceCount)
+				: [];
+		const { questionId, choices } = selectQuestion({
+			id,
+			seats,
+			boundQuestion,
+			selectQuestionChoices,
+		});
+		tablePosition.question = {
+			id: questionId,
+			seats: [...seats],
+			mode: answerMode,
+			choices,
+			required: requireCard(questionId).right.length,
+			picks: [],
+			revealed: false,
+			judged: false,
+			...(usesPlaces ? { placeId: id } : { slotId: id }),
+		};
+		tablePosition.answerLeftMs = tablePosition.answerMs;
+		tablePosition.signalsSent = [];
+		tablePosition.phase = STATE_QUESTION;
+		applyEvent(EVENT_QUESTION_OPENED, {
+			id: questionId,
+			seats: [...seats],
+			choices: [...choices],
+			...(usesPlaces ? { placeId: id } : { slotId: id }),
+		});
+	};
+	return applyQuestionOpening;
+};
 
-export function buildTablePlayContext({
+const buildZoneOperations = (tablePosition) => {
+	const requireZone = (name) => {
+		if (name === ZONE_STOCK) return tablePosition.stock;
+		if (!Object.hasOwn(tablePosition.zones, name))
+			tablePosition.zones[name] = [];
+		return tablePosition.zones[name];
+	};
+	const applyCardMove = ({ id, from, to, options: { index } = {} }) => {
+		const source = requireZone(from);
+		const i = source.indexOf(id);
+		if (i < 0 || from === to || to === ZONE_STOCK)
+			throw new Error(`Invalid card move ${id} from ${from} to ${to}`);
+		source.splice(i, 1);
+		const destination = requireZone(to);
+		destination.splice(index ?? destination.length, 0, id);
+	};
+	return { requireZone, applyCardMove };
+};
+
+export const buildTablePlayContext = ({
 	seeded,
 	usesPlaces,
 	isPlaceReady,
 	requireCard,
 	requirePlace,
 	listQuestionCandidates,
-	ledgerRules,
 	shared,
 	game,
 	advance,
-	isUniqueList,
-	outcomes,
-}) {
-	return function buildPlayContext(tablePosition, events) {
+}) => {
+	const buildPlayContext = (tablePosition, events) => {
 		const random = buildPositionRandom(tablePosition, seeded);
 		const isCardAskable = usesPlaces
 			? (id) => isPlaceReady(tablePosition, id)
@@ -41,19 +141,14 @@ export function buildTablePlayContext({
 		const applyQuestionOpening = buildQuestionOpening({
 			tablePosition,
 			usesPlaces,
-			requireZone,
-			isCardAskable,
 			random,
 			shared,
-			ledgerRules,
 			requirePlace,
 			requireCard,
 			listQuestionCandidates,
-			game,
 			applyEvent,
-			isUniqueList,
 		});
-		function applyQuestionReveal(extraPointers = []) {
+		const applyQuestionReveal = (extraPointers = []) => {
 			const activeQuestion = tablePosition.question;
 			if (activeQuestion.revealed) return;
 			const cardRecord = requireCard(activeQuestion.id);
@@ -63,29 +158,17 @@ export function buildTablePlayContext({
 			// biome-ignore lint/performance/noDelete: the own property must be absent in the persisted and fingerprinted record; undefined leaves the key
 			delete tablePosition.answerDeadline;
 			tablePosition.phase = PHASE_SHOWN;
-			applyEvent("answerShown", {
+			applyEvent(EVENT_ANSWER_SHOWN, {
 				area: cardRecord.area,
 				id: activeQuestion.id,
 				pointers,
 			});
-		}
-		function applyVerdict(rows) {
+		};
+		const applyVerdict = (rows) => {
 			const activeQuestion = tablePosition.question;
-			if (
-				activeQuestion.judged ||
-				!activeQuestion.revealed ||
-				rows.length !== activeQuestion.seats.length ||
-				!activeQuestion.seats.every((seatId) =>
-					rows.some((row) => row.seat === seatId),
-				)
-			) {
-				throw new Error(`Invalid verdict for ${activeQuestion.id}`);
-			}
 			const cardRecord = requireCard(activeQuestion.id);
 			activeQuestion.judged = true;
 			const accepted = rows.map((row) => {
-				if (!outcomes.includes(row.outcome))
-					throw new Error(`Unknown outcome ${row.outcome}`);
 				const physical = usesPlaces
 					? requirePlace(tablePosition, activeQuestion.placeId)
 					: null;
@@ -97,7 +180,7 @@ export function buildTablePlayContext({
 						}
 					: {
 							kind: cardRecord.kind,
-							suit: readCardSuit(cardRecord),
+							suit: cardRecord.suit,
 							slotId: activeQuestion.slotId,
 						};
 				return {
@@ -109,31 +192,30 @@ export function buildTablePlayContext({
 			});
 			applyAcceptedResults(tablePosition, accepted, usesPlaces);
 			const event = {
-				type: "verdict",
+				type: EVENT_VERDICT,
 				id: activeQuestion.id,
 				seatOutcomes: accepted,
 				deltas: [],
 			};
 			events.push(event);
-			advance(tablePosition, { type: "verdict", rows: accepted }, api);
+			advance(tablePosition, { type: ACTION_VERDICT, rows: accepted }, api);
 			event.deltas = accepted.map((row) => row.delta ?? 0);
-		}
-		function applyGameEnd(reason) {
+		};
+		const applyGameEnd = (reason) => {
 			if (tablePosition.endReason) throw new Error("Table has ended");
 			if (!game.endReasons.includes(reason))
 				throw new Error(`Unknown end reason ${reason}`);
 			tablePosition.endReason = reason;
 			tablePosition.report = buildTableReport({
-				table: tablePosition,
+				tablePosition,
 				reason,
 				game,
 				card: requireCard,
 				usesPlaces,
-				firstPlace: shared.firstPlace,
 			});
 			tablePosition.runningSince = null;
-			applyEvent("ended", { reason, report: tablePosition.report });
-		}
+			applyEvent(EVENT_ENDED, { reason, report: tablePosition.report });
+		};
 		const api = {
 			random,
 			applyEvent,
@@ -149,121 +231,5 @@ export function buildTablePlayContext({
 		};
 		return api;
 	};
-}
-
-function buildQuestionOpening({
-	tablePosition,
-	usesPlaces,
-	requireZone,
-	isCardAskable,
-	random,
-	shared,
-	ledgerRules,
-	requirePlace,
-	requireCard,
-	listQuestionCandidates,
-	game,
-	applyEvent,
-	isUniqueList,
-}) {
-	function selectQuestion({ id, seats, boundQuestion, selectQuestionChoices }) {
-		let questionId = id,
-			choices;
-		if (usesPlaces) {
-			const opened = buildQuestionAttempt(
-				tablePosition.ledger,
-				requirePlace(tablePosition, id),
-				{
-					...ledgerRules,
-					candidates: boundQuestion
-						? [tablePosition.ledger.questions[boundQuestion]]
-						: listQuestionCandidates(tablePosition, id),
-					seat: seats[0],
-					random,
-					choices: (question) =>
-						selectQuestionChoices(requireCard(question.id)),
-					answered: new Set(tablePosition.previouslyAnswered),
-				},
-			);
-			applyRetainedOpenedPass(tablePosition, opened, game);
-			questionId = opened.attempt.questionId;
-			choices = opened.attempt.choices;
-		} else {
-			if (!boundQuestion)
-				throw new Error(`No matching Flash question for ${id}`);
-			questionId = tablePosition.flash.slots[id] = boundQuestion;
-			choices = selectQuestionChoices(requireCard(questionId));
-			tablePosition.asked.push(id);
-		}
-		return { questionId, choices };
-	}
-	return function applyQuestionOpening(
-		id,
-		seats,
-		{ zone: owner, mode = tablePosition.way, questionId: boundQuestion } = {},
-	) {
-		if (
-			!(questionModes.includes(mode) && isUniqueList(seats) && seats.length) ||
-			seats.some(
-				(seatId) => !tablePosition.seats.some((row) => row.id === seatId),
-			)
-		)
-			throw new Error("Invalid question mode or seats");
-		if (
-			tablePosition.question ||
-			!requireZone(owner).includes(id) ||
-			!((usesPlaces && boundQuestion) || isCardAskable(id))
-		)
-			throw new Error(`Cannot open ${id}`);
-		const selectQuestionChoices = (question) =>
-			mode === ANSWERS_PICK
-				? selectSampledChoices(question, random, shared.wrongChoiceCount)
-				: [];
-		const { questionId, choices } = selectQuestion({
-			id,
-			seats,
-			boundQuestion,
-			selectQuestionChoices,
-		});
-		tablePosition.question = {
-			id: questionId,
-			seats: [...seats],
-			owner,
-			mode,
-			choices,
-			required: requireCard(questionId).right.length,
-			picks: [],
-			revealed: false,
-			judged: false,
-			...(usesPlaces ? { placeId: id } : { slotId: id }),
-		};
-		tablePosition.answerLeftMs = tablePosition.answerMs;
-		tablePosition.signalsSent = [];
-		tablePosition.phase = STATE_QUESTION;
-		applyEvent("questionOpened", {
-			id: questionId,
-			seats: [...seats],
-			choices: [...choices],
-			...(usesPlaces ? { placeId: id } : { slotId: id }),
-		});
-	};
-}
-
-function buildZoneOperations(tablePosition) {
-	const requireZone = (name) => {
-		if (name === "stock") return tablePosition.stock;
-		if (!Object.hasOwn(tablePosition.zones, name))
-			tablePosition.zones[name] = [];
-		return tablePosition.zones[name];
-	};
-	const applyCardMove = ({ id, from, to, options: { index } = {} }) => {
-		const source = requireZone(from);
-		const i = source.indexOf(id);
-		if (i < 0 || from === to || to === "stock")
-			throw new Error(`Invalid card move ${id} from ${from} to ${to}`);
-		source.splice(i, 1);
-		const destination = requireZone(to);
-		destination.splice(index ?? destination.length, 0, id);
-	};
-	return { requireZone, applyCardMove };
-}
+	return buildPlayContext;
+};

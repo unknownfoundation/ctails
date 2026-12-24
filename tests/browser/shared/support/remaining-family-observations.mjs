@@ -8,21 +8,37 @@ import { registerFamilyObservations } from "./look/family-observation-session.mj
 import { registerFamilyKeys } from "./look/family-shortcut-observations.mjs";
 
 const PHONE_WIDTH = 360;
+
 const SERVICE_FRAME_RADIUS = 6;
+
 const FOREST = "cloudforest";
+
 const SHADOW = "rgba(0, 0, 0, 0.32) 4px 4px 0px 0px";
+
 const RISEN_SHADOW = "rgba(0, 0, 0, 0.29) 7px 7px 0px 0px";
+
 const FLIGHT_SHADOW = "rgba(0, 0, 0, 0.2) 16px 16px 0px 0px";
+
 const PLAYABLE = ".seat.is-turn .hand button:has([data-playable])";
+
 const TOLERANCE = 1;
+
 const RIM = 0.05;
+
 const INDEX_GAP = 3;
+
 const PHONE_HAND_STEP = 40;
+
 const STRIP_CLEARANCE = 1;
+
 const MAXIMUM_COLLECT_TRADES = 24;
+
 const COLLECT_LIST_LENGTH = 5;
+
 const COLLECT_TRADE_SEED = 11;
+
 const MAXIMUM_CAPTION_LINES = 2;
+
 const LONG_CAPTION = "Application integration ".repeat(6);
 
 const registerCardShadows = (view, current, open) => {

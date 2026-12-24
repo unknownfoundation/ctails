@@ -2,33 +2,28 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { referenceBuildRoot } from "../../../../../scripts/shared/testing/build-reference.mjs";
-import { readBuildInventory } from "../../../../../scripts/shared/delivery/read-distribution-inventory.mjs";
-import { REPOSITORY_LAYOUT } from "../../../../../scripts/shared/config/repository-layout.mjs";
-import { REVIEW_CASES_FILE } from "../../../../../src/shared/build/review-addresses.mjs";
+import { referenceBuildRoot } from "../../../../../scripts/shared/build-comparison/build-reference.mjs";
 import { settleSunsetFrame } from "./sunset-arrival-settle.mjs";
 import { readFrameLayout } from "./read-frame-layout.mjs";
-import { settleBalloonFrame } from "./balloon-arrival-settle.mjs";
+import {
+	BALLOON_SETTLE_LIMIT,
+	balloonArrivalExpression,
+	balloonFrameSignal,
+	holdBalloonSignal,
+} from "./balloon-arrival-settle.mjs";
+import { readFrameBuildMode } from "./frame-build-mode.mjs";
+import { loadFramePage } from "../browser-session.mjs";
+import {
+	forestNoticeFrameAddress,
+	waitForForestNoticeFrame,
+} from "./forest-notice-settle.mjs";
 
 const PNG_WIDTH_OFFSET = 16,
 	PNG_HEIGHT_OFFSET = 20;
 
-const readBuildMode = (root) => {
-	const { hashes, stale } = readBuildInventory(
-		join(root, "dist"),
-		REPOSITORY_LAYOUT.buildInventoryFile,
-	);
-	if (!hashes || typeof hashes !== "object" || stale)
-		throw Error(`unusable build inventory at ${root}`);
-	// Only review assemblies deliver the Forest review catalogue.
-	return Object.hasOwn(hashes, `cloudforest/${REVIEW_CASES_FILE}`)
-		? "review"
-		: "plain";
-};
-
 const assertBuildPairMode = (base, candidate, expected) => {
-	const baseMode = readBuildMode(base);
-	const candidateMode = readBuildMode(candidate);
+	const baseMode = readFrameBuildMode(join(base, "dist"));
+	const candidateMode = readFrameBuildMode(join(candidate, "dist"));
 	if (baseMode !== expected || candidateMode !== expected)
 		throw Error(
 			`Expected ${expected} frame builds, received ${base} (${baseMode}) and ${candidate} (${candidateMode})`,
@@ -122,51 +117,7 @@ const observeFrame = () => {
 	};
 };
 
-const settleProfileArrival = async (tab, url, frame) => {
-	if (
-		frame.address.startsWith("cloudsunset/") &&
-		!(await tab.js(`(${settleSunsetFrame})(2000)`))
-	)
-		throw Error("Sunset did not settle");
-	if (
-		frame.address.startsWith("cloudballoon/") &&
-		!new URL(url).searchParams.has("at") &&
-		!(await tab.js(`(${settleBalloonFrame})(4000)`))
-	)
-		throw Error("Balloon entrance and sun did not settle");
-};
-
-export const captureProfile = async (tab, url, frame) => {
-	const send = async (method, params) => {
-		const answer = await tab.send(method, params);
-		if (answer?.code || answer?.message)
-			throw Error(`${method}: ${JSON.stringify(answer)}`);
-	};
-	await send("Emulation.setTimezoneOverride", { timezoneId: frame.zone });
-	await send("Emulation.setEmulatedMedia", {
-		features: [
-			{ name: "forced-colors", value: frame.forced ? "active" : "none" },
-			{
-				name: "prefers-reduced-motion",
-				value: frame.reduced ? "reduce" : "no-preference",
-			},
-		],
-	});
-	if (
-		!(await tab.load(url, {
-			width: frame.width,
-			height: frame.height,
-			wait: frame.wait,
-			touch: frame.pointer === "touch",
-		}))
-	)
-		throw Error("page failed to load");
-	const loaded = new URL(await tab.js("location.href"));
-	if (loaded.protocol !== "file:" || loaded.pathname !== new URL(url).pathname)
-		throw Error(`unexpected loaded page for ${url}`);
-	await settleProfileArrival(tab, url, frame);
-	if (tab.errors().length) throw Error(tab.errors().join(", "));
-	const result = await tab.js(`(${observeFrame})()`);
+const assertObservedProfile = (result, frame) => {
 	if (
 		!result?.document?.text ||
 		result.profile?.fonts !== "loaded" ||
@@ -182,6 +133,89 @@ export const captureProfile = async (tab, url, frame) => {
 	}
 	if (frame.scrollbar === "classic" && result.profile.gutter <= 0)
 		throw Error("classic scrollbar has no measurable gutter");
+};
+
+const sendProfileCommand = async (tab, method, params) => {
+	const answer = await tab.send(method, params);
+	if (answer?.code || answer?.message)
+		throw Error(`${method}: ${JSON.stringify(answer)}`);
+};
+
+const settleProfileArrival = async ({
+	tab,
+	target,
+	frame,
+	forestNotice,
+	signal,
+}) => {
+	if (
+		frame.address.startsWith("cloudsunset/") &&
+		!(await tab.js(`(${settleSunsetFrame})(2000)`))
+	)
+		throw Error("Sunset did not settle");
+	if (
+		frame.address.startsWith("cloudballoon/") &&
+		!target.searchParams.has("at") &&
+		!(await tab.js(
+			balloonArrivalExpression(
+				BALLOON_SETTLE_LIMIT,
+				target.searchParams.get("state"),
+				frame.mode,
+			),
+		))
+	)
+		throw Error("Balloon entrance and sun did not settle");
+	if (forestNotice && !(await waitForForestNoticeFrame(tab)))
+		throw Error("Forest replacement table did not settle");
+	if (signal) await holdBalloonSignal(tab, target, signal);
+};
+
+export const captureProfile = async (tab, url, frame) => {
+	await sendProfileCommand(tab, "Emulation.setTimezoneOverride", {
+		timezoneId: frame.zone,
+	});
+	await sendProfileCommand(tab, "Emulation.setEmulatedMedia", {
+		features: [
+			{ name: "forced-colors", value: frame.forced ? "active" : "none" },
+			{
+				name: "prefers-reduced-motion",
+				value: frame.reduced ? "reduce" : "no-preference",
+			},
+		],
+	});
+	const target = new URL(url);
+	const forestNotice =
+		frame.mode === "review" && forestNoticeFrameAddress(target);
+	const signal = frame.reduced
+		? null
+		: balloonFrameSignal(frame.address.split("/")[0], target, frame.mode);
+	if (
+		!(await loadFramePage({
+			page: tab,
+			url: target.href,
+			options: {
+				width: frame.width,
+				height: frame.height,
+				wait: frame.wait,
+				touch: frame.pointer === "touch",
+			},
+			pinClock: forestNotice || Boolean(signal),
+		}))
+	)
+		throw Error("page failed to load");
+	const loaded = new URL(await tab.js("location.href"));
+	if (loaded.protocol !== "file:" || loaded.pathname !== new URL(url).pathname)
+		throw Error(`unexpected loaded page for ${url}`);
+	await settleProfileArrival({
+		tab,
+		target,
+		frame,
+		forestNotice,
+		signal,
+	});
+	if (tab.errors().length) throw Error(tab.errors().join(", "));
+	const result = await tab.js(`(${observeFrame})()`);
+	assertObservedProfile(result, frame);
 	const png = await tab.captureFrame();
 	if (
 		png.readUInt32BE(PNG_WIDTH_OFFSET) !== frame.width ||

@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { formatVisibilityFinding, findVisibilityFindings } from "./rules.mjs";
-
 import {
 	WIDTH,
 	HEIGHT,
@@ -14,6 +13,7 @@ import {
 } from "./fixtures/address-visibility-fixture.mjs";
 
 const judge = buildJudge(findVisibilityFindings);
+
 const expectFindings = buildFindingsExpectation(judge);
 
 it("passes a control the centre of the view leaves under a tall bar when the strip the bar leaves free uncovers it", () => {

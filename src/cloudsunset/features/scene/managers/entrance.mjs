@@ -1,14 +1,24 @@
 // The sun sinks once before a requested Walk begins.
+
+import { readReducedMotion } from "../../../../shared/adapters/screen.mjs";
 import {
-	isAnimated,
 	bindDrawingEnd,
+	isAnimated,
 	readSceneRoot,
 	readSunDisc,
 } from "../scene-page-adapter.mjs";
 import { paintEntered } from "../views/scene-state.mjs";
-import { readReducedMotion } from "../../../../shared/motion/motion.mjs";
 
-export function bindSceneEntrance(onEntered) {
+const bindEntrance = ({ animated, onAnimationEnd, enter }, onEntered) => {
+	const onSceneEntered = () => {
+		enter();
+		onEntered();
+	};
+	if (animated) onAnimationEnd(onSceneEntered);
+	else onSceneEntered();
+};
+
+export const bindSceneEntrance = (onEntered) => {
 	const disc = readSunDisc();
 	bindEntrance(
 		{
@@ -19,13 +29,4 @@ export function bindSceneEntrance(onEntered) {
 		},
 		onEntered,
 	);
-}
-
-export function bindEntrance({ animated, onAnimationEnd, enter }, onEntered) {
-	function onSceneEntered() {
-		enter();
-		onEntered();
-	}
-	if (animated) onAnimationEnd(onSceneEntered);
-	else onSceneEntered();
-}
+};

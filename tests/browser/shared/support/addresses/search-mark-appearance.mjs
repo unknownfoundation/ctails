@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 
 const INK = "rgb(16, 19, 28)";
+
 const PAPER = "rgb(255, 255, 255)";
-const MARK_HEIGHT = 44;
+
+const MARK_HEIGHT = 32;
 
 export const assertSearchMarkAppearance = async (read) => {
 	const buttons = await read(() =>
@@ -14,20 +16,22 @@ export const assertSearchMarkAppearance = async (read) => {
 				depth: style.boxShadow,
 				height: link.offsetHeight,
 				radius: style.borderTopLeftRadius,
+				leading: style.lineHeight,
 			};
 		}),
 	);
 	const button = {
 		face: PAPER,
-		border: `3px solid ${INK}`,
-		depth: `${INK} 0px 3px 0px 0px`,
+		border: `0px none ${INK}`,
+		depth: `${INK} 0px 0px 0px 1px inset`,
 		height: MARK_HEIGHT,
 		radius: "8px",
+		leading: "20px",
 	};
 	assert.deepEqual(
 		buttons,
 		buttons.map(() => button),
-		"Search the web must keep its paper face, ink border and ink depth",
+		"Search the web must keep its paper face, quiet ink outline and compact leading",
 	);
 	assert.ok(buttons.length > 1);
 };

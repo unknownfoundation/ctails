@@ -15,6 +15,7 @@ it("draws the supplied named part and preserves its current and legacy addresses
 			[{ id: "part", legacyId: "old", name: { text: "Part" }, lines: [] }],
 			{
 				at: "card",
+				heading: "h4",
 				after: () => "<p>after</p>",
 			},
 		),

@@ -4,8 +4,8 @@ import {
 	writeOutputLine,
 	writeProblemLine,
 } from "../../shared/repository/output-lines.mjs";
-import { formatLeftOutBlock } from "../../../src/shared/build/select-held-records.mjs";
-import "../../shared/node/require-node-version.mjs";
+import { formatLeftOutBlock } from "../../../src/shared/build/left-out-report.mjs";
+import "../../shared/require-node-version.mjs";
 import { DELIVERY } from "../site/settings.mjs";
 import { BUILD_STAGES } from "../site/list-build-stages.mjs";
 import { listProductsByName } from "../../../src/shared/build/places.mjs";

@@ -1,7 +1,7 @@
 // Use each part’s own renderer where registration holds records instead of markup.
 import { gunzipSync } from "node:zlib";
 import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
-import { resolveWordForm } from "../../../src/shared/build/words.mjs";
+import { resolveWordForm } from "../../../src/shared/words/format-word.mjs";
 import { requireQuizArea } from "../../../src/cloudballoon/features/quiz/adapters/question-parts.mjs";
 import { renderSourceLinks } from "../../../src/shared/sources/source-links.mjs";
 import { renderChoiceFace } from "../../../src/shared/controls/render-choice-face.mjs";
@@ -10,9 +10,11 @@ import { buildMissedAnswersView } from "../../../src/cloudballoon/features/quiz/
 import { renderField } from "../../../src/cloudsoup/build/templates/render-field.mjs";
 
 const MARKUP_FIELD_SUFFIX = /(?:^|\.)html$/i;
+
 const MARKUP_OPENING = /^\s*</;
 
 const AREA_ID = /^[a-z][a-z0-9-]*$/;
+
 const CARD_ID = /^[a-z0-9][a-z0-9/-]*\/[a-z0-9:/.-]+#[a-z0-9-]+$/;
 
 const readForestAnswerIds = (content) => {
@@ -70,11 +72,9 @@ const resolveQuestionMarkup = (content, name, context) => {
 	const options = {
 		services,
 		formatWord: resolveWord,
-		word: resolveWord,
 		renderFace: renderChoiceFace,
 		render: renderSourceLinks,
 		escape: formatHtmlText,
-		marks: { choice: "" },
 	};
 	const fragments = questions.map((question) => {
 		const choiceIds = question.choices.map((choice) => choice.id);

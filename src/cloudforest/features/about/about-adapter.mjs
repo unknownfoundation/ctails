@@ -1,17 +1,10 @@
-import {
-	bindReadingSheet,
-	isOutsideSheet,
-} from "../../../shared/windows/bind-reading-sheet.mjs";
+import { ABOUT_SHEET_ID } from "../../../shared/consts/window-state.mjs";
 import { applyFocusReturn } from "../../../shared/keyboard/focus-ring.mjs";
+import { bindReadingSheet } from "../../../shared/windows/bind-reading-sheet.mjs";
 
-export function bindForestAbout({
-	page,
-	findElement,
-	onVisibilityChange,
-	sound,
-}) {
-	const dialog = page.getElementById("about");
-	const trigger = findElement('[data-opens="about"]');
+export const bindForestAbout = ({ page, findElement, sound }) => {
+	const dialog = page.getElementById(ABOUT_SHEET_ID);
+	const trigger = findElement(`[data-opens="${ABOUT_SHEET_ID}"]`);
 	const show = bindReadingSheet({
 		dialog,
 		trigger,
@@ -19,11 +12,7 @@ export function bindForestAbout({
 		onClose: sound,
 		focusOpener: applyFocusReturn,
 	});
-	page.documentElement.classList.replace("script-not-ready", "script-ready");
-	page.addEventListener("visibilitychange", onVisibilityChange);
 	return { dialog, open: () => show(trigger) };
-}
+};
 
 export const isAboutOpen = (dialog) => dialog.open;
-
-export { isOutsideSheet };

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildOpeningAreaControls } from "../../../../../../src/cloudsoup/features/reference/managers/reveal-current-area.mjs";
 
-function setup(areaBounds, { isNarrow = false, observes = true } = {}) {
+const setup = (areaBounds, { isNarrow = false } = {}) => {
 	const list = { scroll: 90 };
 	const area = {};
 	const link = {};
@@ -28,11 +28,10 @@ function setup(areaBounds, { isNarrow = false, observes = true } = {}) {
 			target.scroll += delta;
 		},
 		readFonts: () => fonts.promise,
-		onOpeningGesture: (callback) => {
+		bindOpeningGesture: (callback) => {
 			gesture = callback;
 		},
 		readAreas: () => areas,
-		canResizeObserve: () => observes,
 		bindSizeObservation: (callback, target) =>
 			resize.push({ callback, target }),
 	};
@@ -47,7 +46,7 @@ function setup(areaBounds, { isNarrow = false, observes = true } = {}) {
 		gesture: () => gesture(),
 		readRefits: () => refits,
 	};
-}
+};
 
 it("starts from the top before revealing a lower area", () => {
 	const { list, opening } = setup({ top: 140, bottom: 170 });
@@ -113,12 +112,4 @@ it("refits comparison widths when fonts arrive", async () => {
 	fonts.resolve();
 	await fonts.promise;
 	assert.equal(readRefits(), 1);
-});
-
-it("still tracks reader input without a resize observer", () => {
-	const { opening, resize, gesture } = setup({}, { observes: false });
-	opening.bindOpeningLayout();
-	assert.equal(resize.length, 0);
-	gesture();
-	assert.equal(opening.isOpeningPage(), false);
 });

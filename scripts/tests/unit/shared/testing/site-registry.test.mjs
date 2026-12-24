@@ -4,15 +4,21 @@ import { writeFixtureSiteRegistry } from "../../../../shared/testing/site-regist
 
 const IMPORT_FROM_EXAMPLE_BUILD_CONFIG_MJS_PATTERN =
 	/import .* from "\.\/example\/build\/config\.mjs";/;
+
 const CLOUDSOUP_CONFIG_CONFIG1_PAGE_REGISTRY_SRC_MJS_PATTERN =
 	/"cloudsoup": \{ config: config1, pageRegistry: "src\/cloudsoup\/page-registry\.mjs"/;
+
 const EXAMPLE_CONFIG_CONFIG0_PAGE_REGISTRY_SRC_JSON_PATTERN =
 	/"example": \{ config: config0, pageRegistry: "src\/example\/page-registry\.json"/;
+
 const CLOUDFOREST_SHARED_CONFIG_PATTERN = /"cloudforest":|"shared": \{ config/;
+
 const CLOUDFOREST_CONFIG_PATTERN = /"cloudforest": \{ config: \{\} \}/;
 
 const root = "/prepared";
+
 const registry = `${root}/src/sites.mjs`;
+
 const source = `${root}/src`;
 
 it("uses prepared page settings and includes the other family sites only when requested", () => {

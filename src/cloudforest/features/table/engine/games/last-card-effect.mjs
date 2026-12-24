@@ -1,36 +1,41 @@
 // The preview needs the effect count that the game applies after a verdict.
-import { LAST_CARD_EFFECT_COUNT_FIELDS } from "../../../../consts/last-card-effect-fields.mjs";
-import { VERDICT_RIGHT } from "../../../../consts/game-vocabulary.mjs";
-import {
-	JOKER_KIND_ID,
-	NUMBER_KIND,
-} from "../../../../engine/deck/deck-vocabulary.mjs";
+import { resolvePendingCardEffect } from "../../../../engine/resolve-pending-card-effect.mjs";
+
 import { formatHandZone } from "../hands.mjs";
-export const LAST_CARD_QUEEN = "queen";
 
-export function resolvePendingCardEffect({ kind, outcome, remaining, rule }) {
-	if (outcome && outcome !== VERDICT_RIGHT)
-		return {
-			kind: "penalty",
-			count: kind === "king" ? rule.kingDrawCount : rule.wrongDrawCount,
-		};
-	if (
-		kind === NUMBER_KIND ||
-		(!remaining && (kind === LAST_CARD_QUEEN || kind === JOKER_KIND_ID))
-	)
-		return null;
-	const count = rule[LAST_CARD_EFFECT_COUNT_FIELDS[kind]];
-	return count === undefined ? { kind } : { kind, count };
-}
-
-export function resolveQuestionCardEffect(table, outcome) {
-	const question = table.question;
-	const { kind } = table.cardPlaces[question.placeId];
-	const remaining = table.zones[formatHandZone(question.seats[0])].length;
+export const resolveQuestionCardEffect = (tablePosition, outcome) => {
+	const question = tablePosition.question;
+	const { kind } = tablePosition.cardPlaces[question.placeId];
+	const remaining =
+		tablePosition.zones[formatHandZone(question.seats[0])].length;
 	return resolvePendingCardEffect({
 		kind,
 		outcome,
 		remaining,
-		rule: table.rules.game,
+		rule: tablePosition.rules.game,
+		finishingRound: tablePosition.finishingRound,
+		seatCount: tablePosition.seats.length,
 	});
-}
+};
+
+export const resolveCardFaceEffect = (tablePosition, place) => {
+	// Outside the finishing round the printed face shows its potential effect.
+	const hand =
+		tablePosition.finishingRound &&
+		tablePosition.seats
+			.map(({ id }) => tablePosition.zones[formatHandZone(id)])
+			.find((cards) => cards.includes(place.id));
+	let remaining;
+	if (tablePosition.finishingRound) {
+		remaining = hand
+			? hand.length - 1
+			: tablePosition.zones[formatHandZone(tablePosition.turnSeat)].length;
+	}
+	return resolvePendingCardEffect({
+		kind: place.kind,
+		remaining,
+		rule: tablePosition.rules.game,
+		seatCount: tablePosition.seats.length,
+		finishingRound: tablePosition.finishingRound,
+	});
+};

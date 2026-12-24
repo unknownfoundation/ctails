@@ -1,19 +1,23 @@
 // Lay out the fixed furniture first. Dealing, taking a card and passing the turn only change the rows.
-import { resolveLayoutSettings } from "../../../../engine/layout-settings.mjs";
-import { calculateHandRow, calculateHandRows } from "./hand-rows.mjs";
+import { buildFrozenRecord } from "../../../../engine/frozen-record.mjs";
+import { calculateHandRows } from "./hand-rows.mjs";
+import { resolveLayoutSettings } from "./layout-settings.mjs";
 import {
 	buildPlainHandConfig,
 	resolveTableLayout,
 	selectHandConfig,
 } from "./table-fit.mjs";
-import { MIDDLE } from "./table-geometry.mjs";
+import { ARROW, MIDDLE } from "./table-geometry.mjs";
 import { calculateMiddleSpread } from "./table-heap.mjs";
-import { findLayoutProblems } from "./table-judge.mjs";
-import { calculateHandSpotlight } from "./table-lights.mjs";
+import {
+	findLayoutProblems,
+	findTableLayoutProblems,
+} from "./table-layout-problems.mjs";
+import { calculateHandSpotlight, calculateLightRow } from "./table-lights.mjs";
 
 const currentTables = new WeakMap();
 
-export function calculateTableLayout(layoutConfig, input) {
+export const calculateTableLayout = (layoutConfig, input) => {
 	const { game, box, seatCount, boardPlaces, screenClass } = input;
 	const tableSettings = resolveLayoutSettings(layoutConfig, screenClass);
 	const settings = resolveLayoutSettings(layoutConfig, screenClass, game);
@@ -30,20 +34,26 @@ export function calculateTableLayout(layoutConfig, input) {
 	].join();
 	let current = currentTables.get(config);
 	if (current?.key !== key) {
-		current = { key, table: resolveTableLayout(config, input, reference) };
+		current = {
+			key,
+			scene: buildFrozenRecord(
+				structuredClone(resolveTableLayout(config, input, reference)),
+			),
+		};
 		currentTables.set(config, current);
 	}
 	const scene = calculateHandRows({
 		config,
-		table: current.table,
+		scene: current.scene,
 		handState: input,
 	});
 	const centre = calculateMiddleSpread(config, scene, input.plateHeights ?? []);
 	const moved = { ...scene, centre };
 	if (
 		centre !== scene.centre &&
-		!findLayoutProblems(config, moved).some(
-			(problem) => problem.startsWith(MIDDLE) || problem.startsWith("arrow"),
+		!findTableLayoutProblems(config, moved).problems.some(
+			(problem) =>
+				problem.objects.includes(MIDDLE) || problem.objects.includes(ARROW),
 		)
 	) {
 		scene.centre = centre;
@@ -51,17 +61,7 @@ export function calculateTableLayout(layoutConfig, input) {
 	// The light follows the seat in turn even with an empty hand: it lies where that hand's first card would lie, so it never
 	// stays behind on the seat that played last.
 	const turn = scene.seats.find((seat) => seat.isTurn && seat.lane);
-	const turnRow =
-		turn &&
-		(turn.count
-			? turn.row
-			: calculateHandRow({
-					config,
-					scene,
-					seat: turn,
-					count: 1,
-					isTurn: true,
-				}));
+	const turnRow = turn && calculateLightRow(config, scene, turn);
 	return {
 		...scene,
 		problems: [
@@ -71,4 +71,4 @@ export function calculateTableLayout(layoutConfig, input) {
 			? calculateHandSpotlight(config.turnLight, turnRow)
 			: null,
 	};
-}
+};

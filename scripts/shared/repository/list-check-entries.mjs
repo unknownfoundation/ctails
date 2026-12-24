@@ -5,13 +5,9 @@ import { fileURLToPath } from "node:url";
 import { calculateTextOrder } from "./calculate-text-order.mjs";
 import { listCommandUsages, readOpeningComment } from "./command-metadata.mjs";
 
-const isCheckCandidate = (
-	{ name, group, regular },
-	{ aggregate, extension, independent = [] },
-) =>
+const isCheckCandidate = ({ name, group, regular }, { aggregate, extension }) =>
 	regular &&
 	name.endsWith(extension) &&
-	!independent.includes(name) &&
 	!(name === aggregate && (!group || group + extension === aggregate));
 
 function* readEntryValues(root, settings) {

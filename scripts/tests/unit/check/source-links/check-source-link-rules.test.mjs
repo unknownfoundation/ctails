@@ -1,3 +1,4 @@
+import { buildWebSearchLink } from "../../../../../src/shared/sources/web-search.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
@@ -24,10 +25,15 @@ import {
 } from "../../../../shared/testing/fixtures/source-link-values.mjs";
 
 const CLASS_SOURCE_ADDRESS_PATTERN = /(class="source-address"[^>]*>[^<]*)/;
+
 const REL_PATTERN = / rel="[^"]*"/;
+
 const HREF_PATTERN = /href="[^"]+"/;
+
 const TRAILING_0_FINDINGS_PATTERN = /0 findings$/;
+
 const PATH_SVG_PATTERN = /<path.*?<[/]svg>/;
+
 const SVG_BOUNDARY_PATTERN = /<svg\b.*?<\/svg>/;
 
 const faults = [
@@ -124,11 +130,12 @@ for (const [name, anchor, message] of faults) {
 
 const readSourceList = async () => {
 	const readModule = buildSourceModuleReader();
-	const { reference } = await readModule(
+	const module = await readModule(
 		"/check-values",
 		SOURCE_LINK_EVIDENCE.referencePresentation,
 	);
-	return reference.renderSourceList;
+	module.readPageInputs();
+	return module.reference.renderSourceList;
 };
 
 it("accepts a numbered source row with the family glyph and rejects a broken row", async () => {
@@ -148,7 +155,7 @@ it("accepts a numbered source row with the family glyph and rejects a broken row
 		markup.replace(' data-address-path="full"', ""),
 		markup.replace(">storage/", ">wrong/"),
 		markup.replace("<ol role=", "<ul role=").replace("</ol>", "</ul>"),
-		markup.replace(' rel="noopener"', ""),
+		markup.replace(' rel="noopener noreferrer"', ""),
 		markup.replace(PATH_SVG_PATTERN, "</svg>"),
 	];
 
@@ -200,14 +207,14 @@ it("rejects a genuine numbered-source glyph moved into the address text", async 
 });
 
 it("treats Search the web as an outside link and still refuses an AWS anchor carrying its role", () => {
+	const subject = {
+		type: "section",
+		kind: "access",
+		service: "Amazon EFS",
+		subHeading: "Access",
+	};
 	const link = renderWebSearch({
-		subject: {
-			type: "section",
-			kind: "access",
-			service: "Amazon EFS",
-			subHeading: "Access",
-		},
-		word: readSourcePainterWord,
+		link: buildWebSearchLink(subject, subject, readSourcePainterWord),
 		escape: formatHtmlText,
 	});
 	const input = {
@@ -306,7 +313,7 @@ for (const [name, anchor, diagnostic] of [
 	],
 	[
 		"a family chip missing the safe relation",
-		buildMarkedLink(away, "Storage").replace(' rel="noopener"', ""),
+		buildMarkedLink(away, "Storage").replace(' rel="noopener noreferrer"', ""),
 		"needs the family source component",
 	],
 ]) {

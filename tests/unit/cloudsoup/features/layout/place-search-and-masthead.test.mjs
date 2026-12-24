@@ -4,9 +4,10 @@ import {
 	applyMastheadPlacement,
 	applySearchPlacement,
 } from "../../../../../src/cloudsoup/features/layout/place-search-and-masthead.mjs";
-import { buildPagePlacement as buildPlacementView } from "../../../../../src/cloudsoup/app.mjs";
+import { buildSearchPlacement } from "../../../../../src/cloudsoup/features/search/search.mjs";
+import { buildMastheadPlacement } from "../../../../../src/cloudsoup/features/masthead/masthead.mjs";
 
-function container() {
+const container = () => {
 	const children = [];
 	const node = {
 		children,
@@ -26,9 +27,9 @@ function container() {
 		},
 	};
 	return node;
-}
+};
 
-function setup() {
+const setup = () => {
 	const app = container(),
 		main = container(),
 		search = container();
@@ -53,8 +54,11 @@ function setup() {
 		sideMastheadSlot,
 		slot,
 	};
-	return { ...page, view: buildPlacementView(page) };
-}
+	return {
+		...page,
+		view: { ...buildSearchPlacement(page), ...buildMastheadPlacement(page) },
+	};
+};
 
 it("moves the same results between the wide column and narrow search", () => {
 	const { drop, main, search, view } = setup();

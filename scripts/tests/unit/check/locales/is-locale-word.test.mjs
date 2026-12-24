@@ -3,7 +3,7 @@ import { it } from "node:test";
 import { isLocaleWord } from "../../../../check/locales/is-locale-word.mjs";
 
 it("recognizes plain text and plural words without treating keyed records as words", () => {
-	assert.equal(isLocaleWord("Skip"), true);
+	assert.equal(isLocaleWord("Back"), true);
 	assert.equal(isLocaleWord(""), true);
 	assert.equal(isLocaleWord({ one: "one card", other: "cards" }), true);
 	assert.equal(isLocaleWord({ later: "Next period" }), false);

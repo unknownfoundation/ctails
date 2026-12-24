@@ -31,7 +31,9 @@ import {
 } from "../../shared/syntax/read-program.mjs";
 
 const LINE_BREAK = /[\r\n]/;
+
 const JAVASCRIPT_OR_HTML_EXTENSION = /\.(m?js|html)$/;
+
 const FOREST_LAYOUT_RECORD =
 	/^src\/cloudforest\/config\/table-layout\/([^/]+)\.mjs$/;
 
@@ -150,7 +152,6 @@ const readLayoutCopy = (record, path) => {
 
 const readHeldTexts = (
 	sourceFolder,
-	product,
 	{ root, hasPath, readFileText, listCheckFiles, resolveRelativePath },
 ) => {
 	const familyLocales = join(
@@ -164,12 +165,6 @@ const readHeldTexts = (
 	);
 	const heldSharedTexts = new Set();
 	const places = [
-		join(
-			root,
-			REPOSITORY_LAYOUT.dataFolder,
-			product,
-			COMMAND_PATHS.contentFolder,
-		),
 		join(sourceFolder, REPOSITORY_LAYOUT.localeFolder),
 		join(sourceFolder, REPOSITORY_LAYOUT.configurationFolder),
 		familyLocales,
@@ -179,6 +174,8 @@ const readHeldTexts = (
 			folder,
 			(fileName, path) =>
 				(fileName.endsWith(".json") || fileName.endsWith(".mjs")) &&
+				(!path.includes("/config/records/") ||
+					path.includes("/config/records/content/")) &&
 				!fileName.endsWith(SHARED_PATHS.schemaSuffix) &&
 				fileName !== REPOSITORY_LAYOUT.keyboardFile &&
 				path !== keyboardPath,
@@ -242,7 +239,7 @@ export const runLeftovers = (checkContext) => {
 
 	for (const product of selectedProducts) {
 		const sourceFolder = join(root, REPOSITORY_LAYOUT.sourceFolder, product);
-		const heldSharedTexts = readHeldTexts(sourceFolder, product, checkContext);
+		const heldSharedTexts = readHeldTexts(sourceFolder, checkContext);
 		if (!heldSharedTexts.size) continue;
 		productsRead++;
 		const report = readCopiedLiterals(

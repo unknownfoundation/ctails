@@ -89,23 +89,6 @@ ul {
 	height: 0;
 	overflow: hidden;
 }
-.skip-link {
-	min-height: var(--target);
-	top: var(--space-2);
-	z-index: 60;
-	background: var(--ink);
-	color: var(--ink-dark);
-	border-radius: var(--radius-1);
-	transform: translateY(-300%);
-}
-.skip-link:focus-visible {
-	transform: none;
-}
-/* Focus returned after a pointer press draws no keyboard ring. */
-[data-quiet-focus]:focus-visible,
-.find input[data-quiet-focus]:focus-visible {
-	outline: none;
-}
 .is-quiet {
 	color: var(--ink-soft);
 }

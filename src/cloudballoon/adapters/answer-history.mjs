@@ -1,21 +1,23 @@
 // Each tab reads the last completed write before appending its own answer.
-import { ANSWER_HISTORY_VERSION } from "../consts/answer-history.mjs";
+
 import { resolveStoredProgressRecord } from "../../shared/adapters/resolve-stored-progress-record.mjs";
+import { ANSWER_HISTORY_VERSION } from "../consts/answer-history.mjs";
 import {
-	selectRetainedAnsweredIds,
 	buildMigratedAnsweredIds,
+	selectRetainedAnsweredIds,
 } from "./answer-history-migration.mjs";
 
 const ANSWERED_PROGRESS_KEY_PREFIX = "cloudballoon.answered.";
+
 const PREVIOUS_VERSION = 1;
 
-export function buildAnswerHistory({
+const buildAnswerHistory = ({
 	areas,
 	fingerprint,
 	store,
 	notice,
 	unavailable,
-}) {
+}) => {
 	const current = new Map(
 		Object.entries(areas).map(([area, ids]) => [area, new Set(ids)]),
 	);
@@ -31,7 +33,7 @@ export function buildAnswerHistory({
 	let isDurable = true,
 		hasReportedLoss = false;
 
-	function runStoreOperation(operation) {
+	const runStoreOperation = (operation) => {
 		if (!isDurable) return;
 		try {
 			return operation();
@@ -41,11 +43,11 @@ export function buildAnswerHistory({
 			)
 				throw error;
 			isDurable = false;
-			unavailable?.();
+			unavailable();
 		}
-	}
+	};
 
-	function readStoredAreas() {
+	const readStoredAreas = () => {
 		const saved = new Set(current.keys());
 		const length = runStoreOperation(() => store.length);
 		for (let index = 0; index < length && isDurable; index++) {
@@ -54,20 +56,20 @@ export function buildAnswerHistory({
 				saved.add(key.slice(ANSWERED_PROGRESS_KEY_PREFIX.length));
 		}
 		return saved;
-	}
+	};
 
-	function clearAreaProgress(area) {
+	const clearAreaProgress = (area) => {
 		memory.delete(area);
 		runStoreOperation(() =>
 			store.removeItem(ANSWERED_PROGRESS_KEY_PREFIX + area),
 		);
 		if (isDurable && !hasReportedLoss) {
 			hasReportedLoss = true;
-			notice?.();
+			notice();
 		}
-	}
+	};
 
-	function write(area, ids) {
+	const write = (area, ids) => {
 		const value = JSON.stringify({
 			v: ANSWER_HISTORY_VERSION,
 			fingerprint,
@@ -76,20 +78,20 @@ export function buildAnswerHistory({
 		runStoreOperation(() =>
 			store.setItem(ANSWERED_PROGRESS_KEY_PREFIX + area, value),
 		);
-	}
+	};
 
-	function readAreaProgress(area) {
+	const readAreaProgress = (area) => {
 		const raw = runStoreOperation(() =>
 			store.getItem(ANSWERED_PROGRESS_KEY_PREFIX + area),
 		);
 		return isDurable ? resolveStoredProgressRecord(raw, format) : null;
-	}
+	};
 
-	function saveMemoryProgress(area, ids) {
+	const saveMemoryProgress = (area, ids) => {
 		memory.set(area, selectRetainedAnsweredIds(ids, current.get(area)));
-	}
+	};
 
-	function savePreviousAreaProgress(area, progress) {
+	const savePreviousAreaProgress = (area, progress) => {
 		if (progress.state === "missing") {
 			memory.delete(area);
 			return;
@@ -104,17 +106,17 @@ export function buildAnswerHistory({
 				progress.state === "changed" ? (memory.get(area) ?? []) : [];
 			saveMemoryProgress(area, [...retained, ...progress.record.ids]);
 		}
-	}
+	};
 
-	function clearRemovedAreaProgress(previous) {
+	const clearRemovedAreaProgress = (previous) => {
 		for (const area of previous)
 			if (!current.has(area))
 				runStoreOperation(() =>
 					store.removeItem(ANSWERED_PROGRESS_KEY_PREFIX + area),
 				);
-	}
+	};
 
-	function loadPreviousProgress() {
+	const loadPreviousProgress = () => {
 		const moved = new Set(),
 			previous = new Set();
 		for (const area of readStoredAreas()) {
@@ -140,26 +142,23 @@ export function buildAnswerHistory({
 			}
 		}
 		clearRemovedAreaProgress(previous);
-	}
+	};
 
-	function readAnsweredIds(area) {
-		if (!current.has(area)) throw new Error(`Unknown answered area ${area}`);
+	const readAnsweredIds = (area) => {
 		const progress = readAreaProgress(area);
 		if (progress?.state === "changed") loadPreviousProgress();
 		else if (progress?.state === "missing") memory.delete(area);
 		else if (progress?.record) saveMemoryProgress(area, progress.record.ids);
 		else if (progress) clearAreaProgress(area);
 		return [...(memory.get(area) ?? [])];
-	}
+	};
 
-	function saveAnsweredId(area, id) {
-		if (!current.get(area)?.has(id))
-			throw new Error(`Unknown question ${id} in ${area}`);
+	const saveAnsweredId = (area, id) => {
 		const ids = readAnsweredIds(area).filter((previous) => previous !== id);
 		ids.push(id);
 		memory.set(area, ids);
 		write(area, ids);
-	}
+	};
 
 	loadPreviousProgress();
 	return {
@@ -167,14 +166,14 @@ export function buildAnswerHistory({
 		saveAnsweredId,
 		loadPreviousProgress,
 	};
-}
+};
 
-export function buildBrowserAnswerHistory({
+export const buildBrowserAnswerHistory = ({
 	catalogue,
 	origin,
 	notice,
 	unavailable,
-}) {
+}) => {
 	// Access to localStorage itself can throw before a method is reached.
 	const store = {
 		get length() {
@@ -186,4 +185,4 @@ export function buildBrowserAnswerHistory({
 		removeItem: (key) => origin.localStorage.removeItem(key),
 	};
 	return buildAnswerHistory({ ...catalogue, store, notice, unavailable });
-}
+};

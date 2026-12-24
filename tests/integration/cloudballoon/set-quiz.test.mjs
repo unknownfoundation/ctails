@@ -10,10 +10,15 @@ import {
 import { lengthChoices } from "../../support/cloudballoon/startup-page.mjs";
 
 const SHORT_LENGTH = 20;
+
 const MEDIUM_LENGTH = 40;
+
 const LONG_LENGTH = 60;
+
 const ONE_MINUTE = 60;
+
 const TWO_MINUTES = 120;
+
 const THREE_MINUTES = 180;
 
 it("Setup hides length choices when the area's pool falls below the shortest offer", async () => {

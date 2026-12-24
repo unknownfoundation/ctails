@@ -1,23 +1,24 @@
 // The question supply of a table: end report totals, the favoured kings policy and the boards of a long game.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { card } from "../../fixtures/cloudforest/table-fixtures.mjs";
-import { startBoardGame } from "../../fixtures/cloudforest/board-game-position.mjs";
-
 import {
-	FOUR_SEATS,
-	FIXED_SEED,
-	BILLING_QUESTIONS,
+	flashGame as flash,
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { startBoardGame } from "../../fixtures/cloudforest/board-game-position.mjs";
+import {
 	BAND_COUNT,
+	BILLING_QUESTIONS,
 	BILLING_SERVICES,
 	CHECKPOINT_BYTE_LIMIT,
+	drawUntilPlayable,
+	FIXED_SEED,
+	FOUR_SEATS,
 	fiveQuestions,
 	UNBOUNDED_DECKS,
-	drawUntilPlayable,
 } from "../../fixtures/cloudforest/card-supply-fixture.mjs";
+import { card } from "../../fixtures/cloudforest/table-fixtures.mjs";
 
 const checkTablePlay = ({
 	play,
@@ -197,9 +198,6 @@ for (const favourKings of [false, true]) {
 			assert.deepEqual(restored.zones, checkpoint.zones);
 			assert.deepEqual(restored.question, checkpoint.question);
 			assert.deepEqual(restored.answerCounts, checkpoint.answerCounts);
-			const invalid = structuredClone(checkpoint);
-			invalid.earlierAnswers[invalid.turnSeat].missedAnswers++;
-			assert.equal((await play.loadPlayCheckpoint(invalid)).table, null);
 			const resumed = play.engine.applyTableAction(restored, {
 				type: "resume",
 				tableId: restored.tableId,

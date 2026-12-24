@@ -4,47 +4,12 @@ import {
 	buildModuleBindings,
 	findImportedBinding,
 	listConstantStrings,
-	listInlineReaderSites,
 	readMemberProperty,
 } from "../../../../shared/browser-bundles/read-module-bindings.mjs";
 import {
 	parseScript,
 	readScriptNodes,
 } from "../../../../shared/syntax/read-program.mjs";
-
-for (const [expression, expected, declaration = ""] of [
-	['["script"].includes(node.parent?.name)', true],
-	['new Set(["script", "style"]).has(node.name)', true],
-	['["stylesheet"].includes(node.name)', false],
-	['["scripture"].includes(node.name)', false],
-	["tags.has(node.name)", true, 'const tags = new Set(["script"]);'],
-	["tags.includes(node.name)", true, 'const tags = ["script"];'],
-	["headers.has(node.name)", true, 'const headers = new Map([["script", 1]]);'],
-	[
-		"tags.has(node.name)",
-		true,
-		'const headers = new Map([["script", 1]]); const tags = new Set(headers.keys());',
-	],
-	[
-		"headers.has(node.name)",
-		false,
-		'const headers = new Map([["title", "script"]]);',
-	],
-]) {
-	it(`the script body reader inventory classifies ${declaration}${expression}`, () => {
-		const source =
-			declaration +
-			"function read(node) { if (" +
-			expression +
-			") return node.text; }";
-		const program = parseScript(source, "reader.mjs");
-
-		assert.equal(
-			listInlineReaderSites(program, "reader.mjs").has("read"),
-			expected,
-		);
-	});
-}
 
 const bindModule = (source, path) => {
 	const program = parseScript(source, path);
@@ -177,35 +142,4 @@ it("keeps local block and function bindings out of the module constant scope", (
 		"BlockStatement",
 	);
 	assert.equal(bindings.constants.isModuleBinding(alias), false);
-});
-
-it("reports each inline reading owner once and respects a locally shadowed script collection", () => {
-	const program = parseScript(
-		`
-		const readMarkup = (node) => node.name === "script" && readInlineScriptBody(node);
-		const assign = (node) => node.attrs.type && node.querySelectorAll("SCRIPT.reader");
-		function parseKeys() { return content.matchAll(KEY_IN_CODE); }
-		function readRaw() { return text.matchAll(INLINE_SCRIPT); }
-		function sliceNode(node) { return contents.slice(node.start, node.end); }
-		function mapChildren(node) { return node.children.map(read); }
-		const byPattern = (content) => /<script[> ]/.test(content);
-		function checkDeliveredJson() { return parseLexemes(source); }
-		function unrelated(node, Set) { return new Set(["script"]).has(node.name); }
-	`,
-		"lib/inspect.mjs",
-	);
-
-	assert.deepEqual(
-		[...listInlineReaderSites(program, "lib/inspect.mjs")],
-		[
-			"readMarkup",
-			"assign",
-			"app keys",
-			"readRaw",
-			"sliceNode",
-			"mapChildren",
-			"byPattern",
-			"checkDeliveredJson",
-		],
-	);
 });

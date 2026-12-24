@@ -1,17 +1,17 @@
-import { renderEndingScreen } from "./views/ending-screen.mjs";
+import { readReplayControl } from "./adapters/ending-controls.mjs";
 import {
+	applyReducedEndingMotion,
 	bindEnding,
 	readEndingAction,
-	applyReducedEndingMotion,
 	showPlayReport,
 } from "./managers/ending.mjs";
-import { readReplayControl } from "./adapters/end-part.mjs";
+import { renderEndingScreen } from "./views/ending-screen.mjs";
 
 export {
-	renderEndingScreen,
+	applyReducedEndingMotion,
 	bindEnding,
 	readEndingAction,
-	applyReducedEndingMotion,
 	readReplayControl,
+	renderEndingScreen,
 	showPlayReport,
 };

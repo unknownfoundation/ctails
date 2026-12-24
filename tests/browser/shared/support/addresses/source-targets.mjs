@@ -1,5 +1,6 @@
 // Read the actual hit recipient, since an emulated touch may snap to a nearby link.
 export const SOURCE_EDGE_SAMPLE = 21;
+
 const SOURCE_FACE_HEIGHT = 32;
 
 export const readSourceTargets = (selector, reach) => {

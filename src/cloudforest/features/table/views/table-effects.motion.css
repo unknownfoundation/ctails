@@ -136,7 +136,7 @@
 	}
 }
 
-@keyframes creature-bob {
+@keyframes critter-bob {
 	0%,
 	100% {
 		transform: translateY(0) scale(1);

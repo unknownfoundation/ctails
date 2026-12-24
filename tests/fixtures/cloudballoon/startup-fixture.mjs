@@ -1,9 +1,16 @@
 // Exercise the production quiz through the rendered setup, loader and answer controls.
 // The DOM double binds notices and observes startup by original names, so its page-logic probe requests the bundle before minification.
+import { readBarMarkup } from "../../../src/shared/build/render-bar.mjs";
+import { buildFootPresentation } from "../../../src/shared/build/foot.mjs";
 import { PAGE_ASSETS } from "../../../scripts/build/render-pages/settings.mjs";
 import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
 import { BUNDLE_SETTINGS } from "../../../scripts/shared/config/bundles.mjs";
-import { buildPageSettingsSource } from "../../../scripts/shared/testing/fixtures/check-tree.mjs";
+import {
+	buildPageSettingsSource,
+	writeSourceFiles,
+	buildCheckFixtureTree,
+	stopFixtureTrees,
+} from "../../../scripts/shared/testing/fixtures/check-tree.mjs";
 import { readSiteBuild } from "../../../src/shared/build/places.mjs";
 import {
 	copyFixtureFiles,
@@ -16,12 +23,8 @@ import { readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { renderListScript } from "../../../scripts/shared/delivery/write-parts.mjs";
+import { readMastheadLogo } from "../../../src/cloudballoon/build/content/drawings.mjs";
 import { renderQuizPage as renderPage } from "../../../src/cloudballoon/build/templates/page.mjs";
-import {
-	writeSourceFiles,
-	buildCheckFixtureTree,
-	stopFixtureTrees,
-} from "../../../scripts/shared/testing/fixtures/check-tree.mjs";
 import { buildProductPageBundle } from "../../../scripts/shared/browser-bundles/build-product-page-bundle.mjs";
 import { buildBrowserBundle } from "../../../scripts/shared/browser-bundles/build-browser-bundle.mjs";
 import { listBrowserScriptSourcePaths } from "../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
@@ -29,15 +32,26 @@ import { pool } from "./quiz-fixtures.mjs";
 import { openQuizPage } from "../../support/cloudballoon/startup-page.mjs";
 
 const APP = "src/cloudballoon";
-const BUNDLER = "scripts/build/browser-scripts/browser-scripts.mjs";
+
+const BUNDLER = "scripts/build/browser-scripts.mjs";
+
 export const gzip = (value) =>
 	gzipSync(JSON.stringify(value)).toString("base64");
-const html = renderPage(undefined, PAGE_ASSETS);
+
+const html = renderPage(undefined, readMastheadLogo(PAGE_ASSETS.logos), {
+	bar: readBarMarkup("cloudballoon", PAGE_ASSETS.bar),
+	foot: buildFootPresentation({ templatePath: PAGE_ASSETS.foot }),
+});
+
 const catalogueMarkup =
 	/(<script type="application\/json" id="catalogue">)([^<]+)(<\/script>)/;
+
 const { rows } = JSON.parse(html.match(catalogueMarkup)[2]);
+
 const capacities = { compute: 82, storage: 40, cost: 18 };
+
 export const questionWithReasons = "storage/000";
+
 const parts = Object.fromEntries(
 	rows
 		.filter((id) => id !== "all")
@@ -92,13 +106,16 @@ const parts = Object.fromEntries(
 			];
 		}),
 );
+
 export const areas = Object.fromEntries(
 	Object.entries(parts).map(([id, part]) => [
 		id,
 		part.questions.map((question) => question.id),
 	]),
 );
-export const reviewQuestion = areas.storage[0];
+
+const reviewQuestion = areas.storage[0];
+
 export const envelope = {
 	fingerprint: "fixture",
 	areaIds: gzip(areas),
@@ -106,8 +123,11 @@ export const envelope = {
 	reviewCases: { longstem: { id: reviewQuestion, area: "storage" } },
 	review: { length: 1, misses: [] },
 };
+
 export const answerKey = "cloudballoon.answered.storage";
-export let bundle;
+
+let bundle;
+
 let buildSetupBundle;
 
 before(() => {
@@ -120,7 +140,7 @@ before(() => {
 		BUNDLER,
 		"src/shared/build/review-addresses.mjs",
 		"src/shared/build/read-registered-queries.mjs",
-		"src/shared/build/is-record.mjs",
+		"src/shared/is-record.mjs",
 		"scripts/shared/browser-bundles/build-product-page-bundle.mjs",
 		"scripts/shared/browser-bundles/build-browser-bundle.mjs",
 		"scripts/shared/browser-bundles/list-browser-modules.mjs",
@@ -168,9 +188,9 @@ before(() => {
 					{
 						...request,
 						contents: `
-						import { loadQuizSet, stopSetupRequests } from "./src/cloudballoon/features/quiz/managers/quiz-setup.mjs";
+						import { applyQuizSetRequest, stopSetupRequests } from "./src/cloudballoon/features/quiz/managers/quiz-setup.mjs";
 						import { readActiveQuizParts } from "./src/cloudballoon/features/quiz/managers/sitting-state.mjs";
-						globalThis.setup = { loadQuizSet, stopSetupRequests, readActiveQuizParts };
+						globalThis.setup = { applyQuizSetRequest, stopSetupRequests, readActiveQuizParts };
 						${request.contents}
 					`,
 					},
@@ -178,9 +198,10 @@ before(() => {
 				),
 		}).text;
 });
+
 after(stopFixtureTrees);
 
-export function madePage(
+export const madePage = (
 	search,
 	{
 		quizRows,
@@ -188,13 +209,12 @@ export function madePage(
 			...envelope,
 			rows: quizRows ?? envelope.rows,
 		}),
-		delay = false,
 		savedAnswers,
 		storageQuestions = parts.storage.questions.length,
 		prepareQuestion = (question) => question,
 		observeSetup = false,
 	} = {},
-) {
+) => {
 	const compressed = Object.fromEntries(
 		Object.entries(parts).map(([id, part]) => [
 			id,
@@ -211,12 +231,13 @@ export function madePage(
 		search,
 		bundle: observeSetup ? buildSetupBundle() : bundle,
 		savedAnswers,
-		delay,
 		quizRows,
-		html: html.replace(
-			catalogueMarkup,
-			(_, ...[open, _value, close]) => open + catalogue + close,
-		),
+		html: html
+			.replace('data-part-list=""', 'data-part-list="parts/parts.js"')
+			.replace(
+				catalogueMarkup,
+				(_, ...[open, _value, close]) => open + catalogue + close,
+			),
 		loadPart(file) {
 			if (file === "parts.js")
 				return renderListScript(
@@ -240,4 +261,4 @@ export function madePage(
 			);
 		},
 	});
-}
+};

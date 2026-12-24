@@ -1,35 +1,81 @@
 // Reference sections follow the reading order and public addresses chosen for the service.
-
-import { buildDomId } from "../../../../shared/addresses/addresses.mjs";
+import { resolvePartLineClass } from "./statement-labels.mjs";
 import {
-	SECTION_LIMITS,
-	PANEL_CHOOSE,
-	PANEL_PARTS,
-	PANEL_COST,
-	RECORD_FORM_USE,
-	RECORD_FORM_ELSE,
-	RECORD_FORM_COMPONENTS,
-	RECORD_FORM_TYPES,
-	RECORD_FORM_RULES,
+	RECORD_FORM_SETTINGS,
 	LINE_KIND_COST_VS,
-} from "../consts/record-kinds.mjs";
+	PANEL_CHOOSE,
+	PANEL_COST,
+	PANEL_PARTS,
+	RECORD_FORM_RULES,
+	RECORD_FORM_COMPONENTS,
+	RECORD_FORM_ELSE,
+	RECORD_FORM_TYPES,
+	RECORD_FORM_USE,
+	SECTION_LIMITS,
+} from "../../../consts/record-kinds.mjs";
+import {
+	TRACK_NESTED,
+	TRACK_ITEMS,
+	TRACK_PROSE,
+} from "../consts/comparison.mjs";
+import { buildDomId } from "../../../../shared/addresses/addresses.mjs";
 import { resolveSectionColumns } from "./section-columns.mjs";
 
-export const buildSectionId = (card, id) => buildDomId(card.id, id);
+export const TOP_SECTION_HEADING = "h3";
 
-export function listUseRecords(card) {
+const buildSectionId = (card, id) => buildDomId(card.id, id);
+
+const selectLimitNames = (card) => {
+	return card.panels.parts
+		.filter((section) => section.form === RECORD_FORM_TYPES && section.table)
+		.map((section) => section.name)
+		.filter(Boolean);
+};
+
+const resolveDefaultType = (record) => {
+	const { defaultType, items } = record;
+	const selected = defaultType
+		? items.find((item) => item.id === defaultType)
+		: null;
+	return selected;
+};
+
+const findOwningComponent = (section, card) => {
+	const component = card.panels.parts
+		.filter((candidate) => candidate.form === RECORD_FORM_COMPONENTS)
+		.flatMap((candidate) => candidate.items)
+		.find((part) => part.id === section.component);
+	return component;
+};
+
+const selectSearchSubjects = (record) => {
+	return (
+		record.table?.rows.map((row) => row.name.text) ??
+		record.items?.map((item) => item.name.text) ??
+		record.lines.flatMap((line) => {
+			if (line.target?.name) {
+				return [line.target.name.text];
+			}
+			if (line.kind === LINE_KIND_COST_VS) {
+				return [line.claim.text];
+			}
+			return [];
+		})
+	);
+};
+
+export const buildSectionHeadingId = (id) => `${id}--h`;
+
+export const listUseRecords = (card) => {
 	return card.panels.choose.filter((record) => record.form === RECORD_FORM_USE);
-}
+};
 
-export function buildServicePanels(
+export const buildServicePanels = (
 	card,
 	group,
 	{ kinds, panelId, panelLabel },
-) {
-	// A section of any form is drawn under its component, so an unknown component would drop the section silently.
-	for (const section of Object.values(card.panels).flat())
-		if (section.component) findOwningComponent(section, card);
-	const comparison = group?.table?.rows.some((row) => row.type === card.id)
+) => {
+	const comparison = group.table?.rows.some((row) => row.type === card.id)
 		? group
 		: null;
 	const partGroups = card.panels.parts;
@@ -65,68 +111,25 @@ export function buildServicePanels(
 		.filter(
 			(entry) => entry.records.length || entry.comparison || entry.pricing,
 		);
-}
+};
 
-function selectLimitNames(card) {
-	return card.panels.parts
-		.filter((section) => section.form === RECORD_FORM_TYPES && section.table)
-		.map((section) => section.name);
-}
-
-function resolveDefaultType(record) {
-	const { defaultType, items } = record;
-	const selected = defaultType
-		? items.find((item) => item.id === defaultType)
-		: null;
-	if (defaultType && !selected)
-		throw new Error(
-			`section ${record.id} names unknown default type ${defaultType}`,
-		);
-	return selected;
-}
-
-function findOwningComponent(section, card) {
-	const component = card.panels.parts
-		.filter((candidate) => candidate.form === RECORD_FORM_COMPONENTS)
-		.flatMap((candidate) => candidate.items)
-		.find((part) => part.id === section.component);
-	if (!component)
-		throw new Error(
-			`panel: ${card.id}/${section.id} names unknown component ${section.component}`,
-		);
-	return component;
-}
-
-export function resolveOwningComponent(section, card) {
+export const resolveOwningComponent = (section, card) => {
 	if (!section.component || section.form !== RECORD_FORM_TYPES) return null;
 	return findOwningComponent(section, card);
-}
+};
 
-function selectSearchSubjects(record) {
-	return (
-		record.table?.rows.map((row) => row.name.text) ??
-		record.items?.map((item) => item.name.text) ??
-		record.lines.flatMap((line) => {
-			if (line.target?.name) {
-				return [line.target.name.text];
-			}
-			if (line.kind === LINE_KIND_COST_VS) {
-				return [line.claim.text];
-			}
-			return [];
-		})
-	);
-}
-
-export function selectLeadingUses(card, choosing, choosingId) {
+export const selectLeadingUses = (card, choosing, choosingId) => {
 	const oldChoosing = buildSectionId(card, choosingId);
 	return listUseRecords(card).map((record, index) => ({
 		record,
-		aliases: index === 0 && !choosing ? [oldChoosing, `${oldChoosing}--h`] : [],
+		aliases:
+			index === 0 && !choosing
+				? [oldChoosing, buildSectionHeadingId(oldChoosing)]
+				: [],
 	}));
-}
+};
 
-export function buildPanelSectionGroups(panelKind, records) {
+export const buildPanelSectionGroups = (panelKind, records) => {
 	const owned =
 		panelKind === PANEL_PARTS
 			? records.filter((record) => record.component)
@@ -135,31 +138,34 @@ export function buildPanelSectionGroups(panelKind, records) {
 		owned,
 		independent: records.filter((record) => !owned.includes(record)),
 	};
-}
+};
 
-export function buildStatementSection(record, card) {
+export const buildStatementSection = (record, card) => {
 	const names = record.id === SECTION_LIMITS ? selectLimitNames(card) : [];
 	return {
 		names,
 		tracks: resolveSectionColumns(
-			"prose",
+			TRACK_PROSE,
 			record.lines.length + Number(names.length > 0),
 		),
 	};
-}
+};
 
-export function buildPartsSection(record, isNested) {
+export const buildPartsSection = (record, isNested) => {
 	return {
 		selected: resolveDefaultType(record),
 		table: record.table,
 		tracks: resolveSectionColumns(
-			isNested ? "nested" : "items",
+			isNested ? TRACK_NESTED : TRACK_ITEMS,
 			record.items.length,
 		),
 	};
-}
+};
 
-export function buildSectionHeading({ record, card, isNested, owned }) {
+export const resolveSectionSearchKind = (record) =>
+	record.form === RECORD_FORM_RULES ? record.id : record.form;
+
+export const buildSectionHeading = ({ record, card, isNested, owned }) => {
 	const sectionsByComponent = new Map();
 	for (const section of owned) {
 		const children = sectionsByComponent.get(section.component) ?? [];
@@ -174,15 +180,100 @@ export function buildSectionHeading({ record, card, isNested, owned }) {
 		if (isNested) {
 			return "h5";
 		}
-		return "h3";
+		return TOP_SECTION_HEADING;
 	};
 	return {
 		id: buildSectionId(card, record.id),
 		isUse,
 		heading: resolveHeadingTag(),
 		partHeading: isNested ? "h6" : "h4",
+		choiceHeading: isNested ? "h6" : "h5",
 		sectionsByComponent,
-		searchKind: record.form === RECORD_FORM_RULES ? record.id : record.form,
+		searchKind: resolveSectionSearchKind(record),
 		subjects: selectSearchSubjects(record),
 	};
-}
+};
+
+export const buildSectionPresentation = (
+	record,
+	card,
+	{ owned = [], isNested = false, parentName, aliases = [] } = {},
+) => {
+	const heading = buildSectionHeading({ record, card, isNested, owned });
+	const children = new Map(
+		[...heading.sectionsByComponent].map(([component, sections]) => [
+			component,
+			sections.map((section) =>
+				buildSectionPresentation(section, card, {
+					isNested: true,
+					parentName: findOwningComponent(section, card).name,
+				}),
+			),
+		]),
+	);
+	const parentComponent = resolveOwningComponent(record, card);
+	let content;
+	switch (record.form) {
+		case RECORD_FORM_USE:
+			content = {
+				tracks: resolveSectionColumns(TRACK_ITEMS, record.lines.length),
+			};
+			break;
+		case RECORD_FORM_COMPONENTS:
+		case RECORD_FORM_TYPES:
+			content = buildPartsSection(record, isNested);
+			break;
+		case RECORD_FORM_SETTINGS:
+			content = {
+				tracks: resolveSectionColumns(TRACK_ITEMS, record.items.length),
+				settings: record.items.map((setting) => ({
+					setting,
+					lines: setting.lines.map((line) => ({
+						line,
+						className: resolvePartLineClass(line),
+					})),
+				})),
+			};
+			break;
+		case RECORD_FORM_RULES:
+			content = buildStatementSection(record, card);
+			break;
+		default:
+			throw new Error(
+				`panel: the section ${record.id} of ${card.id} has the form ${record.form}, which the page does not draw`,
+			);
+	}
+	return {
+		record,
+		heading,
+		children,
+		component: parentComponent,
+		content,
+		parentName,
+		aliases,
+	};
+};
+
+export const buildPanelPresentation = (entry, card) => {
+	const { owned, independent } = buildPanelSectionGroups(
+		entry.panelKind,
+		entry.records,
+	);
+	const group = entry.comparison;
+	const comparison = group
+		? {
+				group,
+				heading: TOP_SECTION_HEADING,
+				anchor: `${group.id}-comparison`,
+				id: buildSectionId(card, `${group.id}-comparison`),
+				subjects: group.table.rows.map((row) => row.name.text),
+			}
+		: null;
+	return {
+		...entry,
+		comparison,
+		sections: independent.map((record) =>
+			buildSectionPresentation(record, card, { owned }),
+		),
+	};
+};

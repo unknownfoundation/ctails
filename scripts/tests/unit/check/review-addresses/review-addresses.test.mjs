@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { pathToFileURL } from "node:url";
 import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-selection-values.mjs";
-import { runReviewAddresses } from "../../../../check/review-addresses/review-addresses.mjs";
+import { runReviewAddresses } from "../../../../check/review-addresses.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 import {
 	INERT_INLINE_NOTE,
@@ -13,25 +13,39 @@ import {
 
 const INDEX_HTML_READS_REVIEW_QUERY_PATTERN =
 	/index\.html.*reads a review query/;
+
 const INDEX_HTML_REVIEW_LINK_USES_PATTERN = /index\.html.*review link uses /;
+
 const INDEX_HTML_REVIEW_LINK_USES_PECK_PATTERN =
 	/index\.html.*review link uses peck/;
+
 const APP_JS_READS_REVIEW_QUERY_PATTERN = /app\.js.*reads a review query/;
+
 const PUBLIC_DATE_READER_PATTERN =
 	/(new URLSearchParams\(location.search\)\.get\([\w$]+\.)at\)/;
+
 const MISSING_PUBLISHED_PRODUCT_PATTERN = /missing published product/;
+
 const MISSING_PUBLISHED_PAGE_PATTERN = /missing published page/;
+
 const INDEX_HTML_4_REVIEW_LINK_USES_PECK_PATTERN =
 	/index\.html:4: review link uses peck/;
+
 const JSON_PROPERTY_NAME_PATTERN = /JSON|property name/;
+
 const ELOOP_PATTERN = /ELOOP/;
+
 const BALLOON_REVIEW_LINK_FINDING_PATTERN =
 	/cloudballoon\/index\.html:1: review link uses search/;
+
 const EXPECTED_1_SCRIPTS_READ_FINDING_PATTERN = /1 scripts read, 1 finding/;
+
 const TRAILING_0_FINDINGS_IN_CLOUDBALLOON_PATTERN =
 	/0 findings in cloudballoon$/;
+
 const INDEX_HTML_1_REVIEW_LINK_USES_PECK_PATTERN =
 	/index\.html:1: review link uses peck/;
+
 const INDEX_HTML_UNEXPECTED_TOKEN_PATTERN = /index\.html.*Unexpected token/;
 
 const readInlineReviewAddress = (html) => {
@@ -51,8 +65,11 @@ const readInlineReviewAddress = (html) => {
 	assert.ok(report);
 	return { ...report, last: report.lines.at(-1) };
 };
+
 const script = 'new URLSearchParams(location.search).has("state");';
+
 const inlineFinding = /index\.html:2: reads a review query$/;
+
 const inlineCount =
 	/1 published pages read, 0 scripts read, 1 finding in cloudballoon$/;
 
@@ -164,6 +181,7 @@ const buildPublication = (product = "cloudsunset", param = "peck") => {
 };
 
 const PUBLIC_DATE = "new URL(location.href).searchParams.get('at');";
+
 const REVIEW_READER = 'new URLSearchParams(location.search).has("peck");';
 
 const checkFindingCount = (result, count, diagnostic) => {

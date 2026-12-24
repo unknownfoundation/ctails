@@ -6,6 +6,7 @@ import { ROOT } from "../../../src/shared/build/source-files.mjs";
 import { AREA_ROLES } from "../areas/settings.mjs";
 
 const require = createRequire(import.meta.url);
+
 export const CHECK_POLICIES = Object.freeze({
 	folder: "scripts/check",
 	scopeSuffix: "-scope.mjs",

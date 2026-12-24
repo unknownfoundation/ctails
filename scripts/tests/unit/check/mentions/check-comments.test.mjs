@@ -18,6 +18,7 @@ import {
 
 const COMMENT_FINDING_SUMMARY_PATTERN =
 	/1 docs and code files read, 1 finding$/;
+
 const CONTROL_HTML_2_AN_OPEN_TASK_MARKER_PATTERN =
 	/control[.]html:2: an open task marker:/;
 
@@ -374,7 +375,9 @@ it("reads a work marker in a block comment and leaves quoted delimiters alone", 
 });
 
 const control = "src/cloudballoon/components/control.html";
+
 const INLINE_TASK_MARKER = ["TO", "DO"].join("");
+
 const INLINE_TASK_COMMENT = `// ${INLINE_TASK_MARKER}`;
 
 it("source comments preserves the count beside an inert inline note", () => {

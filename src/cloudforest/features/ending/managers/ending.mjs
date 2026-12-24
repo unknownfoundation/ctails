@@ -1,41 +1,70 @@
-import { end, findElement, pageDocument, main } from "../../../board-page.mjs";
 import {
+	end,
+	findElement,
+	main,
+	pageDocument,
+} from "../../../adapters/board-page.mjs";
+import { gameData } from "../../../adapters/game-tables.mjs";
+import { showGameProblem, showPartError } from "../../../adapters/notices.mjs";
+import { scrollToPageTop } from "../../../adapters/page-lifecycle.mjs";
+import { readMilliseconds } from "../../../adapters/token-reads.mjs";
+import { PAGE_SCREEN } from "../../../consts/game-vocabulary.mjs";
+import { listRightNames } from "../../../shared/list-right-names.mjs";
+import { paintPageScreen } from "../../../shared/page-screen.mjs";
+import {
+	formatGameName,
 	formatWord,
 	hasWord,
-	formatGameName,
-} from "../../../adapters/script-words.mjs";
-import { scrollToPageTop } from "../../../adapters/page-lifecycle.mjs";
+} from "../../../shared/script-word-book.mjs";
+import { loadEnd } from "../adapters/end-part.mjs";
 import {
 	bindEndingActionListeners,
 	readEndingHeading,
+	readReplayControl,
 } from "../adapters/ending-controls.mjs";
 import {
-	paintEndingScreen,
-	paintEndReport,
-	paintEndingVisibility,
-	bindEndingDrawings,
-} from "../views/ending-report.mjs";
-import { readEnding } from "../views/ending-summary.mjs";
-import { showPartError, showGameProblem } from "../../../adapters/parts.mjs";
-import { loadEnd, readReplayControl } from "../adapters/end-part.mjs";
+	awardTimingsTenths,
+	SOLO_AWARDS_WAVE_TENTHS,
+	sharedSecondAwardsTenths,
+	THREE_AWARD_PLACES_COUNT,
+} from "../ending-awards.mjs";
 import {
-	stopEndCeremonyTimers,
 	calculateEndAwardTiming,
-	selectAwardBeat,
-	startEndCeremony,
-} from "./award-timing.mjs";
+	readAwardBeat,
+} from "../engine/award-timing.mjs";
+import { buildEndingSummary } from "../engine/ending-summary.mjs";
 import {
-	paintAwardMotionEnd,
 	isAwardMotionShown,
 	isEndingScreenShown,
+	paintAwardMotionEnd,
 } from "../views/award-ceremony.mjs";
-let endingPresentation;
-let readPlayName;
-let startReplayPosition;
-let showGameChoice;
-let focusPlay;
+import {
+	paintEndingVisibility,
+	paintEndReport,
+} from "../views/ending-report.mjs";
+import { startEndCeremony, stopEndCeremonyTimers } from "./award-timing.mjs";
 
-export function bindEnding({
+let endingPresentation;
+
+let resolveTableArrangement;
+
+let endDrawings;
+
+let readPlayName;
+
+let startReplayPosition;
+
+let showGameChoice;
+
+let applyPlayFocus;
+
+const stopEndCeremony = () => {
+	paintAwardMotionEnd(end);
+	stopEndCeremonyTimers();
+};
+
+export const bindEnding = ({
+	resolveArrangement,
 	buildTableElement,
 	readTableScene,
 	formatPlaceLabel,
@@ -44,8 +73,9 @@ export function bindEnding({
 	buildOwlLineParts,
 	startReplayPosition: startReplayPositionInput,
 	showGameChoice: showGameChoiceInput,
-	focusPlay: focusPlayInput,
-}) {
+	applyPlayFocus: applyPlayFocusInput,
+}) => {
+	resolveTableArrangement = resolveArrangement;
 	endingPresentation = {
 		buildTableElement,
 		readTableScene,
@@ -60,56 +90,71 @@ export function bindEnding({
 	readPlayName = readPlayNameInput;
 	startReplayPosition = startReplayPositionInput;
 	showGameChoice = showGameChoiceInput;
-	focusPlay = focusPlayInput;
-}
-
-function stopEndCeremony() {
-	paintAwardMotionEnd(end);
-	stopEndCeremonyTimers();
-}
+	applyPlayFocus = applyPlayFocusInput;
+};
 
 export const applyReducedEndingMotion = () => {
 	if (isAwardMotionShown(end)) paintAwardMotionEnd(end);
 };
 
-export function readEndingAction() {
+export const readEndingAction = () => {
 	if (isAwardMotionShown(end)) return stopEndCeremony;
 	if (isEndingScreenShown(main)) return readReplayControl(pageDocument);
-}
+};
 
-export async function showPlayReport(
+export const showPlayReport = async (
 	tablePosition,
 	animateEnd = true,
 	retrying = false,
-) {
+) => {
 	const names = Object.fromEntries(
 		tablePosition.seats.map((row) => [row.id, readPlayName(row.id)]),
 	);
-	const result = readEnding(tablePosition, names);
-	if (!result) return;
+	const result = buildEndingSummary(tablePosition, names);
+	result.misses = result.misses.map((miss) => {
+		const card = endingPresentation.readMissedCard(miss.id);
+		if (!card) throw new Error(`No missed card ${miss.id}`);
+		return { ...miss, card, rightNames: listRightNames(card) };
+	});
 	if (!end) {
 		try {
-			await loadEnd(bindEndingDrawings);
+			endDrawings = await loadEnd();
 		} catch (error) {
 			if (retrying) throw error;
-			const runReportRetry = () =>
+			const startReportRetry = () =>
 				showPlayReport(tablePosition, animateEnd, true);
-			showPartError(error, showPlayReport, runReportRetry);
+			showPartError(error, showPlayReport, startReportRetry);
 			return;
 		}
 	}
+	const unit = animateEnd ? readMilliseconds("--award-unit") : null;
 	const timing = paintEndReport({
 		end,
 		tablePosition,
 		result,
 		readTiming: (groups) => {
-			const awardTiming = animateEnd ? calculateEndAwardTiming(groups) : null;
+			const finish = animateEnd
+				? gameData.shared.awards.durationMs / unit
+				: undefined;
+			const awardTiming = animateEnd
+				? calculateEndAwardTiming(
+						groups,
+						{
+							byPlaces: awardTimingsTenths,
+							sharedSecond: sharedSecondAwardsTenths,
+							soloWave: SOLO_AWARDS_WAVE_TENTHS,
+							sharedPlaces: THREE_AWARD_PLACES_COUNT,
+							firstPlace: tablePosition.rules.shared.firstPlace,
+						},
+						finish,
+					)
+				: null;
 			const beats = groups.map((_value, index) =>
-				selectAwardBeat(awardTiming, groups.length - index - 1),
+				readAwardBeat(awardTiming, groups.length - index - 1),
 			);
 			return { timing: awardTiming, beats };
 		},
-		presentation: endingPresentation,
+		presentation: { ...endingPresentation, drawings: endDrawings },
 	});
 	bindEndingActionListeners(
 		pageDocument,
@@ -121,14 +166,16 @@ export async function showPlayReport(
 	);
 	paintEndingVisibility(end, tablePosition.game, tablePosition.seats.length);
 	stopEndCeremony();
-	paintEndingScreen(main);
+	paintPageScreen(main, PAGE_SCREEN.end);
 	if (timing)
 		startEndCeremony({
 			timing,
+			unit,
+			isStacked: resolveTableArrangement(tablePosition).isStacked,
 			placeCount: result.groups.length,
 			hasWinner: result.winners.length > 0,
 			stopEndCeremony,
 		});
 	scrollToPageTop();
-	focusPlay(readEndingHeading(pageDocument));
-}
+	applyPlayFocus(readEndingHeading(pageDocument));
+};

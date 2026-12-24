@@ -1,42 +1,43 @@
 // The table places the seats and shared objects in the same scene throughout each turn.
 // Usage:
-import { describe, it } from "node:test";
-import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import { performance } from "node:perf_hooks";
-import { combinations } from "../../../../../../support/cloudforest/combinations.mjs";
 
-import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { performance } from "node:perf_hooks";
+import { describe, it } from "node:test";
+import { listBrowserModulePaths } from "../../../../../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
 import {
 	parseScript,
 	readScriptNodes,
 } from "../../../../../../../scripts/shared/syntax/read-program.mjs";
 import {
-	resolveSourceUrl,
 	ROOT,
+	resolveSourceUrl,
 } from "../../../../../../../scripts/shared/testing/roots.mjs";
-import { readFileSync } from "node:fs";
-import { listBrowserModulePaths } from "../../../../../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
+import { tableLayoutSettings as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { readPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
-	TALL as desktopLayoutTall,
-	LOW as desktopLayoutLow,
-	LAPTOP as desktopLayoutLaptop,
-	SEAT_COUNTS as desktopLayoutSeatCounts,
-	turnLayout as desktopLayoutTurnLayout,
-	SEATED_GAMES as desktopLayoutSeatedGames,
+	calculateTableLayout,
 	DESKTOP_SWEEP_BOXES as desktopLayoutDesktopSweepBoxes,
-	gap as desktopLayoutGap,
-	expectedRow as desktopLayoutExpectedRow,
-	plateBlock as desktopLayoutPlateBlock,
-	near as desktopLayoutNear,
-	lay as desktopLayoutLay,
 	eachTable as desktopLayoutEachTable,
+	expectedRow as desktopLayoutExpectedRow,
+	gap as desktopLayoutGap,
+	LAPTOP as desktopLayoutLaptop,
+	lay as desktopLayoutLay,
+	LOW as desktopLayoutLow,
+	near as desktopLayoutNear,
+	plateBlock as desktopLayoutPlateBlock,
+	SEAT_COUNTS as desktopLayoutSeatCounts,
+	SEATED_GAMES as desktopLayoutSeatedGames,
+	TALL as desktopLayoutTall,
+	turnLayout as desktopLayoutTurnLayout,
 } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import assert from "node:assert/strict";
+import { proofBoxes } from "../../../../../../fixtures/cloudforest/table-proof-boxes.mjs";
+import { combinations } from "../../../../../../support/cloudforest/combinations.mjs";
 import {
-	prepareLayout,
-	checkSeatLayoutSeatsRowSeat,
 	checkIIObjectsLengthI,
+	checkSeatLayoutSeatsRowSeat,
+	prepareLayout,
 } from "./table-layout-checks.mjs";
 
 const SCREEN_CLASS_LAID_TILT_PATTERN =
@@ -70,9 +71,9 @@ const SCREEN_CLASS_LAID_TILT_PATTERN =
 					});
 					assert.equal(scene.board, null);
 					assert.equal(scene.centre.pile.width, scene.waitingWidth);
-					assert.equal(scene.creatures.owl.y, config.creatures.owl.top);
+					assert.equal(scene.critters.owl.y, config.critters.owl.top);
 					assert.equal(
-						scene.creatures.owl.x + scene.creatures.owl.width,
+						scene.critters.owl.x + scene.critters.owl.width,
 						box.width - 64,
 					);
 				}
@@ -233,7 +234,7 @@ const SCREEN_CLASS_LAID_TILT_PATTERN =
 			seatCount: 3,
 			counts: [1, 1, 1],
 			turn: 0,
-			box: config.proofBoxes[0],
+			box: proofBoxes[0],
 		};
 		const first = calculateTableLayout(config, input);
 		assert.equal(
@@ -241,7 +242,7 @@ const SCREEN_CLASS_LAID_TILT_PATTERN =
 			calculateTableLayout(config, { ...input, turn: 1, counts: [12, 1, 1] })
 				.ring,
 		);
-		calculateTableLayout(config, { ...input, box: config.proofBoxes[1] });
+		calculateTableLayout(config, { ...input, box: proofBoxes[1] });
 		assert.notEqual(first.ring, calculateTableLayout(config, input).ring);
 	});
 }
@@ -307,7 +308,7 @@ const SCREEN_CLASS_LAID_TILT_PATTERN =
 			}));
 
 		it("lays Ladder and Collect identically, with the whole list or rung track under the plate", () => {
-			for (const box of config.proofBoxes)
+			for (const box of proofBoxes)
 				for (let seatCount = 1; seatCount <= 4; seatCount++)
 					for (let turn = -1; turn < seatCount; turn++) {
 						const collect = lay({
@@ -352,7 +353,7 @@ const SCREEN_CLASS_LAID_TILT_PATTERN =
 }
 
 {
-	startPageInputs();
+	readPageInputs();
 
 	const source = listBrowserModulePaths(
 		ROOT,

@@ -2,11 +2,17 @@
 // keeps `--` available to distinguish a whole element from one of its parts.
 
 const trailingSlashes = /\/+$/;
+
 const domIdKept = /^[A-Za-z0-9]$/;
+
 const domIdPart = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 const DOM_ID_PART_SEPARATOR = "--";
+
 const addressPagePath = /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/;
+
 const addressParameterName = /^[A-Za-z][A-Za-z0-9_-]*$/;
+
 const ADDRESS_PATH_UP = "..";
 
 const buildAddressArgumentError = (
@@ -17,30 +23,6 @@ const buildAddressArgumentError = (
 	return new Error(
 		`${functionName}: ${argument} ${reason}, given ${JSON.stringify(given)}`,
 	);
-};
-
-export const buildDomId = (id, part = null) => {
-	if (typeof id !== "string" || id === "")
-		throw buildAddressArgumentError("buildDomId", "id", {
-			reason: "must be a non-empty string",
-			given: id,
-		});
-	if (part !== null && (typeof part !== "string" || !domIdPart.test(part))) {
-		throw buildAddressArgumentError("buildDomId", "part", {
-			reason: "must be lowercase words joined by single hyphens",
-			given: part,
-		});
-	}
-
-	let encodedId = "";
-
-	for (const character of id) {
-		const isSingleHyphen = character === "-" && !encodedId.endsWith("-");
-		if (domIdKept.test(character) || isSingleHyphen) encodedId += character;
-		else encodedId += `_${character.codePointAt(0).toString(16)}_`;
-	}
-
-	return part === null ? encodedId : encodedId + DOM_ID_PART_SEPARATOR + part;
 };
 
 const requireAddressPagePath = (functionName, argument, path) => {
@@ -79,7 +61,7 @@ const buildRelativeAddressPath = (from, page) => {
 	return [...up, ...pageSegments.slice(shared)].join("/");
 };
 
-const writeAddressQuery = (parameters) => {
+const formatAddressQuery = (parameters) => {
 	const pairs = Object.entries(parameters).map(([name, value]) => {
 		if (!addressParameterName.test(name))
 			throw buildAddressArgumentError("buildAddress", "parameter name", {
@@ -101,6 +83,30 @@ const writeAddressQuery = (parameters) => {
 	});
 
 	return pairs.length ? `?${pairs.join("&")}` : "";
+};
+
+export const buildDomId = (id, part = null) => {
+	if (typeof id !== "string" || id === "")
+		throw buildAddressArgumentError("buildDomId", "id", {
+			reason: "must be a non-empty string",
+			given: id,
+		});
+	if (part !== null && (typeof part !== "string" || !domIdPart.test(part))) {
+		throw buildAddressArgumentError("buildDomId", "part", {
+			reason: "must be lowercase words joined by single hyphens",
+			given: part,
+		});
+	}
+
+	let encodedId = "";
+
+	for (const character of id) {
+		const isSingleHyphen = character === "-" && !encodedId.endsWith("-");
+		if (domIdKept.test(character) || isSingleHyphen) encodedId += character;
+		else encodedId += `_${character.codePointAt(0).toString(16)}_`;
+	}
+
+	return part === null ? encodedId : encodedId + DOM_ID_PART_SEPARATOR + part;
 };
 
 export const buildAddress = ({
@@ -140,5 +146,5 @@ export const buildAddress = ({
 
 	const hash = anchor === null ? "" : `#${buildDomId(anchor, part)}`;
 
-	return path + writeAddressQuery(parameters) + hash;
+	return path + formatAddressQuery(parameters) + hash;
 };

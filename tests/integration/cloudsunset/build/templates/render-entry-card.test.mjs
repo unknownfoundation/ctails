@@ -1,13 +1,11 @@
 // The card an entry opens to says the scope and the note as the register gives them.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { GROUP_AHEAD as STATE_AHEAD } from "../../../../../src/cloudsunset/consts/register-vocabulary.mjs";
-import { renderEntryCard as renderCard } from "../../../../../src/cloudsunset/build/templates/render-entry-card.mjs";
 import {
 	parseHtml,
 	readTextContent,
 } from "../../../../../src/shared/build/html.mjs";
-
+import { renderCard } from "../../../../fixtures/cloudsunset/entry-link-fixture.mjs";
 import { elementDescendants as elements } from "../../../../support/cloudsunset/element-descendants.mjs";
 import { readSunsetFile as read } from "../../../../support/cloudsunset/read-sunset-file.mjs";
 
@@ -15,23 +13,29 @@ const AMAZON_PINPOINT_ENGAGEMENT_TOOLS_PATTERN =
 	/^Amazon Pinpoint’s engagement tools ended\./;
 
 const built = elements(parseHtml(read("../../dist/cloudsunset/index.html")));
+
 const cardOf = (id) =>
 	built.find((node) => node.attributes.id === `${id}-card`);
+
 const records = ["entries", "versions"].flatMap((name) =>
 	JSON.parse(read(`../../data/cloudsunset/register/${name}.json`)),
 );
+
 const scopeTagOf = (card) =>
 	elements(card).find((node) => node.attributes.class === "scope-tag");
+
 const noteOf = (card) =>
 	elements(card).find((node) => node.attributes.class === "card-note");
+
 // a day spelt out in a note: the month in full before the day and the year
 const LONG_DAY =
 	/\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\b/;
+
 const WRITTEN_DAY =
 	/\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/;
 
 // a retirement made up for the card: only what a test names differs
-function entry(fields = {}) {
+const entry = (fields = {}) => {
 	const record = {
 		name: "Amazon Madeup",
 		category: null,
@@ -45,6 +49,7 @@ function entry(fields = {}) {
 		announced: null,
 		closed_to_new: null,
 		ends: null,
+		status: "announced",
 		page: null,
 		page_role: null,
 		guide: null,
@@ -62,7 +67,7 @@ function entry(fields = {}) {
 		note: null,
 		record,
 	};
-}
+};
 
 describe("the card of an entry", () => {
 	it("shows the wording of a service for the entry whose scope the register gives as the service, with the note as the register gives it", () => {
@@ -80,24 +85,18 @@ describe("the card of an entry", () => {
 	it("tells a feature and a Region apart from a service by a scope tag beside it", () => {
 		assert.equal(
 			readTextContent(
-				scopeTagOf(
-					parseHtml(renderCard(entry({ scope: "feature" }), STATE_AHEAD)),
-				),
+				scopeTagOf(parseHtml(renderCard(entry({ scope: "feature" })))),
 			),
 			"One feature ends. The service stays.",
 		);
 		assert.equal(
 			readTextContent(
-				scopeTagOf(
-					parseHtml(renderCard(entry({ scope: "region" }), STATE_AHEAD)),
-				),
+				scopeTagOf(parseHtml(renderCard(entry({ scope: "region" })))),
 			),
 			"In some Regions",
 		);
 		assert.equal(
-			scopeTagOf(
-				parseHtml(renderCard(entry({ scope: "service" }), STATE_AHEAD)),
-			),
+			scopeTagOf(parseHtml(renderCard(entry({ scope: "service" })))),
 			undefined,
 		);
 	});

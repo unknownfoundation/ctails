@@ -15,7 +15,7 @@ test("a deferred AWS icon, label and card stay on the same row", () => {
 				nameField: "name",
 				end: null,
 			},
-			soon: null,
+			urgency: null,
 			icon: "aws/old.svg",
 			deferArtwork: true,
 			renderCard: () => "Card body",
@@ -35,13 +35,26 @@ test("a deferred AWS icon, label and card stay on the same row", () => {
 	);
 });
 
-function renderSampleRow({ record, identity, date, replacement, used }) {
+const renderSampleRow = ({
+	record,
+	identity,
+	date,
+	replacement,
+	used,
+	searchName = null,
+}) => {
 	const html = renderEntryRow(
 		{ id: "sample", ref: "register#sample", record },
-		{ date, replacement, identity, soon: "near", renderCard: () => "" },
 		{
-			drawing: (_name, { letter }) => `<svg><text>${letter}</text></svg>`,
-			resolveServiceInitial: (name) => name[0],
+			date,
+			replacement,
+			identity,
+			searchName,
+			urgency: "near",
+			renderCard: () => "",
+		},
+		{
+			renderDrawing: (_name, { letter }) => `<svg><text>${letter}</text></svg>`,
 			renderWord: (key, _form, fill) => {
 				if (fill) {
 					return `${fill.before} ${fill.arrow} ${fill.after}`;
@@ -58,7 +71,7 @@ function renderSampleRow({ record, identity, date, replacement, used }) {
 		},
 	);
 	return builtDocument(html);
-}
+};
 
 test("a dated retirement prints the selected date word and countdown", () => {
 	const used = [];
@@ -79,10 +92,22 @@ test("a dated retirement prints the selected date word and countdown", () => {
 	);
 });
 
+test("the register's letter tile draws the first letter or digit of the service name", () => {
+	const row = renderSampleRow({
+		record: {},
+		identity: { name: "AWS .NET Tools", nameField: "name" },
+		date: null,
+		replacement: null,
+		used: [],
+	});
+	assert.equal(row.querySelector(".letter-tile text").textContent, "N");
+});
+
 test("a rename supplies both authored names to the finder without a retirement countdown", () => {
 	const row = renderSampleRow({
 		record: { new_name: "New" },
 		identity: { isRename: true, name: "Old", nameField: "old_name" },
+		searchName: "old → new",
 		date: { day: "2027-01-04", key: "row.renamed", daysLeft: null },
 		replacement: { status: "renamed", name: "New" },
 		used: [],

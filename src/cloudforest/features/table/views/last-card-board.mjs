@@ -1,5 +1,5 @@
 // The verdict describes the penalty or the effect the actor can carry out.
-export function renderLastCardBoard({ state, effects, words, question }) {
+export const renderLastCardBoard = ({ state, effects, words, question }) => {
 	const effect = effects
 		.map(
 			({ key, className, label, values }) =>
@@ -13,4 +13,4 @@ export function renderLastCardBoard({ state, effects, words, question }) {
 		)
 		.join("");
 	return { state, html: "", question: question({ effect }) };
-}
+};

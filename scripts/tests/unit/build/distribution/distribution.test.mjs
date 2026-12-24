@@ -8,23 +8,35 @@ import { distributionValues } from "./fixtures/distribution-values.mjs";
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
 
 const PART_PATTERN = /part/;
+
 const INVALID_DEFERRED_ASSET_LIST_PATTERN =
 	/dist\/demo\/deferred\.json: expected a list of deferred asset paths$/;
+
 const INVALID_LOADER_PARTS_PATTERN =
 	/dist\/other\/parts\/parts\.json: invalid loader part entries$/;
+
 const ENOENT_DIST_DEMO_PATTERN = /ENOENT.*dist\/demo/;
+
 const UNPRUNED_DISTRIBUTION_SUMMARY_PATTERN =
 	/1 page, 4 files, 0 pruned, 0 faults/;
+
 const PRUNED_DISTRIBUTION_SUMMARY_PATTERN =
 	/1 page, 3 files, 1 pruned, 0 faults/;
+
 const EISDIR_PATTERN = /EISDIR/;
+
 const TRAILING_1_PART_PRUNED_0_FAULTS_PATTERN = /1 part, 1 pruned, 0 faults$/;
+
 const DATA_PART_LIST_PATTERN = /data-part-list="([^"]+)"/;
+
 const HASHED_PART_LOADER_PATH_PATTERN = /^parts\/parts\.[a-f\d]{16}\.js$/;
+
 const WINDOW_CTALES_PARTS_DECLARE_PATTERN = /window\.CTales\.parts\.declare/;
 
 const page = "dist/demo/index.html";
+
 const title = "<title>Demo</title>";
+
 const image = "<svg></svg>";
 
 it("follows relative stylesheet imports and keeps page suffixes on hashed scripts", () => {
@@ -280,6 +292,7 @@ it("a plain distribution writes the page, its image and both licences", () => {
 		"shared/LICENSE-CONTENT": "Text copyright and licence",
 	});
 });
+
 it("leaves the page's part list address untouched when the part is refused", () => {
 	const pagePath = "dist/demo/one.html";
 	const html = '<html data-part-list=""><body></body></html>';

@@ -8,12 +8,13 @@ import {
 import { viewsOf } from "./browser-session.mjs";
 import { runnerSelector } from "./selection.mjs";
 
-export const hasComparisonTarget = ({ which, sites, args }) =>
+const hasComparisonTarget = ({ which, sites, args }) =>
 	Boolean(
 		which &&
 			sites.length &&
 			(flag(args, "against", "") || flag(args, "design", "")),
 	);
+
 export const readComparisonOptions = (args, { kind, defaultPort }) => {
 	const which = args.find((argument) => !argument.startsWith("--"));
 	const port = Number(flag(args, "port", defaultPort));
@@ -22,7 +23,7 @@ export const readComparisonOptions = (args, { kind, defaultPort }) => {
 	const sites = sitesOf(which, args);
 	if (!hasComparisonTarget({ which, sites, args })) {
 		process.stderr.write(
-			`usage: node tests/browser/shared/support/${kind}/run.mjs <site|all> (--against=… or --design=…)\n`,
+			`expected a site and a prepared reference or design for ${kind}\n`,
 		);
 		return null;
 	}

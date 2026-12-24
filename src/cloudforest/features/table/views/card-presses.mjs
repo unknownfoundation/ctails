@@ -1,6 +1,6 @@
-import { LIFTED_CARDS } from "../consts/table-markup.mjs";
+import { LIFTED_CARDS, PICKED_CLASS } from "../consts/table-markup.mjs";
 
-export function paintClearedCardLifts(table, selectElements) {
+export const paintClearedCardLifts = (table, selectElements) => {
 	for (const card of selectElements(LIFTED_CARDS, table))
-		card.classList.remove("picked");
-}
+		card.classList.remove(PICKED_CLASS);
+};

@@ -5,11 +5,12 @@ import { join, posix, relative } from "node:path";
 import {
 	isRelativePath,
 	listDirectoryEntries,
-	listGameRuleNames,
+	listSourceRecordNames,
 } from "../../../src/shared/build/source-files.mjs";
 import { listFileEntries } from "./source-entries.mjs";
 
 const require = createRequire(import.meta.url);
+
 const readIgnoreRules = (path) =>
 	existsSync(path) ? readFileSync(path, "utf8") : undefined;
 
@@ -45,7 +46,8 @@ export const buildCheckFileReader = (
 	return {
 		entries: listEntries,
 		includes: hasMember,
-		listGameRuleFiles: (folder) => listGameRuleNames(listEntries(folder)),
+		listSourceRecordFiles: (folder) =>
+			listSourceRecordNames(listEntries(folder)),
 		listFiles: (folder) => listFileEntries(folder, listEntries),
 	};
 };

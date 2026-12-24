@@ -1,3 +1,3 @@
 export default {
-	left: { one: "tomorrow", many: "in {count} days" },
+	left: { one: "tomorrow", many: "in {n} days" },
 };

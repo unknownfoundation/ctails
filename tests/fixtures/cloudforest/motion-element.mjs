@@ -1,4 +1,4 @@
-export function motionElement() {
+export const motionElement = () => {
 	const animations = [];
 	return {
 		animations,
@@ -36,4 +36,4 @@ export function motionElement() {
 			return animation;
 		},
 	};
-}
+};

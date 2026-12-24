@@ -21,7 +21,7 @@ export default {
 	pages: {
 		"cloudsoup/index.html": {
 			name: "The site's address",
-			is: "The overview of the area config/site.mjs names (Storage), the same overview as that area's own page, built at the site's address.",
+			is: "The overview of the area config/site.mjs names, the same overview as that area's own page, built at the site's address.",
 			hash: "a group of the overview (ov-<group>)",
 		},
 	},

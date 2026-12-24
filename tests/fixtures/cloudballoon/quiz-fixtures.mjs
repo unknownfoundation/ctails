@@ -1,8 +1,9 @@
 // Made records for the draw, sitting and persistence contracts.
+import { buildBrowserAnswerHistory } from "../../../src/cloudballoon/adapters/answer-history.mjs";
 
 export const rules = {
 	length: [20, 40, 60],
-	time: { choices: [30, 60, 120], chosen: 30 },
+	time: { options: [30, 60, 120], chosen: 30 },
 	climb: { right: 1, miss: -1, floor: 0 },
 	signals: [
 		{ signal: "10", at: 10, figure: 10, word: "timer.tenSecondsLeft" },
@@ -10,12 +11,14 @@ export const rules = {
 		{ signal: "60", at: 60, figure: 1, word: "timer.oneMinuteLeft" },
 	],
 };
-// The offered minute choices with the first choice as a fixture default.
+
+// The offered minute options with the first option as a fixture default.
 export const offeredRules = {
 	...rules,
-	time: { choices: [60, 120, 180], chosen: 60 },
+	time: { options: [60, 120, 180], chosen: 60 },
 };
-export function question(id, changes = {}) {
+
+export const question = (id, changes = {}) => {
 	return {
 		id,
 		area: "A",
@@ -41,16 +44,18 @@ export function question(id, changes = {}) {
 		})),
 		...changes,
 	};
-}
-export function pool(area, count) {
+};
+
+export const pool = (area, count) => {
 	return {
 		id: area,
 		questions: Array.from({ length: count }, (_, i) =>
 			question(`${area}/${String(i).padStart(3, "0")}`, { area }),
 		),
 	};
-}
-export function storeOf(entries = {}) {
+};
+
+export const storeOf = (entries = {}) => {
 	const data = new Map(Object.entries(entries));
 	return {
 		data,
@@ -70,4 +75,18 @@ export function storeOf(entries = {}) {
 			data.delete(key);
 		},
 	};
-}
+};
+
+export const answerHistoryOf = ({
+	areas,
+	fingerprint,
+	store,
+	notice = () => undefined,
+	unavailable = () => undefined,
+}) =>
+	buildBrowserAnswerHistory({
+		catalogue: { areas, fingerprint },
+		origin: { localStorage: store },
+		notice,
+		unavailable,
+	});

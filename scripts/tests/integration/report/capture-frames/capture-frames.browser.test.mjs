@@ -10,25 +10,31 @@ import { reportFixture } from "../../../../shared/testing/fixtures/report-fixtur
 import { where } from "../../../../shared/testing/pixels.mjs";
 
 const EXPECTED_2_OF_3_FRAMES_PATTERN = /2 of 3 frames/;
+
 const EXPECTED_2_PAGES_3_FRAMES_WRITTEN_PATTERN = /2 pages, 3 frames written/;
+
 const FRAME_PAIR_SUMMARY_PATTERN = /2 source frames, 1 pair written/;
+
 const STEP_LEFT_SIDE_PATTERN = /STEP_left_side.+left-side.+left_side/;
+
 const INVALID_PORT_0_PATTERN = /invalid port: 0/;
 
 const tool = fileURLToPath(
-	new URL(
-		"../../../../report/capture-frames/capture-frames.mjs",
-		import.meta.url,
-	),
+	new URL("../../../../report/capture-frames.mjs", import.meta.url),
 );
+
 const PORT = `--port=${process.env.LOOK_BROWSER_PORT ?? 9726}`;
+
 const PHONE_WIDTH = 360,
 	PHONE_HEIGHT = 740;
+
 const PAIRED_HEIGHT = 900,
 	LABEL_HEIGHT = 28,
 	GAP = 24;
+
 const PNG_WIDTH = 16,
 	PNG_HEIGHT = 20;
+
 const readCapture = (args) => {
 	const run = spawnSync(process.execPath, [tool, PORT, ...args], {
 		encoding: "utf8",

@@ -1,34 +1,34 @@
-import { writeLeftOutReport } from "../../shared/build/select-held-records.mjs";
 // Cloud Sunset's build: writes dist/cloudsunset/index.html as static HTML from the site's data/, locales/ and
 // config/, for the day the register was checked, or the day given (it reads no clock),
 // checks it, and fails on any problem.
 
-import { renderPageWithContentPolicy } from "../../shared/build/content-policy.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { renderPageWithContentPolicy } from "../../shared/build/content-policy.mjs";
+import { buildFootPresentation } from "../../shared/build/foot.mjs";
 import {
 	checkFiguresInWords,
-	listPageLabels,
 	checkShownWords,
+	listPageLabels,
 } from "../../shared/build/page-checks.mjs";
 import {
 	readBuildProblemCount,
 	writeBuildProblem,
 } from "../../shared/build/problems.mjs";
+import { readBarMarkup } from "../../shared/build/render-bar.mjs";
 import {
 	readRobotsAgents,
 	renderPageWithRobotsMetadata,
 } from "../../shared/build/robots.mjs";
+import { writeLeftOutReport } from "../../shared/build/left-out-report.mjs";
 import { requireWebSearchRules } from "../../shared/build/web-search-words.mjs";
 import {
-	GROUP_VERSIONS_AHEAD,
-	GROUP_VERSIONS_UNDATED,
 	PRODUCT_ID,
+	UNDATED_VERSIONS_GROUP,
+	VERSION_PERIOD_AHEAD,
 } from "../consts/register-vocabulary.mjs";
 import { aboutWords, readOwnWords, usedWordKeys } from "./content/locales.mjs";
-import { renderPage } from "./templates/page.mjs";
 import { siteConfig } from "./content/page-settings.mjs";
-import { OUTPUT_FOLDER } from "./paths.mjs";
 import {
 	checkedDay,
 	entries,
@@ -36,6 +36,9 @@ import {
 	versions,
 } from "./content/read-register.mjs";
 import { buildRegisterModel } from "./content/register-model.mjs";
+import { buildRegisterPagePresentation } from "./content/register-presentation.mjs";
+import { OUTPUT_FOLDER } from "./paths.mjs";
+import { renderPage } from "./templates/page.mjs";
 
 requireWebSearchRules();
 
@@ -43,6 +46,7 @@ const robotsAgents = readRobotsAgents();
 
 // what must not be left on the page: words of settings or credits, a way to a repository
 const foundation = new URL(aboutWords.foot.makerAddress);
+
 const leftBehind = [
 	"Download this product",
 	"Credits",
@@ -54,12 +58,14 @@ const leftBehind = [
 	"Settings",
 	">Star<",
 ];
+
 const CHECKED_ON = "--checked-on";
+
 const isoDayPattern = /^\d{4}-\d{2}-\d{2}$/;
 
 // the day of the check the page stands on: the day the register was checked, or another given as
 // --checked-on=YYYY-MM-DD (or --checked-on YYYY-MM-DD)
-function resolveRequestedDay(argumentsList) {
+const resolveRequestedDay = (argumentsList) => {
 	const at = argumentsList.findIndex(
 		(address) => address === CHECKED_ON || address.startsWith(`${CHECKED_ON}=`),
 	);
@@ -75,14 +81,25 @@ function resolveRequestedDay(argumentsList) {
 		return null;
 	}
 	return day;
-}
+};
 
-function build(checkedOn, buildStamp, pageAssets) {
+const build = (checkedOn, buildStamp, pageAssets) => {
 	const standing = buildRegisterModel(checkedOn);
 	const { icons } = standing;
 	const html = renderPageWithRobotsMetadata(
 		renderPageWithContentPolicy(
-			renderPage({ checkedOn, standing, icons, buildStamp, pageAssets }),
+			renderPage({
+				presentation: buildRegisterPagePresentation(
+					standing,
+					checkedOn,
+					pageAssets.logos,
+				),
+				buildStamp,
+				navigation: {
+					bar: readBarMarkup(PRODUCT_ID, pageAssets.bar),
+					foot: buildFootPresentation({ templatePath: pageAssets.foot }),
+				},
+			}),
 		),
 		robotsAgents,
 	);
@@ -99,12 +116,11 @@ function build(checkedOn, buildStamp, pageAssets) {
 	// Two scopes label the entry by its place alone, but the closed set maps every value to a word.
 	const unusedWordExceptions = ["scope.service", "scope.version"];
 	const versionsAhead =
-		standing.listVersionsInGroup(GROUP_VERSIONS_AHEAD).length;
+		standing.listVersionsInGroup(VERSION_PERIOD_AHEAD).length;
 	const versionsUndated = standing.listVersionsInGroup(
-		GROUP_VERSIONS_UNDATED,
+		UNDATED_VERSIONS_GROUP,
 	).length;
-	if (!standing.groups.some((group) => group.last > checkedOn))
-		unusedWordExceptions.push("tile.moveTo");
+	if (!standing.periodTiles.length) unusedWordExceptions.push("tile.moveTo");
 	if (!versionsUndated) unusedWordExceptions.push("group.noEndDate");
 	if (!renames.some((rename) => rename.oldNameNowNames))
 		unusedWordExceptions.push("card.oldNameNowNames");
@@ -120,18 +136,18 @@ function build(checkedOn, buildStamp, pageAssets) {
 	process.stdout.write(
 		`wrote index.html: ${rowCount} rows (${standing.aheadCount} end date set in ${quarters} quarters, ${standing.goneCount} shut down in ${standing.years.length} years, ${standing.undatedCount} no new customers, ${standing.renamed.length} renamed, ${versions.length} versions: ${versionsAhead} ahead, ${versions.length - versionsAhead - versionsUndated} past, ${versionsUndated} undated), rows with an icon ${icons.size}, without one ${rowCount - icons.size} (a letter's tile), ${usedWordKeys.size} words, ${readBuildProblemCount()} problems\n`,
 	);
-}
+};
 
-export function renderPages({
+export const renderPages = ({
 	settings: _settings,
-	argumentsList = [],
+	argumentsList,
 	readStamp,
 	pageAssets,
-}) {
+}) => {
 	const buildStamp = readStamp();
 	const checkedOn = resolveRequestedDay(argumentsList);
 	if (!checkedOn) return 2;
 	build(checkedOn, buildStamp, pageAssets);
-	writeLeftOutReport("cloudsunset");
+	writeLeftOutReport(PRODUCT_ID);
 	return Number(readBuildProblemCount() > 0);
-}
+};

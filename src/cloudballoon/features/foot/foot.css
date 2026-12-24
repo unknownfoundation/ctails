@@ -8,14 +8,6 @@ html[data-product="cloudballoon"] .foot {
 	--foot-button-ink: var(--card-ink);
 	--foot-button-edge: var(--card-edge);
 }
-.foot-maker-list-item {
-	padding-block: 0;
-}
-.foot-maker {
-	display: block;
-	min-block-size: var(--target);
-	align-content: center;
-}
 @media (--condition-desktop) {
 	/* on the scene the foot is a plate in the panel's column (the card's form and its flat shadow), so the aerostat's
      side of the scene stays clear */
@@ -24,6 +16,6 @@ html[data-product="cloudballoon"] .foot {
 		margin-inline-start: var(--page-edge);
 		margin-block-end: var(--space-6);
 		border-radius: var(--radius-3) var(--radius-3) 0 var(--radius-3);
-		box-shadow: var(--space-2) var(--space-2) 0 var(--shadow);
+		box-shadow: var(--sheet-shadow);
 	}
 }

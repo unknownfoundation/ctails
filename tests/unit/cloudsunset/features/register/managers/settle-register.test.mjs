@@ -31,6 +31,20 @@ test("rewinding an ended date restores the original rows in their original order
 	);
 });
 
+test("rewinding to no ended entries closes Ended by and a later date leaves it closed", (t) => {
+	const page = setupRegister(t);
+	const gone = page.find(".gone-by");
+	showRegisterGroups(3);
+	assert.equal(gone.hidden, false);
+	gone.open = true;
+	showRegisterGroups(1);
+	assert.equal(gone.hidden, true);
+	assert.equal(gone.open, false);
+	showRegisterGroups(3);
+	assert.equal(gone.hidden, false);
+	assert.equal(gone.open, false);
+});
+
 test("the version section switches between the pending and empty plates on the version’s deadline", (t) => {
 	const page = registerFixture(t);
 	const versions = page.select("versions-ahead");

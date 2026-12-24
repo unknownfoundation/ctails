@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { readFileSync } from "node:fs";
-import { readNodeVersionResult } from "../../../../shared/node/require-node-version.mjs";
+import { readNodeVersionResult } from "../../../../shared/require-node-version.mjs";
 
 const NODE_VERSION_GUARD_IMPORT_PATTERN =
-	/^import "\.\.\/\.\.\/shared\/node\/require-node-version\.mjs";$/m;
+	/^import "\.\.\/\.\.\/shared\/require-node-version\.mjs";$/m;
 
 it("selects the runtime by its major version", () => {
 	assert.deepEqual(readNodeVersionResult("20.0.0"), {

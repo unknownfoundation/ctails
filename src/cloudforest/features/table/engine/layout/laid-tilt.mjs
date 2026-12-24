@@ -6,10 +6,10 @@ import { FNV_OFFSET, FNV_PRIME } from "../../consts/fnv-hash.mjs";
 // the share is cut to thousandths on each side of the middle, so the tilt stays a plain number a stylesheet can multiply
 const SHARES_ON_EACH_SIDE = 1000;
 
-export function calculateLaidTiltShare(cardId) {
+export const calculateLaidTiltShare = (cardId) => {
 	let hash = FNV_OFFSET;
 	for (const character of cardId)
 		hash = Math.imul(hash ^ character.codePointAt(0), FNV_PRIME);
 	const unsigned = hash >>> 0;
 	return (unsigned % (2 * SHARES_ON_EACH_SIDE + 1)) / SHARES_ON_EACH_SIDE - 1;
-}
+};

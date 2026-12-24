@@ -1,57 +1,89 @@
 // The deferred table mounts only one question and keeps the supplied timer on it.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import "../../../../../../src/cloudforest/features/table/managers/table-parts.mjs";
-import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
+import { startBoardPage } from "../../../../../../src/cloudforest/adapters/board-page.mjs";
+import { startGameTables } from "../../../../../../src/cloudforest/adapters/game-tables.mjs";
+import { buildPartLoader } from "../../../../../../src/cloudforest/adapters/parts.mjs";
+import {
+	applyTableResources,
+	bindParts,
+} from "../../../../../../src/cloudforest/features/table/managers/table-parts.mjs";
+import { applyScriptWords } from "../../../../../../src/cloudforest/shared/script-word-book.mjs";
 
-it("draws one question across repeated table-part loads", async () => {
+it("draws one question across repeated table-part loads", async (test) => {
 	const events = [];
 	let current;
-	const page = {};
-	const surface = {};
+	const question = { markup: "question" };
+	const placements = [];
+	const surface = {
+		set innerHTML(markup) {
+			events.push(markup);
+		},
+		insertAdjacentHTML(position, markup) {
+			assert.equal(position, "beforeend");
+			assert.equal(markup, question.markup);
+		},
+		setAttribute: () => undefined,
+		querySelector: (selector) =>
+			selector === ".tools"
+				? { before: (node) => placements.push(node) }
+				: null,
+		querySelectorAll: () => [],
+	};
+	const main = {
+		insertAdjacentHTML(position, markup) {
+			assert.equal(position, "beforebegin");
+			events.push(markup);
+		},
+	};
 	const parts = {
-		table: { art: "grove", words: {}, board: "board", cover: "cover" },
+		table: { art: "grove", words: {}, board: "board ", cover: "cover" },
 		"game-last-card": { markup: "question", pieces: { timer: "clock" } },
 	};
-	const { connect, load } = runForestModules({
-		paths: ["features/table/managers/table-parts.mjs"],
-		source: "({ connect: bindParts, load: loadTable })",
-		sandbox: {
-			table: surface,
-			main: {},
-			pageDocument: page,
-			words: {},
-			gameData: { offers: { "last-card": { handSize: 4 } } },
-			GAME: { collect: "collect" },
-			loadPart: async (name) => parts[name],
-			loadTableStyles: () => Promise.resolve(),
-			paintTableBoard: (_surface, board) => events.push(board),
-			paintTableArt: (_surface, art) => events.push(art),
-			paintQuestionWindow: (_page, _surface, markup) => ({ markup }),
-			paintQuestionBeforeTableTools: () => undefined,
-			paintMountedTableSeats: () => [],
-			bindTableHands: () => undefined,
-			readTableControls: () => [],
-			bindPauseControls: () => undefined,
-			readTableAnnouncer: () => null,
-			paintTableLabels: () => undefined,
-			writePageWord: () => undefined,
-			bindCreatures: () => undefined,
-			findElement: () => null,
-			selectElements: () => [],
-			tableSeats: [],
+	test.after(() => Reflect.deleteProperty(globalThis, "document"));
+	test.after(() => Reflect.deleteProperty(globalThis, "window"));
+	globalThis.document = {
+		documentElement: { dataset: {} },
+		getElementById: (id) =>
+			({
+				main,
+				table: surface,
+				"question-window": question,
+				"game-data": { textContent: '{"offers":{"last-card":{"handSize":4}}}' },
+				"table-style-end": { before: (link) => link.onload() },
+			})[id],
+		createElement: () => ({}),
+	};
+	globalThis.window = {
+		CTales: {
+			parts: {
+				start: () => ({
+					retry: async (name) => ({ state: "ready", content: parts[name] }),
+				}),
+			},
 		},
-	});
-	connect({
+	};
+	startBoardPage({ params: {} });
+	startGameTables(() => "wide");
+	buildPartLoader();
+	applyScriptWords({});
+	bindParts({
 		readQuestionWindow: () => current,
-		bindQuestionWindowElements: (question, timer) => {
-			current = question;
-			events.push([question.markup, timer]);
+		bindQuestionWindowElements: (mounted, timer) => {
+			current = mounted;
+			events.push([mounted.markup, timer]);
 		},
 		bindHandRail: () => undefined,
 		bindPauseCover: () => undefined,
 	});
-	await load("last-card");
-	await load("last-card");
-	assert.deepEqual(events, ["grove", "board", ["question", "clock"], "board"]);
+	await applyTableResources("last-card");
+	await applyTableResources("last-card");
+	assert.deepEqual(events, [
+		"grove",
+		"board cover",
+		["question", "clock"],
+		"board cover",
+	]);
+	assert.deepEqual(placements, [question, question]);
+	assert.equal(current, question);
 });

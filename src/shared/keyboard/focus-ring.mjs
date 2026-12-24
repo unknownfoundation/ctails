@@ -2,7 +2,9 @@
 import { QUIET_FOCUS_ATTRIBUTE } from "../consts/focus.mjs";
 
 let wasKeyboardInput = false;
+
 export const isKeyboardInput = () => wasKeyboardInput;
+
 export const bindFocusRing = () => {
 	document.addEventListener(
 		"keydown",
@@ -19,15 +21,18 @@ export const bindFocusRing = () => {
 		true,
 	);
 };
-export const applyFocusReturn = (control) => {
+
+export const applyFocusReturn = (
+	control,
+	{ quiet = !isKeyboardInput() } = {},
+) => {
 	if (
 		!control ||
-		control === document.body ||
-		!control.isConnected ||
-		!control.focus
+		control === control.ownerDocument.body ||
+		control.isConnected === false
 	)
 		return;
-	control.toggleAttribute(QUIET_FOCUS_ATTRIBUTE, !isKeyboardInput());
+	control.toggleAttribute(QUIET_FOCUS_ATTRIBUTE, quiet);
 	control.addEventListener(
 		"blur",
 		() => control.removeAttribute(QUIET_FOCUS_ATTRIBUTE),

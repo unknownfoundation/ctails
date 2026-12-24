@@ -1,20 +1,20 @@
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
+import { tableLayoutSettings as tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import { test } from "../../shared/support/register-case.mjs";
-import { openTablePreview } from "../support/table-preview.mjs";
 import {
 	openTable,
+	SEAT_NUMBERS,
 	setHandCount,
 	setSeatInTurn,
 	tableWithSeats,
-	SEAT_NUMBERS,
 } from "../support/table-page.mjs";
-import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
+import { openTablePreview } from "../support/table-preview.mjs";
 
 import {
-	prepareOpenTablePageLiveBindingsPageQuery,
-	checkLayoutCentreDeckPileLantern,
 	checkGamesHandsIncludesGameAssert,
+	checkLayoutCentreDeckPileLantern,
+	prepareOpenTablePageLiveBindingsPageQuery,
 } from "./seat-layout-measurements.mjs";
 
 const prepareMeasureTable = ({ rounding }) => {
@@ -86,9 +86,9 @@ const prepareMeasureTable = ({ rounding }) => {
 				lantern: rect(document.querySelector(".heap .lantern")),
 				pool: rect(document.querySelector(".heap .glow")),
 			},
-			creatures: Object.fromEntries(
+			critters: Object.fromEntries(
 				shown(".critter").map((item) => [
-					item.className.match(/creature-(\w+)/)[1],
+					item.className.match(/critter-(\w+)/)[1],
 					rect(item),
 				]),
 			),
@@ -261,8 +261,8 @@ export const registerSeatLayoutCases = ({ liveBindings }) => {
 	// The seats stand round the stump where the one layout model puts them (features/table/engine/layout/table-layout.mjs and config/table-layout/table.mjs): the page is read
 	// against the module's result for the same game, count of seats, table box, seat in turn and hands. A plate stands beside its hand at the top and
 	// the foot, above it at the sides, mirrored with every seat in turn; each hand has one row; the middle, a game's board and
-	// the creatures stand in their own places.
-	startPageInputs();
+	// the critters stand in their own places.
+	readPageInputs();
 
 	const { comments, ...tableConfig } = tableLayout;
 
@@ -280,7 +280,7 @@ export const registerSeatLayoutCases = ({ liveBindings }) => {
 		{ width: 1024, height: 768 },
 	];
 	const MIRRORED_WINDOWS = [
-		{ width: 1000, height: 800 },
+		{ width: 1024, height: 800 },
 		{ width: 1440, height: 900 },
 	];
 	const ROUNDING = 1;
@@ -288,7 +288,7 @@ export const registerSeatLayoutCases = ({ liveBindings }) => {
 	const TILT_LEAN = 6;
 	const MORE_CARDS_THAN_DEALT = 40;
 
-	// run in the page: the table's box, the seats' plates, lanes and cards, the middle's objects, the board and the creatures, from the table's top left
+	// run in the page: the table's box, the seats' plates, lanes and cards, the middle's objects, the board and the critters, from the table's top left
 	const { measureTable, near, sidePlate, plateLine } = prepareMeasureTable({
 		rounding: ROUNDING,
 	});
@@ -344,7 +344,7 @@ export const registerSeatLayoutCases = ({ liveBindings }) => {
 							width +
 							"x" +
 							height +
-							": every plate, hand, centre object and creature stands where the model puts it",
+							": every plate, hand, centre object and critter stands where the model puts it",
 						createSeatsXPlateHandCentreObjectCase({
 							targetAddress,
 							seatCount,

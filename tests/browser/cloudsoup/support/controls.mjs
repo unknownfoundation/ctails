@@ -1,5 +1,5 @@
-import { assertSearchMarkAppearance } from "../../shared/support/addresses/search-mark-appearance.mjs";
 // Work the painted faces and their targets on actual Soup pages.
+import { assertSearchMarkAppearance } from "../../shared/support/addresses/search-mark-appearance.mjs";
 import assert from "node:assert/strict";
 
 const buildLongTitleWrapsInsidePlateCases = ({
@@ -101,7 +101,7 @@ const buildLongTitleWrapsInsidePlateCases = ({
 
 const buildSearchWebKeepsPxButtonCases = ({ visit, page, viewport }) => [
 	{
-		name: "Search the web keeps its 44 px button face in every kind",
+		name: "Search the web keeps its 32 px quiet chip face in every kind",
 		async run() {
 			await visit(AURORA);
 			if (process.env.CTALES_PLAYWRIGHT)
@@ -130,7 +130,7 @@ const buildSearchWebKeepsPxButtonCases = ({ visit, page, viewport }) => [
 			);
 			assert.deepEqual(
 				sizes.map((mark) => [Math.round(mark.extra), mark.height]),
-				sizes.map(() => [0, BUTTON_HEIGHT]),
+				sizes.map(() => [0, MARK_HEIGHT]),
 			);
 			assert.deepEqual(
 				[...new Set(sizes.map((mark) => mark.kind))],
@@ -188,7 +188,7 @@ const buildFinePointerLiftsSearchWebCases = ({
 	viewport,
 }) => [
 	{
-		name: "a fine pointer lifts Search the web over 120 ms and touch has no hover lift",
+		name: "a fine pointer thickens the Search the web rim and touch has no hover lift",
 		async run() {
 			await visit(AURORA);
 			await tab.send("Input.dispatchMouseEvent", {
@@ -223,42 +223,23 @@ const buildFinePointerLiftsSearchWebCases = ({
 				type: "mouseMoved",
 				...point,
 			});
-			const motion = await page.read(
-				async (selector, endpoint) => {
-					const mark = document.querySelector(selector);
-					const transform = () =>
-						new DOMMatrix(getComputedStyle(mark).transform).m42;
-					const transitions = mark.getAnimations();
-					const lift = transitions.find(
-						(animation) => animation.transitionProperty === "transform",
-					);
-					if (!lift)
-						return {
-							hovered: mark.matches(":hover"),
-							duration: null,
-							end: transform(),
-						};
-					const duration = lift.effect.getTiming().duration;
-					const samples = [];
-					while (lift.playState !== "finished") {
-						samples.push(transform());
-						await new Promise((resolve) => requestAnimationFrame(resolve));
-					}
-					return {
-						hovered: mark.matches(":hover"),
-						duration,
-						end: transform(),
-						intermediate: samples.some((y) => y < 0 && y > endpoint),
-					};
-				},
-				WEB_SEARCH,
-				MARK_LIFT,
-			);
+			const motion = await page.read((selector) => {
+				const mark = document.querySelector(selector);
+				const style = getComputedStyle(mark);
+				return {
+					hovered: mark.matches(":hover"),
+					transform: style.transform,
+					shadow: style.boxShadow,
+					transformTransition: mark
+						.getAnimations()
+						.some((animation) => animation.transitionProperty === "transform"),
+				};
+			}, WEB_SEARCH);
 			assert.deepEqual(motion, {
 				hovered: true,
-				duration: MARK_TRANSITION,
-				end: MARK_LIFT,
-				intermediate: true,
+				transform: "none",
+				shadow: `${INK} 0px 0px 0px 2px inset`,
+				transformTransition: false,
 			});
 		},
 	},
@@ -271,7 +252,7 @@ const buildSearchWebReachesEdgesPxCases = ({ visit, page, viewport, tab }) => [
 			await visit(AURORA);
 			assert.deepEqual(
 				await page.read(markReach, WEB_SEARCH, MARK_REACH),
-				{ height: BUTTON_HEIGHT, edges: [true, true] },
+				{ height: MARK_HEIGHT, edges: [true, true] },
 				WEB_SEARCH,
 			);
 			if (viewport !== "phone") return;
@@ -340,23 +321,38 @@ const buildSearchWebReachesEdgesPxCases = ({ visit, page, viewport, tab }) => [
 const RIM_0PX_3PX_PATTERN = /^rgb\(16, 19, 28\) 0px 0px 0px 3px inset$/;
 
 const STORAGE = "storage/index.html";
+
 const AURORA = "databases/amazon-aurora/index.html";
+
 const LONG_TITLE = "storage/aws-elastic-disaster-recovery/index.html";
+
 const WEB_SEARCH = ".panel .web-search-mark";
+
 const SOURCE = ".source-list-link";
+
 const FIELD = "#search .field";
+
 const INK = "rgb(16, 19, 28)";
+
 const BLACK = "rgb(0, 0, 0)";
+
 const INK_PIXEL = [16, 19, 28, 255];
+
 const BUTTON_HEIGHT = 44;
+
+const MARK_HEIGHT = 32;
+
 const MARK_REACH = 21;
+
 const FOCUS_WIDTH = 3;
+
 const FOCUS_OFFSET = 2;
+
 const UPPER_RING_SAMPLE = 4;
+
 const LOWER_RING_SAMPLE = 3;
+
 const WRAPPED_RING_SAMPLES = 4;
-const MARK_TRANSITION = 120;
-const MARK_LIFT = -2;
 
 const markReach = (selector, reach) => {
 	const mark = document.querySelector(selector);

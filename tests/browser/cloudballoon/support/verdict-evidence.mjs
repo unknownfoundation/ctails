@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 
 export const VERDICT_QUESTIONS = ["state=right", "state=wrong", "state=late"];
+
 const CHOICES_PER_QUESTION = 3;
+
 const S3_CARD = "../cloudsoup/storage/amazon-s3/index.html";
+
 const S3_PAGES = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/";
+
 const CHOICES = {
 	notifications: [
 		"Sends notifications when certain events happen in an S3 bucket",
@@ -18,6 +22,7 @@ const CHOICES = {
 		"transfer-acceleration.html",
 	],
 };
+
 const readVerdict = () => {
 	const card = document.querySelector(".is-current");
 	return {
@@ -51,6 +56,7 @@ const readVerdict = () => {
 		common: Boolean(card.querySelector(".verdict-explanation")),
 	};
 };
+
 export const assertVerdictEvidence = async (readView) => {
 	for (const query of VERDICT_QUESTIONS) {
 		const { choices, common } = await readView(query, readVerdict);

@@ -1,9 +1,9 @@
-// Shared rule key spellings reach the page data and saved table rules.
+// The site's settings units are checked against these declarations.
 export default {
 	properties: {
 		pauseOwlLookMilliseconds: { unit: "Ms" },
 		timer: { unit: "Seconds" },
-		starterAdvance: { unit: "Count" },
+		turnStep: { unit: "Count" },
 		firstPlace: { unit: "Index" },
 		handSize: { unit: "Count" },
 		stock: { unit: "Count" },

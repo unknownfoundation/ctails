@@ -8,10 +8,12 @@ import {
 	buildCheckFixtureTree,
 	stopFixtureTrees,
 } from "../../../../../scripts/shared/testing/fixtures/check-tree.mjs";
-import { compareAsText } from "../../../../support/compare-as-text.mjs";
+import { calculateTextOrder } from "../../../../../scripts/shared/repository/calculate-text-order.mjs";
 
 const PASS_PATTERN = /^# pass 6$/m;
+
 const OUTPUT_MUST_BE_REPORTS_PATTERN = /output must be in reports\/frames/;
+
 const FIXTURE_BROWSER_OPENED_PATTERN = /fixture browser opened/;
 
 it("saves optional Forest and Balloon keyboard frames at both widths in the frames kind", (t) => {
@@ -111,7 +113,7 @@ it("saves optional Forest and Balloon keyboard frames at both widths in the fram
 	}
 	assert.deepEqual(
 		readdirSync(join(site, folder)).sort(),
-		[...expected.keys()].sort(compareAsText),
+		[...expected.keys()].sort(calculateTextOrder),
 	);
 	for (const [name, bytes] of expected)
 		assert.equal(readFileSync(join(site, folder, name), "utf8"), bytes);

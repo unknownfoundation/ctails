@@ -4,25 +4,19 @@ import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { renderSourceAddress } from "../../../../shared/sources/render-source-address.mjs";
 import { renderDetailSection } from "./section.mjs";
 
-export function buildSourceListView({
+export const buildSourceListView = ({
 	buildDomId,
 	renderLabelledWord,
 	readRawWord,
-	buildSourceList,
-}) {
-	function renderSourceList(
-		addresses,
-		cardId,
-		{ pricing = null, costId = null } = {},
-	) {
-		const pages = buildSourceList(addresses, pricing, costId);
+}) => {
+	const renderSourceList = (pages, cardId) => {
 		if (!pages.length) return "";
 		const rows = pages.map(
 			({ address, costId: targetId, hrefRef: addressReference }) => {
 				const target = targetId
 					? ` id="${formatHtmlText(targetId)}" data-kind="cost"`
 					: "";
-				return `<li${target}>${renderSourceAddress({ address, isFullAddress: true, word: readRawWord, escape: formatHtmlText, hrefRef: addressReference })}</li>`;
+				return `<li${target}>${renderSourceAddress({ address, word: readRawWord, escape: formatHtmlText, hrefRef: addressReference })}</li>`;
 			},
 		);
 		return renderDetailSection({
@@ -32,7 +26,7 @@ export function buildSourceListView({
 			attrs: ' class="section source-list"',
 			body: `<ol role="list">${rows.join("")}</ol>`,
 		});
-	}
+	};
 
 	return { renderSourceList };
-}
+};

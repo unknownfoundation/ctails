@@ -4,12 +4,11 @@ import { readRegisterCounts } from "../adapters/count-index.mjs";
 import { readRegister } from "../adapters/register-page.mjs";
 import { buildRegisterDayProjection } from "../engine/build-register-day-projection.mjs";
 
-export function buildDayProjection(index) {
+export const buildDayProjection = (index) => {
 	const { cells, dated, datedRecords, periodPlates } = readRegisterCounts();
 	const {
 		checkedDayIndex,
 		formatDaysLeft,
-		ends,
 		groups,
 		resolvePeriodUrgency,
 		resolveDayUrgency,
@@ -22,10 +21,9 @@ export function buildDayProjection(index) {
 		registerPayload,
 		dated,
 		cells,
-		ends,
 		periodPlates,
 		resolveDayUrgency,
 		formatDaysLeft,
 		resolvePeriodUrgency,
 	});
-}
+};

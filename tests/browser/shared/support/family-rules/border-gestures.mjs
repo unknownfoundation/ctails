@@ -89,10 +89,15 @@ const checkChainSelectorsSelectorChainIds = async ({
 };
 
 const RULE = /([^{}]+)\{([^{}]*)\}/g;
+
 const COMMENT = /\/\*[\s\S]*?\*\//g;
+
 const DASHED = /\bdashed\b/i;
+
 const BORDER = /^border(?:-[\w-]+)?$/i;
+
 const GESTURE = /:(hover|active)\b/g;
+
 const USES_TOKEN = /\bvar\(/i;
 
 export const borderGestures = (styles) => {

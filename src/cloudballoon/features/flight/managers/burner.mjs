@@ -1,61 +1,64 @@
 // A burn lifts the aerostat temporarily so the score position remains independent of presses.
+
+import { readReducedMotion } from "../../../../shared/adapters/screen.mjs";
+import { readDurationMilliseconds } from "../../../adapters/token-reads.mjs";
 import { buildBurnerMotion } from "../adapters/burner-adapter.mjs";
-import { readReducedMotion } from "../../../../shared/motion/motion.mjs";
 import {
-	calculateFallShare,
 	calculateBurnLift,
+	calculateFallShare,
 	isAboveVisibleEdge,
 } from "../burner-lift.mjs";
-export function buildBurner(
-	aerostat,
-	{ css, readDurationMilliseconds, sound },
-) {
-	const motion = buildBurnerMotion(aerostat, css);
+import {
+	PUFF_FALL_MAX_RATIO,
+	PUFF_GROW_SHARE,
+	PUFF_STEP_SHARE,
+} from "../config/burner.mjs";
+
+export const buildBurner = (aerostat, { sound }) => {
+	const motion = buildBurnerMotion(aerostat);
 	let streak = 0,
 		hold = 0;
 	const showScorePosition = () => {
-		motion.stopHold(hold);
+		motion.clearHold(hold);
 		streak = 0;
-		motion.hideFlame();
+		motion.writeFlameHidden();
 		const fall = motion.readLiftHeight() / motion.readHeight();
-		const share = calculateFallShare(
-			fall,
-			motion.readTokenNumber("--puff-fall-most"),
-		);
-		motion.paintLiftHeight(0, share);
-		if (readReducedMotion()) motion.endLift();
+		const share = calculateFallShare(fall, PUFF_FALL_MAX_RATIO);
+		motion.writeLiftHeight(0, share);
+		if (readReducedMotion()) motion.writeLiftEnded();
 	};
 	motion.bindLiftEnd(() => {
 		if (streak) {
 			const { bottom, edge } = motion.readEdges();
 			if (readReducedMotion() || isAboveVisibleEdge(bottom, edge))
 				showScorePosition();
-		} else if (motion.readLiftHeight() === 0) motion.endLift();
+		} else if (motion.readLiftHeight() === 0) motion.writeLiftEnded();
 	});
-	return function startBurn(height) {
+	const startBurn = (height) => {
 		if (readReducedMotion()) {
 			if (streak) showScorePosition();
 			sound.play("puff");
 			return;
 		}
 		const from = motion.readLiftHeight();
-		motion.startLift();
-		motion.paintLiftHeight(
+		motion.writeLiftStarted();
+		motion.writeLiftHeight(
 			calculateBurnLift({
 				from,
 				height,
-				step: motion.readTokenNumber("--puff-step"),
+				step: PUFF_STEP_SHARE,
 				streak,
-				growth: motion.readTokenNumber("--puff-grow"),
+				growth: PUFF_GROW_SHARE,
 			}),
 		);
 		streak += 1;
-		motion.showFlame();
+		motion.writeFlameShown();
 		sound.play("puff");
-		motion.stopHold(hold);
+		motion.clearHold(hold);
 		hold = motion.scheduleHold(
 			showScorePosition,
-			readDurationMilliseconds("--puff-hold"),
+			readDurationMilliseconds("--duration-6"),
 		);
 	};
-}
+	return startBurn;
+};

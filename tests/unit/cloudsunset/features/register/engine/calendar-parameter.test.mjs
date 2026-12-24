@@ -1,9 +1,14 @@
 // The Sunset dial accepts calendar addresses with exact month or day spelling.
+
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { countDaysBetween } from "../../../../../../src/cloudsunset/engine/calendar.mjs";
 import { parseDayParameter as dayFromParameter } from "../../../../../../src/cloudsunset/features/register/engine/calendar-parameter.mjs";
 
-const dial = { start: Date.parse("2024-02-27T00:00:00Z"), span: 5 };
+const dial = {
+	calculateDayIndex: (day) => countDaysBetween("2024-02-27", day),
+	span: 5,
+};
 
 describe("Sunset calendar parameter", () => {
 	it("validates leap days and exact month or day forms before clamping", () => {

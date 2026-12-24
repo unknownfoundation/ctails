@@ -9,24 +9,30 @@ export default {
 			tokens: [
 				{
 					name: "--turn-half",
-					$value: "180deg",
+					$value: "var(--turn)",
 					$type: "dimension",
 					$description:
 						"a half turn: a card's turn to its back, the star's twinkle",
 				},
-				{ name: "--turn-whole", $value: "360deg", $type: "dimension" },
+				{
+					name: "--turn-whole",
+					$value: "calc(var(--turn) * 2)",
+					$type: "dimension",
+				},
 				{
 					name: "--owl-tilt-back",
 					$value: "-9deg",
 					$type: "dimension",
-					$description: "the owl's head turning back, then forward",
+					$description:
+						"the owl's head turns 9° back, then 7° forward past rest, a look round small enough that the head stays on its body.",
 				},
 				{ name: "--owl-tilt-fore", $value: "7deg", $type: "dimension" },
 				{
 					name: "--curl-head-x",
 					$value: "-16px",
 					$type: "dimension",
-					$description: "the hedgehog's head tucking back",
+					$description:
+						"the head tucks toward the ball's middle, the ball rocks a little each side of rest, and its shade shifts with it.",
 				},
 				{ name: "--curl-head-y", $value: "4px", $type: "dimension" },
 				{
@@ -54,7 +60,8 @@ export default {
 					name: "--fan-tilt-left",
 					$value: "-6deg",
 					$type: "dimension",
-					$description: "a set's three cards fanned",
+					$description:
+						"a set's outer cards fan ±6° so the three faces separate.",
 				},
 				{ name: "--fan-tilt-right", $value: "6deg", $type: "dimension" },
 			],

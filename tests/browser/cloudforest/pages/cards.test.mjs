@@ -1,25 +1,28 @@
-import { registerForestCardSurfaces } from "../../shared/support/remaining-family-observations.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
-import { test } from "../../shared/support/register-case.mjs";
-import { openTablePreview } from "../support/table-preview.mjs";
-import { forest } from "../../../../src/cloudforest/build/content/page-data.mjs";
-import { openTable } from "../support/table-page.mjs";
-import { readFixtureSourceRecord } from "../../../../scripts/shared/testing/roots.mjs";
 import { pixelsAt } from "../../../../scripts/shared/testing/pixels.mjs";
+import { readFixtureSourceRecord } from "../../../../scripts/shared/testing/roots.mjs";
+import { forest } from "../../../../src/cloudforest/build/content/page-data.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { test } from "../../shared/support/register-case.mjs";
+import { registerForestCardSurfaces } from "../../shared/support/remaining-family-observations.mjs";
+import { openTable } from "../support/table-page.mjs";
+import { openTablePreview } from "../support/table-preview.mjs";
 
 const NON_WHITESPACE_PATTERN = /\S/;
 
-startPageInputs();
+readPageInputs();
 
 const WIDTHS = [360, 1440];
+
 // a table of each game with its cards on show
 const AREA_TABLES = [
 	["Last card", "?state=choose"],
 	["Ladder", "?game=ladder&state=choose"],
 	["Flash", "?game=flash&state=pick"],
 ];
+
 const SERVICE_TABLE = "?game=collect&state=ready";
+
 const BARE_MARK = "?";
 
 // run in the page: for every card drawn on the table, its record, its caption's words, whether the caption holds an icon or a service's
@@ -50,6 +53,7 @@ const readCards = () => {
 };
 
 let page;
+
 test.describe("The caption of a card on the table", () => {
 	openTablePreview((preview) => {
 		page = preview;
@@ -126,11 +130,14 @@ if (process.env.CTALES_PLAYWRIGHT) registerForestCardSurfaces();
 // the larger step reads larger; at the smallest step a game uses no text of a card is under 12 px, and the corner's height reads larger
 // than the words; the corner is one step above the words, so its sign may stand shorter than a word's letters.
 const LEAST_WORD = 12;
+
 const ROUNDING = 0.6;
+
 // the share of the card's width the words take and the corner's times the words, as the tokens hold them
 const tokens = readFixtureSourceRecord(
 	"src/cloudforest/features/table/views/table.tokens.mjs",
 );
+
 const tokenValue = (name) => {
 	const found = JSON.stringify(tokens).match(
 		new RegExp(`"name":"${name}","\\$value":"([^"]+)"`),
@@ -138,8 +145,11 @@ const tokenValue = (name) => {
 	assert.ok(found, name);
 	return Number(found[1]);
 };
+
 const LABEL_SHARE = tokenValue("--card-label-share");
+
 const CORNER_SCALE = tokenValue("--card-corner-scale");
+
 // the card sizes come from the table's layout; each table here gives a different one
 const TABLES = [
 	{
@@ -242,7 +252,9 @@ test.describe("The text of a card on the table", () => {
 
 // Service artwork shares the acting Collect plate's scale and leaves the corner tab clear.
 const WIDTHS_HAND_SERVICE_ICONS = [360, 1024, 1440];
+
 const TOLERANCE = 1;
+
 const TURN_ICON = '.seat.is-turn .hand .card [data-caption="service"] img';
 
 const measureHand = () => {

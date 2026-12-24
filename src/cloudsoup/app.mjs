@@ -1,15 +1,22 @@
 // Start the reference page in the order its controls and address depend on.
 
-import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";
+import {
+	bindKeyboard,
+	bindKeyboardFocus,
+	bindKeyboardInput,
+	bindPageLayerCloser,
+} from "../shared/keyboard/keyboard.mjs";
 import { bindMotionPreference } from "../shared/motion/motion.mjs";
 import { bindSiteBar } from "../shared/navigation/bind-site-bar.mjs";
 import { bindScrollbarRoom } from "../shared/windows/bind-scrollbar-room.mjs";
-import { bindPageNotices } from "../shared/windows/page-notices.mjs";
-import { startReferencePage } from "./adapters/reference-page.mjs";
+import {
+	bindPageNotices,
+	readPageNotices,
+} from "../shared/windows/page-notices.mjs";
+import { buildReferencePageBindings } from "./adapters/reference-page.mjs";
 import { bindAbout } from "./features/about/about.mjs";
 import {
 	buildResponsiveLayout,
-	buildPlacementView,
 	paintResponsivePlacement,
 } from "./features/layout/layout.mjs";
 import {
@@ -33,34 +40,33 @@ import {
 } from "./features/search/search.mjs";
 
 const family = {
+	keyboard: {
+		observeFocus: bindKeyboardFocus,
+		observeInput: bindKeyboardInput,
+		registerCloser: bindPageLayerCloser,
+	},
+	notices: readPageNotices,
 	bindKeyboard,
 	bindScrollbarRoom,
 	bindPageNotices,
 	bindSiteBar,
 };
 
-export function buildReferenceFeatures(page) {
-	const search = readSearchElements(page.findElement);
+const buildReferenceFeatures = (page) => {
+	const search = readSearchElements(page.readReferenceElement);
 	return {
 		...page,
-		...readLayerElements(page.findElement),
-		...readMastheadElements(page.findElement),
+		...readLayerElements(page.readReferenceElement),
+		...readMastheadElements(page.readReferenceElement),
 		...search,
 		searchLayer: buildSearchLayer({ ...page, ...search }),
 		drawerSide: buildDrawerSideControls(page),
 		layout: buildResponsiveLayout(page.narrowScreenCondition, page.browser),
 	};
-}
+};
 
-export function buildPagePlacement(page) {
-	return buildPlacementView(
-		buildSearchPlacement(page),
-		buildMastheadPlacement(page),
-	);
-}
-
-export function startPage(settings, browser = window, services = family) {
-	const page = startReferencePage(
+export const startPage = (settings, browser = window, services = family) => {
+	const page = buildReferencePageBindings(
 		browser,
 		services.notices,
 		buildReferenceFeatures,
@@ -71,7 +77,10 @@ export function startPage(settings, browser = window, services = family) {
 	services.bindScrollbarRoom();
 	services.bindPageNotices();
 	services.bindSiteBar();
-	const placement = buildPagePlacement(page);
+	const placement = {
+		...buildSearchPlacement(page),
+		...buildMastheadPlacement(page),
+	};
 	const layers = bindDrawerAndSearchLayers({
 		page,
 		dismissSearchResults: () => search.hideSearchResults(),
@@ -130,4 +139,4 @@ export function startPage(settings, browser = window, services = family) {
 		},
 	});
 	bindMasthead(page);
-}
+};

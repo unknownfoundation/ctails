@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
+import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/statement-presentation.mjs";
 
 it("keeps a local target as field text and a different card as a link", () => {
 	const view = buildStatementLines({

@@ -15,15 +15,11 @@
 .dialog-sheet-reading[open]:not(:modal) > .dialog-sheet-foot {
 	display: none;
 }
-:where([data-product="cloudballoon"]) .set-fields {
-	scrollbar-width: var(--thin-scrollbar-width);
-}
 .set-fields {
 	display: grid;
 	align-content: start;
 	gap: var(--window-row-gap);
 	overflow: auto;
-	scrollbar-color: var(--local-edge) var(--local-well);
 }
 .set-what {
 	display: flex;

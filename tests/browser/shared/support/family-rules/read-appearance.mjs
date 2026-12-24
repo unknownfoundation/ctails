@@ -1,10 +1,9 @@
 // Collect painted faces and layout measurements that HTML and style declarations cannot establish.
 export const createAppearanceReader = (layout, controls, shadowToken) => {
 	const SOURCE =
-		"a.source-link[href]:not([data-web-search]), a.section-source[href], a[data-address-path][href]";
+		"a.source-link[href]:not([data-web-search]), a[data-address-path][href]";
 	const SCHEDULE_RAIL = ".section-lists > ul";
 	const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
-	const ROW_HEADING = 'th[scope="row"], [role="rowheader"]';
 	const BLOCK =
 		'main, article, section, aside, details, dialog, li, tr, dd, [role="dialog"], [role="alertdialog"], [data-explanation], [data-notice]';
 	const SHEET =
@@ -45,7 +44,6 @@ export const createAppearanceReader = (layout, controls, shadowToken) => {
 	const EDGE_TOLERANCE = 1;
 	const { selector, rectangle, style, hasArea, isPainted } = layout;
 	const color = document.createElement("span").style;
-	const lastWord = /\S+\s*$/u;
 
 	const length = (value, whole = 0) => {
 		if (!value?.trim()) return 0;
@@ -151,41 +149,6 @@ export const createAppearanceReader = (layout, controls, shadowToken) => {
 		);
 	};
 
-	const headingFor = (link) => {
-		const plate = link.closest(".title-row, .kind-head")?.firstElementChild;
-		if (plate && shown(plate)) return plate;
-		const inside = link.closest(`${HEADING}, ${ROW_HEADING}`);
-		if (inside) return inside;
-		for (
-			let part = link;
-			part.parentElement && !part.matches(BLOCK);
-			part = part.parentElement
-		) {
-			for (
-				let earlier = part.previousElementSibling;
-				earlier;
-				earlier = earlier.previousElementSibling
-			) {
-				if (earlier.matches(HEADING) && shown(earlier)) return earlier;
-			}
-			// The links following a heading share its local wrapper. A heading elsewhere is a different line.
-			if (part.parentElement.matches(BLOCK)) break;
-		}
-		return null;
-	};
-
-	const wordLines = (heading) => {
-		const node = ranges(heading)
-			.filter((targetNode) => !targetNode.parentElement.closest(SOURCE))
-			.at(-1);
-		if (!node) return [];
-		const match = lastWord.exec(node.data);
-		const range = document.createRange();
-		range.setStart(node, match.index);
-		range.setEnd(node, node.data.trimEnd().length);
-		return [...range.getClientRects()].filter(hasArea).map(layout.box);
-	};
-
 	const sourceBlocks = (element) => {
 		const blocks = [];
 		for (
@@ -223,19 +186,6 @@ export const createAppearanceReader = (layout, controls, shadowToken) => {
 					(sectionHeading) => sectionHeading.selector,
 				),
 			]);
-			const heading = element.matches(".section-source")
-				? headingFor(element)
-				: null;
-			const marks = [...element.querySelectorAll("svg, img")].filter(shown);
-			const markLines = (() => {
-				if (heading) {
-					if (marks.length) {
-						return marks.map(rectangle);
-					}
-					return [...element.getClientRects()].map(layout.box);
-				}
-				return [];
-			})();
 			const name =
 				element.textContent.replace(/\s+/g, " ").trim() ||
 				element.getAttribute("aria-label") ||
@@ -249,15 +199,8 @@ export const createAppearanceReader = (layout, controls, shadowToken) => {
 						.map((box) => box.top);
 				}),
 			);
-			const headingBox = heading && rectangle(heading);
 			const markBox = rectangle(element);
 			const scheduleRail = element.closest(SCHEDULE_RAIL);
-			const beneathPlate =
-				heading?.matches(".plate") &&
-				markBox.top >= headingBox.bottom &&
-				Math.abs(markBox.left - headingBox.left) <= EDGE_TOLERANCE &&
-				markBox.top - headingBox.bottom <=
-					tokenLength(element, "--window-row-gap");
 			sources.push({
 				selector: selector(element),
 				name,
@@ -267,23 +210,12 @@ export const createAppearanceReader = (layout, controls, shadowToken) => {
 				...(element.closest(".source-links-large") && { fullTarget: true }),
 				height: markBox.bottom - markBox.top,
 				lines: lines.size,
-				beneathPlate,
 				background: background(element),
 				...(scheduleRail && {
 					scheduleRail: selector(scheduleRail),
 					lineHeight: Number.parseFloat(style(element).lineHeight),
 					fontSize: Number.parseFloat(style(element).fontSize),
 				}),
-				headingLines: (() => {
-					if (heading) {
-						if (heading.matches(".plate, .kind-head > h2")) {
-							return [headingBox];
-						}
-						return wordLines(heading);
-					}
-					return [];
-				})(),
-				markLines,
 			});
 		}
 		return sources;

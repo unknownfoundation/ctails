@@ -1,5 +1,7 @@
 // The browser bundle carries the builder's assembled quiz and registered review settings.
 // Build the shipped bundle, then request code before minification for the page-logic DOM double and its notice hook.
+import { readBarMarkup } from "../../../src/shared/build/render-bar.mjs";
+import { buildFootPresentation } from "../../../src/shared/build/foot.mjs";
 import { buildTestScratch } from "../../../scripts/shared/testing/test-scratch.mjs";
 import { PAGE_ASSETS } from "../../../scripts/build/render-pages/settings.mjs";
 import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
@@ -15,6 +17,7 @@ import assert from "node:assert/strict";
 import { readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { readMastheadLogo } from "../../../src/cloudballoon/build/content/drawings.mjs";
 import { renderQuizPage as renderPage } from "../../../src/cloudballoon/build/templates/page.mjs";
 import { buildProductPageBundle } from "../../../scripts/shared/browser-bundles/build-product-page-bundle.mjs";
 import { listBrowserScriptSourcePaths } from "../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
@@ -42,18 +45,18 @@ it("The page builder takes the engine with the existing Balloon features and adm
 		"features/quiz/engine/draw-questions.mjs",
 		"features/quiz/engine/answer-clock.mjs",
 		"features/quiz/engine/sitting.mjs",
-		"features/quiz/adapters/load-areas.mjs",
+		"features/quiz/managers/load-areas.mjs",
 		"features/quiz/engine/evidence.mjs",
 	];
 	const inputs = listBrowserScriptSourcePaths(ROOT, manifest.scripts);
 	for (const name of engine) assert.ok(inputs.includes(app + name), name);
 	assert.ok(inputs.includes(`${app}adapters/answer-history.mjs`), "answers");
-	const builder = "scripts/build/browser-scripts/browser-scripts.mjs";
+	const builder = "scripts/build/browser-scripts.mjs";
 	copyFixtureFiles(root, [
 		builder,
 		"src/shared/build/review-addresses.mjs",
 		"src/shared/build/read-registered-queries.mjs",
-		"src/shared/build/is-record.mjs",
+		"src/shared/is-record.mjs",
 		"scripts/shared/browser-bundles/build-product-page-bundle.mjs",
 		"scripts/shared/browser-bundles/build-browser-bundle.mjs",
 		"scripts/shared/browser-bundles/list-browser-modules.mjs",
@@ -92,7 +95,10 @@ it("The page builder takes the engine with the existing Balloon features and adm
 		}).text;
 		const page = openQuizPage({
 			search: "?dialog=about",
-			html: renderPage(undefined, PAGE_ASSETS),
+			html: renderPage(undefined, readMastheadLogo(PAGE_ASSETS.logos), {
+				bar: readBarMarkup("cloudballoon", PAGE_ASSETS.bar),
+				foot: buildFootPresentation({ templatePath: PAGE_ASSETS.foot }),
+			}).replace('data-part-list=""', 'data-part-list="parts/parts.js"'),
 			bundle,
 		});
 		await page.ready;

@@ -19,3 +19,55 @@ it("reads the imported static cue and skips a different binding of the same name
 		[{ file: "src/page.mjs", name: "bell" }],
 	);
 });
+
+for (const declaration of [
+	"export function play() {}",
+	"function play() {} export { play };",
+	"export const play = () => {};",
+	"const play = () => {}; export { play };",
+]) {
+	it(`reads the module's own cue through ${declaration}`, () => {
+		const file = "src/sound.mjs";
+		const source = `${declaration}
+play("bell");
+[1].forEach(play => play("ignored"));`;
+		assert.deepEqual(
+			[...readSoundCues("/sound-values", [file], () => source)],
+			[{ file, name: "bell" }],
+		);
+	});
+}
+
+it("skips a private arrow named play", () => {
+	const file = "src/page.mjs";
+	assert.deepEqual(
+		[
+			...readSoundCues(
+				"/sound-values",
+				[file],
+				() => "const play = () => {}; play('ignored');",
+			),
+		],
+		[],
+	);
+});
+
+for (const declaration of [
+	"export const play = makePlayer();",
+	"const play = makePlayer(); export { play };",
+	"let play = () => {}; export { play };",
+]) {
+	it(`skips an unsupported play declaration through ${declaration}`, () => {
+		const file = "src/page.mjs";
+		assert.deepEqual(
+			[
+				...readSoundCues(
+					"/sound-values",
+					[file],
+					() => `${declaration} play("ignored");`,
+				),
+			],
+			[],
+		);
+	});
+}

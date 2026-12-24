@@ -3,3 +3,7 @@ export const paintPageScreen = (main, screen) => {
 };
 
 export const readPageScreen = (main) => main.dataset.screen;
+
+export const paintTableSeatCount = (main, table, count) => {
+	main.dataset.seats = table.dataset.seats = String(count);
+};

@@ -42,28 +42,43 @@ import {
 const CHECKSUM_PATTERN = /checksum/;
 
 const DEFAULT_PORT = 9800;
+
 const LAST_PORT = 9849; // the last port of this test's range
+
 const VIEW = "1440";
+
 const PAGE_WAIT = 150; // ms a planted page is given after it loads
+
 const POLL_GAP = 50; // ms between two looks at a page that is not yet as expected
+
 const POLL_LIMIT = 5000; // ms a page is given to come to the state a case waits for
+
 const FAILURE_SHOWN = 220; // characters of a failed case's message that are printed
+
 const LOCAL_HOST = "127.0.0.1";
+
 const NOT_FOUND = 404;
+
 const OK = 200;
+
 const PART_BUDGET = 512000;
+
 const PARTS_OUT = "parts";
+
 const CONTENT_TYPES = {
 	".html": "text/html; charset=utf-8",
 	".js": "text/javascript; charset=utf-8",
 	".json": "application/json",
 };
+
 const CONTENT = {
 	alpha: { questions: ["one", "two"] },
 	ghost: { questions: ["three"] },
 	tampered: { questions: ["four"] },
 };
+
 const TAMPERED_CONTENT = { questions: ["changed after the list was made"] };
+
 // the cases, each by its sentence and the function that holds it (the functions are below)
 const askedTwice = async ({ page, origin, planted }) => {
 	const [first, second] = await Promise.all([
@@ -102,6 +117,7 @@ const askedTwice = async ({ page, origin, planted }) => {
 		);
 	}
 };
+
 const missingThenThere = async ({ page, origin, planted }) => {
 	const failure = await askFor(page, "ghost");
 	assert.equal(failure.state, "failed");
@@ -121,6 +137,7 @@ const missingThenThere = async ({ page, origin, planted }) => {
 		restore: () => unlinkSync(planted.ghostFile),
 	});
 };
+
 export const tamperedPart = async ({ page, origin, planted }) => {
 	const failure = await askFor(page, "tampered");
 	assert.equal(failure.state, "failed");
@@ -143,6 +160,7 @@ export const tamperedPart = async ({ page, origin, planted }) => {
 		restore: () => writeFileSync(planted.tamperedFile, planted.wrongText),
 	});
 };
+
 export const CASES = [
 	[
 		"a part asked for twice is loaded once, and both askers hold its content",
@@ -157,6 +175,7 @@ export const CASES = [
 		tamperedPart,
 	],
 ];
+
 const registerText = (name, content) =>
 	`window.CTales.parts.register(${JSON.stringify(name)}, ${JSON.stringify(content)});\n`;
 
@@ -300,9 +319,12 @@ const open = async ({ page, origin, local }) => {
 		"the loader is on the page",
 	);
 };
+
 const stateOf = (page, name) => page.js(`shownState(${JSON.stringify(name)})`);
+
 const requestsOf = (page, file) =>
 	page.js(`requestsOf(${JSON.stringify(file)})`);
+
 const askFor = async (page, name) =>
 	JSON.parse(
 		await page.js(
@@ -438,7 +460,3 @@ export const runLoader = async (args, selectedCase, selectedOrigin) => {
 		}
 	}
 };
-
-if (import.meta.main) {
-	process.exitCode = await runLoader(process.argv.slice(2));
-}

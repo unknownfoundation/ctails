@@ -6,9 +6,9 @@ it("unhides the reference's disclosure control and reading bar", () => {
 	const row = { hidden: true };
 	const cardNavigationBar = { hidden: true };
 	buildReadingView({
-		selectElements: () => [row],
+		listReferenceElements: () => [row],
 		cardNavigationBar,
-	}).showControls();
+	}).paintControlsVisible();
 	assert.equal(row.hidden, false);
 	assert.equal(cardNavigationBar.hidden, false);
 });

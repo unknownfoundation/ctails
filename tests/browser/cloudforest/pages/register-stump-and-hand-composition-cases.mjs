@@ -69,6 +69,7 @@ const registerFitsPaintedStumpModelBoxCases = ({ liveBindings, read }) => {
 			[768, 72.5],
 			[900, 85],
 			[999, 94.4],
+			[1023, 96.6],
 		]) {
 			await openTable({
 				page: liveBindings.page,

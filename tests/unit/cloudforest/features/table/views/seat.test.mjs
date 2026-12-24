@@ -1,27 +1,33 @@
 // The printed seat's hand control references the hand it can open.
 
-import { readTableProofSource as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { renderSeats } from "../../../../../../src/cloudforest/features/table/views/seat.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { PAGE_ASSETS } from "../../../../../../scripts/build/render-pages/settings.mjs";
+import { readPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { readTableMarkup } from "../../../../../../src/cloudforest/build/templates/markup-inputs.mjs";
+import { renderSeats } from "../../../../../../src/cloudforest/features/table/views/seat.mjs";
+import { readTableProofSource as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
 
 const FOCUS_WITHIN_RAISE_PATTERN = /[^{}]*:focus-within[^{}]*\{[^}]*--raise/;
+
 const HOVER_PICK_FOCUS_VISIBLE_PATTERN =
 	/:hover,\s*:has\(\.pick:focus-visible\)\)[^{]*\{[^}]*--raise/;
+
 const DRAW_CARD_PATTERN = /#draw-card\b/;
+
 const DRAW_CARD_FOCUS_VISIBLE_PATTERN = /#draw-card:focus-visible/;
+
 const DRAW_CARD_ENABLED_EDGE_PATTERN =
 	/#draw-card:enabled[^{}]*\{[^}]*--edge-play/;
+
 const PICK_ENABLED_LAST_CARD_PATTERN =
 	/\.pick:enabled > \.last-card-face:has\(\.effect-corner\)::before \{ inset: var\(--edge-play\); \}/;
+
 const TABLE_DATA_GAME_FLASH_PATTERN =
 	/\.table\[data-game="flash"\] \.card \{ outline: none; \}/;
 
 it("connects a waiting seat's toggle and hand through its matching ID", () => {
-	startPageInputs();
+	readPageInputs();
 	const html = renderSeats(readTableMarkup(PAGE_ASSETS.logos));
 	assert.ok(html.includes('aria-controls="hand-2" aria-expanded="false"'));
 	assert.ok(html.includes('class="hand" id="hand-2"'));

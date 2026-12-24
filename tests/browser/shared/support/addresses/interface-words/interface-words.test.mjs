@@ -12,6 +12,7 @@ import { generatedContentAttributes } from "./run.mjs";
 import { findStateWords, indexFacts } from "./words.mjs";
 
 const view = { page: "sample/index.html", state: "?review=open", width: 360 };
+
 const observed = (target, value, selector = "#plant") => ({
 	target,
 	value,

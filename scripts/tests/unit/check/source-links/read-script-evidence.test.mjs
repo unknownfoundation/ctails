@@ -232,7 +232,9 @@ it("reports the write line when Object.assign sets an external destination", asy
 });
 
 const linkScript = "node.innerHTML = '<a href=\"index.html\">Home</a>';";
+
 const readPage = (html) => sourceLinkReport({ [PAGE]: html });
+
 const oneAnchor =
 	/1 source-law pages read, 0 loader parts read, 0 scripts read, 1 anchors read, 0 source-link exceptions used, 0 findings$/;
 

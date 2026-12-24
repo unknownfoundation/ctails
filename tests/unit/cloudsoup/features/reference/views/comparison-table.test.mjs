@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildComparisonView } from "../../../../../../src/cloudsoup/features/reference/views/comparison-table.mjs";
-import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
+import { buildComparisonPresentation } from "../../../../../../src/cloudsoup/features/reference/comparison-presentation.mjs";
+import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/statement-presentation.mjs";
 import {
 	listMarkupNodes,
 	parseHtml,
@@ -11,8 +11,9 @@ import { markupInputs } from "../../../../../fixtures/cloudsoup/reference-presen
 
 const AT = "cloudsoup/storage/amazon-ebs/index.html";
 
-const { renderComparisonTable: comparisonTable } = buildComparisonView({
+const { renderComparisonTable: comparisonTable } = buildComparisonPresentation({
 	...markupInputs,
+	reportProblem: (message) => assert.fail(message),
 	...buildStatementLines(markupInputs),
 });
 

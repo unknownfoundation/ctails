@@ -76,8 +76,7 @@ export const registerTurnPlateCases = ({
 	liveBindings,
 }) => {
 	// Usage:
-	// One mark says whose turn it is: the gold outline of the plate of the seat that acts. It replaces the coloured ring round the
-	// portrait, costs the plate no space, and the plates of the seats that wait carry no outline and are not dimmed so far that they read as
+	// One mark says whose turn it is: the gold outline of the plate of the seat that acts. It costs the plate no space, and the plates of the seats that wait carry no outline and are not dimmed so far that they read as
 	// disabled.
 	const {
 		gamesTurnPlate: GAMES_TURN_PLATE,

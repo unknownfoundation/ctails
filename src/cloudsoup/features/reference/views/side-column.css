@@ -27,7 +27,9 @@
 		flex: 1 1 auto;
 		min-height: 0;
 		overflow-y: auto;
-		overscroll-behavior: contain;
+		@supports (overscroll-behavior: contain) {
+			overscroll-behavior: contain;
+		}
 	}
 	.side-column-top {
 		flex: none;

@@ -4,7 +4,9 @@ import { buildBoardQuestionView } from "../../../../../../src/cloudforest/featur
 
 const H2_CLASS_ASK_ID_PATTERN =
 	/<h2 class="ask" id="question-heading" tabindex="-1">Which\?<\/h2>/;
+
 const CLASS_CLUE_CLUE_PATTERN = /<p class="clue">Clue<\/p>/;
+
 const DATA_LABEL_HINT_ALOUD_PATTERN = /data-label="hint.aloud"/;
 
 it("an unanswered spoken question draws its stem, clue, and Show control", () => {

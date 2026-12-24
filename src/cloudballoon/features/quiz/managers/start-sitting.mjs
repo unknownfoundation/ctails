@@ -1,6 +1,29 @@
 // Report repeats keep the previous questions for the next draw.
-import { visitSelection, answerHistory, readQuizOffer } from "./quiz-visit.mjs";
+
+import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
+import { resolveCountdownSignal } from "../../../../shared/controls/resolve-countdown-signal.mjs";
+import { readMonotonicTime } from "../../../adapters/browser-time.mjs";
+import {
+	readQuizElement,
+	writeQuizTitle,
+} from "../../../adapters/page-elements.mjs";
+import {
+	formatWord,
+	rules,
+	writeWord,
+} from "../../../adapters/script-words.mjs";
+import { readSittingSeed } from "../adapters/sitting-seed.mjs";
+import { SIGNAL_LOG } from "../consts/quiz-selectors.mjs";
+import { drawQuestions } from "../engine/draw-questions.mjs";
+import { buildSittingOpening } from "../engine/sitting.mjs";
+import { paintQuestionRestart } from "../views/live-question.mjs";
+import { paintEmptyClockSignals } from "../views/timer-bar.mjs";
+import { clearPendingSignals, isClockAvailable } from "./answer-timer.mjs";
+import { hasOpenDialog } from "./dialog-state.mjs";
+import { hideOpenDialog } from "./dialogs.mjs";
+import { applySittingTransition } from "./quiz-session.mjs";
 import { capacity, listAreaIds } from "./quiz-setup.mjs";
+import { answerHistory, readQuizOffer, visitSelection } from "./quiz-visit.mjs";
 import {
 	applyNextSittingId,
 	applySittingRandom,
@@ -8,27 +31,8 @@ import {
 	sittingState,
 	stopReviewClockHold,
 } from "./sitting-state.mjs";
-import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
-import { drawQuestions } from "../engine/draw-questions.mjs";
-import {
-	readQuizElement,
-	rules,
-	writeWord,
-	formatWord,
-} from "../../../adapters/core.mjs";
-import { SIGNAL_LOG } from "../consts/quiz-selectors.mjs";
-import { paintQuestionRestart } from "../views/live-question.mjs";
-import { paintEmptyClockSignals } from "../views/timer-bar.mjs";
-import { hasOpenDialog } from "./dialog-state.mjs";
-import { hideOpenDialog } from "./dialogs.mjs";
-import { isClockAvailable, clearPendingSignals } from "./answer-timer.mjs";
-import { buildSittingOpening } from "../engine/sitting.mjs";
-import { resolveCountdownSignal } from "../../../../shared/controls/resolve-countdown-signal.mjs";
-import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
-import { applySittingTransition } from "./quiz-session.mjs";
-import { readMonotonicTime } from "../../../adapters/browser-time.mjs";
-import { readSittingSeed } from "../adapters/quiz-input.mjs";
-export function startQuizSitting(requestedLength) {
+
+export const startQuizSitting = (requestedLength) => {
 	const offer = readQuizOffer(capacity);
 	const length = requestedLength ?? offer.length;
 	const parts = readActiveQuizParts();
@@ -63,13 +67,15 @@ export function startQuizSitting(requestedLength) {
 		scope: visitSelection.row.dataset.area,
 		rules,
 		signalAt: resolveCountdownSignal,
-		seconds: offer.durationMs / MILLISECONDS_PER_SECOND,
+		seconds: offer.seconds,
 		at: readMonotonicTime(),
 		visible: isClockAvailable(),
 	});
-	document.title = formatWord("site.quizTitle", {
-		quiz: visitSelection.row.dataset.name,
-		site: formatWord("site.name"),
-	});
+	writeQuizTitle(
+		formatWord("site.quizTitle", {
+			quiz: visitSelection.row.dataset.name,
+			site: formatWord("site.name"),
+		}),
+	);
 	applySittingTransition(transition);
-}
+};

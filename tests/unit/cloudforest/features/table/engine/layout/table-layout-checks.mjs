@@ -1,10 +1,10 @@
-import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { tableLayoutSettings as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { calculateLeastHandStep as leastHandStep } from "../../../../../../../src/cloudforest/features/table/engine/layout/hand-rows.mjs";
+import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 
 const prepareRowSeat = ({ seat, layout, issues, objects, plateBlock }) => {
 	const { row } = seat;
-	// The owners approved the top and foot plates over the rim. Only the side
+	// The top and foot plates may extend over the rim. Only the side
 	// units have an inset edge, and their full bars and cards must fit there.
 	if (seat.side) {
 		const left = seat.at === "left";
@@ -72,7 +72,7 @@ const prepareLayout = ({
 		["middle", layout.centre.box],
 		["arrow", layout.centre.arrow],
 		...Object.entries(layout.head),
-		...Object.entries(layout.creatures),
+		...Object.entries(layout.critters),
 		["speech", layout.speech],
 	];
 	return { layout, issues, objects };
@@ -167,4 +167,4 @@ const checkIIObjectsLengthI = ({
 	stepState.tables++;
 };
 
-export { prepareLayout, checkSeatLayoutSeatsRowSeat, checkIIObjectsLengthI };
+export { checkIIObjectsLengthI, checkSeatLayoutSeatsRowSeat, prepareLayout };

@@ -6,9 +6,10 @@ import {
 } from "./read-built-source-link-styles.mjs";
 import { describe, it } from "node:test";
 
-const RULE_ABOUT_SOURCE_LINK =
-	/([^{}]*\.(?:source-link|section-source)\b[^{}]*)\{([^{}]*)\}/g;
+const RULE_ABOUT_SOURCE_LINK = /([^{}]*\.source-link\b[^{}]*)\{([^{}]*)\}/g;
+
 const DASHED_LINE = /\b(?:dashed|dotted)\b/;
+
 // the family's rules for a link in the active state, the hover state and the focus ring, besides its resting rules
 const STATES_OF_A_LINK = [":hover", ":active", ":focus-visible"];
 

@@ -12,7 +12,7 @@ export const requireServiceIconAsset = (root, { file, id }, iconFolder) => {
 	const sources = buildSourceFileReader(root);
 
 	if (!sources.exists(path))
-		throw new Error(`${id}: missing service icon ${file}`);
+		throw new Error(`${id}: missing service icon ${file} at ${path}`);
 
 	return sources.locate(path);
 };

@@ -198,19 +198,29 @@ const registerKeepsOwlPlaceBesideLargerCases = ({
 };
 
 const FIREFLY_COUNT = 6;
+
 const WAIT_ATTEMPTS = 20;
+
 const WAIT_INTERVAL = 50;
+
 const BAND_HEIGHT = 112;
+
 const ROW_TREE_COUNT = 20;
+
 const PHONE_TREE_COUNT = 8;
+
 const WIDE = [768, 1024, 1288, DESKTOP.width, 1600, 1728, 1920, 2560];
+
 const LANTERN_BEFORE = 32;
+
 const OWL_WIDTH = { [PHONE.width]: 88, [DESKTOP.width]: 112 };
 
 // every site's logo starts to move at --logo-start (100 ms) after its page opens: a start held back by a page's own
 // entrance (Soup's inks take about 1.5 s) fails the latest, and the spread keeps the four alike
 const LOGO_START_LATEST = 600;
+
 const LOGO_START_SPREAD = 300;
+
 const LOGO_PRODUCTS = [
 	"cloudsoup",
 	"cloudballoon",

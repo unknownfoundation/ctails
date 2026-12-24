@@ -1,16 +1,24 @@
 // The player schedules the cue; these functions synthesize its audio layers.
-import { MILLISECONDS_PER_SECOND } from "../consts/time.mjs";
 const SOUND_ATTACK = "--sound-attack";
+
 const SOUND_BAR = "--sound-bar";
+
 const SOUND_CLICK = "--sound-click";
+
 const SOUND_HORN = "--sound-horn";
+
 const SOUND_KNOCK = "--sound-knock";
+
 const SOUND_NOTE = "--sound-note";
-const SOUND_RAIN = "--sound-rain";
+
 const SOUND_SOFT = "--sound-soft";
+
 export const SOUND_STRIKE = "--sound-strike";
+
 const SOUND_SWISH = "--sound-swish";
+
 export const SOUND_TAP = "--sound-tap";
+
 const SOUND_TICK = "--sound-tick";
 
 const buildNoiseBuffer = (context, duration) => {
@@ -37,7 +45,7 @@ const buildLayerSynthesis = ({
 			time + (attack || calculateDurationSeconds(SOUND_ATTACK)),
 		);
 		gainNode.gain.exponentialRampToValueAtTime(silence, time + decay);
-		gainNode.connect(readMasterGain() || context.destination);
+		gainNode.connect(readMasterGain());
 
 		return gainNode;
 	};
@@ -128,6 +136,7 @@ const buildCompositeSynthesis = (
 	calculateDurationSeconds,
 	{
 		readMasterGain,
+		readDurationMilliseconds,
 		readClock,
 		layers: { startTone, startNoise, startSoftBurst },
 	},
@@ -140,8 +149,7 @@ const buildCompositeSynthesis = (
 	// one deal come in one burst (the page lays them along the deal with `after`), a new burst starts the count again
 	const calculateDealStep = (now) => {
 		dealIndex =
-			now - lastDealTime >
-			calculateDurationSeconds(SOUND_BAR) * MILLISECONDS_PER_SECOND
+			now - lastDealTime > readDurationMilliseconds(SOUND_BAR)
 				? 0
 				: dealIndex + 1;
 		lastDealTime = now;
@@ -222,35 +230,6 @@ const buildCompositeSynthesis = (
 			);
 		});
 	};
-	const startRain = (context, time) => {
-		const rain = settings.rain,
-			duration = calculateDurationSeconds(SOUND_RAIN),
-			step = calculateDurationSeconds(SOUND_TICK),
-			count = Math.floor(duration / step);
-
-		for (let index = 0; index < count; index++) {
-			const kind = (index * rain.stride) % rain.kinds,
-				edge = Math.min(
-					1,
-					(index + 1) / rain.fade,
-					(count - index) / rain.fade,
-				);
-			startSoftBurst(
-				context,
-				time + index * step + (kind % 2) * step * rain.lag,
-				{
-					duration: calculateDurationSeconds(SOUND_CLICK) * rain.clicks,
-					frequency: rain.bandHz + kind * rain.bandStep,
-					quality: rain.qualityRatio,
-					peak:
-						volume *
-						rain.levelShare *
-						(rain.base + kind * rain.levelStep) *
-						edge,
-				},
-			);
-		}
-	};
 	const startHorn = (context, time) => {
 		const {
 			levelShare: level,
@@ -269,7 +248,7 @@ const buildCompositeSynthesis = (
 		);
 		gainNode.gain.setValueAtTime(peak, time + duration * hold);
 		gainNode.gain.exponentialRampToValueAtTime(silence, time + duration);
-		gainNode.connect(readMasterGain() || context.destination);
+		gainNode.connect(readMasterGain());
 		for (const frequency of reeds) {
 			const oscillator = context.createOscillator();
 			oscillator.type = wave;
@@ -286,7 +265,6 @@ const buildCompositeSynthesis = (
 		startNotes,
 		startKnock,
 		startDeal,
-		startRain,
 		startHorn,
 	};
 };
@@ -294,6 +272,7 @@ const buildCompositeSynthesis = (
 export const buildSoundSynthesis = ({
 	settings,
 	calculateDurationSeconds,
+	readDurationMilliseconds,
 	readMasterGain,
 	sources: { drawNoise, readClock },
 }) => {
@@ -308,6 +287,7 @@ export const buildSoundSynthesis = ({
 		...layers,
 		...buildCompositeSynthesis(settings, calculateDurationSeconds, {
 			readMasterGain,
+			readDurationMilliseconds,
 			readClock,
 			layers,
 		}),

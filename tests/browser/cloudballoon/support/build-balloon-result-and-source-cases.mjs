@@ -56,7 +56,7 @@ const buildSameFrameSurroundsServiceLetterCases = ({
 	close,
 }) => [
 	[
-		"the same 24-in-30 frame surrounds each service and letter tile",
+		"the same 24-in-32 frame surrounds each service and letter tile",
 		async ({ open, page }) => {
 			for (const [state, selector, artwork] of [
 				["home", '#home .quiz-row[data-area="storage"]', ["img", "img", "img"]],
@@ -119,10 +119,10 @@ const buildSameFrameSurroundsServiceLetterCases = ({
 						state,
 					);
 				if (state === "home")
-					assert.equal(
-						await page.read(
-							() =>
-								[...document.querySelectorAll(".quiz-row")].filter((row) => {
+					assert.deepEqual(
+						await page.read(() =>
+							[...document.querySelectorAll(".quiz-row")]
+								.filter((row) => {
 									const iconEdge = Math.max(
 										...[
 											...row.querySelectorAll(".quiz-icons > .service-icon"),
@@ -144,9 +144,10 @@ const buildSameFrameSurroundsServiceLetterCases = ({
 										iconEdge > words.left ||
 										(!/\s/.test(name.textContent) && lines.length > 1)
 									);
-								}).length,
+								})
+								.map((row) => row.dataset.area),
 						),
-						0,
+						[],
 						"home icons clear the centred words",
 					);
 			}

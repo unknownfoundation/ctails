@@ -1,20 +1,20 @@
-import { findScriptAddress } from "../../../../scripts/shared/delivery/script-addresses.mjs";
 import assert from "node:assert/strict";
 import { basename, join } from "node:path";
+import { findScriptAddress } from "../../../../scripts/shared/delivery/script-addresses.mjs";
+import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import { applyQuestionBinding } from "../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
-import { buildReviewTable as frozenTable } from "../../../../src/cloudforest/build/review-states/table-reviews.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { buildReviewTable as frozenTable } from "../../../fixtures/cloudforest/review-table-fixture.mjs";
 import { forestControl } from "../../shared/support/addresses/measure-forest-control.mjs";
 import {
-	TABLE_VIEWPORTS,
-	KING_RECEIVER_HAND_SIZES,
 	CARD_EFFECT_LOST_PATTERN,
-	YOUR_ANSWER_PATTERN,
+	KING_RECEIVER_HAND_SIZES,
+	TABLE_VIEWPORTS,
 	TIME_UP_NO_ANSWER_PATTERN,
+	YOUR_ANSWER_PATTERN,
 } from "./forest-case-values.mjs";
-import { shown, move, QUESTION } from "./forest-page-observations.mjs";
-import { restore, readSaved } from "./forest-checkpoint-actions.mjs";
+import { readSaved, restore } from "./forest-checkpoint-actions.mjs";
 import { forestEngine } from "./forest-ending-proof.mjs";
+import { move, QUESTION, shown } from "./forest-page-observations.mjs";
 
 const checkFailNextPart = ({ built, page, testAtViews }) => {
 	const failNextPart = async (name) => {

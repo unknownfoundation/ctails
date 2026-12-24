@@ -13,7 +13,10 @@ it("removes the loader fixture when the supplied script cannot be read", (t) => 
 	const result = spawnSync(
 		process.execPath,
 		[
-			join(ROOT, "tests/browser/shared/support/loader/run.mjs"),
+			"--input-type=module",
+			"-e",
+			`import { runLoader } from ${JSON.stringify(join(ROOT, "tests/browser/shared/support/loader/run.mjs"))}; process.exitCode = await runLoader(process.argv.slice(1));`,
+			"--",
 			`--loader=${loader}`,
 		],
 		{

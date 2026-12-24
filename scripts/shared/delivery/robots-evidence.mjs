@@ -1,7 +1,5 @@
-import {
-	HEAD_START,
-	renderRobotsMetadata,
-} from "../../../src/shared/build/robots.mjs";
+import { renderRobotsMetadata } from "../../../src/shared/build/robots.mjs";
+import { HEAD_START } from "../../../src/shared/build/page-head.mjs";
 
 export const hasRobotsTemplate = (html, { metadataEntries, agents }) => {
 	const head = metadataEntries[0]?.parent;

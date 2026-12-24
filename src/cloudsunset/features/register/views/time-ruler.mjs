@@ -6,7 +6,7 @@ const renderRulerEnd = (month, className, renderMonthYear) => {
 	return `<time class="ruler-end ${className}" datetime="${formatHtmlText(month)}">${renderMonthYear(month)}</time>`;
 };
 
-function renderTimeRuler({ startMonth, endMonth, ticks }, renderMonthYear) {
+const renderTimeRuler = ({ startMonth, endMonth, ticks }, renderMonthYear) => {
 	const marks = [];
 	for (const { year, position } of ticks) {
 		const label =
@@ -22,6 +22,6 @@ function renderTimeRuler({ startMonth, endMonth, ticks }, renderMonthYear) {
 		`<ol class="ticks">${marks.join("")}</ol>` +
 		`${renderRulerEnd(endMonth, "is-end", renderMonthYear)}</div>`
 	);
-}
+};
 
 export { renderTimeRuler };

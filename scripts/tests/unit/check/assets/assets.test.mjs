@@ -10,6 +10,7 @@ const inspectAssets = (files, emptyFolders = []) => {
 	);
 	return { ...result, last: result.lines.at(-1), stderr: "" };
 };
+
 const inspectAggregate = (files) => {
 	const result = inspectAssets(files);
 	return collectSingleCheck("assets", result);
@@ -19,8 +20,11 @@ const REGISTRY = {
 	licence: "CC BY-SA 4.0",
 	files: { "mark.svg": { is: "a mark", usedBy: ["bar"] } },
 };
+
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+
 const MANIFEST = "src/shared/config/icon-files.json";
+
 const FOLDER_ROW = {
 	is: "icons under their own names",
 	usedBy: [],
@@ -31,9 +35,10 @@ const FOLDER_ROW = {
 const buildProductTree = (changes = {}) => ({
 	"src/soup/assets/assets.json": REGISTRY,
 	"src/soup/assets/mark.svg": SVG,
-	"src/soup/components/bar/bar.mjs": "drawing('mark'); // mark.svg\n",
+	"src/soup/components/bar/bar.mjs": "renderDrawing('mark'); // mark.svg\n",
 	...changes,
 });
+
 const buildCrossProductWordsTree = (changes = {}) => ({
 	"src/shared/assets/assets.json": {
 		licence: "x",
@@ -173,7 +178,7 @@ describe("assets check", () => {
 				files: { "mark.svg": { is: "a mark", usedBy: ["page"] } },
 			},
 			"src/cloudsunset/assets/mark.svg": SVG,
-			"src/cloudsunset/build/templates/page.mjs": "drawing('mark');\n",
+			"src/cloudsunset/build/templates/page.mjs": "renderDrawing('mark');\n",
 		};
 		const result = inspectAssets(root);
 
@@ -314,7 +319,7 @@ describe("assets check", () => {
 			holds: "icons",
 			values: { "an-entry": "s3.svg" },
 		},
-		"data/soup/content/services.json": [
+		"src/soup/config/records/content/services.mjs": [
 			{ id: "amazon-fsx", icon: "fsx" },
 			{ id: "gone", name: "gone" },
 		],
@@ -362,10 +367,10 @@ describe("asset drawing references", () => {
 
 	for (const spelling of ["'mark'", '"mark"', "`mark`"]) {
 		for (const call of [
-			(name) => `drawing(${name});`,
+			(name) => `renderDrawing(${name});`,
 			(name) => `renderDrawing /* renderer */ (\n  ${name}\n);`,
 			(name) =>
-				`const /* registry name */ MARK =\n ${name}; drawing(\n MARK\n);`,
+				`const /* registry name */ MARK =\n ${name}; renderDrawing(\n MARK\n);`,
 		]) {
 			it(`reads the drawing reference: ${call(spelling)}`, () => {
 				const lawful = inspectAssets(

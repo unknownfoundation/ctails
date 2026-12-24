@@ -1,88 +1,85 @@
-// Unit-test shelves mirror their logic modules by name.
+// Check the shelves that test and fixture discovery relies on.
 // Usage: [--root=<folder>]
 import { join } from "node:path";
 import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
-import {
-	listProofLayoutFindings,
-	listUnitMirrorFindings,
-	readToolTestSubjects,
-} from "./find-test-subjects.mjs";
+import { calculateTextOrder } from "../../shared/repository/calculate-text-order.mjs";
 import {
 	BROWSER_RUNNER_FIXTURES,
 	SITE_UNIT_FOLDERS,
-	TEST_MIRRORS,
 	TEST_PRACTICE,
 } from "./settings.mjs";
 
 const RULE = "test-place";
-const UNIT_TEST = /\.test\.mjs$/;
-const MODULE = /\.m?js$/;
+
+const BUILD_TEST_EXTENSION = /\.build\.mjs$/;
+
 const isUnder = (path, folder) => path.startsWith(`${folder}/`);
-export const checkTestPlace = (mirrors) => ({
-	mirrorCount: mirrors.reduce((count, { tests }) => count + tests.length, 0),
-	mirrorFindings: mirrors.flatMap(({ modules, tests, settings }) =>
-		listUnitMirrorFindings(modules, tests, settings),
-	),
-});
 
-const readBoundaryProofs = (context, settings, modules) => {
-	const prefix = settings.boundaryProofPrefix;
-	if (!prefix) return [];
-	const { root, listCheckFiles, resolveRelativePath } = context;
-	const stems = new Set(modules.map(({ path }) => path.replace(MODULE, "")));
-	return listCheckFiles(join(root, prefix), (name) => UNIT_TEST.test(name))
-		.map(resolveRelativePath)
-		.filter(
-			(path) =>
-				!path.includes("/fixtures/") &&
-				stems.has(
-					settings.sourcePrefix +
-						path.slice(prefix.length).replace(UNIT_TEST, ""),
-				),
+export const listProofLayoutFindings = (
+	{
+		unit,
+		tools,
+		fixtures = [],
+		misplacedToolTests = [],
+		misplacedRunners = [],
+	},
+	settings,
+) => {
+	const {
+		layout,
+		unitFolders,
+		siteFolders = [],
+		browserRunnerFixtures = [],
+	} = settings;
+	const findings = tools
+		.filter((path) => BUILD_TEST_EXTENSION.test(path))
+		.map(
+			(path) => `${path}: put a build test in ${layout.siteIntegrationPrefix}`,
 		);
-};
-
-const readMirror = (context, settings) => {
-	const { root, listCheckFiles, readFileText, resolveRelativePath } = context;
-	const modules = [];
-	const tests = [];
-	for (const folder of settings.enabledFolders ?? [""]) {
-		for (const file of listCheckFiles(
-			join(root, settings.sourcePrefix, folder),
-			(name) => MODULE.test(name),
-		)) {
-			const path = resolveRelativePath(file);
-			if (
-				UNIT_TEST.test(path) ||
-				path.includes("/fixtures/") ||
-				path.endsWith("/build-finding-plants.mjs") ||
-				isUnder(path, REPOSITORY_LAYOUT.toolTestDirectory)
-			)
-				continue;
-			modules.push({ path, source: readFileText(file) });
-		}
-		for (const prefix of [
-			settings.unitPrefix,
-			...(settings.additionalUnitPrefixes ?? []),
-		]) {
-			for (const file of listCheckFiles(join(root, prefix, folder), (name) =>
-				UNIT_TEST.test(name),
-			)) {
-				const path = resolveRelativePath(file);
-				if (!path.includes("/fixtures/")) tests.push(path);
-			}
-		}
+	for (const path of misplacedRunners)
+		findings.push(
+			`${path}: put the runner in scripts/run/ or its proof in scripts/tests/`,
+		);
+	for (const path of misplacedToolTests)
+		findings.push(
+			`${path}: put the tool test in ${layout.toolUnitPrefix} or ${layout.toolIntegrationPrefix}`,
+		);
+	for (const path of fixtures) {
+		if (
+			layout.siteRunnerShelf.test(path) ||
+			browserRunnerFixtures.includes(path)
+		)
+			continue;
+		const relative = path.slice(layout.siteTestFixtures.length + 1).split("/");
+		if (
+			path.startsWith(`${layout.siteTestFixtures}/`) &&
+			relative.length === 2 &&
+			siteFolders.includes(relative[0])
+		)
+			continue;
+		findings.push(
+			`${path}: put a site fixture in ${layout.siteTestFixtures}/<site>/ or ${layout.siteTestFixtures}/shared/`,
+		);
 	}
-	tests.push(...readBoundaryProofs(context, settings, modules));
-	return { modules, tests, settings };
+	for (const path of unit) {
+		if (layout.siteRunnerShelf.test(path)) continue;
+		const [folder, member] = path
+			.slice(layout.siteUnitPrefix.length)
+			.split("/");
+		if (path.includes("/fixtures/")) continue;
+		if (!(member && unitFolders.includes(folder)))
+			findings.push(
+				`${path}: ${layout.siteUnitPrefix} mirrors site and shared source folders`,
+			);
+	}
+	return findings.sort(calculateTextOrder);
 };
 
 const readProofLayout = (context) => {
-	const { root, listCheckFiles, readFileText, hasPath, resolveRelativePath } =
-		context;
+	const { root, listCheckFiles, resolveRelativePath } = context;
 	const {
 		siteUnitPrefix,
 		siteRunnerShelf,
@@ -104,12 +101,6 @@ const readProofLayout = (context) => {
 	const support = paths(siteTestSupport).filter(
 		(path) => !TEST_PRACTICE.testFile.test(path),
 	);
-	const subjectsOf = (path) =>
-		readToolTestSubjects(
-			path,
-			readFileText(join(root, path)),
-			siteTestPrefix,
-		).filter((subject) => hasPath(join(root, subject)));
 	const misplacedRunners = paths(siteTestPrefix).filter((path) =>
 		siteRunnerShelf.test(path),
 	);
@@ -123,7 +114,7 @@ const readProofLayout = (context) => {
 			!path.includes("/fixtures/"),
 	);
 	const findings = listProofLayoutFindings(
-		{ unit, tools, subjectsOf, fixtures, misplacedToolTests, misplacedRunners },
+		{ unit, tools, fixtures, misplacedToolTests, misplacedRunners },
 		{
 			layout: REPOSITORY_LAYOUT,
 			unitFolders: SITE_UNIT_FOLDERS,
@@ -137,12 +128,9 @@ const readProofLayout = (context) => {
 const runTestPlace = (args) => {
 	const context = buildCheckContext(args, CHECK_CONTEXT);
 	const layout = readProofLayout(context);
-	const mirrors = TEST_MIRRORS.map((settings) => readMirror(context, settings));
-	const { mirrorCount, mirrorFindings } = checkTestPlace(mirrors);
-	const findings = [...mirrorFindings, ...layout.findings];
 	return writeOutputReport(
-		context.buildCheckReport(RULE, findings, [
-			[mirrorCount, "mirrored tests"],
+		context.buildCheckReport(RULE, layout.findings, [
+			[layout.unit.length, "site unit files"],
 			[layout.tools.length, "tool proof files"],
 			[layout.support.length, "test support files"],
 		]),

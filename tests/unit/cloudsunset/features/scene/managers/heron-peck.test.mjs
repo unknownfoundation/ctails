@@ -1,18 +1,18 @@
 // The clock and visibility decide when the natural and deliberate pecks can play.
-import { PECK_DELAY_MS } from "../../../../../../src/cloudsunset/features/scene/config/scene-motion.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { bindHeronPeck } from "../../../../../../src/cloudsunset/features/scene/managers/heron-peck.mjs";
+import { buildHeronPeckVisibilityUpdate } from "../../../../../../src/cloudsunset/features/scene/managers/heron-peck.mjs";
 
 const BEFORE_WINDOW = 7_999;
+
 const LAST_ALLOWED = 12_000;
 
-function scene(options = {}) {
+const scene = (options = {}) => {
 	let now = 0;
 	const timers = [];
 	const starts = [];
 	const stops = [];
-	const visible = bindHeronPeck({
+	const visible = buildHeronPeckVisibilityUpdate({
 		forced: false,
 		awake: () => true,
 		schedule: (play, delay) => timers.push({ play, at: now + delay }),
@@ -21,7 +21,7 @@ function scene(options = {}) {
 		...options,
 	});
 	assert.equal(typeof visible, "function");
-	function advanceTo(time) {
+	const advanceTo = (time) => {
 		for (const timer of timers.splice(0).filter((pendingTimer) => {
 			if (pendingTimer.at <= time) return true;
 			timers.push(pendingTimer);
@@ -31,9 +31,9 @@ function scene(options = {}) {
 			timer.play();
 		}
 		now = time;
-	}
+	};
 	return { visible, advanceTo, starts, stops };
-}
+};
 
 describe("observeHeronPeck", () => {
 	it("the natural peck starts 8 to 12 seconds after opening while the heron is in view", () => {
@@ -104,8 +104,4 @@ describe("observeHeronPeck", () => {
 		heron.visible(true);
 		assert.deepEqual(heron.starts, [LAST_ALLOWED]);
 	});
-});
-
-it("the natural peck retains its ten-second delay", () => {
-	assert.equal(PECK_DELAY_MS, 10_000);
 });

@@ -4,7 +4,30 @@ import { Script } from "node:vm";
 import { join } from "node:path";
 
 const require = createRequire(import.meta.url);
+
 const compileBrowserScript = (request) => require("esbuild").buildSync(request);
+
+export const readClassicBrowserBundle = (result) => {
+	if (
+		result.outputFiles.length !== 1 ||
+		Object.values(result.metafile.outputs).some((file) => file.imports.length)
+	) {
+		throw new Error("browser entry must produce one script without imports");
+	}
+
+	const text = result.outputFiles[0].text;
+
+	// biome-ignore lint/correctness/noUnusedInstantiation: Compile to validate classic script syntax without running it.
+	new Script(text);
+
+	const emittedModules = Object.values(result.metafile.outputs).flatMap(
+		(output) =>
+			Object.entries(output.inputs ?? {})
+				.filter(([, input]) => input.bytesInOutput > 0)
+				.map(([path]) => path),
+	);
+	return { text, inputs: Object.keys(result.metafile.inputs), emittedModules };
+};
 
 export const buildBrowserBundle = (
 	root,
@@ -43,26 +66,4 @@ export const buildBrowserBundle = (
 	});
 
 	return readClassicBrowserBundle(result);
-};
-
-export const readClassicBrowserBundle = (result) => {
-	if (
-		result.outputFiles.length !== 1 ||
-		Object.values(result.metafile.outputs).some((file) => file.imports.length)
-	) {
-		throw new Error("browser entry must produce one script without imports");
-	}
-
-	const text = result.outputFiles[0].text;
-
-	// biome-ignore lint/correctness/noUnusedInstantiation: Compile to validate classic script syntax without running it.
-	new Script(text);
-
-	const emittedModules = Object.values(result.metafile.outputs).flatMap(
-		(output) =>
-			Object.entries(output.inputs ?? {})
-				.filter(([, input]) => input.bytesInOutput > 0)
-				.map(([path]) => path),
-	);
-	return { text, inputs: Object.keys(result.metafile.inputs), emittedModules };
 };

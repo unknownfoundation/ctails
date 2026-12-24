@@ -24,7 +24,7 @@
 @import "../features/table/views/flash.css";
 @import "../features/table/views/pause.css";
 @import "../features/rules/views/rules.css";
-@import "../features/table/views/creatures.css";
+@import "../features/table/views/critters.css";
 @import "../features/setup/views/table-setup.tokens.mjs";
 @import "../features/setup/views/table-setup-frame.css";
 @import "../features/setup/views/table-setup.css";

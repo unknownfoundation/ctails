@@ -1,31 +1,31 @@
 // The registry command reads the cascade on a four-page fixture and writes one row per text button.
 // Usage:
-import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
+
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
-import { test, usingBrowser } from "../support/register-case.mjs";
+import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
 import { runButtonRegistry } from "../support/button-review/button-registry.mjs";
+import { test, usingBrowser } from "../support/register-case.mjs";
 
 const BUTTON_REGISTRY_VIEWS_MEASURED_PATTERN =
 	/button-registry: 8 of 8 views measured, 8 buttons read, 0 failed views/;
 
-const run = promisify(execFile);
-const tool = fileURLToPath(
-	new URL("../support/button-review/button-registry.mjs", import.meta.url),
-);
 const [PHONE, DESKTOP] = [360, 1440];
+
 const [BLOCK_PADDING, PHONE_INLINE_PADDING, DESKTOP_INLINE_PADDING] = [
 	8, 16, 20,
 ];
+
 const DATE_SPAN = 300;
+
 const NOT_FOUND = 404;
+
 const HIDDEN_LABEL_POSITION = "50%";
+
 const date = "2026-01-01";
+
 const sunsetWords = {
 	checkedOn: date,
 	start: date,
@@ -33,12 +33,13 @@ const sunsetWords = {
 	months: ["January"],
 	day: "{day} {month} {year}",
 };
+
 const fixture = {
 	"cloudsoup/index.html": "<main><h1>Review</h1></main>",
 	"cloudballoon/index.html":
 		'<div class="world settled" data-state="home"><div id="home"><button data-area="review">Quiz</button></div></div>',
 	"cloudforest/rules-last-card.html":
-		'<main data-engine="last-card"><h1>Last card</h1><section class="rules-page">Rules</section></main>',
+		'<main data-game="last-card"><h1>Last card</h1><section class="rules-page">Rules</section></main>',
 	"cloudsunset/index.html":
 		'<main><h2>Register</h2></main><input id="when" type="range" value="0">' +
 		'<time class="dial-date" datetime="' +
@@ -48,6 +49,7 @@ const fixture = {
 		JSON.stringify(sunsetWords) +
 		"</script>",
 };
+
 const styles = `
 @layer buttons {
   .action-button > span { display: inline-flex; padding: 8px 16px; }
@@ -57,6 +59,7 @@ const styles = `
 }
 .visually-hidden { position: absolute; clip-path: inset(${HIDDEN_LABEL_POSITION}); }
 `;
+
 const buttons =
 	'<a class="action-button" id="next" href="#next"><span>Next<span class="visually-hidden">hidden label</span></span></a>' +
 	'<button class="action-button" aria-label="Close"><span><svg width="20" height="20"></svg></span></button>';
@@ -104,17 +107,12 @@ test(
 			`--origin=http://127.0.0.1:${port}`,
 		];
 		const summaries = [];
-		if (process.env.CTALES_PLAYWRIGHT) {
-			assert.equal(
-				await runButtonRegistry(args, {
-					write: (summary) => summaries.push(summary),
-				}),
-				0,
-			);
-		} else {
-			const { stdout } = await run(process.execPath, [tool, ...args]);
-			summaries.push(stdout);
-		}
+		assert.equal(
+			await runButtonRegistry(args, {
+				write: (summary) => summaries.push(summary),
+			}),
+			0,
+		);
 		const recorded = JSON.parse(
 			readFileSync(join(output, "button-registry.json"), "utf8"),
 		);

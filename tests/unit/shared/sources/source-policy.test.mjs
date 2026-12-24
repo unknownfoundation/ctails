@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { readFamilyWord } from "../../../../src/shared/build/words.mjs";
+import { formatHtmlText } from "../../../../src/shared/markup/escape.mjs";
+import { renderSourceLinks } from "../../../../src/shared/sources/source-links.mjs";
 import {
+	buildAnswerSourceLinks,
 	buildSourceLinkName,
-	listAnswerSources,
 	listAnswerSourceWordKeys,
-	listDistinctSourcePages,
 } from "../../../../src/shared/sources/source-policy.mjs";
-
-const MISSING_SOURCE_LINK_NAME_PATTERN = /Missing source link name for \/guide/;
-const MISSING_SOURCE_WORD_AWS_PAGE_PATTERN =
-	/Missing source word source.awsPage/;
-const MISSING_SOURCE_WORD_MIGRATION_GUIDE_PATTERN =
-	/Missing source word source.migrationGuide/;
+import {
+	listElements,
+	readTextContent,
+} from "../../../support/shared/read-family-markup.mjs";
 
 it("characterizes the answer source word keys, including template fills", () => {
 	assert.deepEqual(listAnswerSourceWordKeys(), [
@@ -34,7 +34,7 @@ it("keeps the first AWS citation for one page and retains the other sources in o
 
 	assert.deepEqual(
 		[
-			...listAnswerSources({
+			...buildAnswerSourceLinks({
 				cards,
 				namedCards: true,
 				awsPage,
@@ -43,21 +43,29 @@ it("keeps the first AWS citation for one page and retains the other sources in o
 			}),
 		],
 		[
-			[cards[0], null],
-			[awsPage, "source.awsPage"],
-			[migrationGuide, "source.migrationGuide"],
+			{ source: cards[0], key: null, address: cards[0].address },
+			{
+				source: awsPage,
+				key: "source.awsPage",
+				address: "https://docs.aws.amazon.com/example",
+			},
+			{
+				source: migrationGuide,
+				key: "source.migrationGuide",
+				address: migrationGuide.address,
+			},
 		],
 	);
 	assert.deepEqual(
-		[...listAnswerSources({ cards, namedCards: false, awsPage })],
+		[...buildAnswerSourceLinks({ cards, namedCards: false, awsPage })],
 		[
-			[cards[0], "source.cloudSoup"],
-			[awsPage, "source.awsPage"],
+			{ source: cards[0], key: "source.cloudSoup", address: cards[0].address },
+			{
+				source: awsPage,
+				key: "source.awsPage",
+				address: "https://docs.aws.amazon.com/example",
+			},
 		],
-	);
-	assert.deepEqual(
-		[...listDistinctSourcePages([awsPage, announcement, migrationGuide])],
-		[awsPage, migrationGuide],
 	);
 });
 
@@ -114,22 +122,20 @@ it("keeps the plain new-tab label when a citation name equals its visible label"
 for (const [description, name] of [
 	["empty", ""],
 	["whitespace-only", "  "],
-	["absent", undefined],
 ]) {
-	it(`names the address when a plain citation name is ${description}`, () => {
-		assert.throws(
-			() =>
-				buildSourceLinkName({
-					source: { address: "/guide", name },
-					word: () => "(opens a new tab)",
-					escape: (text) => text,
-				}),
-			new RegExp(MISSING_SOURCE_LINK_NAME_PATTERN),
+	it(`omits the name of a plain citation whose name is ${description}`, () => {
+		assert.equal(
+			buildSourceLinkName({
+				source: { address: "/guide", name },
+				word: () => "(opens a new tab)",
+				escape: (text) => text,
+			}),
+			null,
 		);
 	});
 }
 
-it("names an empty citation or absent word instead of drawing an anonymous link", () => {
+it("keeps a fixed-label citation when its optional source name is empty", () => {
 	const source = { address: "/guide", name: "Guide" };
 	const escapeText = (value) => value;
 	const word = (key) =>
@@ -142,34 +148,71 @@ it("names an empty citation or absent word instead of drawing an anonymous link"
 		buildSourceLinkName({ source, word, escape: escapeText }).visible,
 		"Guide",
 	);
-	assert.throws(
-		() =>
-			buildSourceLinkName({
-				source: { ...source, name: "" },
-				key: "source.migrationGuide",
-				word,
-				escape: escapeText,
-			}),
-		new RegExp(MISSING_SOURCE_LINK_NAME_PATTERN),
+	assert.deepEqual(
+		buildSourceLinkName({
+			source: { ...source, name: "" },
+			key: "source.migrationGuide",
+			word,
+			escape: escapeText,
+		}),
+		{
+			visible: "Migration guide",
+			label: "Migration guide (opens a new tab)",
+			labelFill: null,
+		},
 	);
-	assert.throws(
-		() =>
-			buildSourceLinkName({
-				source,
-				key: "source.awsPage",
-				word,
-				escape: escapeText,
-			}),
-		new RegExp(MISSING_SOURCE_WORD_AWS_PAGE_PATTERN),
+});
+
+it("keeps a fixed source label when its optional name context is explicitly absent", () => {
+	assert.deepEqual(
+		buildSourceLinkName({
+			source: { address: "/guide", name: null },
+			key: "source.awsPage",
+			word: readFamilyWord,
+			escape: formatHtmlText,
+		}),
+		{
+			visible: "AWS page",
+			label: "AWS page (opens a new tab)",
+			labelFill:
+				"{&quot;provider&quot;:{&quot;label&quot;:&quot;source.aws&quot;}}",
+		},
 	);
-	assert.throws(
-		() =>
-			buildSourceLinkName({
-				source,
-				key: "source.migrationGuide",
-				word: () => " ",
-				escape: escapeText,
-			}),
-		new RegExp(MISSING_SOURCE_WORD_MIGRATION_GUIDE_PATTERN),
-	);
+});
+
+it("the answer's cards are named individually only for a pair of services", () => {
+	const cards = [
+		{ address: "../cloudsoup/storage/amazon-s3/index.html", name: "Amazon S3" },
+		{
+			address: "../cloudsoup/storage/amazon-ebs/index.html",
+			name: "Amazon EBS",
+		},
+	];
+	const awsPage = {
+		address: "https://docs.aws.amazon.com/example",
+		name: "Storage guide",
+	};
+	for (const [chosen, expected] of [
+		[cards.slice(0, 1), ["Cloud Soup", "AWS page"]],
+		[cards, ["Amazon S3", "Amazon EBS", "AWS page"]],
+	]) {
+		const markup = renderSourceLinks({
+			sources: buildAnswerSourceLinks({ cards: chosen, awsPage }),
+			word: readFamilyWord,
+			escape: formatHtmlText,
+		});
+		const links = listElements(markup, "a");
+		assert.deepEqual(
+			links.map((link) => readTextContent(link)),
+			expected,
+		);
+		assert.deepEqual(
+			links.map((link) => link.attributes.href),
+			[...chosen.map(({ address }) => address), awsPage.address],
+		);
+		assert.deepEqual(
+			links.map((link) => link.attributes.target),
+			Array(expected.length).fill("_blank"),
+		);
+	}
 });

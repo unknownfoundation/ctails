@@ -1,11 +1,11 @@
 // Opening measurements start from the list's top so the link lands in the same place as fonts and bars settle.
-export function buildOpeningAreaControls(layout, applyTableFits) {
+export const buildOpeningAreaControls = (layout, applyTableFits) => {
 	let isOpeningPage = true;
 
-	function showCurrentArea(isOpening) {
+	const showCurrentArea = (isOpening) => {
 		const list = layout.readAreaList();
 		const area = layout.readCurrentArea();
-		if (!(list && area) || layout.isNarrow()) return;
+		if (layout.isNarrow()) return;
 		if (isOpening) layout.resetAreaScroll(list);
 		const listBounds = layout.readBounds(list);
 		const areaBounds = layout.readBounds(layout.readAreaLink(area));
@@ -14,24 +14,23 @@ export function buildOpeningAreaControls(layout, applyTableFits) {
 			areaBounds.bottom > listBounds.bottom
 		)
 			layout.adjustAreaScroll(list, areaBounds.top - listBounds.top);
-	}
+	};
 
-	function stopOpeningLayout() {
+	const stopOpeningLayout = () => {
 		isOpeningPage = false;
-	}
+	};
 
-	function bindOpeningLayout() {
-		layout.readFonts()?.then(() => {
+	const bindOpeningLayout = () => {
+		layout.readFonts().then(() => {
 			applyTableFits();
 			if (isOpeningPage) showCurrentArea(true);
 		});
-		layout.onOpeningGesture(stopOpeningLayout);
+		layout.bindOpeningGesture(stopOpeningLayout);
 		const areas = layout.readAreas();
-		if (layout.canResizeObserve() && areas)
-			layout.bindSizeObservation(() => {
-				if (isOpeningPage) showCurrentArea(true);
-			}, areas);
-	}
+		layout.bindSizeObservation(() => {
+			if (isOpeningPage) showCurrentArea(true);
+		}, areas);
+	};
 
 	return {
 		isOpeningPage: () => isOpeningPage,
@@ -39,4 +38,4 @@ export function buildOpeningAreaControls(layout, applyTableFits) {
 		showCurrentArea,
 		bindOpeningLayout,
 	};
-}
+};

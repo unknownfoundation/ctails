@@ -17,20 +17,31 @@ import {
 } from "../../../../shared/testing/fixtures/check-tree.mjs";
 
 const LOAD_FAILED_PATTERN = /load failed/;
+
 const INVALID_PORT_OUT_OF_RANGE_PATTERN = /invalid port|port out of range/;
+
 const REPEATED_PATTERN = /repeated/;
+
 const INVALID_PATTERN = /invalid/;
+
 const OUTPUT_MUST_BE_IN_REPORTS_FRAMES_PATTERN =
 	/output must be in reports\/frames/;
+
 const EXACT_FILE_PAGE_HTML_VIEW_CARDS_TITLE_PATTERN =
 	/^file:.*\/page\.html\?view=cards#title$/;
+
 const COULD_NOT_LOAD_PATTERN = /could not load/;
 
 const site = "/example-site";
+
 const physicalSite = "/physical-site";
+
 const reportFolder = join(site, "reports/frames");
+
 const physicalFolder = join(physicalSite, "reports/frames");
+
 const outside = "/outside-reports";
+
 const preparePaths = () => {
 	const paths = new Map([
 		[site, physicalSite],
@@ -46,6 +57,7 @@ const preparePaths = () => {
 		realPath: (path) => paths.get(path),
 	};
 };
+
 const pageOptions = {
 	viewport: { width: 360, height: 740 },
 	timing: LOOK_PREVIEW,

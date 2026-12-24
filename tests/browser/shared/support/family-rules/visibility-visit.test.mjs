@@ -11,26 +11,41 @@ import { readVisibleContent } from "./content.mjs";
 
 const CLOUDSOUP_INDEX_CASE_ANSWER_PATTERN =
 	/cloudsoup cloudsoup\/index\.html\?case=answer 360x740 G1 #start .*#confirm/;
+
 const RELOAD_REFUSED_PATTERN = /Reload refused/;
+
 const EMULATION_SET_DEVICE_METRICS_OVERRIDE_VIEWPORT_REJECTED_PATTERN =
 	/Emulation.setDeviceMetricsOverride: Viewport rejected/;
+
 const CLOUDSOUP_INDEX_CASE_NEXT_PATTERN =
 	/cloudsoup cloudsoup\/index\.html\?case=next 360x740 .*measurement unavailable/;
+
 const X740_G1_START_ADDRESSES_PATTERN =
 	/360x740 G1 #start .*\(on 3 addresses\)$/;
+
 const X900_G1_START_ADDRESSES_PATTERN =
 	/1440x900 G1 #start .*\(on 3 addresses\)$/;
+
 const ASYNC_PATTERN = /^\(async\s*\(/;
 
 const PRODUCT = "cloudsoup";
+
 const PRODUCT_URL = "file:///dist/cloudsoup/";
+
 const PAGE = `${PRODUCT}/index.html`;
+
 const PHONE = { width: 360, height: 740, mobile: true };
+
 const DESKTOP = { width: 1440, height: 900, mobile: false };
+
 const STATE = "?case=answer";
+
 const NEXT = "?case=next";
+
 const START = { left: 20, top: 60, right: 100, bottom: 100 };
+
 const TITLE = { left: 20, top: 10, right: 140, bottom: 50 };
+
 const POINT = { x: 60, y: 80, hit: "#start", reaches: true };
 
 const soundPage = ({ width, height }) => {

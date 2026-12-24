@@ -1,6 +1,8 @@
 // Each gate names its child, required evidence and dependencies.
-import { fileURLToPath } from "node:url";
-import { listProductsInBarOrder } from "../../../src/shared/build/places.mjs";
+import {
+	FULL_MATRIX_CELL_COUNT,
+	FULL_MATRIX_GAME_COUNT,
+} from "../../shared/config/forest-matrix-coverage.mjs";
 
 const build = {
 	name: "build",
@@ -8,24 +10,30 @@ const build = {
 	args: ["run", "--silent", "build"],
 	count: /^site: [1-9]\d* products, \d+ shared files, [1-9]\d* files total$/,
 };
+
 const reviewBuild = { ...build, name: "review-build" };
-export const buildAcceptanceCountPattern = (size) => {
-	return new RegExp(`^accept: ${size} products, ${size} accepted, 0 refused$`);
-};
 
 export const SITE_GATES = {
 	check: [
 		{
+			name: "biome",
+			args: [
+				"node_modules/@biomejs/biome/bin/biome",
+				"ci",
+				"--config-path=biome.jsonc",
+				"--max-diagnostics=none",
+				"--error-on-warnings",
+				".",
+			],
+		},
+		{
 			name: "unused",
 			args: [
-				fileURLToPath(
-					new URL(
-						"../../check/unused-exports/unused-exports.mjs",
-						import.meta.url,
-					),
-				),
+				"node_modules/knip/bin/knip.js",
+				"--config",
+				"knip.mjs",
+				"--no-progress",
 			],
-			count: /^unused: .+, 0 findings, Knip exit [01]$/,
 		},
 		{
 			name: "spelling",
@@ -59,18 +67,12 @@ export const SITE_GATES = {
 		},
 		{
 			name: "duplicates",
-			args: [
-				fileURLToPath(
-					new URL("../../check/duplicates/duplicates.mjs", import.meta.url),
-				),
-			],
-			count:
-				/^duplicates: [1-9]\d* sources, \d+ clones, .+% duplicated, 0 findings, tool exit 0$/,
+			args: ["node_modules/jscpd/run-jscpd.js", "--config", ".jscpd.json"],
 		},
 		build,
 		{
 			name: "checks",
-			args: ["scripts/check/all/all.mjs"],
+			args: ["scripts/check/all.mjs"],
 			count: /^all: [1-9]\d* checks run, 0 failed$/,
 			requires: "build",
 		},
@@ -79,80 +81,81 @@ export const SITE_GATES = {
 		build,
 		{
 			name: "published-addresses",
-			args: ["scripts/check/all/all.mjs", "--check=review-addresses"],
+			args: ["scripts/check/all.mjs", "--check=review-addresses"],
 			count: /^all: 1 checks run, 0 failed$/,
-			requires: "build",
-		},
-		{
-			name: "golden",
-			args: ["scripts/run/build-golden/build-golden.mjs", "report"],
-			informational: true,
 			requires: "build",
 		},
 		reviewBuild,
 		{
 			name: "unit",
-			args: ["scripts/run/site-test-suites/site-test-suites.mjs", "unit"],
+			args: ["scripts/run/site-test-suites.mjs", "unit"],
 			testSummary: true,
 		},
 		{
-			name: "build-tests",
-			args: ["scripts/run/site-test-suites/site-test-suites.mjs", "build"],
+			name: "integration-tests",
+			args: ["scripts/run/site-test-suites.mjs", "integration"],
 			testSummary: true,
 			requires: "review-build",
+		},
+		{
+			name: "review-checks",
+			args: ["scripts/check/all.mjs", "--review-build"],
+			count: /^all: [1-9]\d* checks run, 0 failed$/,
+			requires: "review-build",
+		},
+		{
+			name: "forest-matrix",
+			args: [
+				"scripts/report/played-games/played-games.mjs",
+				"--matrix",
+				"--games=1",
+			],
+			count: new RegExp(
+				`^played-games: ${FULL_MATRIX_CELL_COUNT} cells, ${FULL_MATRIX_GAME_COUNT} games, [1-9]\\d* steps, 0 findings$`,
+			),
 		},
 		{
 			name: "browser",
-			args: ["scripts/run/site-acceptance/site-acceptance.mjs", "all"],
-			count: buildAcceptanceCountPattern(listProductsInBarOrder().length),
-			requires: "review-build",
-			prerequisite: "browser",
+			args: ["node_modules/@playwright/test/cli.js", "test", "--reporter=json"],
+			browserSummary: true,
+			requires: ["review-build", "unit", "integration-tests", "review-checks"],
 		},
 	],
 };
 
 export const GATE_RUN = Object.freeze({
-	checkCommand: "scripts/check/all/all.mjs",
-	browserLibrary: "../../shared/browser-preview/chrome-devtools-session.mjs",
+	checkCommand: "scripts/check/all.mjs",
 });
 
 // The registry owns direct command paths and npm aliases.
 const PACKAGE_ENTRY =
 	/^(?:node|python3?) (?:-[BI] )*((?:scripts|tests)\/[\w./-]+\.(?:mjs|py))(?=\s|$)/;
+
 const GUIDE_COMMANDS = Object.freeze({
 	"Build Commands": [
 		["scripts/build/product/product.mjs"],
 		["scripts/build/site/site.mjs"],
 		["scripts/build/stylesheets/stylesheets.mjs"],
-		["scripts/build/browser-scripts/browser-scripts.mjs"],
+		["scripts/build/browser-scripts.mjs"],
 		["scripts/build/distribution/distribution.mjs"],
 		[null, "serve"],
 	],
-	"Test Commands": [["scripts/run/build-golden/build-golden.mjs"]],
-	"Browser Commands": [
-		["tests/browser/shared/support/addresses/run.mjs"],
-		["tests/browser/shared/support/frames/run.mjs"],
-		["tests/browser/shared/support/geometry/run.mjs"],
-		["tests/browser/shared/support/loader/run.mjs"],
-		["tests/browser/shared/support/motion/run.mjs"],
-		["tests/browser/shared/support/addresses/address-counts.mjs"],
+	"Test Commands": [
+		[null, "report:build-comparison"],
+		[null, "test:acceptance"],
+		[null, "check:review-build"],
 	],
 	"Review Commands": [
-		["scripts/report/capture-frames/capture-frames.mjs"],
-		["scripts/report/dump-pages/dump-pages.mjs"],
-		["scripts/report/review-page/review-page.mjs"],
-		["scripts/report/style-audit/style-audit.mjs"],
-		["scripts/report/weight-by-kind/weight-by-kind.mjs"],
-		["scripts/report/played-games/played-games.mjs"],
-		["scripts/report/changed-pages/changed-pages.mjs"],
-		[null, "run:mutation-tests"],
-		["scripts/shared/build-comparison/compare-pages.mjs"],
-		["scripts/shared/build-comparison/compare-trees.mjs"],
+		[null, "report:frames"],
+		[null, "report:review-page"],
+		[null, "test:forest-matrix"],
+		[null, "report:changed-pages"],
+		[null, "test:mutation"],
 	],
 	"Generate Commands": [
+		[null, "build:design-system"],
 		[null, "build:fonts"],
 		[null, "build:schema"],
-		[null, "build:ui-catalogue"],
 		[null, "build:wordmarks"],
 	],
 });
@@ -163,8 +166,7 @@ export const COMMAND_REGISTRY = Object.freeze({
 	packageEntry: PACKAGE_ENTRY,
 	standalone: Object.freeze([
 		"scripts/check/source-links/source-links.mjs",
-		"scripts/report/table-layout-capture/table-layout-capture.mjs",
+		"scripts/report/matrix-census.mjs",
 		"scripts/release/version-raised/version-raised.mjs",
-		"tests/browser/shared/support/button-review/button-padding-and-forest.mjs",
 	]),
 });

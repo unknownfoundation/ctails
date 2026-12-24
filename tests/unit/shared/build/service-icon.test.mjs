@@ -33,6 +33,8 @@ it("service icons use the selected local package and name an invalid or missing 
 				{ file: "Arch_Another_64.svg", id: "example" },
 				folder,
 			),
-		{ message: "example: missing service icon Arch_Another_64.svg" },
+		{
+			message: `example: missing service icon Arch_Another_64.svg at ${join(folder, "Arch_Another_64.svg")}`,
+		},
 	);
 });

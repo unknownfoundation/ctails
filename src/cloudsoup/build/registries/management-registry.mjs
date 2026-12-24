@@ -106,6 +106,8 @@ export default {
 			page: "cloudsoup/management/index.html",
 			state: "",
 			shows: "The Management overview groups its services by purpose.",
+			plays:
+				"once the masthead's plates have come into register, the abbreviations in its masthead rise out of the bowl and sink back",
 		},
 		{
 			page: "cloudsoup/management/amazon-cloudwatch/index.html",

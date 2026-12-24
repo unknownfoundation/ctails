@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { buildCheckFixtureTree } from "../../../../../../scripts/shared/testing/fixtures/check-tree.mjs";
 import { writeFixtureSiteRegistry } from "../../../../../../scripts/shared/testing/site-registry.mjs";
 
-const wrapper = "tests/browser/shared/support/addresses/address-counts.mjs";
 export const addressTree = (product, states, addressWork = {}) => {
 	const page = `${product}/index.html`;
 	const files = Object.fromEntries(
@@ -12,6 +11,7 @@ export const addressTree = (product, states, addressWork = {}) => {
 			"tests/browser/shared/support/addresses/run.mjs",
 			"tests/browser/shared/support/addresses/plan.mjs",
 			"tests/browser/shared/support/addresses/registered.mjs",
+			"tests/browser/shared/support/addresses/registered-addresses.mjs",
 			"tests/browser/shared/support/addresses/forest-state-labels.mjs",
 			"tests/browser/cloudforest/support/board-observations.mjs",
 			"tests/browser/cloudforest/support/forest-board-presentation.mjs",
@@ -23,15 +23,14 @@ export const addressTree = (product, states, addressWork = {}) => {
 			"src/cloudforest/locales/clock.mjs",
 			"src/cloudforest/locales/score.mjs",
 			"scripts/shared/testing/roots.mjs",
-			"scripts/shared/testing/build-reference.mjs",
+			"scripts/shared/build-comparison/build-reference.mjs",
 			"tests/browser/shared/support/selection.mjs",
 			"tests/browser/shared/support/browser-session.mjs",
 			"tests/browser/shared/support/score.mjs",
-			"tests/browser/shared/support/animation-ids.mjs",
+			"tests/browser/shared/support/browser-animations.mjs",
 			"tests/browser/shared/support/viewports.mjs",
 			"tests/browser/shared/support/look/action-positions.mjs",
 			"scripts/shared/repository/product-discovery.mjs",
-			wrapper,
 		].map((path) => [path, readFileSync(resolveSourcePath(path), "utf8")]),
 	);
 	Object.assign(files, {
@@ -40,7 +39,7 @@ export const addressTree = (product, states, addressWork = {}) => {
 			states: states.map((state) => ({ page, state })),
 		},
 		[`dist/${page}`]: "<h1>Example</h1>",
-		"scripts/shared/node/require-node-version.mjs": "",
+		"scripts/shared/require-node-version.mjs": "",
 		"scripts/shared/repository/build-check-context.mjs": `
       export const buildCheckContext = () => ({
         readFileText: () => "", listCheckFiles: () => [], listGeneratedFiles: () => [],
@@ -67,7 +66,7 @@ export const addressTree = (product, states, addressWork = {}) => {
       import { join } from 'node:path';
       export const buildPseudoLocaleTree = ({ root, site }) => ({ root, dist: join(root, 'dist'), close() {} });
     `,
-		"scripts/shared/browser-preview/chrome-devtools-session.mjs": `
+		"tests/browser/shared/support/browser-session.mjs": `
       export let activeView;
       export const viewsOf = () => [['360', 360, 740], ['1440', 1440, 900]];
       export const browser = async port => ({
@@ -77,7 +76,7 @@ export const addressTree = (product, states, addressWork = {}) => {
     `,
 		"tests/browser/shared/support/addresses/page.mjs": `
       import { runInNewContext } from 'node:vm';
-      import { activeView } from '../../../../../scripts/shared/browser-preview/chrome-devtools-session.mjs';
+      import { activeView } from '../browser-session.mjs';
       export const setAddressViewport = (tab, view) => tab.send('Emulation.setDeviceMetricsOverride', view);
       export function addressPage(tab) {
         let planted;
@@ -101,7 +100,7 @@ export const addressTree = (product, states, addressWork = {}) => {
             if (this.address.endsWith('?state=paused') && operation.toString().includes('dataset.cover')) return 'paused';
             if (this.address.endsWith('?state=paused') && operation.toString().includes('.sleep.is-awake')) return true;
             if (operation.name === 'forestBoardMeasures' && this.address.endsWith('?state=paused')) {
-              return ['T.15','T.18','T.19','T.21'].map(id=>({id,holds:true}));
+              return ['pause-owl-and-clock','pause-bubble-placement','pause-actions','play-on-words'].map(id=>({id,holds:true}));
             }
             if (operation.name === 'plantWords') planted = true;
             if (operation.name !== 'observeInterfaceWords') return [];

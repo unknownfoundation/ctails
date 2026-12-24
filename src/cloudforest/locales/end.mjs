@@ -6,7 +6,6 @@ export default {
 	twoWinners: "{first} and {second} win",
 	threeWinners: "Three share the win",
 	fourWinners: "All four share the win",
-	ladderLead: { one: "{names} leads.", many: "{names} share first." },
 	activeTime: "Game time {time}",
 	seatTime: "{time} in turns",
 	missedTotal: "{count} missed",

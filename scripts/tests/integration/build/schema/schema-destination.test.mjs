@@ -18,15 +18,20 @@ const SCHEMA_DESTINATION_ALIASES_THE_INPUT_PATTERN =
 	/schema destination aliases the input/;
 
 const CARDS = '[{"card":"table"}]\n';
+
 let root;
+
 let input;
+
 let output;
+
 before(() => {
 	root = buildTestScratch("schema-destination-");
 	input = join(root, "cards.json");
 	output = join(root, "cards.schema.json");
 	writeFileSync(input, CARDS);
 });
+
 after(() => {
 	if (root) rmSync(root, { force: true, recursive: true });
 });

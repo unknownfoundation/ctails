@@ -1,10 +1,9 @@
 // Write one row per rendered text button at every registered public review address and size.
 // The output folder must be Git-ignored scratch; a failed measurement counts even when its retry succeeds.
-// Usage: <output folder> [--root=<site workspace>] [--origin=<review base URL>] [--plant=BT.03]
+// Usage: <output folder> [--root=<site workspace>] [--origin=<review base URL>] [--plant=button-minimum-padding]
 import { REPOSITORY_SCRATCH } from "../../../../../scripts/shared/config/repository-scratch.mjs";
-import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { isIgnoredScratch } from "../../../../../scripts/shared/repository/repository-scratch.mjs";
 import { flag, ROOT } from "../../../../../scripts/shared/testing/roots.mjs";
 import { measureTextButtons } from "../button-padding-measure.mjs";
@@ -17,8 +16,8 @@ import {
 } from "./review-views.mjs";
 import { format } from "node:util";
 
-const ROOT_ORIGIN_PLANT_BT_PATTERN =
-	/^(?:--root=.+|--origin=.+|--plant=BT\.03)$/;
+const ROOT_ORIGIN_PLANT_PATTERN =
+	/^(?:--root=.+|--origin=.+|--plant=button-minimum-padding)$/;
 
 const collectButtonRegistry = async (tab, views, { origin, plant }) => {
 	const rows = [],
@@ -31,7 +30,7 @@ const collectButtonRegistry = async (tab, views, { origin, plant }) => {
 			try {
 				await openReview(tab, { ...view, wait }, origin);
 				if (
-					plant === "BT.03" &&
+					plant === "button-minimum-padding" &&
 					site === "cloudballoon" &&
 					state === "?state=end"
 				) {
@@ -66,11 +65,11 @@ export const runButtonRegistry = async (
 	if (
 		positional.length !== 1 ||
 		args.some(
-			(arg) => arg.startsWith("--") && !ROOT_ORIGIN_PLANT_BT_PATTERN.test(arg),
+			(arg) => arg.startsWith("--") && !ROOT_ORIGIN_PLANT_PATTERN.test(arg),
 		)
 	) {
 		throw new Error(
-			"usage: node tests/browser/shared/support/button-review/button-registry.mjs <output folder> [--root=<site workspace>] [--origin=<review base URL>] [--plant=BT.03]",
+			"expected <output folder> [--root=<site workspace>] [--origin=<review base URL>] [--plant=button-minimum-padding]",
 		);
 	}
 	const directory = resolve(positional[0]);
@@ -95,15 +94,3 @@ export const runButtonRegistry = async (
 	);
 	return registry.failures.length ? 1 : 0;
 };
-
-if (
-	process.argv[1] &&
-	fileURLToPath(import.meta.url) === realpathSync(process.argv[1])
-) {
-	try {
-		process.exitCode = await runButtonRegistry(process.argv.slice(2));
-	} catch (error) {
-		process.stderr.write(`button-registry: ${error.message}\n`);
-		process.exitCode = 2;
-	}
-}

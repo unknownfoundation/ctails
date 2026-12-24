@@ -1,13 +1,13 @@
 export default {
 	$description:
-		"Cloud Balloon's tokens: the quiz as a climb by aerostat. They follow the family's (the scale, the palettes,\n   the shared components' own), whose parts the page wears dressed by data-product=\"cloudballoon\"; this file holds the\n   colours, the type, the space and the drawing sizes. The world (the sky, its clouds, the sun, the aerostat) stands in\n   flight.tokens.mjs, the answer clock and the sound lengths in timing.tokens.mjs and what holds from a width on in\n   wide-screen.tokens.mjs, all imported after this file. Every colour,\n   length, radius and duration of the site's styles is a token, named from a step of the family's scale or from a\n   role of its palettes. Not tokens: the media queries' widths,\n   keyframe offsets and unitless factors (line heights, scales, ratios).",
+		"Cloud Balloon's tokens: the quiz as a climb by aerostat. They follow the family's (the scale, the palettes,\n   the shared components' own), whose parts the page wears dressed by data-product=\"cloudballoon\"; this file holds the\n   colours, the type, the space and the drawing sizes. The world (the sky, its clouds, the sun's motion, the aerostat) stands in\n   flight.tokens.mjs; the sun's ray tokens and drawing centre stand here for the build and styles, the sound lengths in sound.tokens.mjs and quiz motion in timing.tokens.mjs and what holds from a width on in\n   wide-screen.tokens.mjs, all imported after this file. Every colour,\n   length, radius and duration of the site's styles is a token, named from a step of the family's scale or from a\n   role of its palettes. Not tokens: the media queries' widths,\n   keyframe offsets and unitless factors (line heights, scales, ratios).",
 	items: [
 		{
 			selector: ":root",
 			tokens: [
 				{
 					$comment:
-						"colour: the picture's own (docs/family/manner.md, Balloon): the sky, its clouds, the aerostat",
+						"colour: the picture's own: the sky, its clouds, the aerostat",
 				},
 				{
 					name: "--color-sky-high",
@@ -156,6 +156,10 @@ export default {
 					$description: "75rem",
 				},
 				{
+					name: "--sheet-shadow-offset",
+					$value: "var(--notice-offset) var(--notice-offset) 0 0",
+				},
+				{
 					name: "--card-width",
 					$value: "calc(var(--space-8) * 10)",
 					$description: "40rem",
@@ -166,9 +170,8 @@ export default {
 				},
 				{
 					name: "--tile",
-					$value: "calc(var(--icon-small) + var(--line) * 2)",
-					$description:
-						"the 30 px service frame with a 24 px drawing on the quiz well",
+					$value: "var(--service-small-frame)",
+					$description: "the family small service frame on the quiz well",
 				},
 				{
 					name: "--service-frame-corner",
@@ -194,7 +197,7 @@ export default {
 				{
 					name: "--question-actions-height",
 					$value:
-						"calc(var(--target-large) + var(--control-press-depth) + var(--control-gap) * 2)",
+						"calc(var(--target-large) + var(--control-press-depth) + var(--window-row-gap) + var(--line) + var(--space-3))",
 					$description:
 						"the room that scrolling keeps clear of the sticky action in a question",
 				},
@@ -215,6 +218,32 @@ export default {
 				{
 					name: "--meter-corner",
 					$value: "var(--space-1)",
+				},
+				{
+					name: "--ray-rest",
+					$value: "0.6",
+					$description: "the rays folded behind the disc",
+				},
+				{
+					name: "--ray-wide",
+					$value: "1.3",
+					$description: "the end: the rays open wide",
+				},
+				{
+					name: "--ray-round",
+					$value: "var(--space-2)",
+					$description:
+						"a ray's tip rounded by its own colour, 8 units of the sun's 200",
+				},
+				{
+					name: "--ray-turn",
+					$value: "30deg",
+					$description: "a right answer: the rays turn one ray interval",
+				},
+				{
+					name: "--sun-centre",
+					$value: "100px",
+					$description: "the sun's centre in its own drawing",
 				},
 			],
 		},

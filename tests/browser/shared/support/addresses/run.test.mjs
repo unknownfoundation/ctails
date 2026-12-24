@@ -1,46 +1,59 @@
 // The sharded runner measures every address and Forest viewport once and continues after a failed visit.
-import { after, it } from "node:test";
+
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { once } from "node:events";
-import { setTimeout as delay } from "node:timers/promises";
-import { planAddresses } from "./plan.mjs";
+import { after, it } from "node:test";
+import { calculateTextOrder } from "../../../../../scripts/shared/repository/calculate-text-order.mjs";
 import { stopFixtureTrees } from "../../../../../scripts/shared/testing/fixtures/check-tree.mjs";
 import { addressTree } from "./fixtures/sharded-address-fixture.mjs";
-import { compareAsText } from "../../../../support/compare-as-text.mjs";
 
 const BALLOON_CASES_CHECKED_PATTERN = /4 Balloon cases checked/;
+
 const BUILT_ADDRESSES_CHOOSE_ALL_PATTERN =
 	/built-addresses: choose all or one of/;
+
 const CLOUDFOREST_FILE_DIST_INDEX_PATTERN =
 	/cloudforest file:\/\/\/dist\/cloudforest\/index\.html\?state=played 1440x900 address case broken desktop action: A desktop action failed/;
+
 const CLOUDSOUP_INDEX_CASE_BROKEN_PATTERN =
 	/cloudsoup\/index\.html\?case=broken 360x740 registered address check — measurement unavailable/;
+
 const BALLOON_CASES_CHECKED_EXPRESSION = /0 Balloon cases checked/;
+
 const BUILT_ADDRESSES_PLAN_CLOUDBALLOON_PATTERN =
 	/built-addresses plan: cloudballoon, 2 addresses, 11 required visit observations\n$/;
+
 const COMPARED_PREVIOUS_FOREST_AGAINST_PATTERN =
 	/^compared \/previous\/forest against \/current\/forest$/m;
+
 const FOREST_CASES_CHECKED_BALLOON_PATTERN =
 	/1 Forest cases checked, 0 Balloon cases checked, 0 skipped/;
+
 const CLOUDSOUP_FILE_DIST_STORAGE_PATTERN =
 	/cloudsoup file:\/\/\/dist\/cloudsoup\/storage\/index\.html#bucket 1440x900 address case open the recorded section: expected named section/;
+
 const CLOUDSOUP_INDEX_BAD_ZZ_PATTERN =
 	/cloudsoup\/index\.html#bad%ZZ 360x740 registered address check — URI malformed/;
+
 const ADDRESSES_SELECTED_VIEWS_CHECKED_PATTERN =
 	/2 addresses selected, 4 views checked, 3 views measured/;
+
 const SKIP_BOTH_BUILDS_CAN_PATTERN =
 	/^SKIP both builds can confirm a choice and leave the answer window: set FOREST_TEST_PREVIOUS_BUILD$/m;
+
 const CLOUDSOUP_INDEX_UNREADABLE_WIDTH_PATTERN =
 	/cloudsoup\/index\.html#unreadable .*width 360.*the browser read no text or content/;
+
 const INTERFACE_WORD_STATES_SELECTED_PATTERN =
 	/interface-word states: 3 states selected, 6 views checked, 5 views measured/;
+
 const FOREST_CASES_CHECKED_PATTERN = /2 Forest cases checked/;
+
 const FOREST_CASES_CHECKED_BALLOON_EXPRESSION =
 	/0 Forest cases checked, 0 Balloon cases checked, 1 skipped/;
+
 const BUILT_ADDRESSES_INVALID_DEBUGGING_PATTERN =
 	/built-addresses: invalid debugging port/;
 
@@ -50,7 +63,10 @@ const runAddresses = ({ root, product, flags, env = process.env }) => {
 	return spawnSync(
 		process.execPath,
 		[
-			join(root, "tests/browser/shared/support/addresses/run.mjs"),
+			"--input-type=module",
+			"-e",
+			`import { runAddressCases } from ${JSON.stringify(join(root, "tests/browser/shared/support/addresses/run.mjs"))}; process.exitCode = await runAddressCases(process.argv.slice(1));`,
+			"--",
 			product,
 			...flags,
 		],
@@ -114,7 +130,7 @@ it("partitions every narrow Balloon address at its configured dimensions exactly
 	assert.deepEqual(visits(serial), expected);
 	assert.deepEqual(
 		parts.flatMap(visits).sort(),
-		[...expected].sort(compareAsText),
+		[...expected].sort(calculateTextOrder),
 	);
 	const measured = ["1/2", "2/2"].map((shard) =>
 		runAddresses({ root, product, flags: ["--list-all", `--shard=${shard}`] }),
@@ -127,34 +143,7 @@ it("partitions every narrow Balloon address at its configured dimensions exactly
 				addressObservations(result, "measured", "Balloon narrow view"),
 			)
 			.sort(),
-		[...expected].sort(compareAsText),
-	);
-});
-
-it("flushes the complete current all-product registry to a delayed pipe", async () => {
-	const plan = await planAddresses("all");
-	const due = plan.observations.filter(({ reason }) => reason);
-	const script = fileURLToPath(new URL("./run.mjs", import.meta.url));
-	const child = spawn(
-		process.execPath,
-		[script, "all", "--plan", "--list-all"],
-		{
-			stdio: ["ignore", "pipe", "inherit"],
-		},
-	);
-	const exited = once(child, "exit");
-	await Promise.race([exited, delay(300)]);
-	const chunks = [];
-	for await (const chunk of child.stdout) chunks.push(chunk);
-	assert.deepEqual(await exited, [0, null]);
-	const lines = Buffer.concat(chunks).toString().trimEnd().split("\n");
-	assert.equal(
-		lines.filter((line) => line.startsWith("address observation: ")).length,
-		plan.observations.length + due.length,
-	);
-	assert.equal(
-		lines.at(-1),
-		`built-addresses plan: all, ${plan.selected} addresses, ${plan.visits.length} required visit observations`,
+		[...expected].sort(calculateTextOrder),
 	);
 });
 

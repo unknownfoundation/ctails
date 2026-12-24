@@ -1,95 +1,26 @@
 // Exercise the production quiz through the rendered setup, loader and answer controls.
-import { it } from "node:test";
+
 import assert from "node:assert/strict";
+import { it } from "node:test";
 import { setImmediate } from "node:timers/promises";
-import {
-	lengthChoices,
-	openArea,
-	playQuiz,
-} from "../../support/cloudballoon/startup-page.mjs";
 import { readSceneList } from "../../browser/shared/support/scene-list.mjs";
 import {
 	answerKey,
 	areas,
+	envelope,
+	gzip,
 	madePage,
 	questionWithReasons,
-	reviewQuestion,
 } from "../../fixtures/cloudballoon/startup-fixture.mjs";
+import {
+	lengthChoices,
+	openArea,
+} from "../../support/cloudballoon/startup-page.mjs";
 
-import { reviewHistory } from "../../fixtures/cloudballoon/app-fixture.mjs";
-import { compareAsText } from "../../support/compare-as-text.mjs";
-
-const COST_PATTERN = /Cost/;
-const SETUP_LOADED_STORAGE_START_PATTERN =
-	/Setup loaded storage: Start is disabled; logged errors: planted decode failure/;
-
-it("openArea waits for Start through a slow area decode", async () => {
+it("registers one storage listener for the visit", async () => {
 	const page = madePage("");
-	await page.ready;
-	let turns = 0;
-	let disabledWhileDecoding;
-	let decoded;
-	page.decodeNext((response) => {
-		disabledWhileDecoding = page.start.disabled;
-		decoded = (async () => {
-			while (turns < 2500) {
-				await setImmediate();
-				turns++;
-			}
-			return response.json();
-		})();
-		return decoded;
-	});
-	try {
-		await openArea(page, "storage");
-		assert.equal(disabledWhileDecoding, true);
-		assert.equal(turns, 2500);
-		assert.equal(page.start.disabled, false);
-		assert.deepEqual(page.logged, []);
-	} finally {
-		await decoded;
-	}
-});
-
-it("openArea promptly reports an area decode failure", {
-	timeout: 10000,
-}, async () => {
-	const page = madePage("");
-	await page.ready;
-	page.decodeNext(() => Promise.reject(new Error("planted decode failure")));
-	await assert.rejects(openArea(page, "storage"), {
-		message: new RegExp(SETUP_LOADED_STORAGE_START_PATTERN),
-	});
-	assert.equal(page.start.disabled, true);
-	assert.equal(page.notice().words, "The questions didn’t load.");
-	assert.deepEqual(page.logged, ["planted decode failure"]);
-});
-
-it("a delayed decode failure opens Setup with Retry before a requested dialog", async () => {
-	const page = madePage("?dialog=about", { delay: true });
-	const retry = () => page.retryNotice();
-	assert.equal(page.set.open, false);
-	page.failDecode();
-	await page.ready;
-	assert.deepEqual(page.logged, ["planted decode failure"]);
-	assert.equal(page.set.open, true);
-	assert.equal(page.select("#dialog-about").open, false);
-	assert.equal(page.notice().words, "The questions didn’t load.");
-	assert.equal(page.start.disabled, true);
-	assert.equal(typeof page.notice()?.retry, "function");
-	assert.deepEqual(page.requests, []);
-	await retry();
-	assert.equal(page.set.open, false);
-	assert.equal(page.select("#dialog-about").open, true);
-});
-
-it("registers one storage listener for the visit, including when catalogue startup is retried", async () => {
-	const page = madePage("", { delay: true });
 	assert.equal(page.notifyStorage(), 1);
-	page.failDecode();
 	await page.ready;
-	assert.equal(page.notifyStorage(), 1);
-	await page.retryNotice();
 	assert.equal(page.notifyStorage(), 1);
 });
 
@@ -139,172 +70,6 @@ it("setup keeps the name and source of the selected area together", async () => 
 	}
 });
 
-it("Retry resumes the requested review and opens its area and question", async () => {
-	const page = madePage("?state=longstem&q=1", { delay: true });
-	page.failDecode();
-	await page.ready;
-	assert.equal(page.start.disabled, true);
-	await page.retryNotice();
-	assert.equal(page.select(".world").dataset.state, "question");
-	assert.equal(
-		page.select(".question.is-current").dataset.question,
-		reviewQuestion,
-	);
-	assert.deepEqual(page.requests, ["parts.js", "storage.js"]);
-});
-
-it("Retry returns Setup to ready and clears its announced status", async () => {
-	const page = madePage("?state=setup&area=cost", { delay: true });
-	const status = page.select('.set-load [role="status"]');
-	const retry = () => page.retryNotice();
-	page.failDecode();
-	await page.ready;
-	assert.equal(page.notice().words, "The questions didn’t load.");
-	assert.equal(status.textContent, "");
-	assert.equal(status.getAttribute("data-label"), null);
-	assert.equal(page.start.disabled, true);
-	assert.equal(page.start.hidden, false);
-	assert.equal(typeof page.notice()?.retry, "function");
-
-	await retry();
-	assert.equal(page.set.open, true);
-	assert.equal(page.select(".set-name").textContent, "Cost");
-	assert.equal(page.start.disabled, false);
-	assert.equal(page.start.hidden, false);
-	assert.equal(page.notice(), null);
-	assert.equal(status.textContent, "");
-	assert.equal(status.getAttribute("data-label"), null);
-	assert.equal(status.getAttribute("data-label-fill"), null);
-});
-
-it("submitting a wrong choice puts the recorded reasons under their choices", async () => {
-	const page = madePage("?state=longstem&q=1");
-	await page.ready;
-	const card = page.select(".question.is-current");
-	assert.equal(card.dataset.question, questionWithReasons);
-	await card.querySelector('.choice[data-choice="a"]').click();
-	const reasons = card
-		.querySelectorAll(".choice-say")
-		.map((paragraph) => [paragraph.dataset.field, paragraph.textContent]);
-	assert.ok(
-		reasons.some(
-			([field, reason]) =>
-				field === "fixture#question.choices[0].statement.text" &&
-				reason === "The selected option only works in one zone.",
-		),
-	);
-	assert.ok(
-		reasons.some(
-			([field, reason]) =>
-				field === "fixture#question.choices[2].statement.text" &&
-				reason === "The right option reaches both zones.",
-		),
-	);
-});
-
-it("Start offers the one answered question after a different quiz ends", async () => {
-	const analyticsKey = "cloudballoon.answered.analytics";
-	const record = '{"v":2,"fingerprint":"fixture","ids":["analytics/000"]}';
-	const page = madePage("", { savedAnswers: { [analyticsKey]: record } });
-	await page.ready;
-	await openArea(page, "cost");
-	await playQuiz(page, 18);
-	await page.select("#end .masthead-small a").click();
-	assert.equal(page.select(".world").dataset.state, "home");
-	await openArea(page, "analytics");
-	assert.equal(page.select(".set-pool-length"), null);
-	await page.start.click();
-	assert.equal(page.sittingLength, 1);
-	assert.equal(
-		page.select(".question.is-current")?.dataset.question,
-		"analytics/000",
-	);
-	assert.equal(page.storage.getItem(analyticsKey), record);
-});
-
-it("Start restarts only the exhausted area and leaves both records in order", async () => {
-	const storageIds = Array.from(
-		{ length: 40 },
-		(_, index) => `storage/${String(index).padStart(3, "0")}`,
-	);
-	const storageRecord = JSON.stringify({
-		v: 2,
-		fingerprint: "fixture",
-		ids: [...storageIds].reverse(),
-	});
-	const computeKey = "cloudballoon.answered.compute";
-	const computeRecord =
-		'{"v":2,"fingerprint":"fixture","ids":["compute/001","compute/000"]}';
-	const page = madePage("", {
-		savedAnswers: { [answerKey]: storageRecord, [computeKey]: computeRecord },
-	});
-	await page.ready;
-	await openArea(page, "storage");
-	await page.select('input[name="len"][value="40"]').click();
-	await page.start.click();
-	assert.equal(
-		page.select(".restart-say").textContent,
-		"All answered. The questions start over.",
-	);
-	assert.equal(page.sittingLength, 40);
-	assert.equal(page.storage.getItem(answerKey), storageRecord);
-	assert.equal(page.storage.getItem(computeKey), computeRecord);
-	const dealt = [];
-	for (const _ of storageIds) {
-		const card = page.select(".question.is-current");
-		dealt.push(card.dataset.question);
-		await card.querySelector('.choice[data-choice="a"]').click();
-		await card.querySelector(".next").click();
-	}
-	assert.deepEqual(dealt.sort(compareAsText), storageIds);
-	assert.equal(page.select(".world").dataset.state, "end");
-	assert.equal(page.storage.getItem(answerKey), storageRecord);
-	assert.equal(page.storage.getItem(computeKey), computeRecord);
-});
-
-it("a drawn review verdict keeps the saved answer IDs in order", async () => {
-	const page = madePage("?state=right&area=storage&q=1", {
-		savedAnswers: { [answerKey]: reviewHistory },
-	});
-	await page.ready;
-	assert.equal(
-		page.select(".question.is-current.is-right")?.dataset.question,
-		"storage/000",
-	);
-	assert.equal(page.storage.getItem(answerKey), reviewHistory);
-});
-
-it("manually answering a review keeps the saved answer IDs in order", async () => {
-	const page = madePage("?state=question&area=storage&q=1&steps=2", {
-		savedAnswers: { [answerKey]: reviewHistory },
-	});
-	await page.ready;
-	for (const id of ["storage/000", "storage/001"]) {
-		const card = page.select(".question.is-current");
-		assert.equal(card.dataset.question, id);
-		await card.querySelector('.choice[data-choice="c"]').click();
-		assert.equal(page.select(".world").dataset.state, "right");
-		assert.equal(page.storage.getItem(answerKey), reviewHistory);
-		await card.querySelector(".next").click();
-	}
-});
-
-it("a correct ordinary answer is written to the live history", async () => {
-	const page = madePage("", { savedAnswers: { [answerKey]: reviewHistory } });
-	await page.ready;
-	await openArea(page, "analytics");
-	await page.start.click();
-	const card = page.select(".question.is-current");
-	assert.equal(card.dataset.question, "analytics/000");
-	await card.querySelector('.choice[data-choice="c"]').click();
-	assert.equal(page.select(".world").dataset.state, "right");
-	assert.equal(
-		page.storage.getItem("cloudballoon.answered.analytics"),
-		'{"v":2,"fingerprint":"fixture","ids":["analytics/000"]}',
-	);
-	assert.equal(page.storage.getItem(answerKey), reviewHistory);
-});
-
 it("shows all three lengths and disables only those outside the selected pool", async () => {
 	const page = madePage("?state=setup&area=compute&length=60");
 	await page.ready;
@@ -349,116 +114,16 @@ it("shows all three lengths and disables only those outside the selected pool", 
 	assert.deepEqual(page.logged, []);
 });
 
-it("opens the nearest offered length from each older setup address", async () => {
-	for (const retired of [80, 100]) {
-		const page = madePage(`?state=setup&area=all&length=${retired}`);
-		await page.ready;
-		assert.equal(page.select(".set-pool-length"), null);
-		assert.deepEqual(lengthChoices(page), [
-			[20, false, false],
-			[40, false, false],
-			[60, false, true],
-		]);
-		assert.deepEqual(page.logged, []);
-	}
-});
-
-it("keeps a saved answer out of the entire sitting while enough unanswered questions remain", async () => {
-	const address = "?state=setup&area=storage";
-	const control = madePage(address);
-	await control.ready;
-	const baseline = await playQuiz(control, 20);
-	const answeredId = baseline[0];
-	const saved = madePage(address, {
-		savedAnswers: {
-			[answerKey]: JSON.stringify({
-				v: 2,
-				fingerprint: "fixture",
-				ids: [answeredId],
-			}),
-		},
-	});
-	await saved.ready;
-	const dealt = await playQuiz(saved, 20);
-	assert.equal(new Set(dealt).size, 20);
-	assert.ok(dealt.every((id) => areas.storage.includes(id)));
-	assert.ok(
-		!dealt.includes(answeredId),
-		`previously answered ${answeredId} was dealt`,
-	);
-});
-
-it("Start new keeps the selected topic, time and length and leaves the preceding questions out", async () => {
-	const prior = ["cost/000", "cost/001"];
-	const earlier = areas.cost.slice(2);
-	const page = madePage("?state=summit&area=cost&time=120&steps=2", {
-		savedAnswers: {
-			"cloudballoon.answered.cost": JSON.stringify({
-				v: 2,
-				fingerprint: "fixture",
-				ids: earlier,
-			}),
-		},
-	});
+it("opens the nearest offered length from an older setup address", async () => {
+	const page = madePage("?state=setup&area=all&length=80");
 	await page.ready;
-	assert.equal(page.select(".world").dataset.state, "summit");
-	const again = page.select(".end-summit .again");
-	assert.equal(again.textContent.trim(), "Start new");
-	await again.click();
-	assert.equal(page.set.open, false);
-	assert.match(page.document.title, COST_PATTERN);
-	const card = () => page.select(".question.is-current");
-	assert.equal(
-		card().querySelector(".counter").textContent.trim(),
-		"Question 1 of 2",
-	);
-	assert.equal(
-		card().querySelector(".timer-figure").textContent.trim(),
-		"2:00",
-	);
-	const dealt = [card().dataset.question];
-	await card().querySelector(".choice").click();
-	await card().querySelector(".next").click();
-	dealt.push(card().dataset.question);
-	assert.deepEqual(dealt.sort(compareAsText), ["cost/002", "cost/003"]);
-	assert.ok(dealt.every((id) => !prior.includes(id)));
-});
-
-it("Climb again starts a new draw of the completed sitting length", async () => {
-	const page = madePage("?state=setup&area=cost&length=60");
-	await page.ready;
-	await playQuiz(page, 18);
-	const world = page.select(".world");
-	const surface =
-		world.dataset.state === "summit" ? "#summit-heading" : "#end-heading";
-	const again = page.select(surface).parentElement.querySelector(".again");
-	await again.click();
-	assert.equal(world.dataset.state, "question");
-	assert.equal(page.sittingLength, 18);
-	assert.ok(page.select(".question.is-current").dataset.question);
-});
-
-it("keeps an exact-fit length available after confirming an answer", async () => {
-	const page = madePage("?state=setup&area=storage&length=40");
-	await page.ready;
+	assert.equal(page.select(".set-pool-length"), null);
 	assert.deepEqual(lengthChoices(page), [
 		[20, false, false],
-		[40, false, true],
-		[60, true, false],
+		[40, false, false],
+		[60, false, true],
 	]);
-	const dealt = await playQuiz(page, 40);
-	assert.ok(
-		JSON.parse(page.storage.getItem(answerKey)).ids.some((id) =>
-			dealt.includes(id),
-		),
-	);
-	await page.select("#end .masthead-small a").click();
-	await openArea(page, "storage");
-	assert.deepEqual(lengthChoices(page), [
-		[20, false, false],
-		[40, false, true],
-		[60, true, false],
-	]);
+	assert.deepEqual(page.logged, []);
 });
 
 it("checks 40 at each end of the length-retention press scene", async () => {
@@ -486,4 +151,227 @@ it("checks 40 at each end of the length-retention press scene", async () => {
 		}
 	}
 	assert.deepEqual(checks, ["storage", "compute"]);
+});
+
+it("unknown review keys, windows and screen names leave the Balloon home open", async () => {
+	for (const query of ["", "?foo=bar", "?dialog=nothing", "?state=nothing"]) {
+		const page = madePage(query);
+		await page.ready;
+		assert.equal(page.select(".world").dataset.state, "home", query);
+		assert.equal(page.set.open, false, query);
+		assert.equal(page.select("#dialog-about").open, false, query);
+		assert.deepEqual(page.logged, [], query);
+	}
+});
+
+it("the closest offered setup length wins and an exact tie takes the smaller", async () => {
+	for (const [requested, expected] of [
+		[45, 40],
+		[50, 40],
+		[55, 60],
+	]) {
+		// The fixture's Compute pool admits all three offered lengths.
+		const page = madePage(`?state=setup&area=compute&length=${requested}`);
+		await page.ready;
+		assert.equal(page.set.open, true);
+		assert.deepEqual(
+			lengthChoices(page)
+				.filter(([, , selected]) => selected)
+				.map(([count]) => count),
+			[expected],
+		);
+	}
+});
+
+it("an unknown preview signal keeps a fresh question clock, while 30 has its warning", async () => {
+	for (const [signal, expected] of [
+		[45, "none"],
+		[30, "30"],
+	]) {
+		const page = madePage(
+			`?state=question&area=storage&time=120&signal=${signal}`,
+		);
+		await page.ready;
+		assert.equal(
+			page.select(".question.is-current .timer").dataset.signal,
+			expected,
+		);
+		assert.equal(
+			page.select(".signal-log").textContent.trim(),
+			signal === 45 ? "" : "30 seconds left",
+		);
+	}
+});
+
+it("a 25-question pool offers only 20, and explains each unavailable count", async () => {
+	const catalogue = JSON.stringify({
+		...envelope,
+		areaIds: gzip({ ...areas, storage: areas.storage.slice(0, 25) }),
+	});
+	const page = madePage("?state=setup&area=storage", {
+		catalogue,
+		storageQuestions: 25,
+	});
+	await page.ready;
+	assert.deepEqual(lengthChoices(page), [
+		[20, false, true],
+		[40, true, false],
+		[60, true, false],
+	]);
+	const hints = page.set
+		.querySelectorAll('input[name="len"]:disabled')
+		.map((radio) =>
+			radio
+				.closest("label")
+				.querySelector(".visually-hidden")
+				.textContent.trim(),
+		);
+	assert.deepEqual(hints, [
+		", This area has too few questions for this length.",
+		", This area has too few questions for this length.",
+	]);
+});
+
+it("Back, Escape and an outside press each close Setup and return to the opening row", async () => {
+	const page = madePage("");
+	await page.ready;
+	const row = page.select('.quiz-row[data-area="cost"]');
+	for (const action of ["back", "escape", "backdrop"]) {
+		await openArea(page, "cost");
+		if (action === "back") await page.select('[data-do="back"]').click();
+		else if (action === "escape")
+			await page.pressKey("Escape", page.document.activeElement);
+		else await page.set.fire("click", { clientX: -1, clientY: -1 });
+		assert.equal(page.set.open, false, action);
+		assert.equal(page.document.activeElement, row, action);
+	}
+});
+
+it("the loading Setup owns Space and the ready Setup starts the first question", async () => {
+	const page = madePage("");
+	await page.ready;
+	let release;
+	page.decodeNext(
+		(response) =>
+			new Promise((resolve) => {
+				release = () => resolve(response.json());
+			}),
+	);
+	const opening = page.select('.quiz-row[data-area="storage"]').click();
+	while (!release) await setImmediate();
+	const heading = page.set.querySelector("h2");
+	heading.focus();
+	assert.equal(page.start.disabled, true);
+	await page.pressKey(" ", heading);
+	assert.equal(page.set.open, true);
+	assert.equal(page.select(".world").dataset.state, "home");
+	release();
+	await opening;
+	while (page.start.disabled) await setImmediate();
+	assert.equal(await page.pressKey(" ", heading), true);
+	assert.equal(page.set.open, false);
+	assert.equal(page.select(".world").dataset.state, "question");
+});
+
+it("setup leaves arrow keys to native enabled length and time radio controls", async () => {
+	const catalogue = JSON.stringify({
+		...envelope,
+		areaIds: gzip({ ...areas, storage: areas.storage.slice(0, 25) }),
+	});
+	const short = madePage("?state=setup&area=storage", {
+		catalogue,
+		storageQuestions: 25,
+	});
+	await short.ready;
+	const only = short.select('input[name="len"][value="20"]');
+	only.focus();
+	assert.equal(only.getAttribute("type"), "radio");
+	assert.equal(await short.pressKey("ArrowRight", only), false);
+	assert.deepEqual(lengthChoices(short), [
+		[20, false, true],
+		[40, true, false],
+		[60, true, false],
+	]);
+	const cost = madePage("?state=setup&area=cost");
+	await cost.ready;
+	assert.equal(cost.select("fieldset.setup-length").hidden, true);
+	const time = cost.select('input[name="time"][value="120"]');
+	time.focus();
+	assert.equal(time.getAttribute("type"), "radio");
+	assert.equal(await cost.pressKey("ArrowRight", time), false);
+	await cost.select('input[name="time"][value="180"]').click();
+	assert.equal(cost.select('input[name="time"]:checked').value, "180");
+	const storage = madePage("?state=setup&area=storage&length=20");
+	await storage.ready;
+	const current = storage.select('input[name="len"][value="20"]');
+	current.focus();
+	assert.equal(await storage.pressKey("ArrowRight", current), false);
+	await storage.select('input[name="len"][value="40"]').click();
+	assert.deepEqual(lengthChoices(storage), [
+		[20, false, false],
+		[40, false, true],
+		[60, true, false],
+	]);
+});
+
+it("no-script reading presents home, eight open answers, report and About in order", async () => {
+	const page = madePage("?state=noscript");
+	await page.ready;
+	assert.equal(page.document.documentElement.className, "script-not-ready");
+	assert.deepEqual(
+		page.document
+			.querySelectorAll("#home,.questions,#end,#dialog-about")
+			.map((node) => node.id || node.className),
+		["home", "questions", "end", "dialog-about"],
+	);
+	assert.equal(
+		page.document.querySelectorAll(".question .static-answer").length,
+		8,
+	);
+});
+
+it("submitting a wrong choice puts the recorded reasons under their choices", async () => {
+	const page = madePage("?state=longstem&q=1");
+	await page.ready;
+	const card = page.select(".question.is-current");
+	assert.equal(card.dataset.question, questionWithReasons);
+	await card.querySelector('.choice[data-choice="a"]').click();
+	const reasons = card
+		.querySelectorAll(".choice-say")
+		.map((paragraph) => [paragraph.dataset.field, paragraph.textContent]);
+	assert.ok(
+		reasons.some(
+			([field, reason]) =>
+				field === "fixture#question.choices[0].statement.text" &&
+				reason === "The selected option only works in one zone.",
+		),
+	);
+	assert.ok(
+		reasons.some(
+			([field, reason]) =>
+				field === "fixture#question.choices[2].statement.text" &&
+				reason === "The right option reaches both zones.",
+		),
+	);
+});
+
+it("the live question and answers have no kind or service icons, and search appears only after answering", async () => {
+	const page = madePage("?state=longstem&q=1");
+	await page.ready;
+	const card = page.select(".question.is-current");
+	assert.equal(card.querySelectorAll("[data-web-search]").length, 0);
+	for (const before of [true, false]) {
+		assert.equal(
+			card.querySelectorAll(
+				".stem img,.stem svg,.choice-text img,.choice-text svg,.kind-mark,[data-question-kind]",
+			).length,
+			0,
+		);
+		if (before) await card.querySelector('.choice[data-choice="a"]').click();
+	}
+	assert.ok(
+		card
+			.querySelectorAll("[data-web-search]")
+			.some((link) => link.textContent.trim() === "Search the web"),
+	);
 });

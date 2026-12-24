@@ -1,14 +1,16 @@
 // An area's overview: its plate, and its groups as things, each a card of its services' rows, each row a link to its
-// card's page. The same row template builds the entries of the search part.
-import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { readFirstDefinition } from "../../../engine/area-services.mjs";
+// card's page.
+
+import { renderAreaHeading } from "./area-heading.mjs";
 import {
-	selectGroupDescription,
-	readWholeServiceStatus,
-} from "../engine/area-services.mjs";
+	GROUP_SQUARE_CLASS,
+	OVERVIEW_SERVICE_ROW_CLASS,
+} from "../consts/reference-selectors.mjs";
+import { OVERVIEW_SERVICE_LINK_CLASS } from "../../../consts/page-selectors.mjs";
+import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { ICON_PLATE_PIXELS } from "../consts/icon-sizes.mjs";
 
-export function buildOverview({
+export const buildOverview = ({
 	renderField,
 	buildDomId,
 	renderLabelledWord,
@@ -18,8 +20,8 @@ export function buildOverview({
 	groupCycleById,
 	renderServiceIcon,
 	renderStatusMark,
-}) {
-	function renderFormerNames(card, { tag, attrs: attributes }) {
+}) => {
+	const renderFormerNames = (card, { tag, attrs: attributes }) => {
 		return card.formerNames
 			.map((former) =>
 				renderLabelledWord("overview.formerly", {
@@ -30,52 +32,48 @@ export function buildOverview({
 				}),
 			)
 			.join("");
-	}
+	};
 
 	// The overview and search share the row so the same link and former names lead to the card.
-	function renderServiceRow({
+	const renderServiceRow = ({
 		card,
+		status,
 		area,
 		pagePath,
-		options: {
-			isSearchResult = false,
-			definition = isSearchResult ? readFirstDefinition(card)?.claim : null,
-		} = {},
-	}) {
+		options: { isSearchResult = false, definition = null } = {},
+	}) => {
 		const formerNames = renderFormerNames(card, {
 			attrs: ' class="overview-former"',
 		});
-		const status = readWholeServiceStatus(card);
-		const statusMarkup = status ? renderStatusMark(status) : "";
+		const statusMarkup = renderStatusMark(status);
 		const definitionMarkup = definition
 			? renderField(definition, { attrs: ' class="overview-definition"' })
 			: "";
-		const content = `${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}<a class="overview-service-link" href="${formatHtmlText(buildRelativeAddress(pagePath, buildCardPagePath(area.id, card.id)))}">${renderField(card.shortName, { attrs: ' class="overview-service-name"' })}${statusMarkup ? ` ${statusMarkup}` : ""}</a>${definitionMarkup}${formerNames}`;
+		const content = `${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}<a class="${OVERVIEW_SERVICE_LINK_CLASS}" href="${formatHtmlText(buildRelativeAddress(pagePath, buildCardPagePath(area.id, card.id)))}">${renderField(card.shortName, { attrs: ' class="overview-service-name"' })}${statusMarkup ? ` ${statusMarkup}` : ""}</a>${definitionMarkup}${formerNames}`;
 		if (!isSearchResult)
-			return `<li class="overview-service-row">${content}</li>`;
-		return `<li class="press-control press-row"><div class="overview-service-row press-face">${content}</div></li>`;
-	}
+			return `<li class="${OVERVIEW_SERVICE_ROW_CLASS}">${content}</li>`;
+		return `<li class="press-control press-row"><div class="${OVERVIEW_SERVICE_ROW_CLASS} press-face">${content}</div></li>`;
+	};
 
-	function renderOverview(area, pagePath) {
-		const groupsMarkup = area.groups
-			.map((group) => {
+	const renderOverview = (area, pagePath, groups) => {
+		const groupsMarkup = groups
+			.map(({ group, description: groupLine, services }) => {
 				const headId = `ov-${buildDomId(group.id)}`;
-				const groupLine = selectGroupDescription(group);
 				const description = groupLine
 					? renderField(groupLine, {
 							tag: "p",
 							attrs: ' class="group-question"',
 						})
 					: "";
-				return `<section class="overview-group" data-group="${formatHtmlText(group.id)}" data-cycle="${groupCycleById.get(group.id)}" aria-labelledby="${headId}">${renderField(group.name, { tag: "h3", attrs: ` id="${headId}" tabindex="-1"` })}${description}
-<ul class="overview-services">${group.services.map((card) => renderServiceRow({ card, area, pagePath })).join("")}</ul></section>`;
+				return `<section class="${GROUP_SQUARE_CLASS}" data-group="${formatHtmlText(group.id)}" data-cycle="${groupCycleById.get(group.id)}" aria-labelledby="${headId}">${renderField(group.name, { tag: "h3", attrs: ` id="${headId}" tabindex="-1"` })}${description}
+<ul class="overview-services">${services.map(({ card, status }) => renderServiceRow({ card, status, area, pagePath })).join("")}</ul></section>`;
 			})
 			.join("\n");
 		const id = buildDomId(area.id);
 		return `<section class="overview" id="${id}" aria-labelledby="${id}--name">
-<header class="head overview-head"><div class="masthead"><div class="plate" data-cycle="${resolveAreaCycle(area.id)}"><h2 id="${id}--name" data-ink="${formatHtmlText(area.name.text)}" tabindex="-1" data-field="${formatHtmlText(area.name.ref)}">${formatHtmlText(area.name.text)}</h2></div></div></header>
+${renderAreaHeading(area, { id, cycle: resolveAreaCycle(area.id), hasInk: true })}
 <div class="overview-groups">${groupsMarkup}</div></section>`;
-	}
+	};
 
 	return { renderOverview, renderFormerNames, renderServiceRow };
-}
+};

@@ -1,7 +1,8 @@
+import { buildBriefServices } from "../../../../../../src/cloudsoup/features/reference/engine/area-reference-services.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildBriefAndEmptyAreas } from "../../../../../../src/cloudsoup/features/reference/views/brief-and-empty-areas.mjs";
-import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
+import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/statement-presentation.mjs";
 import {
 	listMarkupNodes,
 	parseHtml,
@@ -18,7 +19,9 @@ const { renderBriefArea: briefArea, renderEmptyArea: emptyArea } =
 		...signs,
 		...buildStatementLines(markupInputs),
 	});
+
 const STORAGE = { id: "storage", name: { text: "Storage", ref: "area.name" } };
+
 const service = (id, name, definition) => ({
 	id,
 	name: { text: name, ref: `${id}.name` },
@@ -31,6 +34,7 @@ const service = (id, name, definition) => ({
 			]
 		: [],
 });
+
 const EBS = service("volume", "Volume", "A block storage volume");
 
 describe("brief area", () => {
@@ -38,7 +42,13 @@ describe("brief area", () => {
 		const area = { ...STORAGE, services: [service("archive", "Archive"), EBS] };
 		const nodes = [
 			...listMarkupNodes(
-				parseHtml(briefArea(area, "cloudsoup/storage/index.html")),
+				parseHtml(
+					briefArea(
+						area,
+						"cloudsoup/storage/index.html",
+						buildBriefServices(area),
+					),
+				),
 			),
 		];
 		const row = nodes.find((node) => node.attributes?.id === EBS.id);

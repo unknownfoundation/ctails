@@ -108,7 +108,7 @@ export const registerChoiceMarkObservations = () => {
 		const createStandsMiddleRowLineSCase =
 			({ width, family, required, picks, lines }) =>
 			async () => {
-				await openTable(page, OPEN_QUESTION, width);
+				await openTable({ page, query: OPEN_QUESTION, width });
 				await page.js(FILL_THE_WINDOW(questionWith(family, required, picks)));
 				const rows = await page.js(
 					`(${readMarkOffsets})(${lines},${JSON.stringify(WORDS)})`,

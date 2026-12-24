@@ -4,9 +4,12 @@ import { renderQuestion } from "../../../../../../src/cloudballoon/build/templat
 
 const ARIA_DESCRIBEDBY_QUESTION_PROGRESS_PATTERN =
 	/aria-describedby="question-1-progress question-time"/;
+
 const SPAN_DATA_FIELD_RECORD_PATTERN =
 	/<span data-field="record.1">First<\/span>, <span data-field="record.2">Second<\/span>/;
+
 const ID_QUESTION_TIME_PATTERN = /id="question-time"/;
+
 const ARIA_DESCRIBEDBY_QUESTION_PROGRESS_EXPRESSION =
 	/aria-describedby="question-2-progress"/;
 

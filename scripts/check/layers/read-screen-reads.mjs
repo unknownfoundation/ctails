@@ -15,7 +15,9 @@ const VIEWPORT_VALUES = new Set([
 	"outerWidth",
 	"visualViewport",
 ]);
+
 const WINDOW_GLOBALS = new Set(["globalThis", "self", "window"]);
+
 const SCREEN_VALUES = new Set([
 	"availHeight",
 	"availWidth",
@@ -23,7 +25,9 @@ const SCREEN_VALUES = new Set([
 	"orientation",
 	"width",
 ]);
+
 const RESIZE_LISTENERS = new Set(["addEventListener", "removeEventListener"]);
+
 const SCREEN_READ_TOKENS = new RegExp(
 	`\\b(?:${[...VIEWPORT_VALUES, "screen", "resize"].join("|")})\\b`,
 );

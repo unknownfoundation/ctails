@@ -8,9 +8,8 @@ import {
 	readSourceTargets,
 	SOURCE_EDGE_SAMPLE,
 } from "../../shared/support/addresses/source-targets.mjs";
-
 import { readNextEntries } from "../../shared/support/addresses/read-next-entries.mjs";
-import { checkSunsetMend } from "./sunset-mend.mjs";
+import { checkRegisterLayout } from "./register-layout-cases.mjs";
 import { checkSunsetReview } from "./search-the-web-target.mjs";
 import { readRegisterAddress } from "./register-address-measurements.mjs";
 import { checkSunsetHeronPecks } from "./heron-peck-cases.mjs";
@@ -49,7 +48,9 @@ const readSunsetRecords = () => {
 			.map(({ id, record }) => ({ id, name: record.name, end: record.ends })),
 	};
 };
+
 const REGISTER = readSunsetRecords();
+
 const SOURCE_TARGET_ENTRIES = new Set([
 	"fsx-file-gateway",
 	"data-pipeline",
@@ -133,10 +134,10 @@ const checkOpenedEntry = async ({ page, tab, view }) => {
 	const fragment = decodeURIComponent(opened.hash.slice(1));
 	const canonical = aliases.get(fragment) ?? fragment;
 	const entry = records.get(canonical);
-	assert.ok(entry, `N128 no register record for ${canonical}`);
+	assert.ok(entry, `no register record for ${canonical}`);
 	await page.until(
 		isPaintedEntry,
-		"N128 the addressed card did not become visible",
+		"the addressed card did not become visible",
 		canonical,
 	);
 	await checkSunsetSourceTargets(page, canonical);
@@ -145,7 +146,7 @@ const checkOpenedEntry = async ({ page, tab, view }) => {
 		await page.open(opened.href);
 		await page.until(
 			isPaintedEntry,
-			"N120 the canonical rename did not open",
+			"the canonical rename did not open",
 			canonical,
 		);
 		const canonicalFailures = await page.read(
@@ -161,7 +162,7 @@ const checkOpenedEntry = async ({ page, tab, view }) => {
 		assert.deepEqual(
 			canonicalFailures,
 			[],
-			"N120 the canonical row did not land in view",
+			"the canonical row did not land in view",
 		);
 	}
 	if (canonical === "snowball-edge" || canonical === "amazon-chime") {
@@ -184,11 +185,11 @@ export const checkSunsetAddress = async ({ page, tab, address, view }) => {
 			? { day: date.dateTime, text: date.textContent.trim() }
 			: null;
 	});
-	assert.ok(dial?.day, "N128 the visible dial needs a calendar date");
+	assert.ok(dial?.day, "the visible dial needs a calendar date");
 	assert.equal(
 		dial.text,
 		dateLettering(dial.day),
-		"N128 the visible dial lettering agrees with the selected day",
+		"the visible dial lettering agrees with the selected day",
 	);
 	const failures = await page.read(
 		readRegisterAddress,
@@ -201,7 +202,7 @@ export const checkSunsetAddress = async ({ page, tab, address, view }) => {
 		isInReadingView,
 	);
 	assert.deepEqual(failures, [], failures.join("; "));
-	await checkSunsetMend({ page, address, view });
+	await checkRegisterLayout({ page, address, view });
 	if (new URL(page.address).hash) await checkOpenedEntry({ page, tab, view });
 	if (view.mobile && !address.includes("?dialog=about")) {
 		const point = await page.read(() => {

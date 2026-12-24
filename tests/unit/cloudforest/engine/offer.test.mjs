@@ -1,8 +1,20 @@
 // Offers follow the configured setup and selected deck.
 
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { readForest } from "../../../../src/cloudforest/build/content/content.mjs";
+import {
+	forest,
+	ruleBook,
+} from "../../../../src/cloudforest/build/content/page-data.mjs";
+import { buildEffectiveRules as effectiveRules } from "../../../../src/cloudforest/build/content/rules.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../../src/cloudforest/config/checkpoint.mjs";
 import {
 	buildCatalogueOffer as catalogueOffer,
 	findDefaultOfferCount as defaultOfferCount,
@@ -10,27 +22,16 @@ import {
 	isOfferReady,
 	resolveSelectedOffer,
 } from "../../../../src/cloudforest/engine/offer.mjs";
-import { countIndependentStock as independentCount } from "../../../../src/cloudforest/features/table/engine/questions/evidence-supply.mjs";
-import { buildEffectiveRules as effectiveRules } from "../../../../src/cloudforest/build/content/rules.mjs";
-import { readForest } from "../../../../src/cloudforest/build/content/content.mjs";
+import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { selectIndependentQuestions } from "../../../../src/cloudforest/features/table/engine/questions/evidence-supply.mjs";
+import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
+import { buildAreaCardRecords } from "../../../fixtures/cloudforest/area-card-records.mjs";
+import { startBoardGame } from "../../../fixtures/cloudforest/board-game-position.mjs";
 import {
 	card,
 	makeSeats,
 } from "../../../fixtures/cloudforest/table-fixtures.mjs";
-import {
-	forest,
-	ruleBook,
-} from "../../../../src/cloudforest/build/content/page-data.mjs";
-import { buildAreaCardRecords } from "../../../../src/cloudforest/build/content/game-data.mjs";
-import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import {
-	flashGame as flash,
-	ladderGame as ladder,
-	lastCardGame,
-} from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
-import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
-import { startBoardGame } from "../../../fixtures/cloudforest/board-game-position.mjs";
 import { registerOfferedSetupCases } from "./register-offered-setup-cases.mjs";
 
 const checkServicesRuleListKitsMapKit = ({
@@ -74,6 +75,7 @@ const checkServicesRuleListKitsMapKit = ({
 const prepareCards = ({ areas, decks, deckAreas, game, rule }) => {
 	const cards = areas.flatMap((id) => decks.get(id));
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		cards,
 		areaOrder: deckAreas,
 		game,
@@ -126,7 +128,7 @@ const prepareId = ({
 		seats,
 		services,
 	});
-	const ready = isOfferReady(rule, selectedOffer);
+	const ready = isOfferReady(selectedOffer);
 	assert.equal(Boolean(table), ready, id);
 	if (
 		game === collect &&
@@ -167,10 +169,12 @@ const checkReadyAssertEqualEventsType = ({
 	}
 };
 
-startPageInputs();
+readPageInputs();
 
 const deck = readForest();
+
 const { shared, games } = effectiveRules(deck.rules);
+
 const measuredRule = {
 	id: "ladder",
 	enabled: true,
@@ -178,8 +182,10 @@ const measuredRule = {
 	unit: "rungs",
 	heights: [15],
 };
+
 const allCards = (count) =>
 	Array.from({ length: count }, (_, i) => card(String(i)));
+
 const offer = (seats, cards, extra = {}) =>
 	resolveSelectedOffer({
 		rule: measuredRule,
@@ -293,7 +299,7 @@ it("gives the one Start reason for the chosen Collect size, preserving the other
 				code ? [{ code }] : [],
 				`${supply}/${services}`,
 			);
-			assert.equal(isOfferReady(rule, select()), !code);
+			assert.equal(isOfferReady(select()), !code);
 			assert.deepEqual(select({ areas: [] }).reasons, [
 				{ code: "empty-selection" },
 			]);
@@ -372,9 +378,12 @@ it("agrees with Start across every Collect setup and each other refused setup", 
 
 it("counts complete disjoint evidence when a shared line rules cards out together", () => {
 	const count = (rows) =>
-		independentCount(
-			rows.map((restsOn, i) => card(String(i), { rests_on: restsOn })),
-		);
+		selectIndependentQuestions({
+			answered: new Set(),
+			questions: rows.map((restsOn, i) =>
+				card(String(i), { rests_on: restsOn }),
+			),
+		}).length;
 	assert.equal(count([["p", "q"], ["p"], ["q"]]), 2);
 	assert.equal(
 		count([
@@ -429,17 +438,14 @@ for (const id of ["last-card", "collect", "ladder", "flash"]) {
 
 it("catalogue access follows the game flag even with a short deck", () => {
 	for (const rule of Object.values(games)) {
-		assert.equal(catalogueOffer(rule, [card("one")]).capable, rule.enabled);
-		assert.equal(
-			catalogueOffer({ ...rule, enabled: false }, []).capable,
-			false,
-		);
+		assert.equal(catalogueOffer(rule).enabled, rule.enabled);
+		assert.equal(catalogueOffer({ ...rule, enabled: false }).enabled, false);
 	}
 });
 
 // Every configured height is playable on a single-question Ladder.
 
-startPageInputs();
+readPageInputs();
 
 it("a one-question area keeps every configured Ladder height", () => {
 	const rule = ruleBook.games.ladder;
@@ -459,7 +465,7 @@ it("a one-question area keeps every configured Ladder height", () => {
 
 // Ladder's setup offers every configured height for a selected area.
 
-startPageInputs();
+readPageInputs();
 
 it("Ladder offers every height at four seats with a single question", () => {
 	const rule = ruleBook.games.ladder;
@@ -468,14 +474,14 @@ it("Ladder offers every height at four seats with a single question", () => {
 	assert.deepEqual(selectedOffer.counts, [5, 10, 15]);
 	assert.deepEqual(selectedOffer.reasons, []);
 	assert.equal(defaultOfferCount(rule, selectedOffer), 10);
-	assert.equal(isOfferReady(rule, selectedOffer), true);
+	assert.equal(isOfferReady(selectedOffer), true);
 	const empty = resolveSelectedOffer({ ...selection, areas: [] });
 	assert.deepEqual(empty.reasons, [{ code: "empty-selection" }]);
-	assert.equal(isOfferReady(rule, empty), false);
+	assert.equal(isOfferReady(empty), false);
 });
 
 // Start the configured games on both local areas and their union.
 
-startPageInputs();
+readPageInputs();
 
 registerOfferedSetupCases();

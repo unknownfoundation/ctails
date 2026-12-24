@@ -1,5 +1,6 @@
 // Embedded masks let a page opened from disk use the same wordmarks.
 const HALF = 0.5;
+
 const EVEN_DIVISOR = 2;
 
 const calculateRoundedCoordinate = (value) => {

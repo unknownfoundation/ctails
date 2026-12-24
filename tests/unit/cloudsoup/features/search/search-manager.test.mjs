@@ -1,11 +1,3 @@
-import {
-	SEARCH_IDLE,
-	SEARCH_LOADING_STATE,
-	SEARCH_LOADING_DISMISSED,
-	SEARCH_IDLE_AFTER_LOAD,
-	SEARCH_READY,
-	SEARCH_FAILED,
-} from "../../../../../src/cloudsoup/features/search/consts/search-hooks.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { setImmediate } from "node:timers/promises";
@@ -13,11 +5,11 @@ import { bindSearchManager } from "../../../../../src/cloudsoup/features/search/
 
 const emptyIndex = { areas: [], uncovered: [] };
 
-function setup({
+const setup = ({
 	retry = async () => ({ state: "ready", content: emptyIndex }),
 	isNarrow = false,
 	isOpen = false,
-} = {}) {
+} = {}) => {
 	let query = "";
 	let state = "idle";
 	let requestCount = 0;
@@ -26,6 +18,7 @@ function setup({
 	let heldResult = null;
 	const events = {};
 	const projections = [];
+	const loadModels = [];
 	const notices = [];
 	const withdrawn = [];
 	const shownOwners = new Set();
@@ -58,6 +51,7 @@ function setup({
 				empty: "No {word}",
 				emptyHead: "Empty",
 			}),
+			buildResultFragment: (html) => html,
 			readRetirement: (html) => ({ fragment: html, name: "Retired" }),
 			notices: () => ({
 				show: (notice) => {
@@ -80,7 +74,7 @@ function setup({
 			onClear: (callback) => {
 				events.clear = callback;
 			},
-			onSubmit: (callback) => {
+			bindSearchSubmit: (callback) => {
 				events.submit = callback;
 			},
 			onOpen: (callback) => {
@@ -94,19 +88,18 @@ function setup({
 				clicks.push("focus query");
 				events.focus?.();
 			},
-			followCard: () => {
-				if (hasCard) clicks.push("card");
-				return hasCard;
-			},
-			followRetirement: () => clicks.push("retirement"),
+			readCardLink: () => (hasCard ? "card" : null),
+			readRetirementLink: () => "retirement",
+			writeResultNavigation: (link) => clicks.push(link),
 		},
 		{
-			showSearch: () => clicks.push("show search"),
+			paintSearchVisible: () => clicks.push("show search"),
 			paintQuery: (value) => {
 				query = value;
 			},
-			paintLoadState: (value) => {
+			paintLoadState: (value, model) => {
 				state = value;
+				loadModels.push(model);
 			},
 			paintResults: (model) => projections.push(model),
 		},
@@ -121,6 +114,7 @@ function setup({
 		events,
 		notices,
 		projections,
+		loadModels,
 		withdrawn,
 		errors,
 		clicks,
@@ -137,7 +131,7 @@ function setup({
 		},
 		closeNotice: () => shownOwners.clear(),
 	};
-}
+};
 
 it("projects an addressed query immediately while its search part is pending", async () => {
 	const part = Promise.withResolvers();
@@ -149,6 +143,7 @@ it("projects an addressed query immediately while its search part is pending", a
 	assert.deepEqual(projections, [
 		{
 			hasQuery: true,
+			isDropHidden: false,
 			isFinding: true,
 			groups: [],
 			retirements: [],
@@ -205,7 +200,9 @@ it("passes the exact group count and combined announcement for card and retireme
 	search.showWithQuery("Archive");
 	await setImmediate();
 	const projection = projections.at(-1);
-	assert.deepEqual(projection.groups, [{ area, hits: area.cards, total: 1 }]);
+	assert.deepEqual(projection.groups, [
+		{ area, fragments: area.cards.map(({ html }) => html), total: 1 },
+	]);
 	assert.deepEqual(projection.resultWords, {
 		found: "2 for Archive",
 		announcement: "2 for Archive Retired",
@@ -222,6 +219,7 @@ it("clears the query and its desktop projection before returning focus to the fi
 	assert.equal(readQuery(), "");
 	assert.deepEqual(projections.at(-1), {
 		hasQuery: false,
+		isDropHidden: false,
 		isFinding: false,
 		groups: [],
 		retirements: [],
@@ -242,14 +240,61 @@ const failFirst = async (count) =>
 		? { state: "failed", reason: "Connection failed" }
 		: { state: "ready", content: emptyIndex };
 
-it("waits for the failure notice's retry on desktop", async () => {
-	const { search, type, notices, errors, readState, readCount } = setup({
+it("keeps Retry and hides the drop when an empty focused search fails", async () => {
+	for (const clearPending of [false, true]) {
+		const part = Promise.withResolvers();
+		const fixture = setup({
+			retry: (count) =>
+				count === 1
+					? part.promise
+					: Promise.resolve({ state: "ready", content: emptyIndex }),
+		});
+		fixture.events.focus();
+		if (clearPending) {
+			fixture.type("storage");
+			fixture.events.clear();
+			assert.equal(fixture.projections.at(-1).hasQuery, false);
+		}
+		part.resolve({ state: "failed", reason: "Connection failed" });
+		await setImmediate();
+		assert.equal(fixture.readQuery(), "");
+		assert.equal(fixture.readState(), "failed");
+		assert.equal(fixture.loadModels.at(-1).isDropHidden, true);
+		fixture.search.applySearchProjection();
+		assert.equal(fixture.projections.at(-1).isDropHidden, true);
+		assert.equal(fixture.notices.length, 1);
+		assert.equal(fixture.notices[0].label, "search.failed");
+		fixture.events.focus();
+		assert.equal(fixture.readCount(), 1);
+		await fixture.notices[0].retry();
+		assert.equal(fixture.readCount(), 2);
+		assert.equal(fixture.readState(), "ready");
+	}
+});
+
+it("waits for Retry and keeps the failed query's drop shown on desktop", async () => {
+	const {
+		search,
+		type,
+		notices,
+		errors,
+		readState,
+		readCount,
+		loadModels,
+		projections,
+	} = setup({
 		retry: failFirst,
 	});
 	search.showWithQuery("soup");
 	await setImmediate();
 	assert.equal(readState(), "failed");
 	assert.deepEqual(errors, ["Connection failed"]);
+	assert.deepEqual(loadModels.at(-1), {
+		isDropHidden: false,
+		isLoadingHidden: true,
+	});
+	search.applySearchProjection();
+	assert.equal(projections.at(-1).isDropHidden, false);
 	assert.equal(notices.length, 1);
 	assert.equal(notices[0].label, "search.failed");
 	type("edited");
@@ -446,13 +491,4 @@ it("submits the first retirement if the search has no card", () => {
 	removeCard();
 	events.submit();
 	assert.deepEqual(clicks.slice(1), ["retirement"]);
-});
-
-it("the search manager keeps the load markers", () => {
-	assert.equal(SEARCH_IDLE, "idle");
-	assert.equal(SEARCH_LOADING_STATE, "loading");
-	assert.equal(SEARCH_LOADING_DISMISSED, "loading-dismissed");
-	assert.equal(SEARCH_IDLE_AFTER_LOAD, "idle-after-load");
-	assert.equal(SEARCH_READY, "ready");
-	assert.equal(SEARCH_FAILED, "failed");
 });

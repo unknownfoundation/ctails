@@ -1,20 +1,20 @@
-import { describe, it } from "node:test";
-import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import {
-	TALL as desktopLayoutTall,
-	SEAT_COUNTS as desktopLayoutSeatCounts,
-	MOST_OFFSET_DEGREES as desktopLayoutMostOffsetDegrees,
-	turnLayout as desktopLayoutTurnLayout,
-	barkOf as desktopLayoutBarkOf,
-	gap as desktopLayoutGap,
-	AXIS_PLACES as desktopLayoutAxisPlaces,
-	near as desktopLayoutNear,
-	lay as desktopLayoutLay,
-	stumpEdgeAt as desktopLayoutStumpEdgeAt,
-	eachTable as desktopLayoutEachTable,
-} from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { tableLayoutSettings as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import {
+	calculateTableLayout,
+	AXIS_PLACES as desktopLayoutAxisPlaces,
+	barkOf as desktopLayoutBarkOf,
+	eachTable as desktopLayoutEachTable,
+	gap as desktopLayoutGap,
+	lay as desktopLayoutLay,
+	MOST_OFFSET_DEGREES as desktopLayoutMostOffsetDegrees,
+	near as desktopLayoutNear,
+	SEAT_COUNTS as desktopLayoutSeatCounts,
+	stumpEdgeAt as desktopLayoutStumpEdgeAt,
+	TALL as desktopLayoutTall,
+	turnLayout as desktopLayoutTurnLayout,
+} from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 
 const checkXYWidthHeightSeat = ({ seat, layout, label, axisPlaces }) => {
 	const { x, y, width, height } = seat.plate;

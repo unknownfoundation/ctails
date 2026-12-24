@@ -32,11 +32,11 @@ export default {
 		},
 		"drawings/hedgehog.svg": {
 			is: "the hedgehog round the stump, standing and as a ball of spines",
-			usedBy: ["table/views/creatures"],
+			usedBy: ["table/views/critters"],
 		},
 		"drawings/lantern.svg": {
 			is: "the lantern in the stump's middle, a second Pause",
-			usedBy: ["table/views/pile"],
+			usedBy: ["table/views/pile", "table/views/pause"],
 		},
 		"drawings/masthead-logo.svg": {
 			is: "the large masthead's frame for the family's logo, its star in a group of its own that turns; both are set by the code from the shared file",
@@ -48,7 +48,7 @@ export default {
 		},
 		"drawings/mushrooms.svg": {
 			is: "the mushrooms round the stump",
-			usedBy: ["table/views/creatures"],
+			usedBy: ["table/views/critters"],
 		},
 		"drawings/owl-asleep.svg": {
 			is: "the owl asleep, on the pause's cover",
@@ -56,7 +56,7 @@ export default {
 		},
 		"drawings/owl.svg": {
 			is: "the owl on its branch round the stump",
-			usedBy: ["table/views/creatures"],
+			usedBy: ["table/views/critters"],
 		},
 		"drawings/place-animal.svg": {
 			is: "an animal whole on its stump with its shade; its parts set by the script",

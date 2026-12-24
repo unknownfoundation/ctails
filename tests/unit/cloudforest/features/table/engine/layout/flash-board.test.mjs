@@ -1,33 +1,48 @@
 // The Flash board reserves a separate clearance from the two end plates.
 
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { tableLayoutSettings as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { resolveLayoutSettings } from "../../../../../../../src/cloudforest/features/table/engine/layout/layout-settings.mjs";
+import { findLayoutProblems } from "../../../../../../../src/cloudforest/features/table/engine/layout/table-layout-problems.mjs";
 import {
-	TALL as desktopLayoutTall,
-	LOW as desktopLayoutLow,
-	LAPTOP as desktopLayoutLaptop,
-	LAYOUT_PIXEL_ROUNDING as desktopLayoutLayoutPixelRounding,
-	POOL_SHARE as desktopLayoutPoolShare,
-	FLASH_PLACES as desktopLayoutFlashPlaces,
-	turnLayout as desktopLayoutTurnLayout,
-	overlaps as desktopLayoutOverlaps,
+	calculateTableLayout,
 	barkOf as desktopLayoutBarkOf,
 	DESKTOP_SWEEP_BOXES as desktopLayoutDesktopSweepBoxes,
+	FLASH_PLACES as desktopLayoutFlashPlaces,
 	gap as desktopLayoutGap,
+	LAPTOP as desktopLayoutLaptop,
+	LAYOUT_PIXEL_ROUNDING as desktopLayoutLayoutPixelRounding,
+	LOW as desktopLayoutLow,
+	overlaps as desktopLayoutOverlaps,
+	POOL_SHARE as desktopLayoutPoolShare,
+	TALL as desktopLayoutTall,
+	turnLayout as desktopLayoutTurnLayout,
 } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import assert from "node:assert/strict";
-import { it, describe } from "node:test";
-import { findBoardBandProblems } from "../../../../../../../src/cloudforest/features/table/engine/layout/flash-board.mjs";
-import { findLayoutProblems } from "../../../../../../../src/cloudforest/features/table/engine/layout/table-judge.mjs";
-import { resolveLayoutSettings } from "../../../../../../../src/cloudforest/engine/layout-settings.mjs";
-import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { proofBoxes } from "../../../../../../fixtures/cloudforest/table-proof-boxes.mjs";
 import { combinations } from "../../../../../../support/cloudforest/combinations.mjs";
+import { registerFlashBoardTiltCases } from "./register-flash-board-tilt-cases.mjs";
+
+const twoSeatFlash = {
+	box: { width: 1440, height: 847 },
+	game: "flash",
+	seatCount: 2,
+	turn: -1,
+	counts: [],
+	boardPlaces: 20,
+};
 
 it("reports a board crossing the top reserved edge", () => {
-	const band = { top: 20, bottom: 80, sides: [] };
-	const frame = { x: 10, y: 20, width: 20, height: 20 };
-	assert.deepEqual(findBoardBandProblems({ air: 4 }, frame, band), []);
+	const scene = calculateTableLayout(config, twoSeatFlash);
+	const settings = resolveLayoutSettings(config, scene.screenClass, "flash");
+	const band = {
+		top: scene.board.y,
+		bottom: scene.board.y + scene.board.height,
+		sides: [],
+	};
+	assert.deepEqual(findLayoutProblems(settings, scene, band), []);
 	assert.deepEqual(
-		findBoardBandProblems({ air: 4 }, { ...frame, y: 19 }, band),
+		findLayoutProblems(settings, scene, { ...band, top: band.top + 1 }),
 		["flash-board-crowds-plates"],
 	);
 });
@@ -43,7 +58,7 @@ it("reports a board crossing the top reserved edge", () => {
 		overlaps = desktopLayoutOverlaps,
 		barkOf = desktopLayoutBarkOf;
 
-	describe("Flash's board and the creatures", () => {
+	describe("Flash's board and the critters", () => {
 		it("fits every full board on the bark with every seat plate clear", () => {
 			for (const box of [TALL, LOW, LAPTOP])
 				for (const seatCount of [1, 2, 3, 4]) {
@@ -69,7 +84,7 @@ it("reports a board crossing the top reserved edge", () => {
 						}
 				}
 		});
-		it("centres Flash's board across the stump and midway between its end plates, and keeps every creature clear of every plate", () => {
+		it("centres Flash's board across the stump and midway between its end plates, and keeps every critter clear of every plate", () => {
 			const layout = turnLayout({ game: "flash", seatCount: 4, box: TALL });
 			const bark = barkOf(TALL);
 			const top = layout.seats.find((seat) => seat.at === "top").plate,
@@ -84,12 +99,12 @@ it("reports a board crossing the top reserved edge", () => {
 						(top.y + top.height + foot.y) / 2,
 				) <= ROUNDING,
 			);
-			for (const creature of Object.values(layout.creatures))
+			for (const critter of Object.values(layout.critters))
 				for (const seat of layout.seats)
-					assert.equal(overlaps(creature, seat.plate), false);
+					assert.equal(overlaps(critter, seat.plate), false);
 			assert.equal(layout.centre, null, "Flash has no deck, pile or lantern");
 		});
-		it("seats the one player of a Flash table at the foot, plate alone, clear of the board and the creatures", () => {
+		it("seats the one player of a Flash table at the foot, plate alone, clear of the board and the critters", () => {
 			for (const box of [TALL, LOW, LAPTOP]) {
 				const layout = calculateTableLayout(config, {
 					game: "flash",
@@ -109,12 +124,12 @@ it("reports a board crossing the top reserved edge", () => {
 				assert.equal(layout.seats[0].at, "foot");
 			}
 		});
-		it("leaves a creature out rather than lay it over a plate, and never for a reason that changes with the turn", () => {
+		it("keeps the same critters across all three Collect turns at laptop size", () => {
 			const first = turnLayout({
 				game: "collect",
 				seatCount: 3,
 				box: LAPTOP,
-			}).creatures;
+			}).critters;
 			for (const turn of [0, 1, 2])
 				assert.deepEqual(
 					Object.keys(
@@ -123,7 +138,7 @@ it("reports a board crossing the top reserved edge", () => {
 							seatCount: 3,
 							box: LAPTOP,
 							options: { turn },
-						}).creatures,
+						}).critters,
 					),
 					Object.keys(first),
 				);
@@ -219,14 +234,7 @@ it("reports a board crossing the top reserved edge", () => {
 	});
 
 	it("reports a Flash board nearer an end plate than its own air, though clear of it by the common air", () => {
-		const clear = calculateTableLayout(config, {
-			box: { width: 1440, height: 847 },
-			game: "flash",
-			seatCount: 2,
-			turn: -1,
-			counts: [],
-			boardPlaces: 20,
-		});
+		const clear = calculateTableLayout(config, twoSeatFlash);
 		const settings = resolveLayoutSettings(config, clear.screenClass, "flash");
 		assert.deepEqual(findLayoutProblems(settings, clear), []);
 		const top = clear.seats.find((seat) => seat.at === "top");
@@ -292,7 +300,7 @@ it("reports a board crossing the top reserved edge", () => {
 	it("allows a rim-crossing axis plate and still reports its table and clearance faults", () => {
 		const input = {
 			game: "flash",
-			box: config.proofBoxes[0],
+			box: proofBoxes[0],
 			seatCount: 4,
 			turn: -1,
 			counts: [],
@@ -382,8 +390,8 @@ it("reports a board crossing the top reserved edge", () => {
 
 	it("keeps the Flash end plates on the axis and the side plates in the seated places when scenery elsewhere collides", () => {
 		const crowded = structuredClone(config);
-		// Two creatures share the foot of the table, away from all four candidate plates.
-		crowded.creatures.mushroom = { ...crowded.creatures.hedgehog };
+		// Two critters share the foot of the table, away from all four candidate plates.
+		crowded.critters.mushroom = { ...crowded.critters.hedgehog };
 		const input = {
 			box: { width: 1136, height: 600 },
 			seatCount: 4,
@@ -425,3 +433,5 @@ it("reports a board crossing the top reserved edge", () => {
 		}
 	});
 }
+
+registerFlashBoardTiltCases();

@@ -6,14 +6,19 @@ import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-se
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
 const WHITESPACE_PATTERN = /\s+/;
+
 const LAYER_FINDING_SUMMARY_PATTERN =
 	/layers: 7 source files read, 1 finding, 7 source files\n/;
+
 const CLEAN_LAYER_SUMMARY_PATTERN =
 	/layers: 7 source files read, 0 findings, 7 source files\n/;
+
 const DOM_LAYER_VIOLATION_PATTERN =
 	/layers: src\/shared\/lib\/plant\.mjs:1:.*document/;
+
 const SOUP_LAYER_FINDING_SUMMARY_PATTERN =
 	/layers: 7 source files read, 1 finding in cloudsoup/;
+
 const EMPTY_LAYER_INPUT_SUMMARY_PATTERN =
 	/layers: 0 source files read, 1 finding, 0 source files\n/;
 
@@ -23,6 +28,7 @@ const inspectLayers = (files, product) => {
 	);
 	return { ...result, stderr: "" };
 };
+
 const inspectAggregate = (files, scope = []) => {
 	const { code, lines } = collectSingleCheck(
 		"layers",
@@ -31,32 +37,142 @@ const inspectAggregate = (files, scope = []) => {
 	return { status: code, stdout: `${lines.join("\n")}\n` };
 };
 
-it("refuses a feature's import of another feature's adapter", () => {
+it("keeps a declared page selector within its feature while permitting site composition", () => {
+	const home =
+		"src/cloudsoup/features/reference/consts/reference-selectors.mjs";
+	const owned = "src/cloudsoup/features/reference/reference.mjs";
+	const foreign = "src/cloudsoup/features/search/search.mjs";
+	const hooks = "src/cloudsoup/features/search/consts/search-hooks.mjs";
+	const states = "src/cloudsoup/features/search/consts/search-state-hooks.mjs";
+	const shared = "src/cloudsoup/consts/page-selectors.mjs";
+	const files = {
+		[home]:
+			'export const CARD = "#reading-card"; export const DETAIL_ID = "reading-detail";',
+		[owned]:
+			'import { CARD } from "./consts/reference-selectors.mjs"; export const find = page => page.querySelector(CARD);',
+		[shared]: 'export const ROOT = "#main";',
+		[hooks]: 'export const FIND_ID = "find";',
+		[states]: 'export const LOADING = "loading";',
+		"src/cloudsoup/app.mjs":
+			'import { CARD } from "./features/reference/consts/reference-selectors.mjs"; export const find = page => page.querySelector(CARD);',
+		[foreign]:
+			'import {ROOT} from "../../consts/page-selectors.mjs"; export const find = page => page.querySelector(ROOT); export const search = page => page.getElementById("find");',
+	};
+	assert.equal(inspectLayers(files, "cloudsoup").code, 0);
+	const crossing = inspectLayers(
+		{
+			...files,
+			[foreign]: [
+				'import { CARD } from "../reference/consts/reference-selectors.mjs";',
+				'export const find = page => page.querySelector("#reading-card");',
+				'export const detail = page => page.getElementById("reading-detail");',
+			].join("\n"),
+		},
+		"cloudsoup",
+	);
+	assert.equal(crossing.code, 1);
+	assert.deepEqual(crossing.lines.slice(0, -1), [
+		`layers: ${foreign}:1: use a feature's selector through site composition: ../reference/consts/reference-selectors.mjs`,
+		`layers: ${foreign}:2: #reading-card belongs to src/cloudsoup/features/reference`,
+		`layers: ${foreign}:3: #reading-detail belongs to src/cloudsoup/features/reference`,
+	]);
+	const hookCrossing = inspectLayers(
+		{
+			...files,
+			[owned]: [
+				'import { FIND_ID } from "../search/consts/search-hooks.mjs";',
+				'import { LOADING } from "../search/consts/search-state-hooks.mjs";',
+				'export const search = page => page.getElementById("find");',
+			].join("\n"),
+		},
+		"cloudsoup",
+	);
+	assert.equal(hookCrossing.code, 1);
+	assert.deepEqual(hookCrossing.lines.slice(0, -1), [
+		`layers: ${owned}:1: use a feature's selector through site composition: ../search/consts/search-hooks.mjs`,
+		`layers: ${owned}:3: #find belongs to src/cloudsoup/features/search`,
+	]);
+});
+
+it("reads the owned ID in a static compound selector", () => {
+	const home = "src/cloudsoup/features/search/consts/search-hooks.mjs";
+	const owned = "src/cloudsoup/features/search/managers/search.mjs";
+	const foreign = "src/cloudsoup/features/reference/managers/reference.mjs";
+	const source = 'export const find = () => findElement("input#find");';
+	const files = {
+		[home]: 'export const FIND_ID = "find";',
+		[owned]: source,
+		"src/cloudsoup/app.mjs": source,
+		[foreign]:
+			"export const other = () => findElement('[data-value=\"#find\"]');",
+	};
+	assert.equal(inspectLayers(files, "cloudsoup").code, 0);
+	const crossing = inspectLayers(
+		{
+			...files,
+			[foreign]: [
+				source,
+				'export const list = () => findElements("input#find");',
+			].join("\n"),
+		},
+		"cloudsoup",
+	);
+	assert.equal(crossing.code, 1);
+	assert.deepEqual(crossing.lines.slice(0, -1), [
+		`layers: ${foreign}:1: #find belongs to src/cloudsoup/features/search`,
+		`layers: ${foreign}:2: #find belongs to src/cloudsoup/features/search`,
+	]);
+});
+
+it("reports malformed selector ownership as unassessed and continues independent boundary checks", () => {
+	const selectorFile = "src/cloudsoup/features/search/consts/search-hooks.mjs";
+	const foreign = "src/cloudsoup/features/reference/reference.mjs";
 	const result = inspectLayers(
 		{
-			"src/cloudsoup/features/reference/reference.mjs":
-				'import { readResults } from "../search/search-adapter.mjs";',
+			[selectorFile]: "export const FIND_ID = ;",
+			[foreign]: 'import { readResults } from "../search/search-adapter.mjs";',
 			"src/cloudsoup/features/search/search-adapter.mjs":
 				"export const readResults = () => document.querySelector('#results');",
+			"src/cloudsoup/lib/plant.mjs": "export const body = document.body;",
+			"src/cloudsoup/features/reference/managers/screen.mjs":
+				"export const width = window.innerWidth;",
 		},
 		"cloudsoup",
 	);
 	assert.equal(result.code, 1);
-	assert.deepEqual(result.lines.slice(0, -1), [
-		"layers: src/cloudsoup/features/reference/reference.mjs:1: use a feature's adapter through site composition: ../search/search-adapter.mjs",
-	]);
+	assert.ok(
+		result.lines.some(
+			(line) =>
+				line.includes(`cannot parse ${selectorFile}`) &&
+				line.includes("selector ownership") &&
+				line.includes("selector-home imports") &&
+				line.includes("literal selector reads") &&
+				line.includes("unassessed"),
+		),
+		result.lines.join("\n"),
+	);
+	assert.ok(
+		result.lines.includes(
+			"layers: src/cloudsoup/lib/plant.mjs:1: lib cannot use document",
+		),
+	);
+	assert.ok(
+		result.lines.includes(
+			"layers: src/cloudsoup/features/reference/managers/screen.mjs:1: read innerWidth through the family screen adapter",
+		),
+	);
 });
 
 const SOUP_SOURCE_FOLDER = "src/cloudsoup/";
+
 const FAMILY_SOURCE_FOLDER = "src/shared/";
 
 const fileGroups = {
 	components: `
 		cloudballoon/build/templates/page cloudsoup/build/templates/page
 		cloudforest/build/templates/body-opening cloudforest/build/templates/document-close
-		cloudforest/features/foot/foot cloudforest/build/templates/masthead
+		cloudforest/build/templates/foot-content cloudforest/build/templates/masthead
 
-		cloudforest/build/review-states/board-review-parts
 		cloudforest/build/review-states/review-cases-page cloudforest/build/templates/render-script-words
 		 shared/controls/render-choice-face
 		shared/sources/render-source-address
@@ -76,7 +192,7 @@ const fileGroups = {
 		cloudsoup/consts/record-kinds cloudsoup/consts/views
 	`,
 	lib: `
-		cloudforest/features/rules/rules-navigation cloudballoon/features/quiz/adapters/load-areas
+		cloudforest/features/rules/rules-navigation
 		cloudballoon/features/quiz/adapters/question-parts
 
 		 cloudforest/features/table/managers/play-session
@@ -84,10 +200,11 @@ const fileGroups = {
 
 		shared/addresses/addresses
 		shared/windows/bundled-credits shared/controls/clock-figure shared/markup/escape
-		shared/addresses/read-fragment-id shared/sources/build-source-address-label
+		shared/addresses/read-fragment-id
 		shared/sources/source-addresses shared/sources/source-policy shared/adapters/build-seeded-random
 	`,
 };
+
 const defaultGroups = {
 	lib: [
 		"engine/probe",
@@ -129,7 +246,7 @@ const checkRoles = (paths, layer) => {
 			...(layer === "build"
 				? []
 				: [`layers: ${path}:1: ${layer} cannot import node:fs`]),
-			...(["build", "features"].includes(layer)
+			...(["build", "features"].includes(layer) || path.includes("/engine/")
 				? []
 				: [`layers: ${path}:2: ${layer} cannot use document`]),
 		])
@@ -164,12 +281,20 @@ for (const [layer, paths] of Object.entries(defaultGroups)) {
 	);
 }
 
+it("Balloon area loading has its manager folder boundary", () => {
+	checkRoles(
+		["src/cloudballoon/features/quiz/managers/load-areas.mjs"],
+		"features",
+	);
+});
+
 it("Balloon service icons and evidence use their folders' default boundaries", () => {
 	const paths = [
 		["src/cloudballoon/features/quiz/engine/evidence.mjs", "lib"],
 		["src/cloudballoon/build/templates/quiz/service-icon.mjs", "build"],
 	];
-	const plant = 'import "node:fs";\nexport const title = document.title;';
+	const plant =
+		'import "node:fs";\nexport const title = globalThis.document.title;';
 	const result = inspectLayers(
 		Object.fromEntries(paths.map(([path]) => [path, plant])),
 	);
@@ -217,7 +342,7 @@ const CROSSINGS = [
 		[`${SOUP_SOURCE_FOLDER}build/templates/page.mjs`, "document"],
 		["src/cloudballoon/build/templates/page.mjs", "document"],
 		["src/cloudsunset/features/scene/views/hero.mjs", "document"],
-		["src/cloudforest/features/foot/foot.mjs", "document"],
+		["src/cloudforest/build/templates/foot-content.mjs", "document"],
 		...["document-close", "body-opening", "masthead"].map((name) => [
 			`src/cloudforest/build/templates/${name}.mjs`,
 			"document",

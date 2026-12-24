@@ -17,18 +17,21 @@ const inspectParams = (files, { args = [] } = {}) => {
 	return { ...report, last: report.lines.at(-1) };
 };
 
+const SOUND = "src/shared/sound/sound-preference.mjs";
+
 const CORE = "src/soup/features/core.mjs";
+
 const buildParameter = (values) => ({ values, readers: [CORE], writers: [] });
+
 const buildTree = (changes = {}) => ({
-	"src/shared/sound/sound-preference.mjs":
-		"// sound\nconst SOUND_PARAMETER = 'sound';\n",
+	[SOUND]: "export function buildSoundPreference({ soundParameter }) {}",
 	"src/soup/page-registry.json": {
 		pages: {
 			"soup/index.html": {
 				name: "Home",
 				is: "the page",
 				params: {
-					sound: buildParameter("audio"),
+					sound: { ...buildParameter("audio"), readers: [SOUND] },
 					find: buildParameter("a query"),
 				},
 			},
@@ -125,14 +128,15 @@ describe("params check", () => {
 		);
 	});
 
-	it("finds a sound part that names no parameter of its own", () => {
-		const result = inspectParams(
-			buildTree({ "src/shared/sound/sound-preference.mjs": "// sound\n" }),
-		);
-
+	it("finds when the shared sound reader has no registered parameter", () => {
+		const tree = buildTree();
+		tree["src/soup/page-registry.json"].pages[
+			"soup/index.html"
+		].params.sound.readers = [CORE];
+		const result = inspectParams(tree);
 		assert.ok(
 			result.lines.includes(
-				"params: src/shared/sound/sound-preference.mjs: holds no SOUND_PARAMETER, the name of the parameter the family's sound reads",
+				"params: the family sound preference needs one registered parameter name",
 			),
 		);
 	});
@@ -155,30 +159,6 @@ describe("parameter formatting", () => {
 			assert.equal(
 				inspectParams(buildTree({ [CORE]: buildCoreWords("PARAM.find") })).code,
 				0,
-			);
-		});
-		it(`reads the sound registration from ${spelling}`, () => {
-			const sound = spelling.replace("find", "sound");
-			const soundFile = "src/shared/sound/sound-preference.mjs";
-			const lawful = inspectParams(
-				buildTree({
-					[soundFile]: `const /* protocol */ SOUND_PARAMETER =\n  ${sound};`,
-				}),
-			);
-
-			assert.equal(lawful.code, 0, lawful.lines.join("\n"));
-
-			const planted = inspectParams(
-				buildTree({
-					[soundFile]: `const /* protocol */ SOUND_PARAMETER =\n  ${spelling};`,
-				}),
-			);
-
-			assert.equal(planted.code, 1);
-			assert.ok(
-				planted.lines.includes(
-					'params: src/soup/page-registry.mjs: registers "sound", which no part of its script reads',
-				),
 			);
 		});
 	}
@@ -243,20 +223,56 @@ it("checks written names in address and p parameter calls", () => {
 	]);
 });
 
-it("requires the named sound parameter in each page registry", () => {
-	const result = inspectParams(
-		buildTree({
-			"src/soup/page-registry.json": {
-				pages: {
-					"soup/index.html": { params: { find: buildParameter("a query") } },
+it("requires every page registry to name the same sound parameter reader", () => {
+	const tree = buildTree();
+	tree["src/soup/page-registry.json"].pages["soup/index.html"].params.other = {
+		values: "audio",
+		readers: [SOUND],
+		writers: [],
+	};
+	const result = inspectParams(tree);
+	assert.ok(
+		result.lines.includes(
+			"params: the family sound preference needs one registered parameter name",
+		),
+	);
+	assert.equal(result.code, 1);
+	assert.equal(inspectParams(buildTree()).code, 0);
+});
+
+it("names the product missing the family sound reader while another product registers it", () => {
+	const other = "src/other/features/main.mjs";
+	const tree = buildTree({
+		"src/other/build/config.mjs": { scripts: { entry: other } },
+		[other]: "export const readQuery = () => PARAM.find;",
+		"src/other/page-registry.json": {
+			pages: {
+				"other/index.html": {
+					name: "Home",
+					is: "the page",
+					params: { find: { ...buildParameter("a query"), readers: [other] } },
 				},
 			},
-		}),
-	);
-	assert.deepEqual(result.lines, [
-		'params: src/soup/page-registry.mjs: registers no "sound", which the family\'s sound reads',
-		"params: 1 registered parameters read, 1 script parts read, 1 finding",
+			states: [],
+		},
+	});
+	const missing = inspectParams(tree);
+	assert.equal(missing.code, 1);
+	assert.deepEqual(missing.lines, [
+		`params: src/other/page-registry.mjs: registers no "sound", which the family's sound reads`,
+		"params: 3 registered parameters read, 2 script parts read, 1 finding",
 	]);
+	tree["src/other/page-registry.json"].pages["other/index.html"].params.sound =
+		{
+			...buildParameter("audio"),
+			readers: [SOUND],
+		};
+	const lawful = inspectParams(tree);
+	assert.equal(lawful.code, 0);
+	assert.equal(
+		lawful.last,
+		"params: 4 registered parameters read, 2 script parts read, 0 findings",
+	);
 });
 
 it("diagnoses unregistered build query writes and allows the registered key", () => {

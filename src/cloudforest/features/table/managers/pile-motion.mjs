@@ -1,57 +1,23 @@
 // The pile is the point of origin for the throw and its suit choice.
-import { focusPlay } from "./focus.mjs";
-import { findElement, table } from "../../../board-page.mjs";
-import { gameData } from "../../../game-tables.mjs";
-import { calculateFlightDisplacement } from "./flight-geometry.mjs";
-import { startAnimation } from "./motion-lifecycle.mjs";
+
+import { findElement, table } from "../../../adapters/board-page.mjs";
+import { gameData } from "../../../adapters/game-tables.mjs";
 import { readPixels, readToken } from "../../../adapters/token-reads.mjs";
-import { questionWindow } from "./question-window.mjs";
+import { QUESTION_FOLD_SCALE } from "../../../config/table-motion.mjs";
 import {
 	readFlightBounds,
 	readPileOrigin,
-	readSuitButton,
-	readSuitWindow,
 	readTopPileCard,
 } from "../adapters/flight-places.mjs";
-import { readQuestionBody } from "../views/question-panel.mjs";
+import { readQuestionBody } from "../adapters/question-controls.mjs";
+import { calculateFlightDisplacement } from "../engine/flight-geometry.mjs";
+import { startAnimation } from "./motion-lifecycle.mjs";
+import { questionWindow } from "./question-window.mjs";
 
 let readViewportHeight;
 
-export function bindPileMotion({ readViewportHeight: readHeight }) {
-	readViewportHeight = readHeight;
-}
-
-export function showSuitChoice() {
-	focusPlay(readSuitButton(table, findElement));
-	startPileFlight(readSuitWindow(table, findElement));
-}
-export function startLastCardQuestionMotion(landed) {
-	return startPileFlight(questionWindow, landed, "--last-card-question-time");
-}
-
-export function startLastCardVerdictMotion() {
-	return startAnimation({
-		element: readQuestionBody(questionWindow, findElement),
-		frames: [{ opacity: 0 }, { opacity: 1 }],
-		durationToken: "--last-card-verdict-time",
-		easingToken: "--easing-out",
-	});
-}
-
-export function startLastCardQuestionFold() {
-	return startAnimation({
-		element: questionWindow,
-		frames: [
-			{ transform: "none", opacity: 1 },
-			{ transform: "scale(.9)", opacity: 0 },
-		],
-		durationToken: "--last-card-fold-time",
-		easingToken: "--easing-out",
-	});
-}
-
 // The suit choice unfolds from the centre card.
-function startPileFlight(element, from, duration = "--dur-open") {
+const startPileFlight = (element, from, duration = "--dur-open") => {
 	const pile = readTopPileCard(table, findElement);
 	const to = readFlightBounds(element);
 	let flightOrigin = from ?? readPileOrigin(pile);
@@ -90,4 +56,35 @@ function startPileFlight(element, from, duration = "--dur-open") {
 		durationToken: duration,
 		easingToken: "--easing-out",
 	});
-}
+};
+
+export const bindPileMotion = ({
+	readViewportHeight: readViewportHeightInput,
+}) => {
+	readViewportHeight = readViewportHeightInput;
+};
+
+export const startLastCardQuestionMotion = (landed) => {
+	return startPileFlight(questionWindow, landed, "--last-card-question-time");
+};
+
+export const startLastCardVerdictMotion = () => {
+	return startAnimation({
+		element: readQuestionBody(questionWindow, findElement),
+		frames: [{ opacity: 0 }, { opacity: 1 }],
+		durationToken: "--last-card-verdict-time",
+		easingToken: "--easing-out",
+	});
+};
+
+export const startLastCardQuestionFold = () => {
+	return startAnimation({
+		element: questionWindow,
+		frames: [
+			{ transform: "none", opacity: 1 },
+			{ transform: QUESTION_FOLD_SCALE, opacity: 0 },
+		],
+		durationToken: "--last-card-fold-time",
+		easingToken: "--easing-out",
+	});
+};

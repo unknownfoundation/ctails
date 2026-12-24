@@ -1,4 +1,10 @@
 // Let the document carry one reading, with native modal behavior after startup.
+
+import {
+	SHEET_ACTION_ATTRIBUTE,
+	SHEET_CLOSE_ACTION,
+} from "../consts/window-state.mjs";
+
 export const isOutsideSheet = (event, sheet) => {
 	if (event.target !== sheet) return false;
 	const { left, right, top, bottom } = sheet.getBoundingClientRect();
@@ -18,7 +24,9 @@ export const bindReadingSheet = ({
 	focusOpener = (opener) => opener.focus(),
 }) => {
 	const heading = dialog.querySelector("h2");
-	const close = dialog.querySelector('[data-do="close"]');
+	const close = dialog.querySelector(
+		`[${SHEET_ACTION_ATTRIBUTE}="${SHEET_CLOSE_ACTION}"]`,
+	);
 	let isStartupClosePending = dialog.open;
 	let opener = trigger;
 

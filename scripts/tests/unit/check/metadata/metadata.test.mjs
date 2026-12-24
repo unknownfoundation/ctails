@@ -1,14 +1,18 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
-import { runMetadata } from "../../../../check/metadata/metadata.mjs";
+import { runMetadata } from "../../../../check/metadata.mjs";
 
 const NO_BUILT_PAGE_PATTERN = /no built page/;
+
 const CLEAN_METADATA_SUMMARY_PATTERN =
 	/1 built pages read, 1 meta tags read, 0 findings$/;
+
 const METADATA_FINDINGS_SUMMARY_PATTERN =
 	/3 built pages read, 3 meta tags read, 2 findings$/;
+
 const NO_SERVICE_NAMES_PATTERN = /no service names/;
+
 const METADATA_FINDING_SUMMARY_PATTERN =
 	/1 built pages read, 1 meta tags read, 1 finding$/;
 
@@ -18,7 +22,9 @@ const inspectMetadata = (files, { args = [] } = {}) => {
 };
 
 const SOUP_CARDS = "data/cloudsoup/cards/storage.json";
+
 const SUNSET_ENTRIES = "data/cloudsunset/register/entries.json";
+
 const BUILT_SOUP_PAGE = "dist/cloudsoup/index.html";
 
 const buildFixture = (html, files = {}) => {

@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import {
-	startQuizPage,
-	readDurationMilliseconds,
-	formatWord,
-} from "../../../../src/cloudballoon/adapters/core.mjs";
+import { reviewState } from "../../../../src/cloudballoon/adapters/address.mjs";
+import { writeQuizPageBindings } from "../../../../src/cloudballoon/adapters/page-elements.mjs";
+import { formatWord } from "../../../../src/cloudballoon/adapters/script-words.mjs";
+import { readDurationMilliseconds } from "../../../../src/cloudballoon/adapters/token-reads.mjs";
 import { supplyQuizDocument } from "../../../fixtures/cloudballoon/browser-values.mjs";
 
 const MISSING_QUIZ_WORD_TEST_PATTERN = /Missing quiz word test.absent/;
@@ -24,12 +23,10 @@ it("guards no-script before reading page state and converts either CSS time unit
 		() => formatWord("test.absent"),
 		new RegExp(MISSING_QUIZ_WORD_TEST_PATTERN),
 	);
-	assert.equal(
-		startQuizPage({
-			params: { state: "state" },
-			reviewQuery: new URLSearchParams("state=noscript"),
-		}),
-		false,
-	);
+	writeQuizPageBindings({
+		params: { state: "state" },
+		reviewQuery: new URLSearchParams("state=noscript"),
+	});
+	assert.equal(reviewState, "noscript");
 	assert.equal(documentElement.className, "script-not-ready");
 });

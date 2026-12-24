@@ -9,6 +9,7 @@ import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
 
 const sharedRoot = new URL("../../../src/shared/", import.meta.url);
+
 export const readFixtureLocale = (name) =>
 	readSourceRecord(
 		readFileSync(
@@ -16,6 +17,8 @@ export const readFixtureLocale = (name) =>
 			"utf8",
 		),
 	);
+
 export const listElements = (html, name) =>
 	[...listMarkupNodes(parseHtml(html))].filter((node) => node.name === name);
+
 export { formatHtmlText, readTextContent, listMarkupNodes };

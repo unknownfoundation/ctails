@@ -2,13 +2,13 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	startPageSettings,
+	readPageSettings,
 	screenClasses,
-	tableLayout,
+	tableLayoutSettings as tableLayout,
 } from "../../../../../src/cloudforest/build/content/page-settings.mjs";
 
 it("shares the screen boundaries with the layout without changing the configured width", () => {
-	startPageSettings();
+	readPageSettings();
 	assert.equal(tableLayout.screenBounds, screenClasses);
 	assert.equal(screenClasses.phone.below, 768);
 });

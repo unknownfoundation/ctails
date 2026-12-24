@@ -1,25 +1,27 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { formatWord } from "../../../../../../src/cloudballoon/build/content/locales.mjs";
+import { questionPool as pool } from "../../../../../../src/cloudballoon/build/content/read-catalogue.mjs";
+import { servicesByCardKey as SERVICES } from "../../../../../../src/cloudballoon/build/content/read-quiz-data.mjs";
+import { buildMissedAnswersView } from "../../../../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
 import {
-	questionPool as pool,
-	servicesByCardKey as SERVICES,
-} from "../../../../../../src/cloudballoon/build/content/read-catalogue.mjs";
-import {
+	listMarkupNodes,
 	parseHtml,
 	readTextContent,
-	listMarkupNodes,
 } from "../../../../../../src/shared/build/html.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
 import { renderSourceLinks } from "../../../../../../src/shared/sources/source-links.mjs";
-import { formatWord } from "../../../../../../src/cloudballoon/build/content/locales.mjs";
-import assert from "node:assert/strict";
-import { it } from "node:test";
-import { buildMissedAnswersView } from "../../../../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
 import { question } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
 
 const CLASS_MISSED_PICK_SPAN_PATTERN = /class="missed-pick"><span>a<\/span>/;
+
 const CLASS_MISSED_CORRECT_LI_PATTERN =
 	/class="missed-correct"><li><span>c<\/span>/;
+
 const SPAN_PATTERN = /<span>b<\/span>/;
+
 const TEXT_PATTERN = /[.!?]$/;
+
 const DIFFERENCE_PATTERN = /The difference:/;
 
 it("shows only the recorded picked choice and the correct choice for a missed question", () => {
@@ -45,7 +47,6 @@ const byClass = (root, name) =>
 // a pick a report quotes: the missed question's pick for one wrong choice that has a statement of its own
 const missedPickLine = (currentQuestion, choice) => {
 	const result = {
-		byService: {},
 		missed: [{ id: currentQuestion.id, pickedIds: [choice.id] }],
 		timed: [],
 	};
@@ -57,18 +58,19 @@ const missedPickLine = (currentQuestion, choice) => {
 		escape: formatHtmlText,
 		render: renderSourceLinks,
 	});
-	return readTextContent(
-		parseHtml(missed).children.flatMap(function find(node) {
-			return node.attributes?.class === "missed-pick"
-				? [node]
-				: (node.children ?? []).flatMap(find);
-		})[0],
-	);
+	const find = (node) => {
+		return node.attributes?.class === "missed-pick"
+			? [node]
+			: (node.children ?? []).flatMap(find);
+	};
+	return readTextContent(parseHtml(missed).children.flatMap(find)[0]);
 };
+
 const hasOwnStatement = (choice) =>
 	!choice.is_right &&
 	choice.statement?.text &&
 	choice.statement.text !== choice.text;
+
 const wrongPicks = (ends) =>
 	Object.values(pool.parts)
 		.flatMap(({ questions }) => questions)
@@ -96,7 +98,6 @@ it("a picked line puts the statement after a pick that ends a sentence without a
 const missedMarkup = (currentQuestion, choice) =>
 	buildMissedAnswersView({
 		result: {
-			byService: {},
 			missed: [{ id: currentQuestion.id, pickedIds: [choice.id] }],
 			timed: [],
 		},
@@ -106,12 +107,15 @@ const missedMarkup = (currentQuestion, choice) =>
 		escape: formatHtmlText,
 		render: renderSourceLinks,
 	}).missed;
+
 const allQuestions = () =>
 	Object.values(pool.parts).flatMap(({ questions }) => questions);
+
 const wrongChoicesWithDifference = (currentQuestion) =>
 	currentQuestion.choices.filter(
 		(choice) => !choice.is_right && choice.difference?.text,
 	);
+
 const rightStatementsOf = (currentQuestion) =>
 	currentQuestion.choices
 		.filter((choice) => choice.is_right)
@@ -172,7 +176,6 @@ it("a missed two-answer review places evidence under each correct choice without
 	const right = currentQuestion.choices.filter((choice) => choice.is_right);
 	const picked = currentQuestion.choices.find((choice) => !choice.is_right).id;
 	const result = {
-		byService: {},
 		missed: [{ id: currentQuestion.id, pickedIds: [picked] }],
 		timed: [],
 	};

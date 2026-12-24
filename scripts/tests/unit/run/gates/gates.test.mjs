@@ -5,6 +5,7 @@ import { buildTestChildEnvironment } from "../../../../run/script-tests/build-te
 import { executeSiteGates, runSiteGate } from "../../../../run/gates/gates.mjs";
 import { SITE_GATES } from "../../../../run/gates/settings.mjs";
 import { formatTestSummary } from "../../../../shared/testing/fixtures/gate-transcripts.mjs";
+import { readMatrixCensus } from "../../../../shared/testing/fixtures/read-matrix-census.mjs";
 import {
 	BUILTIN_RULE,
 	VIEW_RULE,
@@ -16,6 +17,22 @@ import {
 const EXACT_ALL_1_CHECKS_RUN_0_FAILED_PATTERN = /^all: 1 checks run, 0 failed$/;
 
 const BUILD_LINE = "site: 4 products, 1 shared files, 5 files total\n";
+
+const { cellCount, gameCount, byGame } = readMatrixCensus();
+
+const flashRows = byGame.get("flash");
+
+const flashCellCount = flashRows.length;
+
+const flashGameCount = flashRows.filter(([, reason]) => !reason).length;
+
+const matrixSummary = ({
+	cells = cellCount,
+	games = gameCount,
+	steps = 123456,
+	findings = 0,
+} = {}) =>
+	`played-games: ${cells} cells, ${games} games, ${steps} steps, ${findings} findings`;
 
 it("check accepts a count with a separate source-files trailer", () => {
 	const root = "/check-gate";
@@ -31,10 +48,7 @@ it("check accepts a count with a separate source-files trailer", () => {
 			const { passed, failed } = executeSiteGates(gates, {
 				prepare: () => undefined,
 				execute(_command, args) {
-					assert.deepEqual(args, [
-						"scripts/check/all/all.mjs",
-						"--check=sample",
-					]);
+					assert.deepEqual(args, ["scripts/check/all.mjs", "--check=sample"]);
 					return { result: { status: 0 }, output };
 				},
 				writeRecord: (line) => assert.fail(line),
@@ -46,6 +60,8 @@ it("check accepts a count with a separate source-files trailer", () => {
 	});
 	assert.equal(status, 0);
 });
+
+const PLAYWRIGHT_SUMMARY_PATTERN = /Playwright: 4 passed/;
 
 it("checks the publication build before opening a review build for acceptance", () => {
 	const observed = [];
@@ -66,17 +82,20 @@ it("checks the publication build before opening a review build for acceptance", 
 				observed.push(`address publication build: ${mode}`);
 				output = "all: 1 checks run, 0 failed\n";
 			}
-			if (name === "golden") output = "build: no golden saved\n";
+			if (name === "review-checks") output = "all: 41 checks run, 0 failed\n";
+			if (name === "forest-matrix") output = `${matrixSummary()}\n`;
 			if (name === "browser") {
 				observed.push(`acceptance build: ${mode}`);
-				output = "accept: 4 products, 4 accepted, 0 refused\n";
+				output = JSON.stringify({
+					stats: { expected: 4, unexpected: 0, flaky: 0, skipped: 0 },
+				});
 			}
 			return { result: { status: 0 }, output };
 		},
-		writeRecord: (line) => assert.fail(line),
+		writeRecord: (line) => assert.match(line, PLAYWRIGHT_SUMMARY_PATTERN),
 	});
 
-	assert.equal(results.passed.length, 6);
+	assert.equal(results.passed.length, 8);
 	assert.deepEqual(results.failed, []);
 	assert.deepEqual(observed, [
 		"address publication build: published",
@@ -99,20 +118,38 @@ it("the full test level selects all four products", () => {
 	assert.deepEqual(calls[0].log, { filename: "test.log", root });
 	const browserGate = calls[0].gates.find(({ name }) => name === "browser");
 	assert.deepEqual(browserGate.args, [
-		"scripts/run/site-acceptance/site-acceptance.mjs",
-		"all",
+		"node_modules/@playwright/test/cli.js",
+		"test",
+		"--reporter=json",
 	]);
-	assert.match("accept: 4 products, 4 accepted, 0 refused", browserGate.count);
-	assert.doesNotMatch(
-		"accept: 3 products, 3 accepted, 0 refused",
-		browserGate.count,
-	);
+	assert.equal(browserGate.browserSummary, true);
 });
 
-it("blocks dependent checks on a failed build and records why the comparison was skipped", () => {
+it("the full test gate requires every offered Forest matrix cell to finish", () => {
+	const forest = SITE_GATES.test.find(({ name }) => name === "forest-matrix");
+	assert.ok(forest);
+	assert.deepEqual(forest.args, [
+		"scripts/report/played-games/played-games.mjs",
+		"--matrix",
+		"--games=1",
+	]);
+	assert.match(matrixSummary(), forest.count);
+	assert.doesNotMatch(matrixSummary({ findings: 1 }), forest.count);
+	assert.doesNotMatch(matrixSummary({ games: 0, steps: 0 }), forest.count);
+	assert.doesNotMatch(
+		matrixSummary({
+			cells: cellCount - flashCellCount,
+			games: gameCount - flashGameCount,
+		}),
+		forest.count,
+	);
+	assert.doesNotMatch(matrixSummary({ games: gameCount + 1 }), forest.count);
+});
+
+it("blocks published address checks on a failed build", () => {
 	const commands = [];
 	const records = [];
-	const results = executeSiteGates(SITE_GATES.test.slice(0, 3), {
+	const results = executeSiteGates(SITE_GATES.test.slice(0, 2), {
 		prepare: () => undefined,
 		execute(_command, _args, name) {
 			commands.push(name);
@@ -128,23 +165,21 @@ it("blocks dependent checks on a failed build and records why the comparison was
 		blocked: ["published-addresses (requires build)"],
 		due: [],
 	});
-	assert.deepEqual(records, [
-		"build: golden comparison unavailable because the build failed\n",
-	]);
+	assert.deepEqual(records, []);
 });
 
-it("records a failed preparation without executing its step", () => {
-	const results = executeSiteGates(
-		[{ name: "browser", prerequisite: "browser" }],
-		{
-			prepare() {
-				throw new Error("browser unavailable");
-			},
-			execute: () => assert.fail("the blocked browser was started"),
-			writeRecord: assert.fail,
+it("prepares the command and blocks its step if preparation fails", () => {
+	const prepared = [];
+	const results = executeSiteGates([{ name: "build", command: "npm" }], {
+		prepare(...args) {
+			prepared.push(args);
+			throw new Error("package manifest unavailable");
 		},
-	);
-	assert.deepEqual(results.blocked, ["browser (browser unavailable)"]);
+		execute: () => assert.fail("the blocked command was started"),
+		writeRecord: assert.fail,
+	});
+	assert.deepEqual(prepared, [["npm"]]);
+	assert.deepEqual(results.blocked, ["build (package manifest unavailable)"]);
 	assert.deepEqual(results.failed, []);
 	assert.deepEqual(results.passed, []);
 });
@@ -173,22 +208,6 @@ it("reports the child’s named failed checks and refuses a missing terminal cou
 	]);
 });
 
-it("records a missing informational comparison without failing the accepted build", () => {
-	const records = [];
-	const [build, , comparison] = SITE_GATES.test;
-	const results = executeSiteGates([build, comparison], {
-		prepare: () => undefined,
-		execute: (_command, _args, name) =>
-			name === "build"
-				? { result: { status: 0 }, output: BUILD_LINE }
-				: { result: { status: 1 }, output: "could not compare\n" },
-		writeRecord: (line) => records.push(line),
-	});
-	assert.deepEqual(results.passed, ["build"]);
-	assert.deepEqual(results.failed, []);
-	assert.deepEqual(records, ["build: golden comparison unavailable\n"]);
-});
-
 it("the site test refuses an unknown product selection and extra arguments after full", () => {
 	for (const args of [
 		["test", "cloudsunset"],
@@ -215,10 +234,11 @@ it("declares every test and keeps inspection free of browser, server and writers
 		[
 			"build",
 			"published-addresses",
-			"golden",
 			"review-build",
 			"unit",
-			"build-tests",
+			"integration-tests",
+			"review-checks",
+			"forest-matrix",
 			"browser",
 		],
 	]);

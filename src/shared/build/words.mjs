@@ -1,26 +1,52 @@
 // The family owns shared word keys, so product locales may extend a namespace without redefining its words.
-import { buildSourceFileReader } from "./source-files.mjs";
-import { basename, extname, join } from "node:path";
+import { resolveWordForm } from "../words/format-word.mjs";
 import {
-	FAMILY_SOURCE_PATH,
-	readLocaleNamespaceAliases,
-	readSiteRegistry,
-} from "./places.mjs";
-import { ROOT } from "./source-files.mjs";
-import { isRecord } from "./is-record.mjs";
+	buildSourceFileReader,
+	RECORD_SCHEMA_SUFFIX,
+	ROOT,
+} from "./source-files.mjs";
+import { basename, extname, join } from "node:path";
+import { readSiteRegistry } from "./places.mjs";
+import { isRecord } from "../is-record.mjs";
 import { formatHtmlText } from "../markup/escape.mjs";
 import { isSourceRecordFile, readSourceRecord } from "./source-record.mjs";
 
 const index = /^\d+$/;
+
 const NOTE = "_";
+
 const ONE = "one";
-const MANY = "many";
-const LOCALE_FOLDER = "locales";
+
+export const LOCALE_FOLDER = "locales";
+
+const familyByRoot = new Map();
+
+const isWord = (value) =>
+	typeof value === "string" || (isRecord(value) && ONE in value);
+
+const findLocaleValue = (tree, key) => {
+	let value = tree;
+
+	for (const part of key.split(".")) {
+		if (Array.isArray(value) && index.test(part) && Number(part) < value.length)
+			value = value[Number(part)];
+		else if (isRecord(value) && Object.hasOwn(value, part)) value = value[part];
+		else return;
+	}
+
+	return isWord(value) ? value : undefined;
+};
+
+const renderSlotSourceAttribute = (sources) => {
+	return Object.keys(sources).length
+		? ` data-label-fill="${formatHtmlText(JSON.stringify(sources))}"`
+		: "";
+};
 
 // Physical file names do not change the namespaces persisted by browser and page words.
 export const resolveLocaleNamespace = (
 	file,
-	aliases = readLocaleNamespaceAliases(),
+	aliases = readSiteRegistry().LOCALE_NAMESPACE_ALIASES,
 ) => {
 	const stem = file.slice(0, -extname(file).length);
 
@@ -40,45 +66,15 @@ const readLocaleTree = (
 	return Object.fromEntries(
 		sources
 			.list(folder)
-			.filter(isSourceRecordFile)
+			.filter(
+				(file) =>
+					isSourceRecordFile(file) && !file.endsWith(RECORD_SCHEMA_SUFFIX),
+			)
 			.map((file) => [
 				resolveLocaleNamespace(file, aliases),
 				readSourceRecord(sources.read(file, "utf8")),
 			]),
 	);
-};
-
-const isWord = (value) =>
-	typeof value === "string" || (isRecord(value) && ONE in value);
-
-const findLocaleValue = (tree, key) => {
-	let value = tree;
-
-	for (const part of key.split(".")) {
-		if (Array.isArray(value) && index.test(part) && Number(part) < value.length)
-			value = value[Number(part)];
-		else if (isRecord(value) && Object.hasOwn(value, part)) value = value[part];
-		else return;
-	}
-
-	return isWord(value) ? value : undefined;
-};
-
-const resolveWordForm = (word, count, which) => {
-	if (typeof word === "string") return word;
-	if (
-		which === MANY ||
-		(which === undefined && count !== undefined && Number(count) !== 1)
-	)
-		return word[MANY] || word[ONE];
-
-	return word[ONE];
-};
-
-const renderSlotSourceAttribute = (sources) => {
-	return Object.keys(sources).length
-		? ` data-label-fill="${formatHtmlText(JSON.stringify(sources))}"`
-		: "";
 };
 
 const buildWordReader = (
@@ -121,30 +117,19 @@ const buildWordReader = (
 	};
 };
 
-let family;
-const readFamilyWordTreeValue = (key) => {
-	family ??= readLocaleTree(join(FAMILY_SOURCE_PATH, LOCALE_FOLDER));
-
-	return findLocaleValue(family, key);
-};
-const readFamilyWord = (
-	key,
-	root,
-	{ readRegistry = readSiteRegistry, ...inputs } = {},
-) => {
-	const word =
-		root === undefined
-			? readFamilyWordTreeValue(key)
-			: findLocaleValue(
-					readLocaleTree(
-						join(readRegistry(root).FAMILY_FOLDER, LOCALE_FOLDER),
-						root,
-						inputs,
-					),
-					key,
-				);
+const readFamilyWord = (key, root = ROOT) => {
+	if (!familyByRoot.has(root)) {
+		const registry = readSiteRegistry(root);
+		familyByRoot.set(
+			root,
+			readLocaleTree(join(registry.FAMILY_FOLDER, LOCALE_FOLDER), root, {
+				aliases: registry.LOCALE_NAMESPACE_ALIASES,
+			}),
+		);
+	}
+	const word = findLocaleValue(familyByRoot.get(root), key);
 
 	return word === undefined ? undefined : resolveWordForm(word);
 };
 
-export { buildWordReader, resolveWordForm, readFamilyWord };
+export { buildWordReader, readFamilyWord };

@@ -1,12 +1,10 @@
 // Measure the rendered bar and open windows at the family phone and desktop sizes.
 import { findScriptAddress } from "../../../../scripts/shared/delivery/script-addresses.mjs";
 import assert from "node:assert/strict";
-
 import { writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test } from "../support/register-case.mjs";
 import { browser, sleep } from "../support/browser-session.mjs";
-
 import {
 	PHONE,
 	PORT,
@@ -16,12 +14,14 @@ import {
 import { inspect } from "../support/look/measure-bar-overlap.mjs";
 import { openPreviewFixture } from "../support/preview-fixture.mjs";
 import { registerBarWindowScrollCases } from "./register-bar-window-scroll-cases.mjs";
+
 const ABOUT = [
 	["cloudsoup", "#about:modal"],
 	["cloudballoon", "#dialog-about:modal"],
 	["cloudforest", "#about:modal"],
 	["cloudsunset", "#about:modal"],
 ];
+
 const CASES = [
 	...ABOUT.map(([product, selector]) => ({
 		product,
@@ -121,9 +121,13 @@ const CASES = [
 		searchRetry: true,
 	},
 ];
+
 const PIXEL = 1;
+
 const WINDOW_OPEN_TRIES = 30;
+
 const WINDOW_OPEN_STEP = 50;
+
 const SEARCH_INDEX_URL =
 	"*/parts/" +
 	basename(
@@ -131,13 +135,21 @@ const SEARCH_INDEX_URL =
 			new URL("parts/search-index.js", builtAddress("cloudsoup", "")),
 		),
 	);
+
 const SCROLL_SETTLE = 120;
+
 const FOCUS_SETTLE = 60;
+
 const SWIPE_CLEARANCE = 20;
+
 const SWIPE_DISTANCE = -150;
+
 const SWIPE_SPEED = 500;
+
 const WHEEL_DISTANCE = 800;
+
 const browserSession = { tab: undefined };
+
 openPreviewFixture(
 	() => browser(PORT, { steady: true, settled: true }),
 	(preview) => {
@@ -275,6 +287,7 @@ const { createLeavesBarAboveWindowCase } = registerBarWindowScrollCases({
 	focusSettle: FOCUS_SETTLE,
 	liveBindings: browserSession,
 });
+
 for (const testCase of CASES) {
 	const { product, name, selector, phone, desktop, searchRetry } = testCase;
 	for (const view of VIEWS.filter(
@@ -334,6 +347,7 @@ const createCloudsoupKeepsInlineDesktopWidthCase =
 				await browserSession.tab.captureFrame(),
 			);
 	};
+
 for (const [layer, selector] of [
 	["drawer", "#drawer"],
 	["search", "#search"],

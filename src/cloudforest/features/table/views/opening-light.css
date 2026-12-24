@@ -1,6 +1,6 @@
 /* beat two, "Start the game": the clearing is dark, the lantern lights, its light widens over the stump as the dark
    lifts; then the deal. The dark lies on the stump only, under the seats,
-   the middle of the stump and the creatures, so the lantern's light keeps its one layer (under the deck, the pile and
+   the middle of the stump and the critters, so the lantern's light keeps its one layer (under the deck, the pile and
    the seats) from the first frame to the last; nothing changes its layer */
 .dark {
 	display: none;

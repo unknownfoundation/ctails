@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { readArchivePopulation } from "../../../../../src/shared/build/source-files.mjs";
+import { readSourcePopulation } from "../../../../../src/shared/build/source-files.mjs";
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
@@ -16,7 +16,8 @@ it("applies explicit directory ignore rules in the archive and check reader", ()
 		"scripts/fixtures/scratch/static.mjs": "",
 		"tests/scratch/cache.mjs": "",
 	});
-	const population = readArchivePopulation(values.root, {
+	const population = readSourcePopulation(values.root, {
+		hasEntry: values.hasPath,
 		readRules: () => ignore,
 		readEntries: values.readEntries,
 	});

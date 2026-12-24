@@ -51,7 +51,7 @@ export const buildModuleValues = (
 			" }",
 		[KEYBOARD]:
 			'export function bindKeyboard() { document.addEventListener("keydown", () => {}); } export function bindKeyAction() {}',
-		[SOUND]: "const SOUND_PARAMETER = 'sound';",
+		[SOUND]: "export function buildSoundPreference({ soundParameter }) {}",
 	};
 };
 

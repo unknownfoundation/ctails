@@ -12,7 +12,7 @@ const checkSunsetRemovals = async (page) => {
 		() =>
 			getComputedStyle(document.querySelector(".sky-background"), "::after")
 				.opacity === "1",
-		"RR.06 the sky did not darken at the end of the dial",
+		"the sky did not darken at the end of the dial",
 	);
 	await page.read(async (day) => {
 		const dial = document.querySelector("#when");
@@ -54,12 +54,12 @@ const checkSunsetRemovals = async (page) => {
 	});
 	assert.ok(
 		replays.some(({ drawing }) => drawing === "section-drawing"),
-		"R093 the register has landmark drawings",
+		"the register has landmark drawings",
 	);
 	assert.deepEqual(
 		replays.filter(({ own, others }) => !own || others),
 		[],
-		"R093 each sun and landmark replays its own drawing only",
+		"each sun and landmark replays its own drawing only",
 	);
 
 	const opened = await page.read(() => {
@@ -72,7 +72,7 @@ const checkSunsetRemovals = async (page) => {
 	assert.deepEqual(
 		opened,
 		["true", "true"],
-		"RR.06 R025 opening a row preserves its neighbour",
+		"opening a row preserves its neighbour",
 	);
 
 	const search = await page.read(() => {
@@ -89,12 +89,12 @@ const checkSunsetRemovals = async (page) => {
 	assert.equal(
 		search.submitted,
 		search.original,
-		"RR.06 R024 submitting a live search leaves the address alone",
+		"submitting a live search leaves the address alone",
 	);
 	assert.equal(
 		search.cleared,
 		search.original,
-		"RR.06 R024 clearing a live search preserves other parameters",
+		"clearing a live search preserves other parameters",
 	);
 
 	const conflicting = new URL("?q=zzzz#amazon-chime", page.address);
@@ -112,7 +112,7 @@ const checkSunsetRemovals = async (page) => {
 			};
 		}),
 		{ hidden: false, open: "true" },
-		"RR.06 R035 a linked entry opens when the search would hide it",
+		"a linked entry opens when the search would hide it",
 	);
 };
 

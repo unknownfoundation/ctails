@@ -66,7 +66,7 @@ it("preserves preconfigured parts when no area list is registered", () => {
 	assert.equal(resolveParts("/checkout", undefined, "/publish"), undefined);
 });
 
-it("declares no part for an area row that the report of the build names as left out", (test) => {
+it("declares no part for a left-out row read from the fallback data path", (test) => {
 	const root = writeAreaRecords(test, []);
 	mkdirSync(join(root, "data/cloudforest/deck"), { recursive: true });
 	mkdirSync(join(root, "reports/build"), { recursive: true });

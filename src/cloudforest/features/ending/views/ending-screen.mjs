@@ -1,7 +1,8 @@
 // Supply the ending shell. The accepted table supplies every result written into it.
-import { END_HEADING, END_AGAIN, END_OTHER } from "../consts/ending-markup.mjs";
+
 import { ENDING_ID } from "../../../consts/page-markup.mjs";
-import { readEndingFigures } from "./ending-figures.mjs";
+import { HOME_PAGE } from "../../../consts/resource-addresses.mjs";
+import { END_AGAIN, END_HEADING, END_OTHER } from "../consts/ending-markup.mjs";
 
 const renderEndingSection = ({
 	masthead,
@@ -15,7 +16,7 @@ const renderEndingSection = ({
     </header>
     <div class="end-places"></div>
     <div class="dialog-sheet-actions dialog-sheet-actions-natural">
-      <a class="action-button leave-button" id="${END_OTHER}" href="index.html"><span data-label="leave.other">${renderWord("leave.other")}</span></a>
+      <a class="action-button leave-button" id="${END_OTHER}" href="${HOME_PAGE}"><span data-label="leave.other">${renderWord("leave.other")}</span></a>
       <button class="action-button" id="${END_AGAIN}" type="button"><span data-label="leave.again">${renderWord("leave.again")}</span></button>
     </div>
     <section class="panel end-misses" aria-labelledby="missed-heading" hidden>
@@ -29,20 +30,13 @@ const renderEndingSection = ({
 // Keep the ending's animal drawings available to its SVG figures.
 const renderEndingFigures = (
 	drawing,
-	animals,
 ) => `<svg width="0" height="0" class="sprite" id="whole-animals" aria-hidden="true" focusable="false">
   <defs>
-${readEndingFigures(drawing, animals)}
+${drawing}
   </defs>
 </svg>
 
 `;
 
-export const renderEndingScreen = ({
-	drawing,
-	animals,
-	masthead,
-	renderWord,
-}) =>
-	renderEndingFigures(drawing, animals) +
-	renderEndingSection({ masthead, renderWord });
+export const renderEndingScreen = ({ drawing, masthead, renderWord }) =>
+	renderEndingFigures(drawing) + renderEndingSection({ masthead, renderWord });

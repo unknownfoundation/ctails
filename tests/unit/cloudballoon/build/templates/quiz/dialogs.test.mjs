@@ -1,12 +1,12 @@
-import { readTextContent } from "../../../../../../src/shared/build/html.mjs";
-import { renderQuizDialogs } from "../../../../../../src/cloudballoon/build/templates/feature-markup.mjs";
 // Setup keeps its actions outside the scroller that holds loading progress.
-import assert from "node:assert/strict";
-import { it } from "node:test";
 import {
+	readTextContent,
 	parseHtml,
 	listMarkupNodes,
 } from "../../../../../../src/shared/build/html.mjs";
+import { renderQuizDialogs } from "../../../../../../src/cloudballoon/build/templates/feature-markup.mjs";
+import assert from "node:assert/strict";
+import { it } from "node:test";
 import { renderDialogs } from "../../../../../../src/cloudballoon/build/templates/quiz/dialogs.mjs";
 
 const QUESTIONS_YOU_ANSWER_RIGHT_PATTERN =
@@ -50,7 +50,9 @@ it("the loading status scrolls with the fields while Back and Start stand in the
 });
 
 const dialogs = [...listMarkupNodes(parseHtml(renderQuizDialogs()))];
+
 const byId = (id) => dialogs.find((node) => node.attributes?.id === id);
+
 const byClass = (root, name) =>
 	[...listMarkupNodes(root)].filter((node) =>
 		node.attributes?.class?.split(" ").includes(name),

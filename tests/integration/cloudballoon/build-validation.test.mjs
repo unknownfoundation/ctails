@@ -34,10 +34,7 @@ for (const { name, file, change, diagnostic } of [
 		name: "duplicate IDs in the assembled page",
 		file: "src/cloudballoon/build/templates/page.mjs",
 		change: (source) =>
-			source.replace(
-				'<main id="round"',
-				'<span id="home-heading" hidden></span><main id="round"',
-			),
+			source.replace("<main", '<span id="home-heading" hidden></span><main'),
 		diagnostic: /duplicate id home-heading/,
 	},
 	{

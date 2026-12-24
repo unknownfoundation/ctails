@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { it } from "node:test";
 import { GOLDEN_FILE_OPERATIONS } from "../../../../run/build-golden/build-golden.mjs";
 import { readBuiltFiles } from "../../../../run/build-golden/read-golden-receipts.mjs";
-import { GOLDEN_SETTINGS } from "../../../../run/build-golden/settings.mjs";
 import { reportFixture } from "../../../../shared/testing/fixtures/report-fixture.mjs";
 import {
 	DISTRIBUTION,
@@ -11,19 +10,25 @@ import {
 } from "./fixtures/golden-values.mjs";
 
 const LABELS_RENAMES_PATTERN = /--(?:labels|renames)/;
+
 const USAGE_BASE_CANDIDATE_TREE_SCRATCH_PATTERN =
 	/usage:.*--base=.*\(--candidate=.*\|--candidate-tree=.*\).*--scratch=/;
-const TRAILING_SAVE_STRICT_REPORT_PATTERN = /<save\|strict\|report>$/;
-const TRAILING_BUILD_FAILED_PATTERN = /build failed$/;
+
 const LEADING_BUILD_GOLDEN_MISSING_REVISION_PATTERN =
 	/^build golden: missing-revision:/;
+
 const REQUIRES_GIT_WORKING_TREE_PATTERN = /requires a Git working tree/;
+
 const MISSING_PACKAGE_JSON_PATTERN = /missing package\.json/;
+
 const EXTERNAL_BUILD_SYMLINK_PATTERN =
 	/linked\.mjs: symbolic link outside the build copy$/;
+
 const UNSAFE_COMPARISON_SCRATCH_PATTERN =
 	/comparison scratch must be Git-ignored and outside tracked files/;
+
 const SCRATCH_MUST_BE_GIT_IGNORED_PATTERN = /scratch must be Git-ignored/;
+
 const SYSTEM_TEMP_SCRATCH_REFUSAL_PATTERN =
 	/scratch must be separate from the system temporary folder/;
 
@@ -35,23 +40,27 @@ const expectComparison = (result, [base, candidate], changes = []) => {
 		`build: ${changes.length} files differ between ${base} and ${candidate}`,
 	]);
 };
+
 const expectWorking = ([fixture, result], base, changes = []) =>
 	expectComparison(
 		result,
 		[base, `working tree ${fixture.candidate}`],
 		changes,
 	);
+
 const expectUsage = (result) => {
 	assert.equal(result.status, 2, result.stderr);
 	assert.match(result.stderr, USAGE_BASE_CANDIDATE_TREE_SCRATCH_PATTERN);
 	assert.deepEqual(result.lines, []);
 };
+
 const stableComparison = () => {
 	const values = prepareGoldenValues();
 	const base = values.commit("Base");
 	const candidate = values.commit("Candidate");
 	return { values, base, candidate };
 };
+
 const mutateCandidate = (fixture, file, bytes) =>
 	fixture.put(join(fixture.candidate, file), bytes);
 
@@ -87,124 +96,16 @@ it("walks a prepared delivery through the command's filesystem bindings", (t) =>
 
 it("rejects unknown and extra actions before reading any Git state", () => {
 	const ready = prepareGoldenValues();
-	for (const args of [["unknown"], ["save", "extra"]]) {
+	for (const args of [["unknown"], ["compare", "extra"]]) {
 		const result = ready.run(args);
 		assert.equal(result.status, 2);
-		assert.match(result.stderr, TRAILING_SAVE_STRICT_REPORT_PATTERN);
+		assert.match(result.stderr, USAGE_BASE_CANDIDATE_TREE_SCRATCH_PATTERN);
 		assert.deepEqual(result.lines, []);
 	}
 	assert.deepEqual(ready.gitCalls, []);
 });
 
-const holdPreviousGolden = (ready) => {
-	const saved = join(ready.root, GOLDEN_SETTINGS.goldenPath);
-	ready.put(saved, "previous receipt");
-	return () => ready.readFileSync(saved, "utf8");
-};
-
-for (const [statusOutput, problem, builds] of [
-	[[" M sources/index.html\n"], "commit the accepted sources before saving", 0],
-	[
-		["", " M sources/index.html\n"],
-		"accepted sources changed during the build",
-		1,
-	],
-]) {
-	it(`protects the golden when it must ${problem}`, () => {
-		const ready = prepareGoldenValues({ statusOutput });
-		ready.commit("Accepted");
-		const readGolden = holdPreviousGolden(ready);
-
-		const result = ready.run(["save"]);
-		assert.equal(result.status, 1);
-		assert.equal(result.stderr, `build golden: ${problem}`);
-		assert.equal(ready.builds.length, builds);
-		assert.equal(readGolden(), "previous receipt");
-	});
-}
-
-it("keeps the previous golden when the accepted build fails", () => {
-	const ready = prepareGoldenValues();
-	ready.commit("Unbuildable", DISTRIBUTION, { fails: true });
-	const readGolden = holdPreviousGolden(ready);
-
-	const result = ready.run(["save"]);
-	assert.equal(result.status, 1);
-	assert.match(result.stderr, TRAILING_BUILD_FAILED_PATTERN);
-	assert.equal(readGolden(), "previous receipt");
-});
-
-it("replaces a previous golden with the accepted revision and its files", () => {
-	const ready = prepareGoldenValues();
-	const first = ready.commit("First");
-	const initial = ready.run(["save"]);
-	assert.equal(initial.status, 0);
-	assert.deepEqual(initial.lines, [
-		`build: 5 files saved for the golden of ${first}`,
-	]);
-	const saved = join(ready.root, GOLDEN_SETTINGS.goldenPath);
-	const before = JSON.parse(ready.readFileSync(saved, "utf8"));
-	assert.equal(before.revision, first);
-	const second = ready.commit("Second", {
-		...DISTRIBUTION,
-		"dist/extra.html": "New page",
-	});
-	const replacement = ready.run(["save"]);
-	assert.equal(replacement.status, 0);
-	assert.deepEqual(replacement.lines, [
-		`build: 6 files saved for the golden of ${second}`,
-	]);
-
-	const after = JSON.parse(ready.readFileSync(saved, "utf8"));
-	assert.equal(after.revision, second);
-	assert.deepEqual(
-		after.files
-			.filter(({ path }) => path === "extra.html")
-			.map(({ type }) => type),
-		["file"],
-	);
-	assert.equal(after.files.length, before.files.length + 1);
-});
-
-it("reports differences and a missing golden without failing test mode", () => {
-	const ready = prepareGoldenValues();
-	const revision = ready.commit("Accepted");
-	ready.restoreTree(revision, ready.root);
-	ready.buildLocal(ready.root);
-	assert.equal(ready.run(["strict"]).status, 1);
-	const missing = ready.run(["report"]);
-	assert.equal(missing.status, 0);
-	assert.deepEqual(missing.lines, ["build: no golden saved"]);
-
-	assert.equal(ready.run(["save"]).status, 0);
-	ready.put(join(ready.root, "dist/index.html"), "Changed");
-	const strict = ready.run(["strict"]);
-	assert.equal(strict.status, 1);
-	assert.ok(strict.lines.includes("changed: site/index.html"));
-	const report = ready.run(["report"]);
-	assert.equal(report.status, 0);
-	assert.deepEqual(report.lines, [
-		`build: 1 files differ from the golden of ${revision}`,
-	]);
-});
-
-it("strict refuses a missing golden and report accepts an equal build with the legacy messages", () => {
-	const ready = prepareGoldenValues();
-	const revision = ready.commit("Accepted");
-	ready.restoreTree(revision, ready.root);
-	ready.buildLocal(ready.root);
-	const strict = ready.run(["strict"]);
-	assert.equal(strict.status, 1);
-	assert.deepEqual(strict.lines, ["build: no golden saved"]);
-	assert.equal(ready.run(["save"]).status, 0);
-	const report = ready.run(["report"]);
-	assert.equal(report.status, 0);
-	assert.deepEqual(report.lines, [
-		`build: 0 files differ from the golden of ${revision}`,
-	]);
-});
-
-it("saves and compares the build of a committed site below the repository root", () => {
+it("compares the build of a committed site below the repository root", () => {
 	const root = "/golden-repository/src/site";
 	const sourcePrefix = "src/site/";
 	const values = prepareGoldenValues({
@@ -213,17 +114,11 @@ it("saves and compares the build of a committed site below the repository root",
 		sourcePrefix,
 	});
 	const revision = values.commit("Accepted");
-	assert.deepEqual(values.run(["save"]).lines, [
-		`build: 5 files saved for the golden of ${revision}`,
-	]);
+	const candidate = values.commit("Candidate");
+	expectComparison(values.compare(revision, candidate), [revision, candidate]);
 	const archive = values.gitCalls.find(({ args }) => args[0] === "archive");
 	assert.equal(archive.folder, "/golden-repository");
 	assert.equal(archive.args[2], `${revision}:src/site`);
-	values.restoreTree(revision, root);
-	values.buildLocal(root);
-	assert.deepEqual(values.run(["strict"]).lines, [
-		`build: 0 files differ from the golden of ${revision}`,
-	]);
 });
 
 it("equal delivered bytes from different commits compare equal", () => {

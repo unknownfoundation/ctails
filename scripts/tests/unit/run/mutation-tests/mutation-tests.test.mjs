@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
-
 import { describe, it } from "node:test";
 import { join } from "node:path";
-
 import { withMutationWorkspace } from "../../../../run/mutation-tests/mutation-tests.mjs";
-
 import {
 	MODULE_PATH,
 	MUTATION_ROOT,
@@ -15,23 +12,35 @@ import {
 
 const USAGE_NODE_MUTATION_TESTS_MJS_PATTERN =
 	/usage: node .*mutation-tests\.mjs/;
+
 const MISSING_TEST_MJS_PATTERN = /missing\.test\.mjs/;
+
 const NO_FILE_SRC_SUBJECT_MJS_PATTERN = /no file .*\/src\/subject\.mjs/;
+
 const OUTSIDE_THE_ROOT_PATTERN = /outside the root/;
+
 const SUBJECT_MJS_9_SURVIVED_SHIFT_NUMBER_PATTERN =
 	/subject\.mjs:9: survived: shift number/;
+
 const EXPECTED_1_SYNTAX_INVALID_UNOBSERVED_PATTERN =
 	/1 syntax-invalid, 1 unobserved/;
+
 const SUBJECT_MJS_4_TIMED_OUT_DROP_STATEMENT_PATTERN =
 	/subject\.mjs:4: timed out: drop statement/;
+
 const SUBJECT_MJS_1_TEST_ERROR_RETURN_EARLY_PATTERN =
 	/subject\.mjs:1: test error: return early/;
+
 const LINKED_SUBJECT_MJS_OUTSIDE_PATTERN = /linked-subject\.mjs.*outside/;
+
 const FAILS_ON_THE_MODULE_AS_IT_STANDS_ASSERTION_FAILED_PATTERN =
 	/fails on the module as it stands \(assertion failed\)/;
+
 const SUBJECT_MJS_8_INVALID_SHIFT_NUMBER_PATTERN =
 	/subject\.mjs:8: invalid: shift number/;
+
 const USAGE_PATTERN = /usage/;
+
 const SRC_SUBJECT_MJS_1_TIMED_OUT_PATTERN = /src\/subject\.mjs:1: timed out/;
 
 for (const [signalName, status] of [
@@ -122,16 +131,24 @@ it("stops a signalled mutation workspace before allocation or before observation
 });
 
 const NONE_SURVIVE = 0;
+
 const SOME_SURVIVE = 1;
+
 const NOTHING_PROVED = 2;
+
 const SHORT_TIMEOUT_MS = 1500;
 
 const LESS_THAN = "export function lessThan(a, b) {\n  return a < b;\n}\n";
+
 const SEVEN = "export function seven() {\n  return 7;\n}\n";
+
 const SUM =
 	"export function sum(items) {\n  let total = 0;\n  for (const item of items) {\n    total += item;\n  }\n  return total;\n}\n";
+
 const BOTH = "export function both(a, b) {\n  return a && b;\n}\n";
+
 const MARK = "export function mark(box) {\n  box.marked = true;\n}\n";
+
 const SUM_MUTATIONS = 3;
 
 const buildTestFixture = (body) =>

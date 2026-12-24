@@ -23,16 +23,20 @@ import { buildRecordedFontRequest } from "../../../shared/testing/fixtures/recor
 import { buildTestScratch } from "../../../shared/testing/test-scratch.mjs";
 
 const EXACT_SVG_PATH_PATTERN = /^<svg .+<path d='[^']+'\/><\/svg>$/;
+
 const URL_HTTPS_CASE_INSENSITIVE_PATTERN = /url\(['"]?(?:https?:|\/\/)/i;
 
 let root;
+
 let destination;
+
 before(() => {
 	root = buildTestScratch("asset-publication-");
 	destination = join(root, FONT_FETCH.destination);
 	mkdirSync(destination, { recursive: true });
 	writeFileSync(join(destination, "ofl.txt"), "Font licence");
 });
+
 after(() => {
 	if (root) rmSync(root, { force: true, recursive: true });
 });

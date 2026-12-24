@@ -1,15 +1,16 @@
 // Citations have a fixed order and each normalized destination is shown once.
-import {
-	resolveSourcePageAddress,
-	requireSourceAddress,
-} from "./source-addresses.mjs";
+import { resolveSourcePageAddress } from "./source-addresses.mjs";
 
 const CARD_LABEL = "source.cloudSoup";
+
 const PAGE_LABEL = "source.awsPage";
 
 const fillSlot = /\{(\w+)\}/g;
+
 const NEW_TAB_LABEL = "common.newTab";
+
 const PROVIDER_FILL = Object.freeze({ provider: { label: "source.aws" } });
+
 const LABEL_FIELDS = Object.freeze({
 	[CARD_LABEL]: Object.freeze({
 		cloud: { label: "masthead.cloud" },
@@ -18,11 +19,32 @@ const LABEL_FIELDS = Object.freeze({
 	[PAGE_LABEL]: PROVIDER_FILL,
 	"source.awsAnnouncement": PROVIDER_FILL,
 	"source.lifecycleList": PROVIDER_FILL,
+	"source.cloudSunset": Object.freeze({
+		cloud: { label: "masthead.cloud" },
+		sunset: { label: "bar.products.cloudsunset" },
+	}),
 });
 
-export const listAnswerSources = ({
-	cards,
-	namedCards,
+const buildLinkLabel = (key, word, formatHtmlText) => {
+	const template = word(key);
+
+	if (!Object.hasOwn(LABEL_FIELDS, key))
+		return { label: template, labelFill: null };
+
+	const fields = LABEL_FIELDS[key];
+	const label = template.replace(fillSlot, (_match, slot) =>
+		word(fields[slot].label),
+	);
+
+	return {
+		label,
+		labelFill: `${formatHtmlText(JSON.stringify(fields))}`,
+	};
+};
+
+export const buildAnswerSourceLinks = ({
+	cards = [],
+	namedCards = cards.length > 1,
 	awsPage,
 	announcement,
 	migrationGuide,
@@ -34,24 +56,15 @@ export const listAnswerSources = ({
 		[migrationGuide, "source.migrationGuide"],
 	];
 
-	return listDistinctSourcePages(
-		rows.filter(([source]) => source),
-		([page]) => page,
-	);
-};
-
-export function* listDistinctSourcePages(entries, sourceOf = (entry) => entry) {
 	const distinct = new Set();
-
-	for (const entry of entries) {
-		const address = resolveSourcePageAddress(
-			requireSourceAddress(sourceOf(entry).address),
-		);
-		if (distinct.has(address)) continue;
+	return rows.flatMap(([source, key]) => {
+		if (!source) return [];
+		const address = resolveSourcePageAddress(source.address);
+		if (distinct.has(address)) return [];
 		distinct.add(address);
-		yield entry;
-	}
-}
+		return [{ source, key, address }];
+	});
+};
 
 // The answer bundles carry the templates and their fill words together.
 export const listAnswerSourceWordKeys = () => {
@@ -65,56 +78,25 @@ export const listAnswerSourceWordKeys = () => {
 	];
 };
 
-const readSourceWord = (word, key) => {
-	const value = word(key);
-
-	if (typeof value !== "string" || !value.trim())
-		throw new Error(`Missing source word ${key}`);
-
-	return value;
-};
-
-const buildLinkLabel = (key, word, formatHtmlText) => {
-	const template = readSourceWord(word, key);
-
-	if (!Object.hasOwn(LABEL_FIELDS, key))
-		return { label: template, labelFill: null };
-
-	const fields = LABEL_FIELDS[key];
-	const label = template.replace(fillSlot, (_match, slot) => {
-		if (!Object.hasOwn(fields, slot))
-			throw new Error(`Unknown source word slot ${key}: ${slot}`);
-
-		return readSourceWord(word, fields[slot].label);
-	});
-
-	return {
-		label,
-		labelFill: `${formatHtmlText(JSON.stringify(fields))}`,
-	};
-};
-
 export const buildSourceLinkName = ({
 	source,
 	key,
 	word,
 	escape: formatHtmlText,
 }) => {
+	const hasName =
+		typeof source.name === "string" && Boolean(source.name.trim());
+	if (!(key || hasName)) return null;
+
 	const { label: visible, labelFill } = key
 		? buildLinkLabel(key, word, formatHtmlText)
 		: { label: source.name, labelFill: null };
 
-	if (
-		typeof visible !== "string" ||
-		!visible.trim() ||
-		(key && !source.name?.trim())
-	) {
-		throw new Error(`Missing source link name for ${source.address}`);
-	}
-
 	const name =
-		key && source.name !== visible ? `${visible} — ${source.name}` : visible;
-	const label = `${name} ${readSourceWord(word, NEW_TAB_LABEL)}`;
+		key && hasName && source.name !== visible
+			? `${visible} — ${source.name}`
+			: visible;
+	const label = `${name} ${word(NEW_TAB_LABEL)}`;
 
 	return { visible, labelFill, label };
 };

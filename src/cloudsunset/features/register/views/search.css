@@ -27,7 +27,7 @@
 	background: var(--input);
 	caret-color: var(--input-ink);
 }
-.find input:focus-visible {
+.find input:focus-visible:not([data-quiet-focus]) {
 	outline: var(--line) solid var(--focus);
 	outline-offset: var(--ring-gap);
 }

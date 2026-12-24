@@ -11,17 +11,24 @@ import {
 
 const UNUSED_SOURCE_EXCEPTIONS_PATTERN =
 	/0 source-link exceptions used, 2 findings/;
+
 const USED_SOURCE_EXCEPTION_PATTERN =
 	/1 source-link exceptions used, 0 findings/;
+
 const INDEX_HTML_3_LEAVES_ITS_PRODUCT_PATTERN =
 	/index\.html:3:.*leaves its product/;
+
 const INDEX_HTML_2_LEAVES_ITS_PRODUCT_PATTERN =
 	/index\.html:2:.*leaves its product/;
+
 const UNUSED_EXCEPTION_PATTERN = /unused exception/;
+
 const SOURCE_LINK_EXCEPTIONS_MJS_ROW_1_PATTERN =
 	/source-link-exceptions\.mjs: row 1:/;
+
 const UNKNOWN_EXCEPTION_SITE_PATTERN =
 	/source-link-exceptions\.mjs: row 1:.*cloudinvented/;
+
 const SOURCE_LINK_EXCEPTIONS_MJS_ROW_2_PATTERN =
 	/source-link-exceptions\.mjs: row 2:/;
 

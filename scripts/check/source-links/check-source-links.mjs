@@ -18,6 +18,7 @@ import {
 import {
 	buildFileHash,
 	readBuildInventory,
+	resolveBuildInventoryPath,
 } from "../../shared/delivery/read-distribution-inventory.mjs";
 import { resolvePartMarkup } from "../built-evidence/read-parts.mjs";
 import { checkSourceLinkExceptions } from "./check-source-link-exceptions.mjs";
@@ -65,14 +66,15 @@ const readDeliveryIdentity = (
 	const markers = listProductsInBarOrder().map(
 		(product) => `${product}/${REVIEW_CASES_FILE}`,
 	);
-	const file = join(folder, evidence.layout.buildInventoryFile);
+	const file = resolveBuildInventoryPath({
+		folder,
+		inventoryFile: evidence.layout.buildInventoryFile,
+		hasPath,
+	});
 
 	if (hasPath(file)) {
 		try {
-			const { hashes, stale } = readInventory(
-				folder,
-				evidence.layout.buildInventoryFile,
-			);
+			const { hashes, stale } = readInventory(file);
 			if (
 				!hashes ||
 				typeof hashes !== "object" ||

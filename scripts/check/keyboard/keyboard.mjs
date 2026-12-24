@@ -28,13 +28,18 @@ import {
 	buildSettingsFailureReport,
 	readCheckBuildSettings,
 } from "../build-settings/read-build-settings.mjs";
-import { readKeyboardInitializer } from "./read-keyboard-initializer.mjs";
+import {
+	listCallableDeclarations,
+	readKeyboardInitializer,
+} from "./read-keyboard-initializer.mjs";
 import {
 	KEYBOARD_EXECUTION_MS,
 	LISTENER_FILES,
 	MANAGER,
 	readKeyboardCorePath,
 } from "./settings.mjs";
+
+const CLASS_SEPARATOR = /\s+/;
 
 const JAVASCRIPT_MODULE_EXTENSION = /\.mjs$/;
 
@@ -70,12 +75,14 @@ const checkCoreBinding = async (
 		name: initializer,
 		module: initializerModule,
 	} = initialization;
-	const returnsValue = [
-		...listSyntaxNodes(
-			declaration.body,
-			(node) => !node.type.includes("Function"),
-		),
-	].some((node) => node.type === "ReturnStatement" && node.argument);
+	const returnsValue =
+		declaration.body.type !== "BlockStatement" ||
+		[
+			...listSyntaxNodes(
+				declaration.body,
+				(node) => !node.type.includes("Function"),
+			),
+		].some((node) => node.type === "ReturnStatement" && node.argument);
 
 	const startupFinding = await readStartup({
 		root,
@@ -272,23 +279,18 @@ const resolveInstrumentedSource = (source, functions) => {
 		ecmaVersion: "latest",
 		sourceType: "module",
 	});
-	const edits = ast.body.flatMap((statement) => {
-		const node =
-			statement.type === "ExportNamedDeclaration"
-				? statement.declaration
-				: statement;
-
-		if (node?.type !== "FunctionDeclaration" || !functions.has(node.id.name))
-			return [];
-
-		return [
-			{
-				start: node.body.start + 1,
-				end: node.body.start + 1,
-				text: functions.get(node.id.name),
-			},
-		];
-	});
+	const edits = listCallableDeclarations(ast)
+		.filter(({ id }) => functions.has(id.name))
+		.map(({ id, body }) => {
+			const instrument = functions.get(id.name);
+			return body.type === "BlockStatement"
+				? { start: body.start + 1, end: body.start + 1, text: instrument }
+				: {
+						start: body.start,
+						end: body.end,
+						text: `(${instrument.slice(0, -1)}, (${source.slice(body.start, body.end)}))`,
+					};
+		});
 
 	for (const { start, end, text } of edits.reverse())
 		editedSource =
@@ -345,8 +347,10 @@ const readRefusedStartup = async (
 ) => {
 	const events = [];
 	const keys = [];
+	const callbacks = [];
 	const refusal = new Error("refusing initializer");
 	const onListenerRegistration = (type) => {
+		callbacks.push(type);
 		if (KEYBOARD_EVENT_TYPES.has(type)) keys.push(type);
 	};
 	const stub = buildPageStub(onListenerRegistration);
@@ -388,7 +392,9 @@ const readRefusedStartup = async (
 		performance: { getEntriesByType: () => [] },
 		window: stub,
 		addEventListener: onListenerRegistration,
-		requestAnimationFrame: () => undefined,
+		requestAnimationFrame: () => {
+			callbacks.push("animation");
+		},
 		console,
 		writeKeyBinding: () => keys.push("registration"),
 		writeInitializer: () => events.push(initializer),
@@ -415,40 +421,17 @@ const readRefusedStartup = async (
 		failure = error;
 	}
 
-	return { events, keys, failure, refusal };
+	return {
+		events,
+		keys,
+		callbacks,
+		failure,
+		refusal,
+		showsNoScript: String(context.document.documentElement.className ?? "")
+			.split(CLASS_SEPARATOR)
+			.includes("script-not-ready"),
+	};
 };
-
-export const findKeyboardStartupFinding = async (input, compiler = {}) => {
-	const accepted = await readSuccessfulStartup(input, compiler);
-	const refused = await readRefusedStartup(input, compiler);
-	const correctOrder =
-		accepted.events[0] === input.initializer &&
-		accepted.events[1] === "bindKeyboard" &&
-		accepted.events.filter((name) => name === input.initializer).length === 1 &&
-		accepted.events.filter((name) => name === "bindKeyboard").length === 1;
-	const stopped =
-		refused.events.filter((name) => name === input.initializer).length === 1 &&
-		refused.keys.length === 0 &&
-		(input.returnsValue
-			? !refused.failure
-			: refused.failure === refused.refusal);
-
-	if (correctOrder && !accepted.failure && stopped) return null;
-
-	return (
-		"bindKeyboard must follow " +
-		input.initializer +
-		" exactly once; refusal must leave no key bound" +
-		(accepted.failure
-			? " (successful startup could not be inspected: " +
-				accepted.failure.message +
-				")"
-			: "")
-	);
-};
-
-const readStartupFromRoot = (input) =>
-	findKeyboardStartupFinding({ ...input, root: realpathSync(input.root) });
 
 const checkReservedKeys = ({ map, product, reservedKeys }, findings) => {
 	for (const { keys = [], action } of map.keys) {
@@ -547,6 +530,39 @@ const checkProductKeyboard = async (
 	checkKeyboardActions({ parts, map, pages, product }, context, findings);
 	return parts.length;
 };
+
+export const findKeyboardStartupFinding = async (input, compiler = {}) => {
+	const accepted = await readSuccessfulStartup(input, compiler);
+	const refused = await readRefusedStartup(input, compiler);
+	const correctOrder =
+		accepted.events[0] === input.initializer &&
+		accepted.events[1] === "bindKeyboard" &&
+		accepted.events.filter((name) => name === input.initializer).length === 1 &&
+		accepted.events.filter((name) => name === "bindKeyboard").length === 1;
+	const stopped =
+		refused.events.filter((name) => name === input.initializer).length === 1 &&
+		refused.keys.length === 0 &&
+		(refused.failure === refused.refusal ||
+			(!refused.failure &&
+				refused.callbacks.length === 0 &&
+				(input.returnsValue || refused.showsNoScript)));
+
+	if (correctOrder && !accepted.failure && stopped) return null;
+
+	return (
+		"bindKeyboard must follow " +
+		input.initializer +
+		" exactly once; refusal must leave no key bound" +
+		(accepted.failure
+			? " (successful startup could not be inspected: " +
+				accepted.failure.message +
+				")"
+			: "")
+	);
+};
+
+const readStartupFromRoot = (input) =>
+	findKeyboardStartupFinding({ ...input, root: realpathSync(input.root) });
 
 export const runKeyboard = async (
 	context,

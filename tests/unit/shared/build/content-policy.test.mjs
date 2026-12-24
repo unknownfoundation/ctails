@@ -5,14 +5,20 @@ import { renderPageWithContentPolicy } from "../../../../src/shared/build/conten
 
 const META_HTTP_EQUIV_CONTENT_PATTERN =
 	/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/;
+
 const NEEDS_PAGE_HEAD_CHARACTER_PATTERN =
 	/needs a page head with its character encoding/;
+
 const DEFAULT_SRC_NONE_PATTERN = /^default-src 'none'; /;
+
 const HTTPS_PATTERN = /https?:|\*/;
+
 const SCRIPT_SRC_SELF_PATTERN = /script-src 'self'(?:;|$)/;
 
 const HEAD = '<head>\n<meta charset="utf-8">\n';
+
 const readPolicy = (html) => META_HTTP_EQUIV_CONTENT_PATTERN.exec(html)[1];
+
 const hashOf = (text) =>
 	`'sha256-${createHash("sha256").update(text).digest("base64")}'`;
 

@@ -1,6 +1,5 @@
 // The visibility rules refuse a control that another element intercepts, text that is cut off and focus that a bar covers.
 import { it } from "node:test";
-
 import {
 	WIDTH,
 	HEIGHT,
@@ -16,6 +15,7 @@ import {
 import { findVisibilityFindings } from "./rules.mjs";
 
 const judge = buildJudge(findVisibilityFindings);
+
 const expectFindings = buildFindingsExpectation(judge);
 
 it("rejects a centre or corner intercepted by Confirm and a sampled point outside the viewport", () => {

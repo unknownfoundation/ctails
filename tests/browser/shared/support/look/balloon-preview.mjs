@@ -2,7 +2,7 @@ import { browser } from "../browser-session.mjs";
 import { builtAddress, PORT } from "./catalogue-page.mjs";
 import { openPreviewFixture } from "../preview-fixture.mjs";
 
-export const openBalloonOwnerPreview = () => {
+export const openBalloonPreview = () => {
 	let tab;
 	openPreviewFixture(
 		() =>

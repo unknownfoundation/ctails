@@ -1,16 +1,16 @@
 // Physical seat IDs and occupied slots survive review and checkpoint creation.
 
-import { startLiveTable } from "../../../fixtures/cloudforest/live-table-fixture.mjs";
-import { ruleBook as ruleBookFixtureRuleBook } from "../../../fixtures/cloudforest/rule-book-fixture.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { readForest } from "../../../../src/cloudforest/build/content/content.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import {
 	buildEngineDraft,
-	hasValidSeatPortraits,
 	buildSeatsForTable,
+	hasValidSeatPortraits,
 } from "../../../../src/cloudforest/engine/table-seats.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import { readForest } from "../../../../src/cloudforest/build/content/content.mjs";
+import { startLiveTable } from "../../../fixtures/cloudforest/live-table-fixture.mjs";
+import { ruleBook as ruleBookFixtureRuleBook } from "../../../fixtures/cloudforest/rule-book-fixture.mjs";
 
 const WHITESPACE_PATTERN = /\s+/;
 
@@ -77,12 +77,12 @@ it("admits different available portraits and refuses repeats or unavailable port
 });
 
 {
-	startPageInputs();
+	readPageInputs();
 
 	const start = startLiveTable;
 
 	describe("Shared live table", () => {
-		it("Start and restore reject a repeated occupied portrait", () => {
+		it("Start rejects a repeated occupied portrait", () => {
 			const position = start();
 			const { table, engine } = position;
 			const seats = structuredClone(table.seats);
@@ -99,7 +99,6 @@ it("admits different available portraits and refuses repeats or unavailable port
 				engine.start(request, { seed: 8, tableId: "duplicate", now: 0 }).table,
 				null,
 			);
-			assert.equal(engine.isCheckpointValid({ ...table, seats }), false);
 		});
 
 		it("suggestions stay within the configured count, word and character limits", () => {

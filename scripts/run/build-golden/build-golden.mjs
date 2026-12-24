@@ -1,5 +1,4 @@
-// Saves hashes of accepted build files and reports files added, removed or changed in another build.
-// Usage: <save|strict|report>
+// Compares hashes of built files from accepted revisions and working sources.
 // Usage: compare --base=<revision> (--candidate=<revision>|--candidate-tree=<absolute folder>) --scratch=<folder>
 import {
 	writeOutputLine,
@@ -9,8 +8,6 @@ import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { REPOSITORY_SCRATCH } from "../../shared/config/repository-scratch.mjs";
 import { GOLDEN_SETTINGS } from "./settings.mjs";
 import {
-	saveGolden,
-	checkGolden,
 	checkFiles,
 	checkGoldenManifest,
 	readBuiltFiles,
@@ -25,7 +22,6 @@ import {
 	hasFolderOverlap,
 	isIgnoredScratch,
 	resolvePhysicalPath,
-	resolveScratchParent,
 } from "../../shared/repository/repository-scratch.mjs";
 import { requireBuildManifest } from "../../shared/repository/product-discovery.mjs";
 import {
@@ -34,7 +30,15 @@ import {
 } from "../../../src/shared/build/source-files.mjs";
 
 const TRAILING_SLASH = /\/$/;
+
 const COMPARISON_OPTION = /^--(base|candidate|candidate-tree|scratch)=(.+)$/;
+
+export const GOLDEN_FILE_OPERATIONS = Object.freeze({
+	...GOLDEN_RECEIPT_FILES,
+	cpSync,
+	existsSync,
+	readlinkSync,
+});
 
 const readGitOutput = (args, cwd) => {
 	const result = spawnSync("git", args, { cwd, encoding: "utf8" });
@@ -45,20 +49,12 @@ const readGitOutput = (args, cwd) => {
 	return result.stdout;
 };
 
-export const GOLDEN_FILE_OPERATIONS = Object.freeze({
-	...GOLDEN_RECEIPT_FILES,
-	cpSync,
-	existsSync,
-	readlinkSync,
-});
-
 const physicalGolden = {
 	root: ROOT,
 	environment: process.env,
 	files: GOLDEN_FILE_OPERATIONS,
 	readGit: readGitOutput,
 	readGitTree: requireGitTree,
-	openScratch: resolveScratchParent,
 	physicalPath: resolvePhysicalPath,
 	overlaps: hasFolderOverlap,
 	isIgnored: isIgnoredScratch,
@@ -167,37 +163,6 @@ const buildWorkingTree = (tree, { scratch, environment }, inputs) => {
 	}
 
 	return buildSource(source, environment, inputs);
-};
-
-const saveAcceptedBuild = (revision, inputs) => {
-	const { root, files, environment, openScratch } = inputs;
-	const scratch = files.mkdtempSync(
-		join(
-			openScratch(root, REPOSITORY_SCRATCH),
-			GOLDEN_SETTINGS.acceptedBuildPrefix,
-		),
-	);
-
-	try {
-		const source = buildRevision(revision, { scratch, environment }, inputs);
-		if (
-			readTrimmedGitOutput(["rev-parse", "HEAD"], inputs) !== revision ||
-			readTrimmedGitOutput(
-				["status", "--porcelain", "--untracked-files=no"],
-				inputs,
-			)
-		) {
-			throw new Error("accepted sources changed during the build");
-		}
-
-		return saveGolden(root, revision, {
-			files,
-			settings: GOLDEN_SETTINGS,
-			builtRoot: source,
-		});
-	} finally {
-		files.rmSync(scratch, { recursive: true, force: true });
-	}
 };
 
 const parseComparisonOptions = (args) => {
@@ -357,6 +322,17 @@ const checkScratch = (scratch, repository, { overlaps, isIgnored }) => {
 	}
 };
 
+const writeComparison = (held, built, { base, candidate, writeLine }) => {
+	const differences = checkFiles(held.files, built.files);
+
+	for (const { change, path } of differences) writeLine(`${change}: ${path}`);
+	writeLine(
+		`build: ${differences.length} files differ between ${base} and ${candidate}`,
+	);
+
+	return Number(differences.length > 0);
+};
+
 const checkBuilds = (options, inputs) => {
 	const {
 		root,
@@ -435,90 +411,20 @@ const checkBuilds = (options, inputs) => {
 	}
 };
 
-const writeComparison = (held, built, { base, candidate, writeLine }) => {
-	const differences = checkFiles(held.files, built.files);
-
-	for (const { change, path } of differences) writeLine(`${change}: ${path}`);
-	writeLine(
-		`build: ${differences.length} files differ between ${base} and ${candidate}`,
-	);
-
-	return Number(differences.length > 0);
-};
-
 export const runBuildGolden = (args, inputs = physicalGolden) => {
-	const { root, files, readGitTree, writeLine, writeProblem } = inputs;
-	const [action] = args;
-
-	if (action === "compare") {
-		const options = parseComparisonOptions(args.slice(1));
-		if (!options) {
-			writeProblem(
-				"usage: node scripts/run/build-golden/build-golden.mjs compare --base=<revision> (--candidate=<revision>|--candidate-tree=<absolute folder>) --scratch=<absolute folder>",
-			);
-
-			return 2;
-		}
-		try {
-			return checkBuilds(options, inputs);
-		} catch (error) {
-			writeProblem(`build golden: ${error.message}`);
-
-			return 1;
-		}
-	}
-	if (args.length !== 1 || !["save", "strict", "report"].includes(action)) {
+	const { writeProblem } = inputs;
+	const options =
+		args[0] === "compare" && parseComparisonOptions(args.slice(1));
+	if (!options) {
 		writeProblem(
-			"usage: node scripts/run/build-golden/build-golden.mjs <save|strict|report>",
+			"usage: npm run report:build-comparison -- compare --base=<revision> (--candidate=<revision>|--candidate-tree=<absolute folder>) --scratch=<absolute folder>",
 		);
-
 		return 2;
 	}
 	try {
-		if (action === "save") {
-			readGitTree(root);
-			if (
-				readTrimmedGitOutput(
-					["status", "--porcelain", "--untracked-files=no"],
-					inputs,
-				)
-			)
-				throw new Error("commit the accepted sources before saving");
-			const revision = readTrimmedGitOutput(["rev-parse", "HEAD"], inputs);
-			const golden = saveAcceptedBuild(revision, inputs);
-			writeLine(
-				`build: ${golden.files.length} files saved for the golden of ${revision}`,
-			);
-
-			return 0;
-		}
-		let golden;
-		try {
-			golden = JSON.parse(
-				files.readFileSync(join(root, GOLDEN_SETTINGS.goldenPath), "utf8"),
-			);
-		} catch (error) {
-			if (error.code !== "ENOENT") throw error;
-			writeLine("build: no golden saved");
-
-			return Number(action === "strict");
-		}
-		const differences = checkGolden(root, golden, {
-			settings: GOLDEN_SETTINGS,
-			files,
-		});
-		if (action === "strict") {
-			for (const { change, path } of differences)
-				writeLine(`${change}: ${path}`);
-		}
-		writeLine(
-			`build: ${differences.length} files differ from the golden of ${golden.revision}`,
-		);
-
-		return Number(action === "strict" && differences.length > 0);
+		return checkBuilds(options, inputs);
 	} catch (error) {
 		writeProblem(`build golden: ${error.message}`);
-
 		return 1;
 	}
 };

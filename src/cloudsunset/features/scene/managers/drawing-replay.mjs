@@ -1,9 +1,9 @@
 // A press replays the sun, masthead logo or visible group drawing.
 import {
-	hasVisibilityObserver,
 	bindDrawingEnd,
 	bindDrawingPress,
 	readBounds,
+	readLogoSun,
 	readMastheadLogo,
 	readSceneRoot,
 	readSceneStage,
@@ -12,24 +12,15 @@ import {
 import {
 	hasEntered,
 	isLogoPlaying,
-	paintRestartedDrawing,
-	readLogoSun,
 	paintLogoReplay,
+	paintRestartedDrawing,
 	paintSunReplay,
 	paintSunRest,
 } from "../views/scene-state.mjs";
 import { bindHeronReplay } from "./heron-replay.mjs";
 import { bindHeronVisibility } from "./heron-visibility.mjs";
 
-export function bindSceneReplay(
-	forcedPeck,
-	{ readFootHeron, readGroupDrawings },
-) {
-	bindHeronVisibility(forcedPeck);
-	bindDrawingReplay(bindHeronReplay(readFootHeron), readGroupDrawings);
-}
-
-export function bindDrawingReplay(tryReplayHeron, readGroupDrawings, browser) {
+const bindDrawingReplay = (tryReplayHeron, readGroupDrawings, browser) => {
 	const logo = readMastheadLogo(browser);
 	const small = readLogoSun(logo);
 	const stage = readSceneStage(browser);
@@ -50,15 +41,19 @@ export function bindDrawingReplay(tryReplayHeron, readGroupDrawings, browser) {
 		paintSunReplay(disc);
 	});
 	bindDrawingEnd(disc, () => paintSunRest(disc));
-	if (small) {
-		bindDrawingPress(logo, () => {
-			// A press while the sun still sinks leaves the entrance in progress.
-			if (hasEntered(root) && !isLogoPlaying(logo)) paintLogoReplay(logo);
-		});
-		bindDrawingEnd(small, () => paintSunRest(logo));
-	}
-	if (hasVisibilityObserver(browser)) {
-		for (const drawing of readGroupDrawings(browser))
-			bindDrawingPress(drawing, () => paintRestartedDrawing(drawing));
-	}
-}
+	bindDrawingPress(logo, () => {
+		// A press while the sun still sinks leaves the entrance in progress.
+		if (hasEntered(root) && !isLogoPlaying(logo)) paintLogoReplay(logo);
+	});
+	bindDrawingEnd(small, () => paintSunRest(logo));
+	for (const drawing of readGroupDrawings(browser))
+		bindDrawingPress(drawing, () => paintRestartedDrawing(drawing));
+};
+
+export const bindSceneReplay = (
+	forcedPeck,
+	{ readFootHeron, readGroupDrawings },
+) => {
+	bindHeronVisibility(forcedPeck);
+	bindDrawingReplay(bindHeronReplay(readFootHeron), readGroupDrawings);
+};

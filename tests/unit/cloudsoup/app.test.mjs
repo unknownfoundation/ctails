@@ -2,10 +2,18 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { startPage } from "../../../src/cloudsoup/app.mjs";
+import soupKeyboard from "../../../src/cloudsoup/config/keyboard.mjs";
+import { buildRenderedSearchIndex } from "../../../src/cloudsoup/features/search/search.mjs";
+import familyKeyboard from "../../../src/shared/config/keyboard.mjs";
+import { bindKeyboard } from "../../../src/shared/keyboard/keyboard.mjs";
+import { bindSiteBar } from "../../../src/shared/navigation/bind-site-bar.mjs";
+import { bindScrollbarRoom } from "../../../src/shared/windows/bind-scrollbar-room.mjs";
 import { mountReference } from "../../fixtures/cloudsoup/mount-reference.mjs";
+import { installBrowserGlobals } from "../../support/shared/install-browser-globals.mjs";
 
 const params = { drawer: "drawer", dialog: "dialog", search: "search", q: "q" };
-function start({ window, services }, query = "") {
+
+const start = ({ window, services }, query = "") => {
 	startPage(
 		{
 			familyBindings: [],
@@ -16,7 +24,7 @@ function start({ window, services }, query = "") {
 		window,
 		services,
 	);
-}
+};
 
 it("starts the plain area's bowl entrance after showing the page controls", (context) => {
 	const { document, window, services } = mountReference(context, {});
@@ -103,26 +111,40 @@ it("opens and focuses search for an addressed query without a separate open flag
 	assert.equal(document.activeElement.id, "search-open");
 });
 
-it("binds scrollbar room and the family bar at startup", (context) => {
-	const fixture = mountReference(context);
-	let observers = 0;
-	fixture.window.MutationObserver = class {
-		constructor() {
-			observers++;
-		}
-		observe = () => undefined;
-	};
-	start(fixture);
-	assert.equal(observers, 2);
-});
-
-it("binds keyboard and notices after obtaining the page", (context) => {
-	const fixture = mountReference(context);
-	const calls = [];
-	fixture.services.bindKeyboard = (...maps) => calls.push(maps);
-	fixture.services.bindPageNotices = () => calls.push("notices");
-	start(fixture);
-	assert.deepEqual(calls, [[[], []], "notices"]);
+it("the started page reserves scrollbar room and inhibits the family bar while the drawer is open", (test) => {
+	const fixture = mountReference(test, { isNarrow: true });
+	const { document, services } = fixture;
+	const observers = [];
+	const root = document.documentElement;
+	const select = document.querySelector.bind(document);
+	document.querySelector = (selector) =>
+		selector ===
+		"[data-window-open], dialog[open]:not(:modal,.dialog-sheet-reading)"
+			? select("[data-window-open]")
+			: select(selector);
+	root.scrollHeight = 1000;
+	root.clientHeight = 800;
+	installBrowserGlobals(test, {
+		document,
+		MutationObserver: class {
+			constructor(callback) {
+				observers.push(callback);
+			}
+			observe = () => undefined;
+		},
+	});
+	services.bindScrollbarRoom = bindScrollbarRoom;
+	services.bindSiteBar = bindSiteBar;
+	start(fixture, "drawer=open");
+	for (const observe of observers) observe();
+	assert.equal(root.hasAttribute("data-page-scrolls"), true);
+	const bar = document.querySelector(".fam > ul");
+	assert.equal(bar.inert, true);
+	document.getElementById("drawer").removeAttribute("data-window-open");
+	root.scrollHeight = 800;
+	for (const observe of observers) observe();
+	assert.equal(bar.inert, false);
+	assert.equal(root.hasAttribute("data-page-scrolls"), false);
 });
 
 it("registers no keyboard bindings when the reference page is absent", (context) => {
@@ -183,7 +205,7 @@ it("keeps the addressed fragment from scrolling on load beneath an open drawer",
 	assert.deepEqual(scroll, []);
 });
 
-function typeQueryThenCrossWidth(context, { isNarrow }) {
+const typeQueryThenCrossWidth = (context, { isNarrow }) => {
 	const fixture = mountReference(context, { isNarrow });
 	let change;
 	fixture.page.narrowScreenCondition.addEventListener = (_event, callback) => {
@@ -202,7 +224,7 @@ function typeQueryThenCrossWidth(context, { isNarrow }) {
 			change();
 		},
 	};
-}
+};
 
 it("reprojects a query into the desktop column at a width change", (context) => {
 	const { document, crossWidth } = typeQueryThenCrossWidth(context, {
@@ -281,4 +303,141 @@ it("empties the focused desktop field and its results on Escape", (context) => {
 	});
 	assert.equal(field.value, "");
 	assert.equal(document.documentElement.classList.contains("finding"), false);
+});
+
+it("unknown review address values leave the reference as the plain visit", (context) => {
+	for (const query of ["", "foo=bar", "dialog=nothing"]) {
+		const fixture = mountReference(context, { isNarrow: true });
+		start(fixture, query);
+		const { document } = fixture;
+		assert.equal(document.getElementById("about").open, false);
+		assert.equal(
+			document.getElementById("drawer").hasAttribute("data-window-open"),
+			false,
+		);
+		assert.equal(
+			document.getElementById("search").hasAttribute("data-window-open"),
+			false,
+		);
+		assert.equal(document.getElementById("find").value, "");
+	}
+});
+
+it("an addressed drawer opens only at the narrow width", (context) => {
+	for (const [isNarrow, expected] of [
+		[false, false],
+		[true, true],
+	]) {
+		const fixture = mountReference(context, { isNarrow });
+		start(fixture, "drawer=open");
+		assert.equal(
+			fixture.document
+				.getElementById("drawer")
+				.hasAttribute("data-window-open"),
+			expected,
+		);
+	}
+});
+
+it("the open phone drawer stays open after a height-only resize", (context) => {
+	const fixture = mountReference(context, { isNarrow: true });
+	start(fixture, "drawer=open");
+	const drawer = fixture.document.getElementById("drawer");
+	assert.equal(drawer.hasAttribute("data-window-open"), true);
+	fixture.window.innerHeight = 600;
+	for (const resize of fixture.events.get("resize") ?? []) resize();
+	assert.equal(drawer.hasAttribute("data-window-open"), true);
+});
+
+it("search matches the former name regardless of case, and the first definition", async (context) => {
+	const searchIndex = buildRenderedSearchIndex({
+		areas: [
+			{
+				id: "storage",
+				name: { text: "Storage", ref: "area.name" },
+				services: [
+					{
+						id: "current",
+						name: { text: "Current service" },
+						shortName: { text: "Current" },
+						formerNames: [{ text: "Former Name" }],
+						definitions: [
+							{ claim: { text: "Stores an archive", ref: "definition" } },
+						],
+					},
+				],
+			},
+		],
+		uncovered: [],
+		home: "cloudsoup/index.html",
+		resolveAreaCycle: () => 1,
+		renderServiceRow: () =>
+			'<li><a class="overview-service-link" href="storage/current/index.html">Current service</a></li>',
+		renderUncoveredService: () => "",
+	});
+	const fixture = mountReference(context, { searchIndex });
+	fixture.document.getElementById("drop").dataset.home = "index.html";
+	start(fixture);
+	const { document } = fixture;
+	const field = document.getElementById("find");
+	for (const query of ["FORMER NAME", "an archive"]) {
+		field.value = query;
+		field.emit("input");
+		await setImmediate();
+		assert.equal(
+			document.querySelector("#results .overview-service-link")?.textContent,
+			"Current service",
+		);
+	}
+	field.value = "unmatched";
+	field.emit("input");
+	await setImmediate();
+	assert.equal(document.querySelector("#results .overview-service-link"), null);
+	const address = fixture.window.location.href;
+	for (const [query, expected] of [
+		["unmatched", address],
+		[
+			"FORMER NAME",
+			"https://example.test/cloudsoup/storage/current/index.html",
+		],
+	]) {
+		field.value = query;
+		field.emit("input");
+		await setImmediate();
+		let prevented = false;
+		field.form.emit("submit", {
+			preventDefault: () => {
+				prevented = true;
+			},
+		});
+		assert.equal(prevented, true, query);
+		assert.equal(fixture.window.location.href, expected, query);
+	}
+});
+
+it("the reading page leaves arrow presses to the browser", (test) => {
+	const { document, window, services } = mountReference(test, {});
+	installBrowserGlobals(test, { document });
+	services.bindKeyboard = bindKeyboard;
+	startPage(
+		{
+			familyBindings: familyKeyboard.keys,
+			productBindings: soupKeyboard.keys,
+			reviewQuery: new URLSearchParams(),
+			params,
+		},
+		window,
+		services,
+	);
+	for (const key of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
+		let prevented = false;
+		document.emit("keydown", {
+			key,
+			target: document.documentElement,
+			preventDefault: () => {
+				prevented = true;
+			},
+		});
+		assert.equal(prevented, false, key);
+	}
 });

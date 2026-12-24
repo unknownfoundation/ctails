@@ -5,18 +5,19 @@ import { renderFoot } from "../../../../../src/cloudsunset/build/templates/foot-
 const SVG_ID_HERON_ASLEEP_PATTERN = /<svg id="heron-asleep">/;
 
 test("wraps the supplied sleeping heron and mark in the family foot model", () => {
-	const model = renderFoot({ buildVersion: "1.2.3" }, "family-foot", {
+	const presentation = { markup: "family-foot", linkPresentations: [] };
+	const model = renderFoot({ buildVersion: "1.2.3" }, presentation, {
 		siteFoot: (options) => options,
-		drawing: (name) => `<svg id="${name}"></svg>`,
+		renderDrawing: (name) => `<svg id="${name}"></svg>`,
 		about: {},
 		used: new Set(),
 		readRawWord: (key) => key,
 		renderLeavingMark: () => "new-tab-mark",
 	});
 	assert.deepEqual(
-		[model.templatePath, model.buildVersion, model.mark, model.aboutAttributes],
+		[model.presentation, model.buildVersion, model.mark, model.aboutAttributes],
 		[
-			"family-foot",
+			presentation,
 			"1.2.3",
 			"new-tab-mark",
 			' aria-haspopup="dialog" aria-controls="about"',

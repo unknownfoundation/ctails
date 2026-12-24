@@ -1,6 +1,6 @@
 export default {
 	$description:
-		"The family's shared scale: the steps of space, type, radius and motion every world draws with.\n   A world links this file before its own tokens and names its own tokens from these steps; it adds no step of its\n   own. Colour is not here: each world's palette is its own (docs/family/manner.md).",
+		"The family's shared scale: the steps of space, type, radius and motion every world draws with.\n   A world links this file before its own tokens and names its own tokens from these steps; it adds no step of its\n   own. Colour is not here: each world's palette is its own.",
 	items: [
 		{
 			selector: ":root",
@@ -174,12 +174,6 @@ export default {
 					$description: "22  a card, a panel, a sheet",
 				},
 				{
-					name: "--radius-4",
-					$value: "2.25rem",
-					$type: "dimension",
-					$description: "36  a plate, a hero",
-				},
-				{
 					name: "--radius-round",
 					$value: "999px",
 					$type: "dimension",
@@ -214,7 +208,7 @@ export default {
 					$value: "100ms",
 					$type: "duration",
 					$description:
-						"how long after a page opens its logo starts to move, the same on all four sites",
+						"the logo moves 100 ms after the page opens, and arrivals in sequence come 60 ms apart.",
 				},
 				{
 					name: "--duration-3",
@@ -257,13 +251,6 @@ export default {
 						"separates the seats and fireflies as they arrive in sequence",
 				},
 				{
-					name: "--duration-snap",
-					$value: "0ms",
-					$type: "duration",
-					$description:
-						"an interface specimen that shows an instantaneous change",
-				},
-				{
 					name: "--duration-millisecond",
 					$value: "1ms",
 					$type: "duration",
@@ -274,12 +261,6 @@ export default {
 					name: "--easing-linear",
 					$value: "linear",
 					$description: "constant progress for the quiz clock and turning sun",
-				},
-				{
-					name: "--easing-step-end",
-					$value: "step-end",
-					$description:
-						"switches from one animation state to the next without fading",
 				},
 				{
 					name: "--easing-out",

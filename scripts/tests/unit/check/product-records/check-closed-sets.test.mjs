@@ -3,14 +3,19 @@ import { buildInstalledRecordValues } from "../../../../shared/testing/fixtures/
 
 const MISSING_QUESTION_BAND_PROJECTION_PATTERN =
 	/\$: missing closed set projection groups\/questions\[\]\.band$/;
+
 const NULLABLE_VOCABULARY_MISMATCH_PATTERN =
 	/\$\[0\]\.nullable: nullability must match the declared vocabulary/;
+
 const EXPECTED_0_VALUES_DECLARED_VOCABULARY_PATTERN =
 	/\$\[0\]\.values:.*declared vocabulary/;
 
 const soup = "data/cloudsoup/";
+
 const balloon = "data/cloudballoon/";
+
 const forest = "data/cloudforest/";
+
 const sunset = "data/cloudsunset/";
 
 for (const [label, edit] of [

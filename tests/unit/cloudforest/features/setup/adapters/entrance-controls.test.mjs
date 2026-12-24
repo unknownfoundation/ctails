@@ -1,13 +1,14 @@
 // The catalogue finds the entrance drawings and replays its unlinked logo.
+
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
+	bindLogoPressListeners,
 	isTwinkling,
 	readGrowingGroups,
 	readSetupLogo,
-	bindLogoPressListeners,
-	writeLogoTwinkle,
 } from "../../../../../../src/cloudforest/features/setup/adapters/entrance-controls.mjs";
+import { paintLogoTwinkle } from "../../../../../../src/cloudforest/features/setup/views/entrance-motion.mjs";
 import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 const entrancePage = () =>
@@ -56,10 +57,10 @@ it("toggles the twinkle class while retaining the other logo classes", () => {
 	const logo = entrancePage().getElementById("catalogue");
 
 	assert.equal(isTwinkling(logo), false);
-	writeLogoTwinkle(logo, true);
+	paintLogoTwinkle(logo, true);
 	assert.equal(logo.classList.contains("motion-twinkle"), true);
 	assert.equal(isTwinkling(logo), true);
-	writeLogoTwinkle(logo, false);
+	paintLogoTwinkle(logo, false);
 	assert.equal(isTwinkling(logo), false);
 	assert.deepEqual(logo.className.split(" "), ["masthead-logo", "star"]);
 });

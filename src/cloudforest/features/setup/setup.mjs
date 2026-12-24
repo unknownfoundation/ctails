@@ -1,105 +1,97 @@
-import {
-	renderGameCatalogueRow,
-	renderGameChoice,
-} from "./views/game-choice.mjs";
-import { renderTableSetup } from "./views/table-setup.mjs";
+import { isSetupHidden, readSelectedGame } from "./adapters/setup-controls.mjs";
 import {
 	readAreaName,
 	readAreaNames,
-	readSetupNameSuggestions as readNameFields,
+	readNameSuggestions,
 } from "./adapters/setup-fields.mjs";
-import { isSetupHidden, readSelectedGame } from "./adapters/setup-controls.mjs";
+import { SETUP_PAGE_COUNT } from "./consts/setup-pages.mjs";
 import {
-	areaChips,
-	showAreasLine,
-	checkpointStore,
-	bindAreas,
-	startAreas,
-	populatedAreas,
-	tableSettingsStore,
+	bindAddressOpening,
+	showReviewNotice,
+	showTabsNotice,
+	startAddress,
+	startAddressOpening,
+} from "./managers/address-opening.mjs";
+import {
 	applyRestoredSettings,
+	areaChips,
+	bindAreas,
 	isSetupReviewActive,
+	populatedAreas,
 	readSetupAreas,
+	showAreasLine,
+	startAreas,
 } from "./managers/areas.mjs";
+import { startEntrance } from "./managers/entrance.mjs";
 import {
-	gameStorageUnavailable,
+	isGameStorageUnavailable,
+	showAnswerStorageNotice,
+	startLostGameRecovery,
 	startReplacementGame,
 	takeLostGame,
 } from "./managers/lost-game.mjs";
-import { answerHistory, loadAnswerIndex } from "./managers/answer-index.mjs";
-import { readPackedJson } from "./adapters/packed-json.mjs";
 import {
-	bindAddressOpening,
-	startAddress,
-	startAddressOpening,
-	showReviewNotice,
-	showTabsNotice,
-} from "./managers/address-opening.mjs";
-import { startEntrance } from "./managers/entrance.mjs";
-import {
-	buildSetupPosition,
-	hasValidSetupPortraits,
-} from "./managers/setup-draft.mjs";
-import {
-	hideSetup,
-	bindSetup,
-	startSetup,
-	showSetup,
-	paintSetupPrompt,
-	bindNextFieldKeyAction,
 	applySelectedGame,
+	applySetupPrompt,
+	bindNextFieldKeyAction,
+	bindSetup,
+	hideSetup,
 	setupDialogElement,
+	showSetup,
+	startSetup,
 } from "./managers/setup.mjs";
+import { buildSetupDraft } from "./managers/setup-draft.mjs";
 import {
 	bindStartTable,
-	startTableControls,
+	isStartPending,
 	startGame,
+	startTableControls,
 } from "./managers/start-table.mjs";
+import { renderGameChoice } from "./views/game-choice.mjs";
+import { renderTableSetup } from "./views/table-setup.mjs";
 
 export const isSetupOpen = () => !isSetupHidden(setupDialogElement);
-export const readSetupGame = () =>
-	setupDialogElement ? readSelectedGame(setupDialogElement) : undefined;
+
+export const readSetupGame = () => readSelectedGame(setupDialogElement);
+
 export const readSetupNameSuggestions = () =>
-	readNameFields(setupDialogElement);
+	readNameSuggestions(setupDialogElement);
 
 export {
-	renderGameCatalogueRow,
-	renderGameChoice,
-	renderTableSetup,
+	applyRestoredSettings,
+	applySelectedGame,
+	applySetupPrompt,
+	areaChips,
+	bindAddressOpening,
+	bindAreas,
+	bindNextFieldKeyAction,
+	bindSetup,
+	bindStartTable,
+	buildSetupDraft,
+	hideSetup,
+	isGameStorageUnavailable,
+	isSetupReviewActive,
+	isStartPending,
+	populatedAreas,
 	readAreaName,
 	readAreaNames,
-	areaChips,
-	showAreasLine,
-	checkpointStore,
-	bindAreas,
-	gameStorageUnavailable,
-	answerHistory,
-	startAreas,
-	loadAnswerIndex,
-	populatedAreas,
-	tableSettingsStore,
-	readPackedJson,
-	startReplacementGame,
-	applyRestoredSettings,
-	isSetupReviewActive,
 	readSetupAreas,
-	takeLostGame,
-	bindAddressOpening,
+	renderGameChoice,
+	renderTableSetup,
+	SETUP_PAGE_COUNT,
+	showAreasLine,
+	showAnswerStorageNotice,
+	showReviewNotice,
+	showSetup,
+	showTabsNotice,
 	startAddress,
 	startAddressOpening,
-	showReviewNotice,
-	showTabsNotice,
+	startAreas,
 	startEntrance,
-	buildSetupPosition,
-	hasValidSetupPortraits,
-	hideSetup,
-	bindSetup,
-	startSetup,
-	showSetup,
-	paintSetupPrompt,
-	bindNextFieldKeyAction,
-	applySelectedGame,
-	bindStartTable,
-	startTableControls,
 	startGame,
+	startLostGameRecovery,
+	startReplacementGame,
+	startSetup,
+	startTableControls,
+	takeLostGame,
 };

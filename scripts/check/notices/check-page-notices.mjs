@@ -2,11 +2,13 @@
 import {
 	listMarkupNodes,
 	readAncestors,
-	resolveCollapsedText,
+	formatCollapsedText,
 } from "../../../src/shared/build/html.mjs";
 import { isCode } from "../../shared/delivery/markup-evidence.mjs";
+import { AWS_ICON_DIRECTORY } from "../../../src/shared/consts/icon-paths.mjs";
 
 const NOTICE = "data-notice";
+
 const NOTICES = [
 	{
 		kind: "unofficial",
@@ -25,20 +27,25 @@ const NOTICES = [
 	},
 	{ kind: "code-licence", says: "the code is under MIT", link: null },
 ];
+
 const ICON_CREDIT = {
 	kind: "icons",
 	says: "the icons are AWS's Architecture Icons",
 	link: "architecture_icons",
 };
+
 const HIDDEN_ELEMENTS = new Set(["head", "template", "noscript"]);
+
 const ICON_MARK = "data-aws-icon";
-const ICON_PATH = /(?:^|\/)icons\/aws\//;
+
+const ICON_PATH = new RegExp(`(?:^|/)${AWS_ICON_DIRECTORY}/`);
 
 const isShown = (node) =>
 	[...readAncestors(node)].every(
 		(ancestor) =>
 			!(HIDDEN_ELEMENTS.has(ancestor.name) || "hidden" in ancestor.attributes),
 	);
+
 const isIcon = (node) =>
 	node.type === "element" &&
 	(ICON_MARK in node.attributes ||
@@ -53,7 +60,7 @@ const readVisibleLinks = (node) =>
 		.map((member) => member.attributes.href);
 
 const readVisibleText = (node) =>
-	resolveCollapsedText(
+	formatCollapsedText(
 		[...listMarkupNodes(node)]
 			.filter(
 				(member) =>
@@ -158,7 +165,7 @@ const checkVisibleNotice = (
 
 	if (text === "") findings.push(`${where} shows no text`);
 	else {
-		const expected = resolveCollapsedText(
+		const expected = formatCollapsedText(
 			readNoticeWords(policy, context, notice.kind),
 		);
 		if (

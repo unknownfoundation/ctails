@@ -1,23 +1,42 @@
 // The review advances Collect through the same legal moves as the live table.
-import { JOKER_KIND_ID } from "../../engine/deck/deck-vocabulary.mjs";
+import { SIGNAL_30_STATE } from "../../consts/resource-addresses.mjs";
+
+import { JOKER_KIND_ID } from "../../consts/deck-vocabulary.mjs";
 import {
-	STATE_QUESTION,
-	VERDICT_RIGHT,
-	VERDICT_WRONG,
-	VERDICT_LATE,
-	ACTION_SHOW,
+	ACTION_DRAW,
 	ACTION_NEXT,
 	ACTION_PLAY,
+	ACTION_SHOW,
 	PAGE_SCREEN,
+	STATE_QUESTION,
+	VERDICT_LATE,
+	VERDICT_RIGHT,
+	VERDICT_WRONG,
 } from "../../consts/game-vocabulary.mjs";
 import { collectGame } from "../../features/table/table.mjs";
-import { coverStates, buildReviewPosition } from "./review-position.mjs";
+import { readForestParameterNames } from "../content/page-addresses.mjs";
+import { buildReviewPosition, coverStates } from "./review-position.mjs";
 
 const COLLECT_REVIEW_SEED = 11;
-const MUST_TAKE = "must-take";
+
+const findReviewOutcome = (state) => {
+	if (state === VERDICT_LATE || state === VERDICT_WRONG) return state;
+	return VERDICT_RIGHT;
+};
+
+const buildEarlyCollectReview = (position, state) => {
+	if (state === SIGNAL_30_STATE) return { table: position.warning(state) };
+	if (coverStates.includes(state)) return { table: position.cover(state) };
+	if (state === STATE_QUESTION) return { table: position.table };
+	if (state === "shown") {
+		position.move(ACTION_SHOW);
+		return { table: position.table };
+	}
+	return null;
+};
 
 // A review plays a card the mover can spare: one that is neither a service of its list nor a joker, else the first.
-export function findSpareCard(table, plays) {
+export const findSpareCard = (table, plays) => {
 	const list = table.collect.aims[table.turnSeat];
 	return (
 		plays.find(
@@ -26,11 +45,11 @@ export function findSpareCard(table, plays) {
 				table.cardPlaces[id].kind !== JOKER_KIND_ID,
 		) ?? plays[0]
 	);
-}
+};
 
-export function buildCollectReviewPosition(parameters) {
-	const state = parameters.get("state") ?? "ready";
-	const screen = parameters.get("screen");
+export const buildCollectReviewPosition = (parameters) => {
+	const state = parameters.get(readForestParameterNames().state);
+	const screen = parameters.get(readForestParameterNames().screen);
 	const position = buildReviewPosition(collectGame, parameters, {
 		seed: COLLECT_REVIEW_SEED,
 	});
@@ -48,26 +67,9 @@ export function buildCollectReviewPosition(parameters) {
 		if (screen !== PAGE_SCREEN.end && state === outcome) return position.table;
 		position.move(ACTION_NEXT);
 		if (outcome !== VERDICT_RIGHT) continue;
-		if (state === MUST_TAKE) return position.table;
-		if (!position.table.endReason) position.move("draw");
+		if (!position.table.endReason) position.move(ACTION_DRAW);
 	}
 	if (screen !== PAGE_SCREEN.end)
 		throw new Error(`Collect review did not reach ${parameters}`);
 	return position.table;
-}
-
-function findReviewOutcome(state) {
-	if (state === VERDICT_LATE || state === VERDICT_WRONG) return state;
-	return VERDICT_RIGHT;
-}
-
-function buildEarlyCollectReview(position, state) {
-	if (state === "signal30") return { table: position.firstWarning() };
-	if (coverStates.includes(state)) return { table: position.cover(state) };
-	if (state === STATE_QUESTION) return { table: position.table };
-	if (state === "shown") {
-		position.move(ACTION_SHOW);
-		return { table: position.table };
-	}
-	return null;
-}
+};

@@ -5,8 +5,10 @@ import { it } from "node:test";
 
 const MARGIN_BLOCK_END_VAR_PATTERN =
 	/margin-block-end:\s*var\(--head-clearance\)/;
+
 const HERO_TITLE_GRID_AREA_PATTERN =
 	/\.hero-title\s*\{[^}]*grid-area:\s*title[^}]*\}/;
+
 const ALIGN_SELF_END_PATTERN = /align-self:\s*end/;
 
 it("the title ends at the same lower inset as the deadline panel", () => {

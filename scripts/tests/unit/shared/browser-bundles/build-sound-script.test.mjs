@@ -1,6 +1,9 @@
 // Equivalent static cue spellings need the same verdict wherever a bundle reaches them.
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { buildTestScratch } from "../../../../shared/testing/test-scratch.mjs";
 import { BUNDLE_SETTINGS } from "../../../../shared/config/bundles.mjs";
 import { DELIVERY_SUPPORT } from "../../../../shared/config/delivery-support.mjs";
 import {
@@ -16,6 +19,7 @@ import {
 
 const SOUND_SOURCE_PATH_LEAK_PATTERN =
 	/src\/shared\/features\/sound\.js|config\/sounds\.json|\bsound\.js\b|\bsounds\.json\b/;
+
 const SOUND_BUILD_SOURCE_LEAK_PATTERN =
 	/(?:src\/shared\/|config\/sounds\.json|\b(?:press-sound|sound)\.js\b|\bsounds\.json\b)/;
 
@@ -264,8 +268,38 @@ it("a page that requests the family press ships an asset that reads mute only in
 	]) {
 		const compiler = pressCompiler(SOUND_ROOT, environment);
 		buildPressScript(SOUND_ROOT, BUNDLE_SETTINGS, compiler.inputs);
-		const { pressed } = compiler.observe("?sound=off");
+		const { pressed } = compiler.observe("?audio-preview=off");
 
-		assert.equal(pressed[0].reviewQuery.get("sound"), expected);
+		assert.equal(
+			pressed[0].reviewQuery.get(pressed[0].soundParameter),
+			expected,
+		);
 	}
+});
+
+it("reads the registered family sound name in a one-product build and refuses a disagreeing second registry", (context) => {
+	const root = buildTestScratch("sound-registry-");
+	context.after(() => rmSync(root, { recursive: true, force: true }));
+	const write = (file, contents) => {
+		const path = join(root, file);
+		mkdirSync(dirname(path), { recursive: true });
+		writeFileSync(path, contents);
+	};
+	write(
+		"src/sites.mjs",
+		'export const SOURCE_FOLDER="src"; export const FAMILY_FOLDER="src/shared"; export const FAMILY_ENTRIES={}; export const SITES={one:{pageRegistry:"src/one/page-registry.mjs"},two:{pageRegistry:"src/two/page-registry.mjs"}};',
+	);
+	const registry = (product, name) =>
+		`export default ${JSON.stringify({ pages: { [`${product}/index.html`]: { params: { [name]: { readers: [DELIVERY_SUPPORT.soundPreference] } } } }, states: [] })};`;
+	write("src/one/page-registry.mjs", registry("one", "audio-preview"));
+	const compiler = pressCompiler(root, { SITE_REVIEW_ADDRESSES: "1" });
+	const inputs = { ...compiler.inputs, readSoundParameter: undefined };
+	buildPressScript(root, BUNDLE_SETTINGS, inputs);
+	const { pressed } = compiler.observe("?audio-preview=off");
+	assert.equal(pressed[0].soundParameter, "audio-preview");
+	assert.equal(pressed[0].reviewQuery.get(pressed[0].soundParameter), "off");
+	write("src/two/page-registry.mjs", registry("two", "other-audio"));
+	assert.throws(() => buildPressScript(root, BUNDLE_SETTINGS, inputs), {
+		message: "The family sound preference needs one registered parameter name",
+	});
 });

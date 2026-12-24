@@ -2,24 +2,26 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 import { stopFixtureTrees } from "../../../../shared/testing/fixtures/check-tree.mjs";
-import { acceptProduct } from "../../../../run/site-acceptance/site-acceptance.mjs";
+import { acceptProduct } from "../../../../run/site-acceptance.mjs";
 import {
-	judgeAddressesStep as judgeAddressWork,
+	judgeBrowserStep,
 	judgeChecksStep,
 	judgeUnitStep,
 	planSteps,
 } from "../../../../shared/repository/acceptance-step-plan.mjs";
-
 import {
-	addressWork,
-	ADDRESSES,
+	browserResult,
 	ok,
 } from "../../../integration/run/site-acceptance/fixtures/accept-fixture.mjs";
 
 const TRAILING_REFUSED_SHARED_PATTERN = /REFUSED \(shared\)$/;
-const TRAILING_REFUSED_ADDRESSES_PATTERN = /REFUSED \(addresses\)$/;
+
+const TRAILING_REFUSED_BROWSER_PATTERN = /REFUSED \(browser\)$/;
+
 const TRAILING_REFUSED_CHECKS_PATTERN = /REFUSED \(checks\)$/;
-const MISSING_SUMMARY_LINE_PATTERN = /missing summary line/;
+
+const MISSING_SUMMARY_LINE_PATTERN = /missing (?:Playwright )?summary/;
+
 const TRAILING_REFUSED_CHECKS_2_PATTERN = /: REFUSED \(checks\)$/;
 
 after(stopFixtureTrees);
@@ -30,13 +32,11 @@ const CHECKS = "check\texit\tcount\nall: 26 checks run, 0 failed\n";
 
 const SHARED = "# tests 40\n# pass 40\n# fail 0\n";
 
-const judgeAddressesStep = (result) =>
-	judgeAddressWork(result, { plan: addressWork });
+const BROWSER = browserResult();
 
 const steps = planSteps("cloudsoup", {
 	files: ["one.test.mjs"],
 	groupFiles: ["shared.test.mjs"],
-	addressWork,
 });
 
 const stub = (outputs) => (_command) =>
@@ -77,19 +77,19 @@ describe("a step passes only on its own rule", () => {
 	it("reads the three tools' pass lines", () => {
 		assert.equal(judgeUnitStep(ok(UNIT)).passed, true);
 		assert.equal(judgeChecksStep(ok(CHECKS)).passed, true);
-		assert.equal(judgeAddressesStep(ok(ADDRESSES)).passed, true);
+		assert.equal(judgeBrowserStep(ok(BROWSER)).passed, true);
 	});
 	it("refuses a non-zero exit even when the summary line reads as a pass", () => {
 		for (const judge of [
 			[judgeUnitStep, UNIT],
 			[judgeChecksStep, CHECKS],
-			[judgeAddressesStep, ADDRESSES],
+			[judgeBrowserStep, BROWSER],
 		]) {
 			assert.equal(judge[0]({ status: 1, stdout: judge[1] }).passed, false);
 		}
 	});
 	it("refuses a missing summary line with exit 0", () => {
-		for (const judge of [judgeUnitStep, judgeChecksStep, judgeAddressesStep]) {
+		for (const judge of [judgeUnitStep, judgeChecksStep, judgeBrowserStep]) {
 			const verdict = judge(ok("nothing useful\n"));
 			assert.equal(verdict.passed, false);
 			assert.match(verdict.summary, MISSING_SUMMARY_LINE_PATTERN);
@@ -120,8 +120,7 @@ describe("a step passes only on its own rule", () => {
 			false,
 		);
 		assert.equal(
-			judgeAddressesStep(ok(ADDRESSES.replace("0 findings", "3 findings")))
-				.passed,
+			judgeBrowserStep(ok(browserResult({ unexpected: 3 }))).passed,
 			false,
 		);
 	});
@@ -141,12 +140,12 @@ it("accepts when every step passes", async () => {
 		ok(UNIT),
 		ok(SHARED),
 		ok(CHECKS),
-		ok(ADDRESSES),
+		ok(BROWSER),
 	]);
 	assert.equal(accepted, true);
 	assert.equal(
 		line,
-		`cloudsoup: unit 159/159, shared 40/40, checks 26 run 0 failed, addresses 1 0 findings: ACCEPTED`,
+		`cloudsoup: unit 159/159, shared 40/40, checks 26 run 0 failed, browser 2 passed: ACCEPTED`,
 	);
 	assert.ok(lines.includes("cloudsoup checks: all: 26 checks run, 0 failed"));
 	assert.ok(lines.includes("cloudsoup checks: exit 0"));
@@ -157,7 +156,7 @@ it("names the refused step", async () => {
 		ok(UNIT),
 		ok(SHARED),
 		{ status: 1, stdout: "all: 26 checks run, 1 failed\n", stderr: "" },
-		ok(ADDRESSES),
+		ok(BROWSER),
 	]);
 	assert.equal(accepted, false);
 	assert.match(line, TRAILING_REFUSED_CHECKS_2_PATTERN);
@@ -170,14 +169,14 @@ it("refuses a planted failure of the shared tests and still runs the later steps
 			SHARED.replace("# pass 40", "# pass 39").replace("# fail 0", "# fail 1"),
 		),
 		ok(CHECKS),
-		ok(ADDRESSES),
+		ok(BROWSER),
 	]);
 	assert.equal(accepted, false);
 	assert.equal(
 		line,
-		`cloudsoup: unit 159/159, shared 39/40, checks 26 run 0 failed, addresses 1 0 findings: REFUSED (shared)`,
+		`cloudsoup: unit 159/159, shared 39/40, checks 26 run 0 failed, browser 2 passed: REFUSED (shared)`,
 	);
-	assert.ok(lines.includes("cloudsoup addresses: exit 0"));
+	assert.ok(lines.includes("cloudsoup browser: exit 0"));
 });
 
 it("refuses when the shared step exits non-zero or prints no summary line", async () => {
@@ -187,13 +186,13 @@ it("refuses when the shared step exits non-zero or prints no summary line", asyn
 				ok(UNIT),
 				{ status: 1, stdout: SHARED, stderr: "" },
 				ok(CHECKS),
-				ok(ADDRESSES),
+				ok(BROWSER),
 			])
 		).line,
 		TRAILING_REFUSED_SHARED_PATTERN,
 	);
 	assert.match(
-		(await accept([ok(UNIT), ok(""), ok(CHECKS), ok(ADDRESSES)])).line,
+		(await accept([ok(UNIT), ok(""), ok(CHECKS), ok(BROWSER)])).line,
 		TRAILING_REFUSED_SHARED_PATTERN,
 	);
 });
@@ -202,11 +201,10 @@ it("uses a shared verdict handed in, without running or printing it again", asyn
 	const shared = planSteps("cloudsoup", {
 		files: ["one.test.mjs"],
 		groupFiles: [],
-		addressWork,
 		cachedCrossProductTests: { status: 0, stdout: SHARED },
 	});
 	const lines = [],
-		outputs = [ok(UNIT), ok(CHECKS), ok(ADDRESSES)];
+		outputs = [ok(UNIT), ok(CHECKS), ok(BROWSER)];
 	const { line } = await acceptProduct("cloudsoup", {
 		steps: shared,
 		run: () => outputs.shift(),
@@ -214,7 +212,7 @@ it("uses a shared verdict handed in, without running or printing it again", asyn
 	});
 	assert.equal(
 		line,
-		`cloudsoup: unit 159/159, shared 40/40, checks 26 run 0 failed, addresses 1 0 findings: ACCEPTED`,
+		`cloudsoup: unit 159/159, shared 40/40, checks 26 run 0 failed, browser 2 passed: ACCEPTED`,
 	);
 	assert.equal(
 		lines.some((text) => text.startsWith("cloudsoup shared")),
@@ -223,10 +221,9 @@ it("uses a shared verdict handed in, without running or printing it again", asyn
 	const refused = planSteps("cloudsoup", {
 		files: [],
 		groupFiles: [],
-		addressWork,
 		cachedCrossProductTests: { status: 1, stdout: SHARED },
 	});
-	const remaining = [ok(UNIT), ok(CHECKS), ok(ADDRESSES)];
+	const remaining = [ok(UNIT), ok(CHECKS), ok(BROWSER)];
 	const result = await acceptProduct("cloudsoup", {
 		steps: refused,
 		run: stub(remaining),
@@ -243,7 +240,7 @@ it("refuses a step that printed no summary line", async () => {
 		ok(""),
 	]);
 	assert.equal(accepted, false);
-	assert.match(line, TRAILING_REFUSED_ADDRESSES_PATTERN);
+	assert.match(line, TRAILING_REFUSED_BROWSER_PATTERN);
 });
 
 it("never says ACCEPTED when the browser step is skipped, and does not run it", async () => {
@@ -260,7 +257,7 @@ it("never says ACCEPTED when the browser step is skipped, and does not run it", 
 	assert.equal(ran.length, 3);
 	assert.equal(
 		line,
-		"cloudsoup: unit 159/159, shared 40/40, checks 26 run 0 failed, addresses skipped: ACCEPTED WITHOUT BROWSER",
+		"cloudsoup: unit 159/159, shared 40/40, checks 26 run 0 failed, browser skipped: ACCEPTED WITHOUT BROWSER",
 	);
 });
 
@@ -276,9 +273,9 @@ it("still refuses with the browser skipped when a step fails", async () => {
 	);
 });
 
-it("runs the steps one after another, in the order unit, shared, checks and addresses", async () => {
+it("runs the steps one after another, in the order unit, shared, checks and browser", async () => {
 	const calls = [];
-	const outputs = [UNIT, SHARED, CHECKS, ADDRESSES];
+	const outputs = [UNIT, SHARED, CHECKS, BROWSER];
 	const { accepted } = await accept([], {
 		run: (_command, args) => {
 			calls.push(args.find((arg) => !arg.startsWith("--")));
@@ -289,7 +286,7 @@ it("runs the steps one after another, in the order unit, shared, checks and addr
 	assert.deepEqual(calls, [
 		"one.test.mjs",
 		"shared.test.mjs",
-		"scripts/check/all/all.mjs",
-		"tests/browser/shared/support/addresses/run.mjs",
+		"scripts/check/all.mjs",
+		"node_modules/@playwright/test/cli.js",
 	]);
 });

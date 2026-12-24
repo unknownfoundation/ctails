@@ -195,7 +195,7 @@
 		column-gap: var(--stacked-heap-gap);
 	}
 	/* Only Last card reserves the pile’s room when it is hidden. */
-	.table:not([data-engine="last-card"]) .heap > .pile[hidden] {
+	.table:not([data-game="last-card"]) .heap > .pile[hidden] {
 		display: none;
 	}
 	.timer {
@@ -212,7 +212,7 @@
 	}
 }
 
-.table:is([data-engine="last-card"], [data-engine="ladder"]) .deck .deck-label {
+.table:is([data-game="last-card"], [data-game="ladder"]) .deck .deck-label {
 	display: none;
 }
 

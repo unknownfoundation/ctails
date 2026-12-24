@@ -1,10 +1,16 @@
 // Commit the distribution as one complete output so readers never receive a partial site.
+import {
+	buildPartOutputPath,
+	FAMILY_OUTPUT_FOLDER,
+	readSiteBuild,
+	readSiteRegistry,
+} from "../../../src/shared/build/places.mjs";
+import aboutWords from "../../../src/shared/locales/about.mjs";
 import { renderPageWithContentPolicy } from "../../../src/shared/build/content-policy.mjs";
 import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import { findScriptAddress } from "../../shared/delivery/script-addresses.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import {
-	copyFileSync,
 	existsSync,
 	lstatSync,
 	mkdirSync,
@@ -16,26 +22,18 @@ import {
 	statSync,
 	writeFileSync,
 } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { createRequire } from "node:module";
 import { isDeepStrictEqual } from "node:util";
 import { checkBalloonCatalogue } from "../../shared/records/check-balloon-catalogue.mjs";
-import { readLeftOutReport } from "../../../src/shared/build/select-held-records.mjs";
+import { readLeftOutReport } from "../../../src/shared/build/left-out-report.mjs";
 import { calculateFirstLoadWeight } from "../../shared/delivery/first-load-weight.mjs";
 import {
 	listParts,
 	renderListScript,
 } from "../../shared/delivery/write-parts.mjs";
 import { resolveParts } from "../../../src/shared/build/resolve-parts.mjs";
-import {
-	hasFolderOverlap,
-	resolveScratchParent,
-} from "../../shared/repository/repository-scratch.mjs";
-import {
-	FAMILY_OUTPUT_FOLDER,
-	readSiteBuild,
-	readSiteRegistry,
-} from "../../../src/shared/build/places.mjs";
+import { resolveScratchParent } from "../../shared/repository/repository-scratch.mjs";
 import { runProductBuild } from "../product/run-product-build.mjs";
 import { renderRootPage } from "../render-pages/render-root-page.mjs";
 import {
@@ -46,11 +44,14 @@ import { renderRobotsFile } from "../../shared/delivery/robots-evidence.mjs";
 import {
 	buildFileHash,
 	readBuildInventory,
+	buildInventoryPath,
+	resolveBuildInventoryPath,
 } from "../../shared/delivery/read-distribution-inventory.mjs";
 import { calculateTextOrder } from "../../shared/repository/calculate-text-order.mjs";
 import { buildProductFeatureReader } from "../../shared/repository/build-product-feature-reader.mjs";
 
 const require = createRequire(import.meta.url);
+
 const CARD_FILE = /^cards\/[^/]+\.json$/;
 
 // The page of each card the product's build left out: it was never built, so the assembly does not look for it. The product names its own page paths, and loads only when a card was left out.
@@ -65,6 +66,32 @@ const readLeftOutCardPages = (root, product, sourceFolder) => {
 	return cards.flatMap(([file, entries]) =>
 		entries.map(({ id }) => buildCardPagePath(basename(file, ".json"), id)),
 	);
+};
+
+const physicalAssembly = {
+	files: {
+		existsSync,
+		lstatSync,
+		mkdirSync,
+		mkdtempSync,
+		readFileSync,
+		readdirSync,
+		renameSync,
+		rmSync,
+		statSync,
+		writeFileSync,
+	},
+	readRegistry: readSiteRegistry,
+	readBuild: readSiteBuild,
+	readSources: buildSourceFileReader,
+	readFeatures: buildProductFeatureReader,
+	readParts: resolveParts,
+	checkCatalogue: checkBalloonCatalogue,
+	readLeftOutPages: readLeftOutCardPages,
+	readAgents: readRobotsAgents,
+	renderLanding: renderRootPage,
+	buildProduct: runProductBuild,
+	scratchParent: resolveScratchParent,
 };
 
 function* listAssemblyFiles(folder, prefix, { files, allowEmpty = true }) {
@@ -89,6 +116,11 @@ const requireFile = (files, path, kind) => {
 
 	return path;
 };
+
+const findAssemblyScript = (files, path) =>
+	findScriptAddress(path, (folder) =>
+		files.existsSync(folder) ? files.readdirSync(folder) : [],
+	);
 
 const checkPartIndexes = (dist, parts, { budgets, delivery, files }) => {
 	const folder = join(dist, parts.out);
@@ -151,39 +183,6 @@ const checkPartIndexes = (dist, parts, { budgets, delivery, files }) => {
 		);
 	}
 };
-
-const physicalAssembly = {
-	files: {
-		copyFileSync,
-		existsSync,
-		lstatSync,
-		mkdirSync,
-		mkdtempSync,
-		readFileSync,
-		readdirSync,
-		renameSync,
-		rmSync,
-		statSync,
-		writeFileSync,
-	},
-	readRegistry: readSiteRegistry,
-	readBuild: readSiteBuild,
-	readSources: buildSourceFileReader,
-	readFeatures: buildProductFeatureReader,
-	readParts: resolveParts,
-	checkCatalogue: checkBalloonCatalogue,
-	readLeftOutPages: readLeftOutCardPages,
-	readAgents: readRobotsAgents,
-	renderLanding: renderRootPage,
-	buildProduct: runProductBuild,
-	scratchParent: resolveScratchParent,
-	foldersOverlap: hasFolderOverlap,
-};
-
-const findAssemblyScript = (files, path) =>
-	findScriptAddress(path, (folder) =>
-		files.existsSync(folder) ? files.readdirSync(folder) : [],
-	);
 
 const listDistributionMembers = (
 	root,
@@ -254,7 +253,7 @@ const listDistributionMembers = (
 			for (const { name } of parts.files)
 				requireFile(
 					files,
-					findAssemblyScript(files, join(dist, parts.out, `${name}.js`)),
+					findAssemblyScript(files, buildPartOutputPath(dist, parts.out, name)),
 					"declared part",
 				);
 			checkPartIndexes(dist, parts, { budgets, delivery: partDelivery, files });
@@ -279,10 +278,10 @@ const listDistributionMembers = (
 	};
 };
 
-const buildOwnershipInventory = (folder, inventoryFile, files) => {
+const buildOwnershipInventory = (folder, files, legacyFile) => {
 	return Object.fromEntries(
 		[...listAssemblyFiles(folder, "", { files, allowEmpty: false })]
-			.filter((path) => path !== inventoryFile)
+			.filter((path) => path !== legacyFile)
 			.sort(calculateTextOrder)
 			.map((path) => [
 				path,
@@ -294,19 +293,19 @@ const buildOwnershipInventory = (folder, inventoryFile, files) => {
 const checkDestination = (
 	folder,
 	output,
-	{
-		files,
-		inventoryFile,
-		destinationPolicy: { allowStale = false, partialProducts } = {},
-	},
+	{ files, inventoryFile, destinationPolicy: { partialProducts } = {} },
 ) => {
 	if (!files.lstatSync(folder).isDirectory())
 		throw new Error(
-			`output must be empty or contain a CTales build: ${output}`,
+			`output must be empty or contain a ${aboutWords.project} build: ${output}`,
 		);
 	if (!files.readdirSync(folder).length) return;
 	try {
-		const manifest = join(folder, inventoryFile);
+		const manifest = resolveBuildInventoryPath({
+			folder,
+			inventoryFile,
+			hasPath: files.existsSync,
+		});
 		if (!files.lstatSync(manifest, { throwIfNoEntry: false })?.isFile()) {
 			if (
 				partialProducts &&
@@ -321,27 +320,40 @@ const checkDestination = (
 				return;
 			throw new Error("missing build inventory");
 		}
-		const { hashes, stale } = readBuildInventory(
-			folder,
-			inventoryFile,
-			(path) => files.readFileSync(path, "utf8"),
+		const { hashes } = readBuildInventory(manifest, (path) =>
+			files.readFileSync(path, "utf8"),
 		);
 		if (
 			!isDeepStrictEqual(
 				hashes,
-				buildOwnershipInventory(folder, inventoryFile, files),
+				buildOwnershipInventory(
+					folder,
+					files,
+					manifest === join(folder, inventoryFile) ? inventoryFile : undefined,
+				),
 			)
 		) {
 			throw new Error("files differ from the build inventory");
 		}
-		if (stale && !allowStale)
-			throw new Error("shared resources may be stale; run the whole build");
 	} catch (error) {
 		throw new Error(
-			`output must be empty or contain a CTales build: ${output} (${error.message}); move the folder aside or remove it`,
+			`output must be empty or contain a ${aboutWords.project} build: ${output} (${error.message}); move the folder aside or remove it`,
 			{ cause: error },
 		);
 	}
+};
+
+const BUILD_SIGNALS = ["SIGINT", "SIGTERM"];
+
+let buildSignalCleanup;
+
+const stopWatchingBuildSignals = () => {
+	for (const signal of BUILD_SIGNALS) process.off(signal, reraiseBuildSignal);
+};
+
+const reraiseBuildSignal = (signal) => {
+	stopWatchingBuildSignals();
+	process.kill(process.pid, signal);
 };
 
 const runWithBuildLock = (out, { lockSuffix, files }, operation) => {
@@ -349,31 +361,37 @@ const runWithBuildLock = (out, { lockSuffix, files }, operation) => {
 
 	const lock = out + lockSuffix;
 
+	clearImmediate(buildSignalCleanup);
+	for (const signal of BUILD_SIGNALS)
+		if (!process.listenerCount(signal, reraiseBuildSignal))
+			process.on(signal, reraiseBuildSignal);
+
 	try {
-		// Keep the lock beside the output so replacing that output cannot release the lock.
-		files.writeFileSync(lock, "", { flag: "wx" });
-	} catch (error) {
-		if (error.code !== "EEXIST") throw error;
-		throw new Error(
-			`assembly into ${out} is locked; wait for the current assembly, or remove ${lock} only if no assembly is running`,
-			{ cause: error },
-		);
-	}
-	try {
-		return operation();
+		try {
+			// Keep the lock beside the output so replacing that output cannot release the lock.
+			files.writeFileSync(lock, "", { flag: "wx" });
+		} catch (error) {
+			if (error.code !== "EEXIST") throw error;
+			throw new Error(
+				`assembly into ${out} is locked; wait for the current assembly, or remove ${lock} only if no assembly is running`,
+				{ cause: error },
+			);
+		}
+		try {
+			return operation();
+		} finally {
+			files.rmSync(lock);
+		}
 	} finally {
-		files.rmSync(lock);
+		// Signals queued during a synchronous stage arrive after rollback and lock release.
+		buildSignalCleanup = setImmediate(stopWatchingBuildSignals);
 	}
 };
 
 const writeAssemblyMetadata = (
 	root,
 	destination,
-	{
-		agents,
-		metadata: { landing, robots, inventoryFile },
-		assembly: { files, renderLanding },
-	},
+	{ agents, metadata: { landing, robots }, assembly: { files, renderLanding } },
 ) => {
 	files.writeFileSync(
 		join(destination, landing.file),
@@ -383,11 +401,32 @@ const writeAssemblyMetadata = (
 		),
 	);
 	files.writeFileSync(join(destination, robots), renderRobotsFile(agents));
-	files.writeFileSync(
-		join(destination, inventoryFile),
-		JSON.stringify(buildOwnershipInventory(destination, inventoryFile, files)) +
-			"\n",
-	);
+};
+
+const publishInventory = (folder, record, { inventoryFile, files }) => {
+	const file = buildInventoryPath(folder, inventoryFile);
+	const next = `${file}.next`;
+	const legacy = join(folder, inventoryFile);
+	files.mkdirSync(dirname(file), { recursive: true });
+	const previous = files.existsSync(legacy) ? files.readFileSync(legacy) : null;
+	try {
+		files.writeFileSync(next, `${JSON.stringify(record)}\n`);
+		if (previous) files.rmSync(legacy);
+		files.renameSync(next, file);
+	} catch (error) {
+		if (previous && !files.existsSync(legacy))
+			files.writeFileSync(legacy, previous);
+		files.rmSync(next, { force: true });
+		throw error;
+	}
+};
+
+const writeOwnership = (folder, { inventoryFile, files }, stale = false) => {
+	const hashes = buildOwnershipInventory(folder, files, inventoryFile);
+	publishInventory(folder, stale ? { hashes, stale } : hashes, {
+		inventoryFile,
+		files,
+	});
 };
 
 const formatAssemblySummary = (products, shared, { sources, delivery }) => {
@@ -408,6 +447,10 @@ const writeCompleteSite = (root, registrations, { settings, assembly }) => {
 		metadata: delivery,
 		assembly,
 	});
+	writeOwnership(destination, {
+		inventoryFile: delivery.inventoryFile,
+		files: assembly.files,
+	});
 
 	return formatAssemblySummary(Object.keys(registrations), shared, {
 		sources,
@@ -425,63 +468,6 @@ const writeDestination = (out, { previous, files }, install) => {
 		if (existing) files.renameSync(previous, out);
 		throw error;
 	}
-};
-
-export const buildAssembledSite = (
-	root,
-	output,
-	{ assembly = physicalAssembly, ...settings },
-) => {
-	const { delivery } = settings;
-	const { files, readRegistry, foldersOverlap } = assembly;
-
-	const resolvedRoot = resolve(root);
-
-	const { SITES: registrationsByProduct, SOURCE_FOLDER: sourceFolder } =
-		readRegistry(resolvedRoot);
-	const products = Object.keys(registrationsByProduct);
-	const out = resolve(output);
-	const dist = join(resolvedRoot, delivery.folder);
-
-	if (
-		out !== dist &&
-		(foldersOverlap(out, dist) ||
-			foldersOverlap(out, join(resolvedRoot, sourceFolder)))
-	) {
-		throw new Error(`output overlaps a product build or source: ${output}`);
-	}
-
-	return runWithBuildLock(
-		dist,
-		{ lockSuffix: delivery.lockSuffix, files },
-		() => {
-			if (files.existsSync(dist))
-				checkDestination(dist, dist, {
-					files,
-					inventoryFile: delivery.inventoryFile,
-					destinationPolicy: {
-						partialProducts: products,
-					},
-				});
-			if (out === dist)
-				return writeCompleteSite(resolvedRoot, registrationsByProduct, {
-					settings,
-					assembly,
-				});
-
-			return runWithBuildLock(
-				out,
-				{ lockSuffix: delivery.lockSuffix, files },
-				() =>
-					buildOutput(resolvedRoot, out, {
-						output,
-						registrations: registrationsByProduct,
-						settings,
-						assembly,
-					}),
-			);
-		},
-	);
 };
 
 // A failed product or final validation must leave a complete distribution available.
@@ -507,7 +493,6 @@ export const buildCompleteSite = (
 					files,
 					inventoryFile: delivery.inventoryFile,
 					destinationPolicy: {
-						allowStale: true,
 						partialProducts: products,
 					},
 				});
@@ -557,83 +542,38 @@ export const buildProductWithOwnership = (
 		dist,
 		{ lockSuffix: delivery.lockSuffix, files },
 		() => {
+			const hasDelivery =
+				files.existsSync(dist) && files.readdirSync(dist).length > 0;
 			const needsFullBuild =
-				files.existsSync(join(dist, delivery.inventoryFile)) ||
-				files.existsSync(join(dist, product));
+				hasDelivery &&
+				(files.existsSync(
+					resolveBuildInventoryPath({
+						folder: dist,
+						inventoryFile: delivery.inventoryFile,
+						hasPath: files.existsSync,
+					}),
+				) ||
+					files.existsSync(join(dist, product)));
 
 			if (files.existsSync(dist))
 				checkDestination(dist, dist, {
 					files,
 					inventoryFile: delivery.inventoryFile,
 					destinationPolicy: {
-						allowStale: true,
 						partialProducts: products,
 					},
 				});
 			buildProduct(root, product, stages);
 			if (needsFullBuild)
-				files.writeFileSync(
-					join(dist, delivery.inventoryFile),
-					`${JSON.stringify({
-						hashes: buildOwnershipInventory(
-							dist,
-							delivery.inventoryFile,
-							files,
-						),
-						stale: true,
-					})}\n`,
+				writeOwnership(
+					dist,
+					{ inventoryFile: delivery.inventoryFile, files },
+					true,
 				);
+			else if (!hasDelivery)
+				files.rmSync(buildInventoryPath(dist, delivery.inventoryFile), {
+					force: true,
+				});
 		},
 	);
-};
-
-const buildOutput = (
-	root,
-	out,
-	{ output, registrations, settings, assembly },
-) => {
-	const { files, readAgents } = assembly;
-	const { delivery } = settings;
-
-	if (files.lstatSync(out, { throwIfNoEntry: false }))
-		checkDestination(out, output, {
-			inventoryFile: delivery.inventoryFile,
-			files,
-		});
-
-	const { sources, shared } = listDistributionMembers(root, registrations, {
-		settings,
-		assembly,
-	});
-	const agents = readAgents(root);
-	const work = files.mkdtempSync(join(dirname(out), delivery.assemblyPrefix));
-	const next = join(work, delivery.nextFolder);
-	const previous = join(work, delivery.previousFolder);
-
-	try {
-		for (const path of sources) {
-			const target = join(next, path);
-			files.mkdirSync(dirname(target), { recursive: true });
-			files.copyFileSync(join(root, delivery.folder, path), target);
-		}
-		writeAssemblyMetadata(root, next, { agents, metadata: delivery, assembly });
-		writeDestination(out, { previous, files }, (existing) => {
-			if (existing)
-				checkDestination(previous, output, {
-					files,
-					inventoryFile: delivery.inventoryFile,
-				});
-			files.renameSync(next, out);
-		});
-		if (files.existsSync(previous)) files.rmSync(previous, { recursive: true });
-	} finally {
-		// Keep the recovery copy if restoration itself fails.
-		if (!files.lstatSync(previous, { throwIfNoEntry: false }))
-			files.rmSync(work, { recursive: true });
-	}
-
-	return formatAssemblySummary(Object.keys(registrations), shared, {
-		sources,
-		delivery,
-	});
 };

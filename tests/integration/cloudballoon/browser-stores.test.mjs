@@ -1,11 +1,13 @@
 // Saved answer history supplies IDs to the next question draw.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildAnswerHistory as answers } from "../../../src/cloudballoon/adapters/answer-history.mjs";
 import { drawQuestions } from "../../../src/cloudballoon/features/quiz/engine/draw-questions.mjs";
+import { answerHistoryOf as answers } from "../../fixtures/cloudballoon/quiz-fixtures.mjs";
 
 const answerKey = "cloudballoon.answered.storage";
+
 const ids = ["oldest", "newest"];
+
 const questions = ids.map((id) => ({
 	id,
 	band: "low",
@@ -33,6 +35,7 @@ describe("Quiz answer history", () => {
 			areas: [{ id: "storage", questions }],
 			scope: "storage",
 			length: 2,
+			previous: [],
 			histories: { storage: history.readAnsweredIds("storage") },
 			random: () => 0,
 		});

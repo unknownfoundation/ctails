@@ -5,18 +5,25 @@ import { buildBalloonVerdictEvidenceCases } from "./build-balloon-verdict-eviden
 import { buildBalloonResultAndSourceCases } from "./build-balloon-result-and-source-cases.mjs";
 
 const STORAGE_PATTERN = /Storage/;
+
 const TIME_PATTERN = /^(?:1:59|2:00)$/;
 
 const VISIBLE_EDGE_TOLERANCE = 1;
+
 const PHONE_WIDTH = 360;
-const REVIEW_ROUND = 8;
+
+const FRESH_SITTING_LENGTH = 8;
+
 const PAST_CARD = 80;
+
 const FINISH_FLAG = {
 	phone: { cloud: 84, pole: 96 },
 	desktop: { cloud: 144, pole: 132 },
 };
+
 const SERVICE_ART = 24,
-	SERVICE_FRAME = 30;
+	SERVICE_FRAME = 32;
+
 const SOURCE_CHIP_HEIGHT = 32,
 	NARROW_SOURCE_WIDTH = 384,
 	NARROW_CHIP_PADDING = 4,
@@ -25,10 +32,14 @@ const SOURCE_CHIP_HEIGHT = 32,
 	NARROW_MARK_WIDTH = 12,
 	MARK_WIDTH = 16,
 	CHIP_GAP = 8;
+
 const QUIET_GROUND = "rgb(214, 231, 247)";
+
 const SELECTION_GROUND = [255, 200, 61];
+
 const LONG_WRONG_REASON =
 	"Paid interface endpoints serve on-premises networks, cross-Region VPC peers and transit gateway paths. Gateway endpoints exclude them.";
+
 const VERDICT_REASONS = [
 	[
 		"wrong140",
@@ -85,11 +96,13 @@ const VERDICT_REASONS = [
 		],
 	],
 ];
+
 const close = (actual, expected, description) =>
 	assert.ok(
 		Math.abs(actual - expected) <= VISIBLE_EDGE_TOLERANCE,
 		`${description}: ${actual} vs ${expected}`,
 	);
+
 const confirmReachable = async (page) => {
 	return await page.read(() => {
 		const confirm = document.querySelector(".is-current .confirm-two");
@@ -103,6 +116,7 @@ const confirmReachable = async (page) => {
 		);
 	});
 };
+
 export const reachConfirmWithNotice = async (page) => {
 	assert.ok(
 		await page.read(() =>
@@ -121,6 +135,7 @@ export const reachConfirmWithNotice = async (page) => {
 		"Confirm is reachable above the notice without dismissing it",
 	);
 };
+
 const dismissLossBeforeConfirm = async ({ page, press }) => {
 	const picks = () =>
 		page.read(() =>
@@ -144,6 +159,7 @@ const dismissLossBeforeConfirm = async ({ page, press }) => {
 	);
 	assert.deepEqual(await picks(), before);
 };
+
 const selectLinkText = async (page, selector, name) => {
 	return await page.read(
 		async (targetSelector, matchedName) => {
@@ -176,6 +192,7 @@ const selectLinkText = async (page, selector, name) => {
 		name,
 	);
 };
+
 const expectSelectionPaint = async (rowHasColour, lines, name) => {
 	for (const { top, bottom, left, right } of lines) {
 		assert.ok(
@@ -205,6 +222,7 @@ const expectSelectionPaint = async (rowHasColour, lines, name) => {
 		`${name} has a clear painted gap`,
 	);
 };
+
 export const measureBalloonVerdictLinks = () => {
 	const search = document.querySelector(
 		".is-current .choice-explanation .source-links-compact > [data-web-search]",
@@ -312,7 +330,7 @@ export const checkBalloonVerdictLinks = (report, width) => {
 
 export const balloonReviewCases = [
 	...buildBalloonSetupAndQuestionActionCases({
-		reviewRound: REVIEW_ROUND,
+		freshSittingLength: FRESH_SITTING_LENGTH,
 		storagePattern: STORAGE_PATTERN,
 		timePattern: TIME_PATTERN,
 		phoneWidth: PHONE_WIDTH,

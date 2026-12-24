@@ -8,13 +8,16 @@ import {
 } from "../../../../../src/shared/build/html.mjs";
 
 const app = new URL("../../../../../src/cloudsunset/", import.meta.url);
+
 const read = (name) =>
 	readFileSync(resolveSourceUrl(new URL(name, app)), "utf8");
+
 const byId = new Map(
 	[...listMarkupNodes(parseHtml(read("../../dist/cloudsunset/index.html")))]
 		.filter((node) => node.attributes?.id)
 		.map((node) => [node.attributes.id, node]),
 );
+
 const entries = ["entries", "versions", "renames"].flatMap((series) =>
 	JSON.parse(read(`../../data/cloudsunset/register/${series}.json`)),
 );

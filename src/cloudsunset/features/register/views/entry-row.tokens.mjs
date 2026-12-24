@@ -17,16 +17,6 @@ export default {
 					$description: "every row two lines tall, so the list reads even",
 				},
 				{
-					name: "--out-mark",
-					$value: "var(--space-4)",
-				},
-				{
-					name: "--out-drop",
-					$value: "-0.125em",
-					$description:
-						"the leaving mark on the text's baseline, as the system's",
-				},
-				{
 					name: "--date-width",
 					$value: "10.5ch",
 					$description:

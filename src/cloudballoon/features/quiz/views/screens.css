@@ -17,9 +17,6 @@ main {
 	margin-inline: auto;
 	padding: var(--section-gap) var(--card-inset);
 }
-:is(.question .card-surface, .end-card) {
-	box-shadow: var(--sheet-shadow);
-}
 .questions {
 	list-style: none;
 	margin: 0;

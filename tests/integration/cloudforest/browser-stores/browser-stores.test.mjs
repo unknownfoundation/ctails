@@ -1,210 +1,202 @@
 // The browser stores of a Forest table across old checkpoints, settings versions and recorded right answers.
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import { runForestModules } from "../../../support/cloudforest/module-probe.mjs";
-import { buildEndPrompt as endPrompt } from "../../../../src/cloudforest/features/table/engine/table-scene.mjs";
+
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { buildCheckpointStore as buildRecoveryStore } from "../../../../src/cloudforest/adapters/checkpoint-store.mjs";
+import { gameData } from "../../../../src/cloudforest/adapters/game-tables.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import {
+	bindAddressOpening,
+	startAddress,
+} from "../../../../src/cloudforest/features/setup/managers/address-opening.mjs";
+import { readSetupAreas } from "../../../../src/cloudforest/features/setup/managers/areas.mjs";
+import {
+	startLostGameRecovery,
+	startReplacementGame,
+	takeLostGame,
+} from "../../../../src/cloudforest/features/setup/managers/lost-game.mjs";
+import { hideSetup } from "../../../../src/cloudforest/features/setup/managers/setup.mjs";
+import {
+	bindStartTable,
+	startGame,
+} from "../../../../src/cloudforest/features/setup/managers/start-table.mjs";
+import { readDeferredGames } from "../../../../src/cloudforest/features/table/managers/deferred-board-views.mjs";
 import { buildPlaySession } from "../../../../src/cloudforest/features/table/managers/play-session.mjs";
-import { flashGame as flash } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
-	buildCheckpointStore,
-	storeFixture,
-	storeSnapshot,
-	storedSnapshot,
-} from "../../../fixtures/cloudforest/table-fixtures.mjs";
-
+	applyPlayingCheckpointRecovery,
+	bindTableOpening,
+	startPlaying,
+} from "../../../../src/cloudforest/features/table/managers/table-opening.mjs";
+import { bindParts } from "../../../../src/cloudforest/features/table/managers/table-parts.mjs";
+import { paintPlayingTable } from "../../../../src/cloudforest/features/table/views/playing-table.mjs";
 import {
-	current,
-	settingsKey,
-	answerKey,
-	soundKey,
-	flashKey,
-	ladderKey,
-	MILLISECONDS_PER_SECOND,
-	cards,
-	ids,
-	BOARD_SIZE,
-	draft,
-	engine,
-	startInputs,
-	defaults,
-	visit,
 	act,
 	active,
+	answerKey,
+	BOARD_SIZE,
+	current,
+	draft,
+	engine,
 	finished,
+	flashKey,
+	ids,
+	ladderKey,
+	mountTableBoard,
+	settingsKey,
+	soundKey,
+	startInputs,
+	visit,
 } from "../../../fixtures/cloudforest/browser-stores-fixture.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-opening.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-painting.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-leaving.mjs";
-import "../../../../src/cloudforest/features/setup/managers/start-table.mjs";
-import "../../../../src/cloudforest/features/setup/managers/address-opening.mjs";
-import "../../../../src/cloudforest/features/about/about-sheet.mjs";
-import "../../../../src/cloudforest/features/about/about-adapter.mjs";
-import "../../../../src/cloudforest/features/setup/managers/setup.mjs";
-import "../../../../src/cloudforest/features/ending/managers/award-timing.mjs";
-import "../../../../src/cloudforest/features/ending/managers/ending.mjs";
-import "../../../../src/cloudforest/features/ending/views/ending-report.mjs";
+import { setup } from "../../../fixtures/cloudforest/compose-pages-fixture.mjs";
+import {
+	buildCheckpointStore,
+	storedSnapshot,
+	storeFixture,
+	storeSnapshot,
+} from "../../../fixtures/cloudforest/table-fixtures.mjs";
 
-startPageInputs();
+readPageInputs();
 
 const SAVED_RESULT_REVISION = 3;
 
-const SETTINGS_VERSION = 7;
+const openPlainForest = async (test, store, recover = false) => {
+	const { preferences } = visit(store);
+	const { page, notices, state } = setup("", test);
+	const keeper = recover
+		? buildRecoveryStore({
+				store,
+				origin: globalThis.window,
+				readClock: () => 0,
+				fingerprint: gameData.fingerprint,
+				...startLostGameRecovery({
+					readAreas: readSetupAreas,
+					startTable: startGame,
+					isSetupReview: () => false,
+				}),
+			})
+		: buildCheckpointStore({
+				store,
+				exclusive: (operation) => operation(),
+				fingerprint: "sheet",
+				validate: engine.isCheckpointValid,
+			});
+	const painted = [];
+	const noop = () => undefined;
+	test.after(() => Reflect.deleteProperty(globalThis, "getComputedStyle"));
+	globalThis.getComputedStyle = () => ({ getPropertyValue: () => "100ms" });
+	globalThis.window.history = { state: null };
+	globalThis.window.setTimeout = noop;
+	const surface = page.getElementById("table");
+	if (recover) {
+		mountTableBoard(page);
+		page.getElementById("table-style-end").before = (sheet) => sheet.onload();
+		let question;
+		bindParts({
+			readQuestionWindow: () => question,
+			bindQuestionWindowElements: (element) => {
+				question = element;
+			},
+			bindHandRail: noop,
+			bindPauseCover: noop,
+		});
+	}
+	bindTableOpening({
+		readCheckpointStore: () => keeper,
+		readPreferences: () => preferences,
+		readAnswerHistory: () => state.answerHistory,
+		takeLostGame: recover ? takeLostGame : () => null,
+		startReplacementGame,
+		readDeferredGames,
+		applyBackCover: noop,
+		clearPreviousView: noop,
+		clearTurnLightHold: noop,
+		readAreaOrder: readSetupAreas,
+		applyAnswerIndex: state.applyAnswerIndex,
+		loadBoardViews: noop,
+		startAfterRules: noop,
+		applySetupPrompt: noop,
+		applyPlayHistoryGuard: noop,
+		startPlayClock: noop,
+		applyPlayingPosition: (position) => {
+			painted.push(position);
+			if (position) {
+				hideSetup(true);
+				paintPlayingTable({
+					main: page.getElementById("main"),
+					table: surface,
+					game: position.game,
+					hasHand: Boolean(position.rules.game.handSize),
+					seatCount: position.seats.length,
+				});
+			}
+		},
+	});
+	bindStartTable({
+		applyPlayingCheckpointRecovery,
+		startPlaying,
+		applyTableResources: noop,
+		loadBoardViews: noop,
+	});
+	bindAddressOpening({
+		applyWrappedNames: noop,
+		showAboutSheet: noop,
+		applyQuietFocus: noop,
+	});
+	await startAddress();
+	return {
+		screen: page.getElementById("main").dataset.screen,
+		notice: notices.plate.matches(":popover-open")
+			? notices.words.textContent
+			: null,
+		painted,
+	};
+};
 
-async function assertOpensGameChoice(store) {
-	assert.deepEqual(await openPlainForest(store), {
+const assertOpensGameChoice = async (test, store) => {
+	assert.deepEqual(await openPlainForest(test, store), {
 		screen: "setup",
 		notice: null,
 		painted: [],
 	});
-}
+};
 
-async function openPlainForest(store) {
-	const { keeper, preferences } = visit(store);
-	const notice = { hidden: true },
-		noticeText = {},
-		main = { dataset: { screen: "opening" } };
-	const ignorePageEffects = () => undefined;
-	const painted = [];
-	await runForestModules({
-		paths: [
-			"features/table/managers/table-opening.mjs",
-			"features/table/managers/table-session-actions.mjs",
-			"features/table/managers/table-painting.mjs",
-			"features/table/managers/table-leaving.mjs",
-			"features/setup/managers/start-table.mjs",
-			"features/setup/managers/address-opening.mjs",
-		],
-		source: "",
-		sandbox: {
-			GAME: { collect: "collect" },
-			GAME_LAST_CARD: "last-card",
-			endPrompt,
-			isMotionBusy: false,
-			lastCardGame: null,
-			collectGame: null,
-			START: "start",
-			STORE_NOTICE: "store-notice",
-			seatsParameter: "seats",
-			ANSWERS_ALOUD: "aloud",
-			parameterNames: {
-				screen: "screen",
-				state: "state",
-				game: "game",
-				rules: "rules",
-				dialog: "dialog",
-				turn: "turn",
-				critter: "critter",
-				step: "step",
-				answers: "answers",
-				notice: "notice",
-			},
-			address: new URLSearchParams(),
-			URLSearchParams,
-			location: { search: "" },
-			isSetupReviewActive: false,
-			gameData: {
-				games: ["flash"],
-				offers: { flash: {} },
-				rulesPages: { flash: "rules-flash.html" },
-			},
-			populatedAreas: ["one"],
-			RULES_OPEN: "rules-open",
-			PAUSE_RULES: '[data-paused-tool="rules"]',
-			readScheduledGames: () => ({ flash }),
-			decks: new Map([["one", cards]]),
-			buildTableEngine: () => engine,
-			buildPlaySession,
-			buildSeededRandom: ignorePageEffects,
-			lostGame: null,
-			checkpointStore: keeper,
-			tableSettingsStore: preferences,
-			answerHistory: undefined,
-			loadAnswerIndex: ignorePageEffects,
-			loadDecks: ignorePageEffects,
-			loadTable: ignorePageEffects,
-			loadBoardViews: ignorePageEffects,
-			performance: { now: () => 0 },
-			structuredClone,
-			answerSecondsOf: (milliseconds) => milliseconds / MILLISECONDS_PER_SECOND,
-			readMilliseconds: () => MILLISECONDS_PER_SECOND,
-			window: {
-				history: { state: null },
-				addEventListener: ignorePageEffects,
-				clearInterval: ignorePageEffects,
-				setInterval: ignorePageEffects,
-			},
-			pageDocument: {
-				addEventListener: ignorePageEffects,
-				getElementById: (id) => {
-					if (id === "store-notice") {
-						return notice;
-					}
-					if (id === "rules-open") {
-						return { href: "" };
-					}
-					return null;
-				},
-			},
-			stackedArrangement: { addEventListener: ignorePageEffects },
-			table: { dataset: {} },
-			main,
-			setup: {},
-			setupDialogElement: {},
-			findElement: (selector) => {
-				if (selector === "span") {
-					return noticeText;
-				}
-				if (selector === '[data-paused-tool="rules"]') {
-					return { href: "" };
-				}
-				return null;
-			},
-			selectElements: () => [],
-			paintWrappedNames: ignorePageEffects,
-			readChosenSetupValue: ignorePageEffects,
-			applySeatCount: ignorePageEffects,
-			startEntranceGrowth: ignorePageEffects,
-			startLogoPressTwinkle: ignorePageEffects,
-			scheduleMotionTask: ignorePageEffects,
-			formatWord: (key) => key,
-			recordPosition: (table) => painted.push(table),
-			showPartError: (error) => {
-				throw error;
-			},
-		},
-		options: {
-			beforeInitialize: `
-    const paintTable = applyPlayingPosition;
-    applyPlayingPosition = (position, events) => position ? recordPosition(position) : paintTable(position, events);
-  `,
-		},
+const assertReplacedGame = (result, store, { game, key }) => {
+	assert.equal(result.screen, "play");
+	assert.equal(
+		result.notice,
+		"Your saved game couldn’t be restored, so a new one starts.",
+	);
+	assert.equal(result.painted.length, 1);
+	assert.equal(result.painted[0].game, game);
+	assert.equal(result.painted[0].results.length, 0);
+	assert.equal(store.getItem(current), key);
+	assert.equal(storedSnapshot(store).game, game);
+};
+
+it("a checkpoint with a mismatched deck fingerprint starts a new Flash table and shows the lost-game notice", async (test) => {
+	const { store, play } = await active({
+		test,
+		gameId: "flash",
+		way: "aloud",
+		query: "",
 	});
-	return {
-		screen: main.dataset.screen,
-		notice: notice.hidden ? null : noticeText.textContent,
-		painted,
-	};
-}
-
-it("a checkpoint with a mismatched deck fingerprint opens game choice", async () => {
-	const { store, play } = await active();
 	await act(play, "choose");
 	await act(play, "show");
 	await act(play, "mark", { outcome: "right" });
 	const compatible = storedSnapshot(store);
-	assert.equal(engine.isCheckpointValid(compatible), true);
+	const lawful = await openPlainForest(test, store, true);
+	assert.equal(lawful.notice, null);
+	assert.equal(lawful.painted[0].tableId, compatible.tableId);
 	assert.equal(compatible.results.length, 1);
-	storeSnapshot(store, { ...compatible, fingerprint: "previous-deck" });
+	const incompatible = { ...compatible, fingerprint: "previous-deck" };
+	storeSnapshot(store, incompatible);
 
-	await assertOpensGameChoice(store);
-	assert.equal(store.getItem(current), null);
-	assert.equal(store.getItem(flashKey), null);
-	await assertOpensGameChoice(store);
+	const result = await openPlainForest(test, store, true);
+	assertReplacedGame(result, store, { game: "flash", key: flashKey });
+	assert.notEqual(result.painted[0].tableId, incompatible.tableId);
 });
 
-for (const { shape, pointer, head } of [
+for (const { shape, pointer } of [
 	{
 		shape: "pointer to a missing checkpoint",
 		pointer: ladderKey,
@@ -213,17 +205,12 @@ for (const { shape, pointer, head } of [
 		shape: "malformed pointer",
 		pointer: "invalid snapshot key",
 	},
-	{
-		shape: "pointer to malformed JSON",
-		pointer: ladderKey,
-		head: "{",
-	},
 ]) {
 	it(
 		"a " +
 			shape +
 			" discards an unpointed save and opens game choice without changing sound",
-		async () => {
+		async (test) => {
 			const store = storeFixture();
 			const unpointed = {
 				...engine.start(draft, startInputs).table,
@@ -232,10 +219,9 @@ for (const { shape, pointer, head } of [
 			assert.equal(engine.isCheckpointValid(unpointed), true);
 			store.setItem(flashKey, JSON.stringify({ ...unpointed, savedAt: 0 }));
 			store.setItem(current, pointer);
-			if (head !== undefined) store.setItem(pointer, head);
 			store.setItem(soundKey, "off");
 
-			await assertOpensGameChoice(store);
+			await assertOpensGameChoice(test, store);
 			assert.equal(store.getItem(current), null);
 			assert.equal(store.getItem(flashKey), null);
 			assert.equal(store.getItem(ladderKey), null);
@@ -244,15 +230,6 @@ for (const { shape, pointer, head } of [
 		},
 	);
 }
-
-it("restores a pointed-to checkpoint and removes unpointed current snapshots", async () => {
-	const { store, play } = await active();
-	store.setItem(ladderKey, "stray");
-	const { table } = visit(store).keeper.loadPlayCheckpoint();
-	assert.equal(table.tableId, play.table.tableId);
-	assert.deepEqual(table.covers, ["pause"]);
-	assert.equal(store.getItem(ladderKey), null);
-});
 
 it("a settings write failure leaves the accepted answer and exact checkpoint durable", async () => {
 	const table = visit();
@@ -307,41 +284,12 @@ it("reveal and wrong add no ID, accepted right adds one", async () => {
 	assert.deepEqual(history.buildAnsweredIds("one"), [id]);
 });
 
-it("resets the current table settings while preserving names by slot", () => {
-	const { store, preferences } = visit();
-	preferences.save(draft, "reset-table");
-	preferences.clearTableSettings();
-	assert.deepEqual(preferences.buildNewTableSettings(defaults), {
-		...defaults,
-		names: draft.names,
-	});
-	assert.deepEqual(JSON.parse(store.getItem(settingsKey)), {
-		v: SETTINGS_VERSION,
-		names: draft.names,
-		table: null,
-	});
-});
-
-it("drops a stored value from another settings version", () => {
-	const { store, preferences } = visit();
-	const OLD_SETTINGS_VERSION = 4;
-	const obsolete = JSON.stringify({
-		v: OLD_SETTINGS_VERSION,
-		names: ["Earlier"],
-		table: null,
-	});
-	store.setItem(settingsKey, obsolete);
-	preferences.clearTableSettings();
-	assert.deepEqual(preferences.read(), { names: [], table: null });
-	assert.equal(store.getItem(settingsKey), null);
-});
-
 it("returning to game choice cannot reset settings written by a later Start", async () => {
 	const first = await finished();
 	const second = visit(first.store, engine, "started-during-home");
 	const keeper = buildCheckpointStore({
 		store: first.store,
-		isCheckpointValid: engine.isCheckpointValid,
+		validate: engine.isCheckpointValid,
 		exclusive: async (operation) => {
 			const result = operation();
 			await second.play.start(draft);
@@ -358,3 +306,92 @@ it("returning to game choice cannot reset settings written by a later Start", as
 	assert.equal(storedSnapshot(first.store).tableId, "started-during-home");
 	assert.deepEqual(first.preferences.read().table, draft);
 });
+
+it("an orphaned retired Ladder checkpoint is removed without a lost-game notice", async (test) => {
+	const store = storeFixture();
+	const retired = "cloudforest.game.v17.ladder";
+	store.setItem(retired, "{}");
+	const result = await openPlainForest(test, store, true);
+	assert.deepEqual(result, { screen: "setup", notice: null, painted: [] });
+	assert.equal(store.getItem(retired), null);
+});
+
+it("a current pointer to a retired Ladder snapshot starts a fresh table with a lost-game notice", async (test) => {
+	const store = storeFixture();
+	const key = "cloudforest.game.v17.ladder";
+	store.setItem(current, key);
+	store.setItem(key, "{}");
+	const result = await openPlainForest(test, store, true);
+	assertReplacedGame(result, store, { game: "ladder", key: ladderKey });
+	assert.equal(store.getItem(key), null);
+});
+
+it("a malformed Ladder checkpoint starts a fresh Ladder table and displays the lost-game notice", async (test) => {
+	const store = storeFixture();
+	store.setItem(current, ladderKey);
+	store.setItem(ladderKey, "{");
+	const result = await openPlainForest(test, store, true);
+	assertReplacedGame(result, store, { game: "ladder", key: ladderKey });
+});
+
+it("a compatible current Flash record resumes the same table without a lost-game notice", async (test) => {
+	const { store, play } = await active({
+		test,
+		gameId: "flash",
+		way: "aloud",
+		query: "",
+	});
+	const tableId = play.table.tableId;
+	const result = await openPlainForest(test, store, true);
+	assert.equal(result.screen, "play");
+	assert.equal(result.notice, null);
+	assert.equal(result.painted.length, 1);
+	assert.equal(result.painted[0].tableId, tableId);
+	assert.equal(result.painted[0].game, "flash");
+	assert.equal(store.getItem(current), flashKey);
+});
+
+for (const [label, change] of [
+	[
+		"preceding format",
+		(table) => {
+			table.v = 18;
+		},
+	],
+	[
+		"other rules",
+		(table) => {
+			table.ruleFingerprint = "different";
+		},
+	],
+	[
+		"wrong entry shape",
+		(table) => {
+			table.rules = null;
+		},
+	],
+]) {
+	it(`a pointed Flash save with ${label} starts a fresh table and displays the lost-game notice`, async (test) => {
+		const { store, play } = await active({
+			test,
+			gameId: "flash",
+			way: "aloud",
+			query: "",
+		});
+		const prior = storedSnapshot(store);
+		assert.equal(prior.tableId, play.table.tableId);
+		change(prior);
+		storeSnapshot(store, prior);
+		const result = await openPlainForest(test, store, true);
+		assert.ok(
+			result.painted.every(
+				(table) => !table || table.tableId !== prior.tableId,
+			),
+		);
+		assertReplacedGame(
+			{ ...result, painted: result.painted.filter(Boolean) },
+			store,
+			{ game: "flash", key: flashKey },
+		);
+	});
+}

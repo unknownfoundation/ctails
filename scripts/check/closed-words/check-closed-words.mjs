@@ -2,7 +2,7 @@
 import {
 	listMarkupNodes,
 	readAncestors,
-	resolveCollapsedText,
+	formatCollapsedText,
 	readTextContent,
 } from "../../../src/shared/build/html.mjs";
 import { isCode } from "../../shared/delivery/markup-evidence.mjs";
@@ -10,10 +10,15 @@ import { isShown } from "../texts/check-texts.mjs";
 import { isLocaleWord } from "../locales/is-locale-word.mjs";
 
 const SET = "data-closed-set";
+
 const VALUE = "data-closed-value";
+
 const LABEL = "data-label";
+
 const SET_SEPARATOR = "#";
+
 const PLACEHOLDER = "{";
+
 const TEXT_MARKS = [
 	SET,
 	VALUE,
@@ -27,22 +32,14 @@ const resolveWordForms = (word) =>
 	typeof word === "string"
 		? [word]
 		: [word.one, word.many].filter((form) => typeof form === "string");
+
 const writeName = (set) =>
 	`${set.product}/${set.schema}${SET_SEPARATOR}${set.field}`;
-
-export const resolveStaleWordSets = (words, shownSets) => {
-	return Object.keys(words)
-		.filter((name) => !shownSets.has(name))
-		.map(
-			(name) =>
-				`closed-words/words.json maps the set ${name}, which no page of a held site shows`,
-		);
-};
 
 const isUnmarkedValue = (node, rawValues) => {
 	return (
 		node.type === "text" &&
-		rawValues.has(resolveCollapsedText(node.text)) &&
+		rawValues.has(formatCollapsedText(node.text)) &&
 		!isCode(node) &&
 		isShown(node) &&
 		![...readAncestors(node.parent)].some((parent) =>
@@ -72,7 +69,7 @@ const checkMarkedValue = (
 
 	if (!set) {
 		findings.push(
-			`${where} ${SET}="${name}" names no closed set in the product’s data/closed-sets.json`,
+			`${where} ${SET}="${name}" names no closed set in the product’s closed-sets record`,
 		);
 
 		return;
@@ -114,7 +111,7 @@ const checkMarkedValue = (
 	}
 
 	const forms = resolveWordForms(word);
-	const text = resolveCollapsedText(readTextContent(node));
+	const text = formatCollapsedText(readTextContent(node));
 
 	if (
 		!(forms.some((form) => form.includes(PLACEHOLDER)) || forms.includes(text))
@@ -148,6 +145,15 @@ const checkWordMap = (
 	}
 };
 
+export const resolveStaleWordSets = (words, shownSets) => {
+	return Object.keys(words)
+		.filter((name) => !shownSets.has(name))
+		.map(
+			(name) =>
+				`closed-words/words.json maps the set ${name}, which no page of a held site shows`,
+		);
+};
+
 export const checkClosedWords = ({
 	site: product,
 	pages,
@@ -175,7 +181,7 @@ export const checkClosedWords = ({
 		for (const node of listMarkupNodes(page.tree)) {
 			if (isUnmarkedValue(node, rawValues)) {
 				findings.push(
-					`${page.path}:${node.line}: unmarked closed value "${resolveCollapsedText(node.text)}"`,
+					`${page.path}:${node.line}: unmarked closed value "${formatCollapsedText(node.text)}"`,
 				);
 			}
 			if (

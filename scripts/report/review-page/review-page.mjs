@@ -22,6 +22,7 @@ import {
 } from "./review-controls.mjs";
 
 const PERCENT = 100;
+
 const STYLE = readFileSync(
 	new URL("./review-page.css", import.meta.url),
 	"utf8",
@@ -155,9 +156,7 @@ if (
 	try {
 		const args = process.argv.slice(2);
 		if (args.length !== 1)
-			throw new Error(
-				"usage: node scripts/report/review-page/review-page.mjs <run out folder>",
-			);
+			throw new Error("usage: npm run report:review-page -- <run out folder>");
 		writeOutputLine(writeReview(args[0]));
 	} catch (error) {
 		writeProblemLine(`review: ${error.message}`);

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { buildReadingControls } from "../../../../../../src/cloudsoup/features/reference/adapters/reading-layout.mjs";
 import {
 	startFollowingRowsMotion,
 	measureFollowingRows,
@@ -24,7 +25,9 @@ it("remeasures after setting the row shift and clears it when the transition sta
 	};
 	const positions = [35, 50, 50];
 	const layout = {
-		selectFollowingRows: () => [row],
+		...buildReadingControls({ layout: {} }, {}),
+		isMotionReduced: () => false,
+		listFollowingRows: () => [row],
 		readBounds: () => {
 			const top = positions.shift();
 			writes.push(["measure", top]);
@@ -51,7 +54,7 @@ it("remeasures after setting the row shift and clears it when the transition sta
 it("reduced motion leaves following rows at their new positions without measuring or shifting", () => {
 	const layout = {
 		isMotionReduced: () => true,
-		selectFollowingRows: () => [{ getBoundingClientRect: () => ({ top: 20 }) }],
+		listFollowingRows: () => [{ getBoundingClientRect: () => ({ top: 20 }) }],
 		readBounds: () => ({ top: 20 }),
 	};
 	assert.deepEqual(measureFollowingRows(layout, {}, true), []);

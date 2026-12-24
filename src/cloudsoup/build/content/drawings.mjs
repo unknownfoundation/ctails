@@ -4,9 +4,14 @@ import { join } from "node:path";
 import { buildDrawingRenderer } from "../../../shared/build/build-drawing-renderer.mjs";
 import { SOURCE_ROOT, siteSourceFolder } from "../paths.mjs";
 
-const { drawing } = buildDrawingRenderer(
-	join(siteSourceFolder, "assets", "drawings"),
-	SOURCE_ROOT,
-);
+let renderDrawing;
 
-export { drawing };
+export const readPageDrawings = () => {
+	if (renderDrawing) return;
+	({ renderDrawing } = buildDrawingRenderer(
+		join(siteSourceFolder, "assets", "drawings"),
+		SOURCE_ROOT,
+	));
+};
+
+export { renderDrawing };

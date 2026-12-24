@@ -9,12 +9,8 @@ import { calculateTextOrder } from "../../shared/repository/calculate-text-order
 
 const QUOTE_RECORD_REFERENCE =
 	/\.(?:quotes|term_quotes)\[id=|#term_quotes\[id=/;
-const QUERY_OR_FRAGMENT = /[?#]/;
 
-export const resolveServiceFieldReference = (product, area, id) =>
-	`${product}/areas/${area}.json#services[id=${id}]`;
-export const resolveTermFieldReference = (product, area, id) =>
-	`${product}/areas/${area}.json#terms[id=${id}]`;
+const QUERY_OR_FRAGMENT = /[?#]/;
 
 const writeTableFacts = (table, entryOf) => {
 	for (const row of table.rows) {
@@ -54,112 +50,6 @@ const writePartSubjects = (row, path, { parts, partSubjects, expect }) => {
 		if (!parts.has(row.id)) parts.set(row.id, row);
 		for (const line of row.lines) partSubjects.set(line, row.id);
 	}
-};
-
-const readCardEntry = (card, position, { id, expect, product }) => {
-	const quotes = new Map(),
-		lines = new Map(),
-		facts = new Map(),
-		parts = new Map();
-	const partSubjects = new Map();
-
-	readRecordBranches(
-		card,
-		(row, path) => {
-			writePartSubjects(row, path, { parts, partSubjects, expect });
-			if (
-				readQuotedText(row) &&
-				row.ref.startsWith(
-					`${resolveServiceFieldReference(product, id, card.id)}.quotes[`,
-				)
-			)
-				quotes.set(row.id, row);
-			if (row.claim?.ref && row.id)
-				lines.set(row.id, {
-					...row,
-					subject: partSubjects.get(row) ?? card.id,
-				});
-			if (Array.isArray(row.facts))
-				for (const fact of row.facts) facts.set(fact, row);
-		},
-		`$[${position}]`,
-	);
-
-	return {
-		area: id,
-		card,
-		position,
-		quotes,
-		lines,
-		facts,
-		parts,
-	};
-};
-
-const writeCatalogueArea = (id, reader, { areas, terms, cards, services }) => {
-	const area = reader.record(
-		reader.settings.roles.reference,
-		`areas/${id}.json`,
-	);
-
-	if (area) {
-		areas.set(id, area);
-		for (const term of area.terms) terms.set(`${id}/${term.id}`, term);
-	}
-
-	const file = `cards/${id}.json`;
-	const { expect } = reader.judge(reader.settings.roles.reference, file);
-
-	for (const [position, card] of reader
-		.rows(reader.settings.roles.reference, file)
-		.entries()) {
-		const entry = readCardEntry(card, position, {
-			id,
-			expect,
-			product: reader.settings.roles.reference,
-		});
-		cards.set(`${id}/${card.id}`, entry);
-		services.set(card.id, entry);
-		for (const group of card.panels.parts) {
-			if (group.table) writeTableFacts(group.table, () => entry);
-		}
-	}
-	for (const group of area?.groups ?? []) {
-		if (group.table)
-			writeTableFacts(group.table, (service) => cards.get(`${id}/${service}`));
-	}
-};
-
-export const readSoupCatalogue = (reader) => {
-	const index = reader.record(
-		reader.settings.roles.reference,
-		reader.settings.files.soupIndex,
-	);
-	const areaIds = [...new Set(index?.areas ?? [])];
-	const areas = new Map();
-	const cards = new Map(),
-		services = new Map(),
-		terms = new Map();
-
-	for (const id of areaIds) {
-		writeCatalogueArea(id, reader, { areas, terms, cards, services });
-	}
-
-	const pages = index
-		? reader.registeredPages(reader.settings.roles.reference)
-		: undefined;
-
-	return {
-		product: reader.settings.roles.reference,
-		index,
-		areaIds,
-		areas,
-		cards,
-		services,
-		terms,
-		pages,
-		readCard: (area, id) => cards.get(`${area}/${id}`),
-	};
 };
 
 const checkTable = (
@@ -209,94 +99,6 @@ const checkTable = (
 			}
 		}
 	}
-};
-
-const checkArea = (reader, soup, { areaId, area }) => {
-	const file = `areas/${areaId}.json`;
-	const judge = reader.judge(reader.settings.roles.reference, file);
-	const { expect: _expect, equal, index } = judge;
-	const referencePrefix = `${reader.settings.roles.reference}/${file}#`;
-
-	equal(area.id, areaId, {
-		path: "$.id",
-		meaning: "area must match its indexed filename",
-	});
-	index(area.groups, (row) => row.id, { path: "$.groups" });
-	index(area.terms, (row) => row.id, { path: "$.terms" });
-
-	const cards = [...soup.cards.values()].filter(
-		(entry) => entry.area === areaId,
-	);
-
-	if (reader.record(reader.settings.roles.reference, `cards/${areaId}.json`)) {
-		equal(area.form === "empty", cards.length === 0, {
-			path: "$.form",
-			meaning: "empty form must agree with the number of cards",
-		});
-	}
-	for (const [i, group] of area.groups.entries()) {
-		const path = `$.groups[${i}]`;
-		const owner = `${referencePrefix}groups[id=${group.id}]`;
-		equal(group.name.ref, `${owner}.name`, {
-			path: `${path}.name.ref`,
-			meaning: "group name must name its own field",
-		});
-		const members = new Map(
-			cards
-				.filter((entry) => entry.card.group === group.id)
-				.map((entry) => [
-					entry.card.id,
-					resolveServiceFieldReference(
-						reader.settings.roles.reference,
-						areaId,
-						entry.card.id,
-					),
-				]),
-		);
-		checkTable(group.table, owner, { members, judge, path: `${path}.table` });
-	}
-	for (const [i, term] of area.terms.entries()) {
-		const path = `$.terms[${i}]`;
-		const quotes = index(term.quotes, (row) => row.id, {
-			path: `${path}.quotes`,
-		});
-		if (term.quote)
-			equal(term.quote, quotes.get(term.quote.id), {
-				path: `${path}.quote`,
-				meaning: "the lead quote must be a quote of this term",
-			});
-		for (const field of ["name", "definition", "expansion", "matters"]) {
-			if (term[field])
-				equal(
-					term[field].ref,
-					resolveTermFieldReference(
-						reader.settings.roles.reference,
-						areaId,
-						term.id,
-					) +
-						"." +
-						field,
-					{
-						path: `${path}.${field}.ref`,
-						meaning: "term field must point to its own record",
-					},
-				);
-		}
-	}
-};
-
-const checkCard = (reader, soup, { sunset, entry }) => {
-	const { area, card, position } = entry;
-	const file = `cards/${area}.json`;
-	const judge = reader.judge(reader.settings.roles.reference, file);
-	const path = `$[${position}]`;
-	const source = resolveServiceFieldReference(soup.product, area, card.id);
-	const record = { entry, path, source };
-
-	checkCardFields(soup, record, judge);
-	checkCardRetirementNotes(sunset, record, judge);
-	checkCardStatements(soup, record, judge);
-	checkCardComparisons(record, judge);
 };
 
 const checkCardFields = (
@@ -474,6 +276,259 @@ const checkCardComparisons = ({ entry: { card }, path, source }, judge) => {
 	}
 };
 
+const checkUncovered = (reader, sunset) => {
+	const file = reader.settings.files.uncoveredServices;
+	const uncovered = reader.record(reader.settings.roles.reference, file);
+
+	if (!uncovered) return;
+
+	const { expect, equal, index } = reader.judge(
+		reader.settings.roles.reference,
+		file,
+	);
+	const rows = index(uncovered);
+
+	if (sunset.hasRegister) {
+		const expectedRetirements = [...sunset.retirements.values()].filter(
+			({ record }) => record.scope === "service" && record.card === null,
+		);
+		equal(
+			[...rows.keys()].sort(calculateTextOrder),
+			expectedRetirements.map((row) => row.id).sort(calculateTextOrder),
+			{
+				path: "$",
+				meaning:
+					"uncovered services must match Sunset’s whole-service entries without cards",
+			},
+		);
+	}
+	for (const [i, row] of uncovered.entries()) {
+		const path = `$[${i}]`;
+		const record = sunset.retirements.get(row.id)?.record;
+		for (const field of ["name", "replacement", "summary"]) {
+			equal(
+				row.refs[field],
+				`${reader.settings.roles.register}/register.json#retirements[id=${row.id}].${field}`,
+				{
+					path: `${path}.refs.${field}`,
+					meaning: "must name its own Sunset entry",
+				},
+			);
+		}
+		if (!record) continue;
+		expect(
+			record.scope === "service" && record.card === null,
+			`${path}.id`,
+			"must name a whole-service entry without a Soup card",
+		);
+		for (const field of Object.keys(row).filter((key) => key !== "refs"))
+			equal(row[field], record[field], {
+				path: `${path}.${field}`,
+				meaning: "must match its Sunset record",
+			});
+	}
+};
+
+export const resolveServiceFieldReference = (product, area, id) =>
+	`${product}/areas/${area}.json#services[id=${id}]`;
+
+const readCardEntry = (card, position, { id, expect, product }) => {
+	const quotes = new Map(),
+		lines = new Map(),
+		facts = new Map(),
+		parts = new Map();
+	const partSubjects = new Map();
+
+	readRecordBranches(
+		card,
+		(row, path) => {
+			writePartSubjects(row, path, { parts, partSubjects, expect });
+			if (
+				readQuotedText(row) &&
+				row.ref.startsWith(
+					`${resolveServiceFieldReference(product, id, card.id)}.quotes[`,
+				)
+			)
+				quotes.set(row.id, row);
+			if (row.claim?.ref && row.id)
+				lines.set(row.id, {
+					...row,
+					subject: partSubjects.get(row) ?? card.id,
+				});
+			if (Array.isArray(row.facts))
+				for (const fact of row.facts) facts.set(fact, row);
+		},
+		`$[${position}]`,
+	);
+
+	return {
+		area: id,
+		card,
+		position,
+		quotes,
+		lines,
+		facts,
+		parts,
+	};
+};
+
+const writeCatalogueArea = (id, reader, { areas, terms, cards, services }) => {
+	const area = reader.record(
+		reader.settings.roles.reference,
+		`areas/${id}.json`,
+	);
+
+	if (area) {
+		areas.set(id, area);
+		for (const term of area.terms) terms.set(`${id}/${term.id}`, term);
+	}
+
+	const file = `cards/${id}.json`;
+	const { expect } = reader.judge(reader.settings.roles.reference, file);
+
+	for (const [position, card] of reader
+		.rows(reader.settings.roles.reference, file)
+		.entries()) {
+		const entry = readCardEntry(card, position, {
+			id,
+			expect,
+			product: reader.settings.roles.reference,
+		});
+		cards.set(`${id}/${card.id}`, entry);
+		services.set(card.id, entry);
+		for (const group of card.panels.parts) {
+			if (group.table) writeTableFacts(group.table, () => entry);
+		}
+	}
+	for (const group of area?.groups ?? []) {
+		if (group.table)
+			writeTableFacts(group.table, (service) => cards.get(`${id}/${service}`));
+	}
+};
+
+const checkCard = (reader, soup, { sunset, entry }) => {
+	const { area, card, position } = entry;
+	const file = `cards/${area}.json`;
+	const judge = reader.judge(reader.settings.roles.reference, file);
+	const path = `$[${position}]`;
+	const source = resolveServiceFieldReference(soup.product, area, card.id);
+	const record = { entry, path, source };
+
+	checkCardFields(soup, record, judge);
+	checkCardRetirementNotes(sunset, record, judge);
+	checkCardStatements(soup, record, judge);
+	checkCardComparisons(record, judge);
+};
+
+export const resolveTermFieldReference = (product, area, id) =>
+	`${product}/areas/${area}.json#terms[id=${id}]`;
+
+const checkArea = (reader, soup, { areaId, area }) => {
+	const file = `areas/${areaId}.json`;
+	const judge = reader.judge(reader.settings.roles.reference, file);
+	const { expect: _expect, equal, index } = judge;
+	const referencePrefix = `${reader.settings.roles.reference}/${file}#`;
+
+	equal(area.id, areaId, {
+		path: "$.id",
+		meaning: "area must match its indexed filename",
+	});
+	index(area.groups, (row) => row.id, { path: "$.groups" });
+	index(area.terms, (row) => row.id, { path: "$.terms" });
+
+	const cards = [...soup.cards.values()].filter(
+		(entry) => entry.area === areaId,
+	);
+
+	if (reader.record(reader.settings.roles.reference, `cards/${areaId}.json`)) {
+		equal(area.form === "empty", cards.length === 0, {
+			path: "$.form",
+			meaning: "empty form must agree with the number of cards",
+		});
+	}
+	for (const [i, group] of area.groups.entries()) {
+		const path = `$.groups[${i}]`;
+		const owner = `${referencePrefix}groups[id=${group.id}]`;
+		equal(group.name.ref, `${owner}.name`, {
+			path: `${path}.name.ref`,
+			meaning: "group name must name its own field",
+		});
+		const members = new Map(
+			cards
+				.filter((entry) => entry.card.group === group.id)
+				.map((entry) => [
+					entry.card.id,
+					resolveServiceFieldReference(
+						reader.settings.roles.reference,
+						areaId,
+						entry.card.id,
+					),
+				]),
+		);
+		checkTable(group.table, owner, { members, judge, path: `${path}.table` });
+	}
+	for (const [i, term] of area.terms.entries()) {
+		const path = `$.terms[${i}]`;
+		const quotes = index(term.quotes, (row) => row.id, {
+			path: `${path}.quotes`,
+		});
+		if (term.quote)
+			equal(term.quote, quotes.get(term.quote.id), {
+				path: `${path}.quote`,
+				meaning: "the lead quote must be a quote of this term",
+			});
+		for (const field of ["name", "definition", "expansion", "matters"]) {
+			if (term[field])
+				equal(
+					term[field].ref,
+					resolveTermFieldReference(
+						reader.settings.roles.reference,
+						areaId,
+						term.id,
+					) +
+						"." +
+						field,
+					{
+						path: `${path}.${field}.ref`,
+						meaning: "term field must point to its own record",
+					},
+				);
+		}
+	}
+};
+
+export const readSoupCatalogue = (reader) => {
+	const index = reader.record(
+		reader.settings.roles.reference,
+		reader.settings.files.soupIndex,
+	);
+	const areaIds = [...new Set(index?.areas ?? [])];
+	const areas = new Map();
+	const cards = new Map(),
+		services = new Map(),
+		terms = new Map();
+
+	for (const id of areaIds) {
+		writeCatalogueArea(id, reader, { areas, terms, cards, services });
+	}
+
+	const pages = index
+		? reader.registeredPages(reader.settings.roles.reference)
+		: undefined;
+
+	return {
+		product: reader.settings.roles.reference,
+		index,
+		areaIds,
+		areas,
+		cards,
+		services,
+		terms,
+		pages,
+		readCard: (area, id) => cards.get(`${area}/${id}`),
+	};
+};
+
 export const checkSoup = (reader, soup, sunset) => {
 	if (!soup.index) return;
 
@@ -535,57 +590,4 @@ export const checkSoup = (reader, soup, sunset) => {
 		}
 	}
 	checkUncovered(reader, sunset);
-};
-
-const checkUncovered = (reader, sunset) => {
-	const file = reader.settings.files.uncoveredServices;
-	const uncovered = reader.record(reader.settings.roles.reference, file);
-
-	if (!uncovered) return;
-
-	const { expect, equal, index } = reader.judge(
-		reader.settings.roles.reference,
-		file,
-	);
-	const rows = index(uncovered);
-
-	if (sunset.hasRegister) {
-		const expectedRetirements = [...sunset.retirements.values()].filter(
-			({ record }) => record.scope === "service" && record.card === null,
-		);
-		equal(
-			[...rows.keys()].sort(calculateTextOrder),
-			expectedRetirements.map((row) => row.id).sort(calculateTextOrder),
-			{
-				path: "$",
-				meaning:
-					"uncovered services must match Sunset’s whole-service entries without cards",
-			},
-		);
-	}
-	for (const [i, row] of uncovered.entries()) {
-		const path = `$[${i}]`;
-		const record = sunset.retirements.get(row.id)?.record;
-		for (const field of ["name", "replacement", "summary"]) {
-			equal(
-				row.refs[field],
-				`${reader.settings.roles.register}/register.json#retirements[id=${row.id}].${field}`,
-				{
-					path: `${path}.refs.${field}`,
-					meaning: "must name its own Sunset entry",
-				},
-			);
-		}
-		if (!record) continue;
-		expect(
-			record.scope === "service" && record.card === null,
-			`${path}.id`,
-			"must name a whole-service entry without a Soup card",
-		);
-		for (const field of Object.keys(row).filter((key) => key !== "refs"))
-			equal(row[field], record[field], {
-				path: `${path}.${field}`,
-				meaning: "must match its Sunset record",
-			});
-	}
 };

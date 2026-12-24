@@ -1,13 +1,13 @@
 // A service list expands only in the current area. Its area link also preserves the home alias.
 import { VIEW_AREA } from "../../../consts/views.mjs";
 
-export function buildSideNavigation(
+export const buildSideNavigation = (
 	page,
 	areas,
 	{ buildAreaPagePath, buildCardPagePath, resolveAreaCycle },
-) {
+) => {
 	return areas.map((area) => {
-		const isCurrentArea = area.id === page.area?.id;
+		const isCurrentArea = area.id === page.area.id;
 		const destination =
 			isCurrentArea && page.kind === VIEW_AREA
 				? page.at
@@ -28,4 +28,4 @@ export function buildSideNavigation(
 			cycle: resolveAreaCycle(area.id),
 		};
 	});
-}
+};

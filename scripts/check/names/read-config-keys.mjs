@@ -7,7 +7,16 @@ import {
 	resolveSourceRecordPath,
 } from "../../../src/shared/build/source-record.mjs";
 import { join } from "node:path";
-import { isRecord } from "../../../src/shared/build/is-record.mjs";
+import { isRecord } from "../../../src/shared/is-record.mjs";
+
+const readConfigKeys = (config) => {
+	if (Array.isArray(config)) return config.flatMap(readConfigKeys);
+	if (!isRecord(config)) return [];
+	return Object.entries(config).flatMap(([key, value]) => [
+		key,
+		...readConfigKeys(value),
+	]);
+};
 
 export const readForestScreenClasses = ({ root, hasPath, readFileText }) => {
 	const registry = resolveSourceRecordPath(
@@ -23,15 +32,6 @@ export const readForestScreenClasses = ({ root, hasPath, readFileText }) => {
 		? readSourceRecord(readFileText(registry))
 		: [];
 	return new Set(classes.map(({ name }) => name));
-};
-
-const readConfigKeys = (config) => {
-	if (Array.isArray(config)) return config.flatMap(readConfigKeys);
-	if (!isRecord(config)) return [];
-	return Object.entries(config).flatMap(([key, value]) => [
-		key,
-		...readConfigKeys(value),
-	]);
 };
 
 export const readLayoutConfigKeys = (

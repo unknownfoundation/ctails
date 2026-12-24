@@ -1,3 +1,4 @@
+import { renderSourceRecord } from "../../../../../../src/shared/build/source-record.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
@@ -11,24 +12,29 @@ import {
 import { renderListScript } from "../../../../../shared/delivery/write-parts.mjs";
 import { checkBalloonCatalogue } from "../../../../../shared/records/check-balloon-catalogue.mjs";
 import {
-	buildAssembledSite,
+	buildCompleteSite,
 	buildProductWithOwnership,
 } from "../../../../../build/site/build-assembled-site.mjs";
 import { DELIVERY } from "../../../../../build/site/settings.mjs";
 import { preparePublicationFiles } from "../../../../../shared/testing/fixtures/publication-file-values.mjs";
-import { HEAD_START } from "../../../../../../src/shared/build/robots.mjs";
-import { hasFolderOverlap } from "../../../../../shared/repository/repository-scratch.mjs";
+import { HEAD_START } from "../../../../../../src/shared/build/page-head.mjs";
+import { buildInventoryPath } from "../../../../../shared/delivery/read-distribution-inventory.mjs";
 
 export const assemblyRoot = "/assembly-values";
+
 export const products = [
 	"cloudsoup",
 	"cloudballoon",
 	"cloudforest",
 	"cloudsunset",
 ];
-export const balloon = "dist/cloudballoon";
+
+export const balloon = "generated/cloudballoon";
+
 export const part = "window.CTales.parts.register('data', 'nested part');";
+
 export const partFile = buildScriptAddress("data.js", part);
+
 export const parts = [
 	{
 		name: "data",
@@ -39,16 +45,19 @@ export const parts = [
 			.digest("hex"),
 	},
 ];
+
 export const partIndex = buildScriptAddress(
 	"parts.js",
 	renderListScript(parts),
 );
+
 export const TEST_SETTINGS = {
 	delivery: DELIVERY,
 	parts: PART_DELIVERY,
 	balloonCatalogue: BALLOON_CATALOGUE,
 	budgets: { default: 512000, sites: {} },
 };
+
 export const renderInlineCatalogue = (areaIds, rows = ["storage"]) =>
 	'<script type="application/json" id="catalogue">' +
 	JSON.stringify({
@@ -56,6 +65,7 @@ export const renderInlineCatalogue = (areaIds, rows = ["storage"]) =>
 		rows,
 	}) +
 	"</script>";
+
 export const buildFixturePageSettings = () => ({
 	parts: {
 		out: "cloudballoon/parts",
@@ -65,7 +75,9 @@ export const buildFixturePageSettings = () => ({
 
 export const buildSiteFixture = () => {
 	const root = assemblyRoot;
-	const out = join(root, "export");
+	const out = join(root, "dist");
+	const inputs = join(root, "generated");
+	const scratch = join(root, "scratch");
 	const files = preparePublicationFiles();
 	const registrations = Object.fromEntries(
 		products.map((product) => [
@@ -76,10 +88,10 @@ export const buildSiteFixture = () => {
 	const manifests = new Map([["cloudballoon", buildFixturePageSettings()]]);
 	const packaged = {};
 	for (const product of products) {
-		packaged[`dist/${product}/index.html`] = product;
+		packaged[`generated/${product}/index.html`] = product;
 		if (product !== "cloudballoon")
-			packaged[`dist/${product}/parts/data.js`] = "nested part";
-		packaged[`dist/shared/logos/${product}.svg`] = product;
+			packaged[`generated/${product}/parts/data.js`] = "nested part";
+		packaged[`generated/shared/logos/${product}.svg`] = product;
 		packaged[`src/${product}/page-registry.json`] = JSON.stringify({
 			pages: {
 				[`${product}/index.html`]: {},
@@ -88,16 +100,13 @@ export const buildSiteFixture = () => {
 		});
 	}
 	Object.assign(packaged, {
-		"dist/shared/fonts/shared.woff2": "same",
-		"dist/cloudforest/deck.html": "deck",
+		"generated/shared/fonts/shared.woff2": "same",
+		"generated/cloudforest/deck.html": "deck",
 		[`${balloon}/index.html`]: `cloudballoon${renderInlineCatalogue({ storage: ["one", "two"] })}`,
 		[`${balloon}/parts/${partFile}`]: part,
 		[`${balloon}/parts/parts.json`]: JSON.stringify({ parts }),
 		[`${balloon}/parts/${partIndex}`]: renderListScript(parts),
-		"src/cloudballoon/features/quiz/config/quiz-rules.json": JSON.stringify({
-			shouldOfferTwoAnswerQuestions: true,
-		}),
-		"data/cloudballoon/catalogue.json": JSON.stringify({
+		"src/cloudballoon/config/records/catalogue.mjs": renderSourceRecord({
 			areas: ["storage"],
 			quizzes: [{ id: "storage" }],
 			smallestOfferedQuiz: 2,
@@ -111,6 +120,7 @@ export const buildSiteFixture = () => {
 		files.mkdirSync(dirname(file), { recursive: true });
 		files.writeFileSync(file, bytes);
 	}
+	files.mkdirSync(scratch, { recursive: true });
 	const readSources = () => ({
 		read: files.readFileSync,
 		exists: files.existsSync,
@@ -139,8 +149,23 @@ export const buildSiteFixture = () => {
 				product === "cloudballoon" && feature === "quizCatalogue",
 		}),
 		readParts: (_root, declarations) => declarations,
-		foldersOverlap: (first, second) =>
-			hasFolderOverlap(first, second, (path) => path),
+		scratchParent: () => scratch,
+		buildProduct: (sourceRoot, product) => {
+			assert.equal(sourceRoot, root);
+			for (const path of files.readdirSync(inputs, { recursive: true })) {
+				const source = join(inputs, path);
+				if (
+					!(
+						files.lstatSync(source).isFile() &&
+						(path.startsWith(`${product}/`) || path.startsWith("shared/"))
+					)
+				)
+					continue;
+				const target = join(out, path);
+				files.mkdirSync(dirname(target), { recursive: true });
+				files.copyFileSync(source, target);
+			}
+		},
 		checkCatalogue,
 		readAgents: () => ["FirstBot", "SecondBot"],
 		renderLanding: () =>
@@ -152,11 +177,16 @@ export const buildSiteFixture = () => {
 		...files,
 		root,
 		out,
+		inputs,
 		registrations,
 		manifests,
 		assembly,
-		assemble: (destination = out, settings = TEST_SETTINGS) =>
-			buildAssembledSite(root, destination, { ...settings, assembly }),
+		build: (settings = TEST_SETTINGS, effects = {}) =>
+			buildCompleteSite(
+				root,
+				{},
+				{ ...settings, assembly: { ...assembly, ...effects } },
+			),
 		rebuild: (product, buildProduct) =>
 			buildProductWithOwnership(root, product, {
 				stages: {},
@@ -177,8 +207,11 @@ export const buildSiteFixture = () => {
 
 export const buildPreviousInventory = () => {
 	const fixture = buildSiteFixture();
-	fixture.assemble();
-	const record = join(fixture.out, TEST_SETTINGS.delivery.inventoryFile);
+	fixture.build();
+	const record = buildInventoryPath(
+		fixture.out,
+		TEST_SETTINGS.delivery.inventoryFile,
+	);
 	return {
 		...fixture,
 		record,

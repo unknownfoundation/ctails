@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { buildBundledAssetCredits } from "../../../../src/shared/windows/bundled-credits.mjs";
 import {
 	renderAwsDocumentation,
 	renderAwsLicences,
@@ -21,10 +22,13 @@ const aws = {
 	architecture_icons: "/icons",
 	site_terms: "/terms",
 };
+
 const readWord = (key) =>
 	({ "credits.documentation": "Docs & guides" })[key] ?? key;
+
 const outLink = (href, words) =>
 	`<a href="${href}" target="_blank">${words}</a>`;
+
 const links = (html) =>
 	listElements(html, "a").map(({ attributes }) => attributes.href);
 
@@ -72,7 +76,13 @@ it("credits a shared font licence once and keeps the separate icon package and t
 		{ ...font, id: "besley", source_address: "/besley" },
 		{ ...font, id: "outfit", source_address: "/outfit" },
 	];
-	const options = { product: "cloudsoup", aws, assets, readWord, outLink };
+	const options = {
+		product: "cloudsoup",
+		aws,
+		credits: buildBundledAssetCredits(assets, aws),
+		readWord,
+		outLink,
+	};
 
 	assert.deepEqual(links(renderBundledCredits(options)), [
 		"/font-terms",
@@ -83,7 +93,12 @@ it("credits a shared font licence once and keeps the separate icon package and t
 		"/terms",
 	]);
 	assert.deepEqual(
-		links(renderBundledCredits({ ...options, assets: [icon] })),
+		links(
+			renderBundledCredits({
+				...options,
+				credits: buildBundledAssetCredits([icon], aws),
+			}),
+		),
 		["/icons", "/icon-package", "/terms"],
 	);
 });

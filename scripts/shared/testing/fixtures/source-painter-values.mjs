@@ -7,8 +7,6 @@ import source from "../../../../src/shared/locales/source.mjs";
 import { buildSourceModuleReader } from "./source-module-values.mjs";
 
 const family = { bar, common, masthead, question, search, source };
-export const readSourcePainterWord = (key) =>
-	key.split(".").reduce((value, part) => value?.[part], family);
 
 const words = {
 	"common.newTab": common.newTab,
@@ -30,12 +28,16 @@ const words = {
 		].map((month) => [`month.${month.toLowerCase()}`, month]),
 	),
 };
+
 const preparedLocale = [
 	`const words = ${JSON.stringify(words)};`,
 	"export const readRawWord = (key) => words[key];",
 	"export const renderWord = readRawWord;",
 	"export const renderLabelledWord = (key) => readRawWord(key);",
 ].join("\n");
+
+export const readSourcePainterWord = (key) =>
+	key.split(".").reduce((value, part) => value?.[part], family);
 
 export const buildStaticSourceModuleReader = (site, replacements = {}) =>
 	buildSourceModuleReader({

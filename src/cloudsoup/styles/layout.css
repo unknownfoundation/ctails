@@ -109,14 +109,13 @@ a:hover {
 	text-decoration-thickness: var(--underline-thickness-strong);
 }
 /* the ring is the keyboard's alone: what a script focuses and a person cannot tab to (a view's name, a jump's
-   target, a dialog's title), and anything a script focused ([data-quiet], the page's script), draws none */
+   target, a dialog's title), draws none */
 :focus-visible {
 	outline: var(--focus-width) solid var(--focus);
 	outline-offset: var(--focus-off);
 }
 :focus:not(:focus-visible),
-[tabindex="-1"]:focus,
-[data-quiet]:focus {
+[tabindex="-1"]:focus {
 	outline: none;
 }
 /* a link out: the leaving mark after its words (the words for a screen reader stand before it, after a space) */
@@ -133,19 +132,6 @@ a:hover {
 	margin-inline-start: 0;
 }
 
-/* the first stop, under the bar, in sight only while it holds the keyboard's focus */
-.skip {
-	top: var(--space-8);
-	z-index: 70;
-	border-radius: var(--radius-icon);
-	background: var(--ink);
-	color: var(--paper);
-	font-weight: var(--weight-strong);
-	transform: translateY(-300%);
-}
-.skip:focus-visible {
-	transform: none;
-}
 @media (--condition-forced-colors) {
 	.out {
 		forced-color-adjust: none;

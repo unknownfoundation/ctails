@@ -1,5 +1,5 @@
 // Extra space first fills each column to its preferred width, then goes to every column equally.
-export function calculateComparisonWidths(columns, room) {
+export const calculateComparisonWidths = (columns, room) => {
 	const minimum = columns.reduce((width, column) => width + column.minimum, 0);
 	const preferred = columns.reduce(
 		(width, column) => width + column.preferred,
@@ -15,4 +15,4 @@ export function calculateComparisonWidths(columns, room) {
 		(column) =>
 			column.minimum + (column.preferred - column.minimum) * ratio + extra,
 	);
-}
+};

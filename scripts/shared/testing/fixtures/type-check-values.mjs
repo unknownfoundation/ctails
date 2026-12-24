@@ -8,25 +8,35 @@ import { REPOSITORY_LAYOUT } from "../../config/repository-layout.mjs";
 import { buildCheckValues } from "./check-values.mjs";
 
 export const TYPE_PILOT = "scripts/check/mentions/check-comments.mjs";
+
 export const TYPE_FUTURE = "scripts/round.mjs";
+
 const TYPE_CONFIGURATION = "scripts/check/types/type-roots.mjs";
+
 export const VALID_CALL =
 	"/** @param {number} count */\nconst double = (count) => count * 2;\nexport const total = double(2);\n";
+
 export const WRONG_CALL = VALID_CALL.replace("double(2)", "double(String(2))");
+
 export const NODE_ROOT = {
 	name: "scripts-node",
 	environment: "node",
 	files: [TYPE_PILOT, TYPE_FUTURE],
 };
+
 const TYPE_CONFIGURATION_VALUE = {
 	active: [TYPE_PILOT],
 	roots: [NODE_ROOT],
 };
 
 const DEVELOPMENT_PINS = { typescript: "7.0.2", "@types/node": "24.19.5" };
+
 const LOCKED_VERSIONS = { ...DEVELOPMENT_PINS, "undici-types": "7.24.6" };
+
 const NATIVE_COMPILER = `@typescript/typescript-${process.platform}-${process.arch}`;
+
 const LIBRARY = `node_modules/${NATIVE_COMPILER}/lib/`;
+
 const declarations = {
 	node: [
 		`${LIBRARY}lib.es2025.d.ts`,

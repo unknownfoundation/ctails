@@ -20,41 +20,58 @@ import {
 } from "../../../../shared/delivery/write-parts.mjs";
 
 const HEAVY_PAGE_NAME_PATTERN = /^a\/two\.html: /;
+
 const OVERSIZED_FIRST_LOAD_PATTERN =
 	/^a\/index\.html: its first load is 512001 bytes/;
+
 const EXACT_PART_COMPUTE_LISTED_TWICE_PATTERN = /^part compute: listed twice$/;
+
 const OVERSIZED_PART_FINDING_PATTERN =
 	/^part big: 512001 bytes, over the budget of 512000 a part$/;
+
 const HASHED_ARTWORK_PART_NAME_PATTERN = /^artwork\.[0-9a-f]{16}\.js$/;
+
 const PART_SHA256_DIGEST_PATTERN = /^[0-9a-f]{64}$/;
+
 const LEADING_PART_COMPUTE_ITS_SCRIPT_THROWS_PATTERN =
 	/^part compute: its script throws: /;
 
 const FIVE_HUNDRED_KILOBYTES = 512000;
+
 const TEST_BUDGETS = Object.freeze({
 	default: FIVE_HUNDRED_KILOBYTES,
 	sites: {},
 });
+
 const SHA256_OF_ARRAY_1_2_3 =
 	"a615eeaee21de5179de080de8c3052c8da901138406ba71c38c032845f7d54f4";
+
 const REGISTER_HEAD = "window.CTales.parts.register('big', '";
+
 const REGISTER_TAIL = "');";
+
 const PAGE_BYTES = 1000;
+
 const THREE_CONTENT_VALUES = [1, 2, 3];
+
 const STORAGE_CONTENT = { q: [3] };
 
 const buildPartRegistration = (name, content) =>
 	`window.CTales.parts.register('${name}', ${JSON.stringify(content)});\n`;
+
 const buildPartSettings = (...entries) => ({
 	out: "parts",
 	files: entries.map(([name, source]) => ({ name, source })),
 });
+
 const readFrom = (sources) => (source) =>
 	source in sources ? sources[source] : null;
+
 const buildPartOfSize = (bytes) =>
 	REGISTER_HEAD +
 	"x".repeat(bytes - REGISTER_HEAD.length - REGISTER_TAIL.length) +
 	REGISTER_TAIL;
+
 const buildPageWeight = (page, bytes) => ({ page, bytes });
 
 it("stops a part whose script never reaches registration", () => {
@@ -780,6 +797,7 @@ describe("the parts written into dist", () => {
 });
 
 const delivery = { namePattern: /^[a-z][a-z-]+$/, evaluateTimeout: 50 };
+
 const readSettings = { default: 100, sites: {} };
 
 it("indexes prepared part bytes by exact registration, name and delivered hash", () => {

@@ -30,18 +30,21 @@ it("supplies the current narrow decision and viewport height and observes their 
 it("places the masthead and field before placing results at either layout", () => {
 	const placed = [];
 	const placement = {
-		paintPhoneMastheadAndSearch: () => placed.push("phone masthead and search"),
-		paintDesktopMastheadAndSearch: () =>
-			placed.push("desktop masthead and search"),
-		paintResultsInSearch: () => placed.push("search results"),
-		paintResultsInMain: () => placed.push("main results"),
+		writePhoneMasthead: () => placed.push("phone masthead"),
+		writePhoneSearch: () => placed.push("phone search"),
+		writeDesktopMasthead: () => placed.push("desktop masthead"),
+		writeDesktopSearch: () => placed.push("desktop search"),
+		writeResultsInSearch: () => placed.push("search results"),
+		writeResultsInMain: () => placed.push("main results"),
 	};
 	paintResponsivePlacement(true, placement);
 	paintResponsivePlacement(false, placement);
 	assert.deepEqual(placed, [
-		"phone masthead and search",
+		"phone masthead",
+		"phone search",
 		"search results",
-		"desktop masthead and search",
+		"desktop masthead",
+		"desktop search",
 		"main results",
 	]);
 });

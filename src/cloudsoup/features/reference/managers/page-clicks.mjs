@@ -1,5 +1,5 @@
 // A row follows its name link or folds when a press does not select text.
-export function bindPageClicks(layout, applyRowOpen) {
+export const bindPageClicks = (layout, applyRowOpen) => {
 	layout.onClick(({ target }) => {
 		const head = layout.readRowHead(target);
 		if (head && !layout.isNativeLink(target) && !layout.hasSelection()) {
@@ -11,4 +11,4 @@ export function bindPageClicks(layout, applyRowOpen) {
 		if (serviceRow && !layout.isNativeControl(target) && !layout.hasSelection())
 			layout.followServiceLink(serviceRow);
 	});
-}
+};

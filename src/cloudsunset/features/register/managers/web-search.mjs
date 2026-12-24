@@ -20,7 +20,7 @@ import { paintRetirementLink } from "../views/retirement-link.mjs";
 
 let retirementQuestions;
 
-export function applyRetirementQuestions(day) {
+export const applyRetirementQuestions = (day) => {
 	const { registerPayload } = readRegister();
 	for (const { link, subject, finish, when } of retirementQuestions) {
 		const moment = resolveDatedEntryGroup(finish, day);
@@ -31,9 +31,9 @@ export function applyRetirementQuestions(day) {
 		);
 		paintRetirementLink(link, linkAddress);
 	}
-}
+};
 
-export function buildRetirementQuestionIndex() {
+export const buildRetirementQuestionIndex = () => {
 	retirementQuestions = readRetirementLinks().map(
 		({
 			link,
@@ -76,4 +76,4 @@ export function buildRetirementQuestionIndex() {
 			};
 		},
 	);
-}
+};

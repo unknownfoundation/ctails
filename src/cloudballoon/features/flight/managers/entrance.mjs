@@ -1,29 +1,39 @@
 // The last visible cloud ends the entrance, including the second pair on desktop.
-import { world } from "../../../adapters/core.mjs";
-import { scheduleFrame } from "../../../adapters/browser-time.mjs";
-import { showSunVerdict } from "./score-flight.mjs";
-import { readReducedMotion } from "../../../../shared/motion/motion.mjs";
 
-export function bindQuizEntrance({ shouldPartClouds, readLastCloud }) {
-	scheduleFrame(() => scheduleFrame(() => world.classList.add("settled")));
+import { readReducedMotion } from "../../../../shared/adapters/screen.mjs";
+import { scheduleFrame } from "../../../adapters/browser-time.mjs";
+import { world } from "../../../adapters/page-elements.mjs";
+import {
+	paintCloudsParted,
+	paintEntranceFinished,
+	paintEntranceSettled,
+	paintEntranceStarted,
+} from "../views/entrance.mjs";
+import { showSunVerdict } from "./score-flight.mjs";
+
+const showPartingClouds = () => scheduleFrame(() => paintCloudsParted(world));
+
+export const bindQuizEntrance = ({ shouldPartClouds, readLastCloud }) => {
+	scheduleFrame(() => scheduleFrame(() => paintEntranceSettled(world)));
 	if (shouldPartClouds) {
 		if (readReducedMotion()) {
 			showSunVerdict(true);
 			return;
 		}
-		world.classList.add("entering");
-		const showPartingClouds = () =>
-			scheduleFrame(() => world.classList.add("parted"));
+		paintEntranceStarted(world);
 		if (document.readyState === "complete") showPartingClouds();
-		else window.addEventListener("load", showPartingClouds, { once: true });
+		else
+			window.addEventListener("load", () => showPartingClouds(), {
+				once: true,
+			});
 		const lastCloud = readLastCloud();
 		lastCloud.addEventListener(
 			"animationend",
 			() => {
-				world.classList.remove("entering", "parted");
+				paintEntranceFinished(world);
 				showSunVerdict(true);
 			},
 			{ once: true },
 		);
 	}
-}
+};

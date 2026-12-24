@@ -1,7 +1,8 @@
 import {
-	buildScheduledGames,
-	findFlashQuestionForSlot,
+	buildDeferredGames,
 	startBoardViews,
 } from "./features/table/board-views.mjs";
 
-export { buildScheduledGames, findFlashQuestionForSlot, startBoardViews };
+export { buildDeferredGames };
+
+export { startBoardViews };

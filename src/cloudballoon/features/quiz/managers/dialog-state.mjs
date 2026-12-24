@@ -3,15 +3,15 @@ export const dialogState = { dialog: null, dialogFrom: null };
 
 export const hasOpenDialog = () => Boolean(dialogState.dialog);
 
-export function applyDialog(dialog, from) {
+export const applyDialogReturn = (from) => {
+	dialogState.dialogFrom = from;
+};
+
+export const applyDialog = (dialog, from) => {
 	dialogState.dialog = dialog;
 	applyDialogReturn(from);
-}
+};
 
-export function applyDialogReturn(from) {
-	dialogState.dialogFrom = from;
-}
-
-export function stopDialog() {
+export const stopDialog = () => {
 	dialogState.dialog = null;
-}
+};

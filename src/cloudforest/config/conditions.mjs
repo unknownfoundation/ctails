@@ -10,7 +10,7 @@ export default [
 		name: "condition-setup-height",
 		predicate: "(max-height: 50rem)",
 		description:
-			"Keeps the Areas heading with its first row on Ladder's longer setup page.",
+			"Keeps the Areas heading with its first row on longer setup pages.",
 	},
 	{
 		name: "condition-setup-short",

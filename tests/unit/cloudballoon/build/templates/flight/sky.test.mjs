@@ -4,6 +4,7 @@ import { renderSky } from "../../../../../../src/cloudballoon/build/templates/fl
 
 const CLASS_FLYER_MOTION_CLIMB_PATTERN =
 	/class="flyer motion-climb" aria-hidden="true"/;
+
 const CLASS_FLAG_CLOTH_SPAN_PATTERN =
 	/class="flag-cloth"><span class="flag-number"/;
 

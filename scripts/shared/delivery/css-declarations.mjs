@@ -1,5 +1,19 @@
 const CSS_BLOCK_DELIMITER = /[{}]/;
 
+const readDeclaration = (text, selector) => {
+	const colon = text.indexOf(":");
+
+	if (colon < 0) return [];
+
+	const property = text.slice(0, colon).trim(),
+		value = text.slice(colon + 1).trim();
+
+	if (!property || CSS_BLOCK_DELIMITER.test(property) || property.includes(" "))
+		return [];
+
+	return [{ property, value, selector: selector || "" }];
+};
+
 export const readCssWithoutComments = (css) =>
 	css.replace(
 		/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\/\*[\s\S]*?\*\//g,
@@ -40,18 +54,4 @@ export const readDeclarations = (css) => {
 	}
 
 	return declarations;
-};
-
-const readDeclaration = (text, selector) => {
-	const colon = text.indexOf(":");
-
-	if (colon < 0) return [];
-
-	const property = text.slice(0, colon).trim(),
-		value = text.slice(colon + 1).trim();
-
-	if (!property || CSS_BLOCK_DELIMITER.test(property) || property.includes(" "))
-		return [];
-
-	return [{ property, value, selector: selector || "" }];
 };

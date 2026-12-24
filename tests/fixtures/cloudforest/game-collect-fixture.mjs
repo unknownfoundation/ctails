@@ -1,10 +1,12 @@
 // Tables, plays and helpers that the tests of game-collect share.
+
 import assert from "node:assert/strict";
+import { CHECKPOINT_INTERVAL_MS } from "../../../src/cloudforest/config/checkpoint.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
-import { card, makeSeats } from "./table-fixtures.mjs";
 import { rule, shared } from "./sheet-table.mjs";
+import { card, makeSeats } from "./table-fixtures.mjs";
 
 export const SEED = 17;
 
@@ -48,14 +50,15 @@ export const records = services.flatMap((service, index) =>
 
 export const settings = rule("collect");
 
-export function game({
+export const game = ({
 	size = 2,
 	cards = records,
 	seed = SEED,
 	rule: gameRule = settings,
 	services: areaServices,
-} = {}) {
+} = {}) => {
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		cards,
 		areaOrder: AREAS,
 		game: collect,
@@ -81,11 +84,11 @@ export function game({
 		engine
 			.listLegalActions(position.table)
 			.filter((action) => !type || action.type === type);
-	function move(
+	const move = (
 		type,
 		fields = {},
 		now = position.table.runningSince ?? CLOCK_START,
-	) {
+	) => {
 		const action = actions(type).find((row) =>
 			Object.entries(fields).every(([key, value]) => row[key] === value),
 		);
@@ -97,8 +100,8 @@ export function game({
 			now,
 		});
 		return position.table;
-	}
-	function answer(outcome) {
+	};
+	const answer = (outcome) => {
 		if (outcome === "late")
 			return move(
 				"clock",
@@ -107,7 +110,7 @@ export function game({
 			);
 		move("show");
 		return move("mark", { outcome });
-	}
+	};
 	return {
 		engine,
 		actions,
@@ -120,13 +123,13 @@ export function game({
 			return position.events;
 		},
 	};
-}
+};
 
 // plays the mover's first card and answers it, and returns the card played
-export function playAndAnswer(match, outcome) {
+export const playAndAnswer = (match, outcome) => {
 	const [first] = match.actions("play");
 	match.move("play", { id: first.id });
 	match.answer(outcome);
 	match.move("next");
 	return first.id;
-}
+};

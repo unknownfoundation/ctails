@@ -13,15 +13,22 @@ import {
 } from "../../../src/shared/build/html.mjs";
 
 const WHITESPACE_SEPARATOR = /\s+/;
+
 const ADDRESS_LIKE_TEXT = /[/#]|\.html(?:$|\?)/i;
 
 const WEB_ORIGIN = "https://family.invalid";
+
 const PAGE_SCHEME = /^(?:https?:|file:)/i;
+
 const SCHEME = /^[a-z][a-z\d+.-]*:/i;
+
 const RAW_ADDRESS =
 	/(?:\b[a-z][a-z\d+.-]*:\/\/|(?:^|[\s(])\/\/|\bwww\.)[^\s<>]+/i;
+
 const EXPRESSION = /⟦[^⟧]+⟧/;
+
 const SAFE_REL = /(?:^|\s)noopener(?:\s|$)/i;
+
 const GLYPH = [...listMarkupNodes(parseHtml(SOURCE_MARK))].find(
 	(node) => node.name === "svg",
 );
@@ -198,9 +205,7 @@ export const findLinkFaults = (
 	const isAws = url && isAwsHost(url.hostname);
 	const sourceClass =
 		!Object.hasOwn(anchor.attributes, "data-web-search") &&
-		classes
-			.split(WHITESPACE_SEPARATOR)
-			.some((name) => name === "source-link" || name === "section-source");
+		classes.split(WHITESPACE_SEPARATOR).includes("source-link");
 	const text = resolveNormalizedText(readTextContent(anchor));
 	const hasSafeRel = SAFE_REL.test(rel ?? "");
 	const hasNewTabTarget = target?.toLowerCase() === "_blank";

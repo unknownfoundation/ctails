@@ -1,21 +1,20 @@
 // The review's remaining table, deck and ending cases in the built browser.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
+import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
+import { buildElapsedClock } from "../../../../src/shared/controls/clock-figure.mjs";
+import { calculateTableLayout } from "../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import { test } from "../../shared/support/register-case.mjs";
+import {
+	forestIndex,
+	forestOrigin,
+	openTable,
+} from "../support/table-page.mjs";
 import {
 	openTablePreview,
 	openTableReview,
 } from "../support/table-preview.mjs";
-import {
-	forestOrigin,
-	forestIndex,
-	openTable,
-} from "../support/table-page.mjs";
-import { calculateTableLayout } from "../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-
-import { formatTableClock } from "../../../../src/cloudforest/features/ending/views/ending-clock.mjs";
-import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
-import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
-import { readFileSync } from "node:fs";
 import { registerCardAndCeremonyCases } from "./register-card-and-ceremony-cases.mjs";
 import { registerCollectAndVerdictCases } from "./register-collect-and-verdict-cases.mjs";
 import { registerPlateStockAndClockCases } from "./register-plate-stock-and-clock-cases.mjs";
@@ -113,33 +112,50 @@ const checkSeatResultSeatsAssertEqual = ({
 };
 
 const WIN_PATTERN = /^.+ and .+ win$/;
+
 const WINS_PATTERN = /^.+ wins$/;
+
 const GAME_ICON_PATTERN = /^#game-icon-/;
+
 const REPEATING_LINEAR_GRADIENT_PATTERN = /repeating-linear-gradient/;
+
 const TEXT_PATTERN = /\b\d+:\d\d\b/;
+
 const POINTS_PATTERN = /^\d+ points?$/;
 
 const PHONE = 360,
 	PHYSICAL_CARD_RADIUS = 6,
 	PICTURE_INSET_TOLERANCE = 0.5;
+
 const DESKTOP = 1440;
+
 const WIDTHS = [PHONE, DESKTOP];
+
 const NEXT_TURN_PRESSES = 12;
+
 const LIVE_DEAL_SEEDS = [1, 3];
+
 const COURT_PICTURES = {
 	jack: "#game-icon-fox-head",
 	queen: "#game-icon-boar",
 	king: "#game-icon-wolf-howl",
 	ace: "#game-icon-oak",
 };
+
 const FLASH = "?game=flash&state=pick";
+
 const END = "?screen=end";
+
 const ENDINGS = [END, `${END}&seats=3`, `${END}&seats=2`, `${END}&game=flash`];
+
 const previewSession = { page: undefined };
+
 const read = (measure, ...args) =>
 	previewSession.page.js(`(${measure})(...${JSON.stringify(args)})`);
+
 const open = (query, width) =>
 	openTable({ page: previewSession.page, query, width });
+
 const visible = (selector) =>
 	read(
 		(value) =>
@@ -148,7 +164,9 @@ const visible = (selector) =>
 			).length,
 		selector,
 	);
+
 const near = (actual, expected) => Math.abs(actual - expected) <= 1;
+
 const flashGrid = () => {
 	const board = document.querySelector(".flash-board");
 	const box = board.getBoundingClientRect();
@@ -182,6 +200,7 @@ const flashGrid = () => {
 			}),
 	};
 };
+
 const endSeats = () => {
 	return [...document.querySelectorAll(".end-seat")].map((seat) => {
 		const figure = seat.querySelector(".end-figure").getBoundingClientRect();
@@ -195,6 +214,7 @@ const endSeats = () => {
 		};
 	});
 };
+
 const inks = () => {
 	return [...document.querySelectorAll(".seat:not([hidden]) .portrait")]
 		.filter((portrait) => portrait.checkVisibility())
@@ -247,6 +267,7 @@ const openRules = async (game, width) => {
 		game,
 	);
 };
+
 // the layout module's answer for the large Flash board the page lays, from the layout the page carries
 const modelledLargeBoard = async () => {
 	const config = await previewSession.page.js(
@@ -266,11 +287,12 @@ const modelledLargeBoard = async () => {
 	return {
 		columns: layout.board.columns,
 		cardWidth: layout.cardWidth,
+		boardWidth: layout.board.width,
 		wideColumnChoices: config.games.flash.board.large.wideColumnChoices,
 	};
 };
 
-test.describe("Cloud Forest review mends for cards and results", () => {
+test.describe("Cloud Forest standings and results", () => {
 	openTablePreview((preview) => {
 		previewSession.page = preview;
 	});
@@ -330,7 +352,7 @@ test.describe("Cloud Forest review mends for cards and results", () => {
 const WIDTHS_RESULT_TIME = [360, 1440];
 
 const registerResultTime = () => {
-	test.describe("Cloud Forest review mends for cards and results", () => {
+	test.describe("Cloud Forest standings and results", () => {
 		const { open: opened, read: readReview } = openTableReview();
 		test("puts static elapsed time after the game name and above the standings", async () => {
 			for (const width of WIDTHS_RESULT_TIME)
@@ -372,8 +394,8 @@ const registerResultTime = () => {
 					assert.equal(time.animations, 0);
 					assert.ok(time.seatTimes);
 				}
-			assert.equal(formatTableClock(3599000), "59:59");
-			assert.equal(formatTableClock(3661000), "1:01:01");
+			assert.equal(buildElapsedClock(3599000).reading, "59:59");
+			assert.equal(buildElapsedClock(3661000).reading, "1:01:01");
 		});
 	});
 };
@@ -383,7 +405,9 @@ const registerResultTime = () => {
 const SHARED_WIN_WORDS = readSourceRecord(
 	readFileSync(resolveSourceUrl("src/cloudforest/locales/end.mjs"), "utf8"),
 );
+
 const WIDTH = 1440;
+
 const FLASH_TABLE = "?game=flash&state=pick";
 
 test.describe("The review addresses of the games", () => {

@@ -3,6 +3,46 @@ export default {
 	states: [
 		{
 			page: "cloudforest/index.html",
+			state: "?state=must-take",
+			shows: "A seat owes a press on the deck",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=king-take",
+			shows: "The next seat takes the king’s cards",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=no-deck",
+			shows: "The deck is empty while a hand can play",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=shuffle&at=500",
+			shows: "The gather held half a second into the shuffle",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=shuffle",
+			shows: "The deck just rebuilt from the pile",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=last-deck",
+			shows: "The final deck lies on the table",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=round-finishing",
+			shows: "A remaining seat plays its finishing turn",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?game=last-card&state=choose",
+			shows: "Last card at the table with a card ready to play",
+		},
+		{
+			page: "cloudforest/index.html",
 			state: "?state=played&answers=aloud",
 			shows:
 				"The question window prompts for a spoken answer, with Show answer at the foot",
@@ -40,12 +80,6 @@ export default {
 			page: "cloudforest/index.html",
 			state: "?state=late&card=queen",
 			shows: "The question window shows the result of a timed-out queen",
-		},
-		{
-			page: "cloudforest/index.html",
-			state: "?game=collect&state=late",
-			shows:
-				"The question window shows no recorded answer, the correct answer and the time-out verdict",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -93,7 +127,7 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=special-miss",
-			shows: "A missed king keeps the follow suit and takes the usual penalty",
+			shows: "A missed king keeps the follow suit and draws two cards",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -202,6 +236,57 @@ export default {
 			page: "cloudforest/index.html",
 			state: "?screen=end&seats=3",
 			shows: "the end of three seats, the second place shared",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=choose&turn=2",
+			shows: "Last card’s second seat acts, with its plate outlined in gold",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?screen=end&ceremony=1",
+			shows: "the end of Last card once its ceremony has played",
+			plays:
+				"seats settle from last place to first; first place cheers while both actions stay in sight",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=choose&critter=hedgehog",
+			shows: "Last card's table with the hedgehog round the stump",
+			plays: "the hedgehog curls into a ball once and uncurls",
+			wait: 1200,
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=played&seats=2",
+			shows: "The Transit Gateway question window over the two-seat table",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=played&face=long",
+			shows: "Three long sentence choices stacked in the question window",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=played&face=clue",
+			shows: "The longest clue in the question window",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=played&face=ask",
+			shows: "The gp2 question window with figure choices in one column",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=wrong&face=back",
+			shows:
+				"A long explanation and its source links in the question window, with Next turn at the foot",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=wrong&face=explanation",
+			shows:
+				"The longest explanation in the deck and its source links, with Next turn at the foot",
 		},
 	],
 };

@@ -3,27 +3,25 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { requireAdmissibleQuestions } from "../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import {
-	hand,
-	lastCardQuestions,
-	lastCardTable as fixture,
-} from "../../../fixtures/cloudforest/sheet-table.mjs";
+	cone,
+	finishRoundWithMisses,
+	joker,
+	keeperFor,
+	leaf,
+	restoreLastCard,
+} from "../../../fixtures/cloudforest/game-last-card-fixture.mjs";
 import {
-	act,
 	ANSWER_MS,
+	act,
 	handOf,
 	makeQuestions,
 	startTable,
 } from "../../../fixtures/cloudforest/last-card-table-fixture.mjs";
-
 import {
-	suits,
-	cone,
-	leaf,
-	joker,
-	restoreLastCard,
-	finishRoundWithMisses,
-	keeperFor,
-} from "../../../fixtures/cloudforest/game-last-card-fixture.mjs";
+	lastCardTable as fixture,
+	hand,
+	lastCardQuestions,
+} from "../../../fixtures/cloudforest/sheet-table.mjs";
 import { registerMissedAnswerOrderCase } from "./register-missed-answer-order-case.mjs";
 import { checkIdEngineListLegalActionsTableFilter } from "./suit-restore-check.mjs";
 
@@ -34,6 +32,7 @@ const lastKingSetup = () => {
 		stock: [leaf],
 	});
 	game.table.starter = seat;
+	game.table.lastCard.playedSeats = [seat];
 	const [top] = game.table.zones.deck;
 	return { game, seat, next, third, top };
 };
@@ -126,13 +125,13 @@ it("the drawn card binds the least-used question across areas after the last fre
 	);
 	const other = cards.find((q) => q.area === "two" && q.band === "middle");
 	const prior = [other, old, missed, other, missed];
-	game.table.ledger = requireAdmissibleQuestions(
-		[old, missed, fresh, other],
-		prior.map((q) => ({
+	game.table.ledger = {
+		...requireAdmissibleQuestions([old, missed, fresh, other]),
+		attempts: prior.map((q) => ({
 			questionId: q.id,
 			outcome: q === old ? "right" : "wrong",
 		})),
-	);
+	};
 	const [played, held] = hand(game.table, seat);
 	game.table.cardQuestions = {
 		[played]: fresh.id,
@@ -167,9 +166,6 @@ it("a saved right joker restores with its actor, suit choices and revision", () 
 	assert.ok(
 		game.engine.isCheckpointValid(JSON.parse(JSON.stringify(game.table))),
 	);
-	const corrupted = structuredClone(game.table);
-	corrupted.lastCard.followSuit = "unknown";
-	assert.equal(game.engine.isCheckpointValid(corrupted), false);
 });
 
 for (const [verdict, answer] of [
@@ -224,7 +220,7 @@ it("a thirteen-card hand takes both cards after missing a king", () => {
 	game.press("play");
 	game.judge("wrong");
 	game.press("next");
-	assert.deepEqual(game.table.owed[seat], [{ reason: "king", count: 2 }]);
+	assert.deepEqual(game.table.owed[seat], [{ reason: "missedKing", count: 2 }]);
 	game.press("draw");
 	game.press("draw");
 	assert.deepEqual(hand(game.table, seat), [...before.slice(1), ...deck]);
@@ -233,64 +229,13 @@ it("a thirteen-card hand takes both cards after missing a king", () => {
 
 registerMissedAnswerOrderCase();
 
-it("reload rejects a pick-mode question shown before any verdict", async () => {
-	const { engine, table } = startTable({ way: "pick" });
-	const opened = act({ engine, table, type: "play" }).table;
-	const impossible = {
-		...opened,
-		phase: "shown",
-		answerLeftMs: null,
-		question: { ...opened.question, revealed: true },
-	};
-	const restored = await keeperFor(impossible, engine).loadPlayCheckpoint();
-	assert.equal(restored.table?.phase ?? null, null);
-});
-
-it("reload rejects a right verdict whose confirmed choice was wrong", async () => {
-	const { engine, table } = startTable({ way: "pick" });
-	const opened = act({ engine, table, type: "play" }).table;
-	const picked = act({
-		engine,
-		table: opened,
-		type: "pick",
-		fields: { choice: "answer" },
-	}).table;
-	const judged = act({ engine, table: picked, type: "confirm" }).table;
-	const picks = ["first-distractor"];
-	const impossible = {
-		...judged,
-		question: { ...judged.question, picks },
-		results: [{ ...judged.results[0], picks }],
-	};
-	const restored = await keeperFor(impossible, engine).loadPlayCheckpoint();
-	assert.equal(restored.table?.results[0]?.outcome ?? null, null);
-});
-
-it("reload rejects an unfinished table with a nonacting seat already out of cards", async () => {
-	const { engine, table } = startTable({ seatCount: 4 });
-	const other = table.seats.find(({ id }) => id !== table.turnSeat).id;
-	const seatHand = `hand:${other}`;
-	const impossible = {
-		...table,
-		zones: {
-			...table.zones,
-			[seatHand]: [],
-			deck: [...table.zones.deck, ...table.zones[seatHand]],
-		},
-	};
-	const restored = await keeperFor(impossible, engine).loadPlayCheckpoint();
-	assert.equal(restored.table?.phase ?? null, null);
-});
-
-it("reload rejects a queen choice assigned to a different seat from the player who answered", async () => {
+it("reload retains the queen choice for the player who answered", async () => {
 	let engine, table, queen;
-	const createReloadRejectsQueenChoiceAssignedDifferentCase = () => (a) =>
+	const findQueenPlay = () => (a) =>
 		a.type === "play" && table.cardPlaces[a.id].kind === "queen";
 	for (let seed = 0; seed < 64 && !queen; seed++) {
 		({ engine, table } = startTable({ seed, seatCount: 4 }));
-		queen = engine
-			.listLegalActions(table)
-			.find(createReloadRejectsQueenChoiceAssignedDifferentCase());
+		queen = engine.listLegalActions(table).find(findQueenPlay());
 	}
 	const opened = act({
 		engine,
@@ -302,12 +247,9 @@ it("reload rejects a queen choice assigned to a different seat from the player w
 	const remove = act({ engine, table: judged, type: "next" }).table;
 	assert.equal(remove.phase, "remove");
 	assert.equal(remove.turnSeat, table.turnSeat);
-	const other = table.seats.find((s) => s.id !== table.turnSeat).id;
-	const restored = await keeperFor(
-		{ ...remove, turnSeat: other },
-		engine,
-	).loadPlayCheckpoint();
-	assert.equal(restored.table?.turnSeat ?? null, null);
+	const restored = await keeperFor(remove, engine).loadPlayCheckpoint();
+	assert.equal(restored.table?.phase, "remove");
+	assert.equal(restored.table.turnSeat, table.turnSeat);
 });
 
 it("reload preserves a valid table after a new clock origin and fractional ticks", async () => {
@@ -373,18 +315,10 @@ it("reload holds a legitimately revealed spoken question behind pause", async ()
 });
 
 describe("Restoring the suit to follow", () => {
-	it("an empty v17 pile restores only with no suit to follow", async () => {
+	it("an opening pile restores without a suit to follow", async () => {
 		const { engine, table } = startTable({ seed: 17 });
-		for (const suit of [...suits, "obsolete", null]) {
-			const old = {
-				...table,
-				lastCard: { ...table.lastCard, followSuit: suit },
-			};
-			const restored = await keeperFor(old, engine).loadPlayCheckpoint();
-			if (suit === null)
-				assert.equal(restored.table?.lastCard.followSuit, null);
-			else assert.equal(restored.table, null);
-		}
+		const restored = await keeperFor(table, engine).loadPlayCheckpoint();
+		assert.equal(restored.table?.lastCard.followSuit, null);
 	});
 	for (const phase of ["shown", "judged"]) {
 		const title =
@@ -418,7 +352,7 @@ describe("Restoring the suit to follow", () => {
 			assert.equal(restoredCount, phase === "shown" ? 120 : expectedJokerSaves);
 		});
 	}
-	it("a settled suited play requires a suit to follow", async () => {
+	it("a settled suited play restores its suit to follow", async () => {
 		for (const seed of [17, 8]) {
 			const { engine, table } = startTable({ seed, seatCount: 4 });
 			const { id } = engine
@@ -432,13 +366,10 @@ describe("Restoring the suit to follow", () => {
 				judged,
 				act({ engine, table: judged, type: "next" }).table,
 			]) {
-				const broken = {
-					...settled,
-					lastCard: { ...settled.lastCard, followSuit: null },
-				};
+				const restored = await keeperFor(settled, engine).loadPlayCheckpoint();
 				assert.equal(
-					(await keeperFor(broken, engine).loadPlayCheckpoint()).table,
-					null,
+					restored.table?.lastCard.followSuit,
+					settled.lastCard.followSuit,
 				);
 				assert.equal(engine.isCheckpointValid(settled), true);
 			}

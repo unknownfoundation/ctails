@@ -14,19 +14,31 @@ import {
 } from "../../../../../scripts/shared/syntax/read-program.mjs";
 
 const WEBKIT_PATTERN = /^-webkit-/;
+
 const ANIMATION_TRANSITION_PATTERN = /^(animation|transition)/;
+
 const NAME_PROPERTY_PATTERN = /-(name|property)$/;
+
 const TEXT_PATTERN = /\.(?:css|mjs|js)$/;
+
 const CALC_VAR_MS_PATTERN = /^(?:calc\(|var\(|-?(?:\d*\.)?\d+(?:ms|s)\b)/;
+
 const INFINITE_PATTERN = /\binfinite\b/;
+
 const TEXT_EXPRESSION = /\.m?js$/;
 
 const source = new URL("../../../../../src/", import.meta.url).pathname;
+
 const policyFile = "shared/styles/motion.css";
+
 const managerFile = "shared/motion/motion.mjs";
+
 const moving = "var(--motion-share)";
+
 const fade = "var(--fade-share)";
+
 const loops = "var(--motion-loop-count)";
+
 const policyProperties = new Set([
 	"--motion-preference",
 	"--motion-share",
@@ -34,9 +46,12 @@ const policyProperties = new Set([
 	"--motion-loop-count",
 	"--motion-loop-name",
 ]);
+
 const inactive =
 	/^(?:none|initial|inherit|unset|revert(?:-layer)?)(?:\s*!important)?$/;
+
 const motionProperty = /^(?:-webkit-)?(?:animation|transition)(?:-[\w-]+)?$/;
+
 const timingProperty = /-(?:duration|delay)$/;
 
 const sourceFiles = (folder) =>
@@ -187,7 +202,7 @@ const SCHEDULED_FRAMES = {
 	"cloudsoup/features/drawer-and-search-layer/layer-adapter.mjs": 1,
 	"cloudsoup/features/drawer-and-search-layer/managers/layer-state.mjs": 2,
 	"cloudsoup/features/reference/adapters/reading-layout.mjs": 1,
-	"cloudsoup/features/reference/history-adapter.mjs": 1,
+	"cloudsoup/features/reference/adapters/history-adapter.mjs": 1,
 	"cloudsoup/features/reference/managers/panel-tabs.mjs": 1,
 	"cloudsunset/adapters/animation-frame.mjs": 1,
 	"cloudsunset/adapters/opening-page.mjs": 2,
@@ -195,18 +210,21 @@ const SCHEDULED_FRAMES = {
 	"cloudsunset/features/register/managers/row-motion.mjs": 1,
 	"shared/windows/bind-notices.mjs": 2,
 };
+
 const frameNames = new Set([
 	"requestAnimationFrame",
 	"schedulePageFrame",
 	"scheduleFrame",
 	"nextFrame",
 ]);
+
 const animationEntries = new Set([
 	"startMotionAnimation",
 	"startTrackedMotion",
 	"startAnimation",
 	"scrollWithMotion",
 ]);
+
 const scrollNames = new Set([
 	"scrollIntoView",
 	"scrollTo",

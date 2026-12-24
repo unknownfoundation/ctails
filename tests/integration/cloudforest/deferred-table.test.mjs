@@ -1,23 +1,18 @@
 // The shipped factory must resolve all the names used during a real turn.
-import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
-import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
-import { readSiteBuild } from "../../../src/shared/build/places.mjs";
+
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { describe, it } from "node:test";
-import { buildRankedSupply } from "../../../src/cloudforest/features/table/engine/questions/ranked-supply.mjs";
-import {
-	formatHandZone,
-	findClockwiseSeat,
-} from "../../../src/cloudforest/features/table/engine/hands.mjs";
-import { GAME } from "../../../src/cloudforest/consts/game-vocabulary.mjs";
-import {
-	startBoardGame,
-	makeDeck,
-} from "../../fixtures/cloudforest/board-game-position.mjs";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 import { listBrowserModulePaths } from "../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
+import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
+import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
+import { readSiteBuild } from "../../../src/shared/build/places.mjs";
+import {
+	makeDeck,
+	startBoardGame,
+} from "../../fixtures/cloudforest/board-game-position.mjs";
 
 it("the deferred board has its own acyclic module entry and public script address", () => {
 	const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -75,7 +70,7 @@ it("the opening board imports its actual modules but leaves scheduled rules and 
 });
 
 it("the Forest module boundaries expose the full names of their owned browser bindings", async () => {
-	const core = await import("../../../src/cloudforest/board-page.mjs");
+	const core = await import("../../../src/cloudforest/adapters/board-page.mjs");
 	const tableHooks = await import(
 		"../../../src/cloudforest/features/table/consts/table-markup.mjs"
 	);
@@ -107,7 +102,7 @@ describe("Deferred table rules", () => {
 	for (const id of ["last-card", "ladder"])
 		it(`${id} opens, answers and ranks through the page factory`, () => {
 			const app = new URL("../../../src/cloudforest/", import.meta.url);
-			const window = {};
+			const window = { CTales: {} };
 			runInNewContext(
 				readFileSync(
 					findScriptAddress(
@@ -117,12 +112,7 @@ describe("Deferred table rules", () => {
 				),
 				{ window, URL },
 			);
-			const rules = window.CTales.forestBoards.scheduled({
-				gameIds: GAME,
-				findClockwiseSeat,
-				formatHandZone,
-				buildRankedSupply,
-			});
+			const rules = window.CTales.forestBoards.deferredGames();
 			const rule = rules[id];
 			assert.equal(rule?.id, id);
 			const LADDER_HEIGHT = 5;

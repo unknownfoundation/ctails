@@ -10,6 +10,7 @@ it("marks an identical short name on a full area but not on a brief area", () =>
 		definitions: [],
 	};
 	assert.deepEqual(buildCardHeading(card, { form: "full" }), {
+		hasName: true,
 		hasIdenticalName: true,
 		marksShortName: true,
 		hasExpansion: false,

@@ -5,8 +5,16 @@ import {
 } from "../../../../../shared/testing/fixtures/git-fixture.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+	existsSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	statSync,
+} from "node:fs";
 import { join } from "node:path";
+import { REPOSITORY_LAYOUT } from "../../../../../shared/config/repository-layout.mjs";
+import { buildInventoryPath } from "../../../../../shared/delivery/read-distribution-inventory.mjs";
 import {
 	writeSourceFiles,
 	buildCheckFixtureTree,
@@ -21,18 +29,18 @@ export const manifest = JSON.parse(
 );
 
 const levelsPath = new URL(
-	"../../../../../run/site-test-levels/site-test-levels.mjs",
+	"../../../../../run/site-test-levels.mjs",
 	import.meta.url,
 );
 
 export const runnerPath = new URL(
-	"../../../../../run/site-test-suites/site-test-suites.mjs",
+	"../../../../../run/site-test-suites.mjs",
 	import.meta.url,
 );
 
 const runner = readFileSync(runnerPath, "utf8");
 
-export const nodeVersionPath = "scripts/shared/node/require-node-version.mjs";
+export const nodeVersionPath = "scripts/shared/require-node-version.mjs";
 
 export const unitTitle = "unit suite probe";
 
@@ -79,16 +87,17 @@ export const runTests = (
 		},
 		"prepare.mjs":
 			'import { writeFileSync } from "node:fs"; writeFileSync("prepared", "");',
-		"scripts/run/site-test-suites/site-test-suites.mjs": runner,
-		"scripts/run/site-test-levels/site-test-levels.mjs": readFileSync(
-			levelsPath,
-			"utf8",
-		),
+		"scripts/run/site-test-suites.mjs": runner,
+		"scripts/run/site-test-levels.mjs": readFileSync(levelsPath, "utf8"),
 		"src/shared/build/review-addresses.mjs": readFileSync(
 			new URL("src/shared/build/review-addresses.mjs", site),
 			"utf8",
 		),
 		[nodeVersionPath]: readFileSync(new URL(nodeVersionPath, site), "utf8"),
+		"src/shared/locales/about.mjs": readFileSync(
+			new URL("src/shared/locales/about.mjs", site),
+			"utf8",
+		),
 		"data/cloudsunset/register/index.json": { checkedOn: "2000-01-01" },
 		[unitProbe]: unitSource,
 		[buildProbe]: preparedTest(buildTitle),
@@ -169,7 +178,12 @@ export const products = [
 	"cloudsunset",
 ];
 
-export const distributions = ["dist"];
+export const distributionInventory = buildInventoryPath(
+	REPOSITORY_LAYOUT.distributionFolder,
+	REPOSITORY_LAYOUT.buildInventoryFile,
+);
+
+export const distributions = ["dist", distributionInventory];
 
 export const publishedScript = "const query = new URLSearchParams();";
 
@@ -179,6 +193,8 @@ export const reviewScript =
 export const distributionContents = (root) => {
 	return distributions.map((folder) => {
 		const dist = join(root, folder);
+		if (existsSync(dist) && statSync(dist).isFile())
+			return [folder, readFileSync(dist, "utf8")];
 		return [
 			folder,
 			existsSync(dist)

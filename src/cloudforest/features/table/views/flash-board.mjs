@@ -1,32 +1,22 @@
 // The Flash board shows each card in its original place after it is asked.
-import { renderFlashFace } from "../../../shared/flash-face.mjs";
 
-export function renderFlashBoard({
+import { PICK_CLASS } from "../consts/table-markup.mjs";
+
+export const renderFlashBoard = ({
 	slots,
 	state,
 	showQuestion,
 	effect,
 	escape: formatHtmlText,
 	words,
-	formatWord,
 	button,
 	question,
 	captions,
-}) {
-	const cards = slots.map(({ id, record, area, spent, worth, intent }) => {
-		const shown = renderFlashFace({
-			face: record.face,
-			worth: formatHtmlText(worth),
-			attributes: "",
-			requiredCornerId: id,
-		});
+}) => {
+	const cards = slots.map(({ id, record, name, spent, intent }) => {
 		const face = spent
 			? '<span class="card-back" aria-hidden="true"></span>'
-			: shown;
-		const points = formatWord("score.points", { count: worth }, worth);
-		const name = captions
-			? formatWord("announce.cardCaption", { card: points, caption: area })
-			: points;
+			: record.flashFace;
 		return (
 			'<li data-card="' +
 			formatHtmlText(id) +
@@ -39,7 +29,7 @@ export function renderFlashBoard({
 				? button({
 						action: intent,
 						label: face,
-						className: "pick",
+						className: PICK_CLASS,
 						attributes: `aria-label="${formatHtmlText(name)}"`,
 					})
 				: face) +
@@ -59,4 +49,4 @@ export function renderFlashBoard({
 			"</p>"
 		: "";
 	return { state, html, question: question({ effect: effectMarkup }) };
-}
+};

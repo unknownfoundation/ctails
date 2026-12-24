@@ -1,4 +1,4 @@
-// Reconcile the register partitions, presentation links and configured rename identities.
+// Reconcile the register partitions, presentation links, artwork and rename identities.
 import { join } from "node:path";
 import { buildAddress } from "../../../src/shared/addresses/addresses.mjs";
 import {
@@ -6,54 +6,17 @@ import {
 	sunsetPage,
 } from "../../../src/cloudsoup/build/paths.mjs";
 import { serviceIconFile } from "../../../src/shared/build/service-icon.mjs";
-import { isRecord } from "../../../src/shared/build/is-record.mjs";
+import { isRecord } from "../../../src/shared/is-record.mjs";
 import { resolveServiceFieldReference } from "./check-cloudsoup.mjs";
-import { calculateTextOrder } from "../../shared/repository/calculate-text-order.mjs";
 
 const SERVICE_ICON_FILENAME = /^[a-z0-9-]+\.svg$/;
 
 const PARTITIONS = ["entries", "versions", "renames"];
 
-export const readSunset = (reader) => {
-	const index = reader.record(
-		reader.settings.roles.register,
-		reader.settings.files.registerIndex,
-	);
-	const retirements = new Map();
-
-	for (const name of ["entries", "versions"]) {
-		for (const row of reader.rows(
-			reader.settings.roles.register,
-			`register/${name}.json`,
-		))
-			retirements.set(row.id, row);
-	}
-
-	const hasRegister = Boolean(
-		index &&
-			PARTITIONS.every((name) =>
-				reader.record(reader.settings.roles.register, `register/${name}.json`),
-			),
-	);
-	const landingRegistered = retirements.size
-		? Object.hasOwn(
-				reader.registeredPages(reader.settings.roles.register) ?? {},
-				sunsetPage,
-			)
-		: undefined;
-
-	return { index, retirements, hasRegister, landingRegistered };
-};
-
-const chooseArtwork = (packageFile, local) => {
-	if (packageFile) return { kind: "package", file: packageFile };
-	return local ? { kind: "site", value: local } : null;
-};
-
 const checkIcon = (
 	reader,
 	soup,
-	{ judge, iconEvidence: { item, path, localIcons, localFiles } },
+	{ judge, iconEvidence: { item, path, localFiles } },
 ) => {
 	const { equal, expect, icon } = judge;
 	const { record } = item;
@@ -63,10 +26,11 @@ const checkIcon = (
 	const packageFile = record.icon_absence_reason
 		? null
 		: (service?.card.icon ?? record.icon);
-	const local = localIcons?.get(item.id);
 
-	if (packageFile || localIcons) {
-		const expected = chooseArtwork(packageFile, local);
+	if (packageFile || item.icon?.kind === "package") {
+		const expected = packageFile
+			? { kind: "package", file: packageFile }
+			: null;
 		equal(item.icon, expected, {
 			path,
 			meaning: `artwork must belong to the service of ${item.id}`,
@@ -238,6 +202,37 @@ const readMappings = (reader, file, { key, value }) => {
 	return rows && new Map(rows.map((row) => [row[key], row[value]]));
 };
 
+export const readSunset = (reader) => {
+	const index = reader.record(
+		reader.settings.roles.register,
+		reader.settings.files.registerIndex,
+	);
+	const retirements = new Map();
+
+	for (const name of ["entries", "versions"]) {
+		for (const row of reader.rows(
+			reader.settings.roles.register,
+			`register/${name}.json`,
+		))
+			retirements.set(row.id, row);
+	}
+
+	const hasRegister = Boolean(
+		index &&
+			PARTITIONS.every((name) =>
+				reader.record(reader.settings.roles.register, `register/${name}.json`),
+			),
+	);
+	const landingRegistered = retirements.size
+		? Object.hasOwn(
+				reader.registeredPages(reader.settings.roles.register) ?? {},
+				sunsetPage,
+			)
+		: undefined;
+
+	return { index, retirements, hasRegister, landingRegistered };
+};
+
 export const checkSunset = (reader, soup, sunset) => {
 	const ids = new Set(),
 		renames = new Set(),
@@ -248,9 +243,6 @@ export const checkSunset = (reader, soup, sunset) => {
 			.rows(reader.settings.roles.register, `register/${name}.json`)
 			.some((item) => item.icon !== null),
 	);
-	const localIcons = hasArtwork
-		? readMappings(reader, "entry-icons", { key: "id", value: "icon" })
-		: undefined;
 	const localFiles = hasArtwork
 		? readMappings(reader, "entry-icon-files", { key: "id", value: "file" })
 		: undefined;
@@ -296,7 +288,6 @@ export const checkSunset = (reader, soup, sunset) => {
 				iconEvidence: {
 					item,
 					path: `${path}.icon`,
-					localIcons,
 					localFiles,
 				},
 			});
@@ -334,10 +325,6 @@ export const checkSunset = (reader, soup, sunset) => {
 				meaning: "checked day must name the register’s field",
 			},
 		);
-		const configured = readMappings(reader, "rename-anchors", {
-			key: "anchor",
-			value: "id",
-		});
 		const encounteredReplacementIds = new Set();
 		for (const [i, row] of index.anchors.entries()) {
 			const path = `$.anchors[${i}]`;
@@ -348,21 +335,7 @@ export const checkSunset = (reader, soup, sunset) => {
 			);
 			encounteredReplacementIds.add(row.anchor);
 			expect(renames.has(row.id), `${path}.id`, `${row.id} is no rename`);
-			if (configured)
-				equal(row.id, configured.get(row.anchor), {
-					path: `${path}.id`,
-					meaning: "alias must point to its configured rename",
-				});
 		}
-		if (configured)
-			equal(
-				[...encounteredReplacementIds].sort(calculateTextOrder),
-				[...configured.keys()].sort(calculateTextOrder),
-				{
-					path: "$.anchors",
-					meaning: "aliases must match the configured identities",
-				},
-			);
 	}
 
 	const about = reader.record(

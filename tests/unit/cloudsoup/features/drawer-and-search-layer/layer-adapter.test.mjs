@@ -2,26 +2,28 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildDrawerAndSearchLayers } from "../../../../../src/cloudsoup/features/drawer-and-search-layer/layer-adapter.mjs";
 
-function stop({
+const stop = ({
 	inert = false,
 	rendered = true,
 	disabled = false,
 	tabIndex = 0,
-} = {}) {
+} = {}) => {
 	return {
 		disabled,
 		tabIndex,
 		closest: () => (inert ? {} : null),
 		getClientRects: () => (rendered ? [{}] : []),
 	};
-}
+};
+
 const adapter = (stops) =>
 	buildDrawerAndSearchLayers({
-		findElement: () => null,
-		selectElements: (selector) =>
+		readReferenceElement: () => null,
+		listReferenceElements: (selector) =>
 			selector.includes(":not([disabled])")
 				? stops.filter((node) => !node.disabled)
 				: stops,
+		layout: { isNarrow: () => false },
 		topBar: { children: [] },
 	});
 

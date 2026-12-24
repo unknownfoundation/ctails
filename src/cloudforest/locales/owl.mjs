@@ -110,8 +110,10 @@ export default {
 	detail: {
 		suit: "Follow {suit}.",
 		rung: "Rung {count}.",
-		points: "This card is worth {count} points.",
-		source: "Answer it right to swap it for the top card of the deck.",
+		points:
+			"This card adds {count} points for a right answer, or subtracts them for a miss, down to zero.",
+		source:
+			"Keep the cards that fill your list. Answer right to swap for the deck's top card.",
 		joker: "A joker fits too.",
 		missDraw: "You take {count} from the top.",
 		noPenalty: "The miss drew no cards.",
@@ -171,7 +173,7 @@ export default {
 		opening: ["Open with any card", "Any card can start the pile"],
 		choose: ["Prove it. Follow {mark}", "No bluffing. Follow {mark}"],
 		draw: ["Draw till a {mark} shows", "Keep drawing for a {mark}"],
-		missedKing: ["No crown. Draw one", "Wrong call. Draw one"],
+		missedKing: ["No crown. Draw {count}", "Wrong call. Draw {count}"],
 		suit: ["Your call. Pick a suit", "Pick the next suit"],
 		ladder: ["Pick a card to climb", "Pick your next rung"],
 		source: ["Play one you don't need", "Trade a card away"],
@@ -202,6 +204,11 @@ export default {
 			"{name} Take a card for the king.",
 			"{name} Draw from the deck for the king.",
 			"{name} Press the deck for the king.",
+		],
+		missedKing: [
+			"{name} Take {count} for the missed king. Your turn passes after the draw.",
+			"{name} Draw {count} for the missed king, then your turn passes.",
+			"{name} You owe {count} for the missed king. Draw them to finish your turn.",
 		],
 		penalty: [
 			"{name} Draw for the missed answer.",

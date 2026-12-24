@@ -3,7 +3,11 @@ import { readPageRegistry } from "../../../src/shared/build/read-page-registry.m
 import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import {
+	readCssWithoutComments,
+	readDeclarations,
+} from "../../../scripts/shared/delivery/css-declarations.mjs";
 import { it } from "node:test";
 import { runInNewContext } from "node:vm";
 import { join } from "node:path";
@@ -17,52 +21,81 @@ import {
 
 const SEAT_PORTRAITS_OPACITY_PATTERN =
 	/\.seat[^{}]*\.portraits\s*\{[^}]*opacity:/;
+
 const DIALOG_SHEET_PATTERN = /\bdialog-sheet\b/;
+
 const QUESTION_WINDOW_OPEN_PATTERN = /^\.question-window\[open\]$/;
+
 const CALC_SVH_PATTERN = /^calc\(\s*100svh\b/;
+
 const QUESTION_BODY_PATTERN = /^\.question-body$/;
-const QUESTION_WINDOW_CHOICES_PATTERN = /^\.question-window\s+\.choices$/;
+
+const QUESTION_WINDOW_CHOICES_PATTERN = /^\.choices$/;
+
 const MINMAX_FR_PATTERN = /^minmax\(\s*0\s*,\s*1fr\s*\)$/;
+
 const QUESTION_WINDOW_H2_H3_PATTERN =
 	/^\.question-window\s+:is\(\s*h2\s*,\s*h3\s*\)$/;
+
 const TABLE_OPEN_FACE_PATTERN = /#table\s+\.open\s+\.face/;
-const CHOICE_ITEM_FACE_MARK_PATTERN =
-	/^\.choice-item\s+\.choice-face\s*>\s*\.choice-mark$/;
+
+const CHOICE_ITEM_FACE_MARK_PATTERN = /^button\.choice-mark$/;
+
 const CHOICE_MARK_ARIA_CHECKED_PATTERN =
-	/\.choice-mark\[aria-checked=(?:true|"true"|'true')\]$/;
+	/\.choice-mark\[aria-checked=(?:true|"true"|'true')\]\)$/;
+
 const CHOICE_ITEM_MARK_ROLE_PATTERN =
-	/^\.choice-item\s+\.choice-mark\[role=(?:radio|"radio"|'radio')\]\[aria-checked=(?:true|"true"|'true')\]::?after$/;
+	/\.choice-mark\[role=(?:radio|"radio"|'radio')\]\[aria-checked=(?:true|"true"|'true')\]\)::?after$/;
+
 const CHOICE_ITEM_MARK_ROLE_EXPRESSION =
-	/^\.choice-item\s+\.choice-mark\[role=(?:checkbox|"checkbox"|'checkbox')\]\[aria-checked=(?:true|"true"|'true')\]::?after$/;
-const SOLID_PATTERN = /^solid\s+(\S+)$/;
+	/\.choice-mark\[role=(?:checkbox|"checkbox"|'checkbox')\]\[aria-checked=(?:true|"true"|'true')\]\)::?after$/;
+
+const CHOICE_PAINT_TOKEN = /^var\((--[\w-]+),/;
+
+const QUESTION_CHOICE_ITEM = /^\.question-window\s+\.choice-item$/;
+
+const SOLID_PATTERN = /^solid\s+(.+)$/;
+
 const CLASS_QUESTION_PORTRAITS_VISUALLY_PATTERN =
 	/class="question-portraits"[\s\S]*class="visually-hidden question-turn" role="status"[\s\S]*class="face question-panel"/;
+
 const SEAT_ARIA_CURRENT_TRUE_PATTERN =
 	/\.seat\[aria-current=(?:true|"true"|'true')\]\s+\.plate\s*(?:,[^{}]*)?\{[^}]*outline:\s*var\(--edge-play\)\s+solid\s+var\(--gold\);[^}]*outline-offset:\s*calc\(\s*var\(--edge-play\)\s*\*\s*-1\s*\)/;
+
 const SEAT_ARIA_CURRENT_TRUE_EXPRESSION =
 	/\.seat\[aria-current=(?:true|"true"|'true')\]\s+\.portraits[^{]*\{[^}]*var\(--wrong\)/;
+
 const SEAT_NOT_ARIA_CURRENT_PATTERN =
 	/\.seat:not\(\[aria-current\]\)[^{}]*\.hand\s+\.card\s*(?:,[^{}]*)?\{[^}]*filter:\s*brightness\(\s*var\(--waiting-brightness\)\s*\)/;
+
 const SEAT_NOT_ARIA_CURRENT_EXPRESSION =
 	/\.seat:not\(\[aria-current\]\)[^{}]*\.hand[^{]*\{[^}]*opacity:/;
+
 const FLAG_TURN_ASK_DATA_PATTERN = /flag (?:turn|ask)|data-name-of/;
+
 const CHOOSE_SUIT_FOLLOW_PATTERN = /choose the suit to follow/;
+
 const SCRIPT_TYPE_APPLICATION_JSON_PATTERN =
 	/<script type="application\/json" id="game-data">(.*?)<\/script>/s;
+
 const CHOICES_GRID_TEMPLATE_COLUMNS_PATTERN =
 	/\.choices\s*\{\s*grid-template-columns:\s*repeat\(3,/;
+
 const SEAT_INDEX_PATTERN = /\.seat\s*\{\s*z-index:\s*11/;
+
 const QUESTION_WINDOW_ANSWERING_PORTRAIT_PATTERN =
 	/question window.+answering portrait/;
 
 const built = fileURLToPath(
 	new URL("../../../dist/cloudforest/", import.meta.url),
 );
+
 const site = fileURLToPath(new URL("../../../", import.meta.url));
+
 const read = (file) =>
 	readFileSync(findScriptAddress(join(built, file)), "utf8");
 
-function registeredPart(id) {
+const registeredPart = (id) => {
 	let part;
 	const register = (name, content) => {
 		assert.equal(name, id);
@@ -72,9 +105,9 @@ function registeredPart(id) {
 		window: { CTales: { parts: { register } } },
 	});
 	return part;
-}
+};
 
-function selectorArms(prelude) {
+const selectorArms = (prelude) => {
 	const arms = [];
 	let depth = 0;
 	let start = 0;
@@ -88,9 +121,9 @@ function selectorArms(prelude) {
 		start = index + 1;
 	}
 	return [...arms, prelude.slice(start).trim()];
-}
+};
 
-function ruleDeclarations(css, selector) {
+const ruleDeclarations = (css, selector) => {
 	return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
 		.filter(([, prelude]) =>
 			selectorArms(prelude).some((arm) => selector.test(arm)),
@@ -102,7 +135,7 @@ function ruleDeclarations(css, selector) {
 				),
 			),
 		);
-}
+};
 
 it("uses one question scroll body and a separate action footer", () => {
 	const { markup } = registeredPart("game-last-card");
@@ -216,13 +249,19 @@ it("uses token spacing for stacked choices and reserves the viewport for the win
 		"the fixed question window reserves the viewport height",
 	);
 	assert.ok(
-		ruleDeclarations(css, new RegExp(QUESTION_BODY_PATTERN)).some(
-			(rule) => rule.overflow === "auto",
+		readDeclarations(css).some(
+			({ selector, property, value }) =>
+				QUESTION_BODY_PATTERN.test(selector) &&
+				property === "overflow" &&
+				value === "auto",
 		),
 		"the question body scrolls when necessary",
 	);
 	assert.ok(
-		ruleDeclarations(css, new RegExp(QUESTION_WINDOW_CHOICES_PATTERN)).some(
+		ruleDeclarations(
+			read("components.css"),
+			QUESTION_WINDOW_CHOICES_PATTERN,
+		).some(
 			(rule) =>
 				MINMAX_FR_PATTERN.test(rule["grid-template-columns"] ?? "") &&
 				rule.gap === "var(--space-3)",
@@ -239,34 +278,80 @@ it("uses token spacing for stacked choices and reserves the viewport for the win
 });
 
 it("shows the choice ground through its mark and draws the selected glyph in the choice ink", () => {
-	const css = read("table.css");
+	const css = read("components.css");
+	const paint = Object.assign(
+		{},
+		...ruleDeclarations(read("table.css"), QUESTION_CHOICE_ITEM),
+	);
+	const resolvePaint = (value) => {
+		const token = CHOICE_PAINT_TOKEN.exec(value ?? "");
+		return token ? paint[token[1]] : value;
+	};
 	assert.ok(
-		ruleDeclarations(css, new RegExp(CHOICE_ITEM_FACE_MARK_PATTERN)).some(
+		ruleDeclarations(css, CHOICE_ITEM_FACE_MARK_PATTERN).some(
 			(rule) => rule.background === "transparent",
 		),
 		"the choice mark has a transparent background",
 	);
 	assert.ok(
-		ruleDeclarations(css, new RegExp(CHOICE_MARK_ARIA_CHECKED_PATTERN)).every(
-			(rule) =>
-				rule.background === undefined && rule["background-color"] === undefined,
+		ruleDeclarations(css, CHOICE_MARK_ARIA_CHECKED_PATTERN).some(
+			(rule) => resolvePaint(rule.background) === "transparent",
 		),
 		"the selected mark has no separate fill",
 	);
 	assert.ok(
-		ruleDeclarations(css, new RegExp(CHOICE_ITEM_MARK_ROLE_PATTERN)).some(
-			(rule) => rule.background?.toLowerCase() === "currentcolor",
+		ruleDeclarations(css, CHOICE_ITEM_MARK_ROLE_PATTERN).some(
+			(rule) => resolvePaint(rule.background)?.toLowerCase() === "currentcolor",
 		),
 		"the selected radio glyph uses the choice ink",
 	);
 	assert.ok(
-		ruleDeclarations(css, new RegExp(CHOICE_ITEM_MARK_ROLE_EXPRESSION)).some(
+		ruleDeclarations(css, CHOICE_ITEM_MARK_ROLE_EXPRESSION).some(
 			(rule) =>
-				SOLID_PATTERN.exec(rule.border ?? "")?.[1].toLowerCase() ===
-				"currentcolor",
+				resolvePaint(
+					SOLID_PATTERN.exec(rule.border ?? "")?.[1],
+				)?.toLowerCase() === "currentcolor",
 		),
 		"the selected checkbox glyph uses the choice ink",
 	);
+	const forestSource = join(site, "src/cloudforest");
+	const localStyles = readdirSync(forestSource, { recursive: true })
+		.filter((name) => name.endsWith(".css"))
+		.map((name) => [name, readFileSync(join(forestSource, name), "utf8")]);
+	for (const name of ["cloudforest.css", "table.css", "screens.css"])
+		localStyles.push([name, read(name)]);
+	for (const [name, stylesheet] of localStyles) {
+		for (const { selector, property, value } of readDeclarations(
+			readCssWithoutComments(stylesheet),
+		)) {
+			if (property === "--choice-mark-fill")
+				assert.equal(value, "transparent", name);
+			if (
+				!["background", "background-color", "background-image"].includes(
+					property,
+				)
+			)
+				continue;
+			for (const arm of selectorArms(selector)) {
+				if (
+					!(
+						arm.includes(".choice-mark") &&
+						!arm.endsWith(".choice-face") &&
+						!arm.endsWith(":after")
+					)
+				)
+					continue;
+				// Forest's pointer preview supplies fill only while an unpicked, enabled mark is hovered.
+				assert.ok(
+					arm.replaceAll(/\s|"/g, "") ===
+						".choices.choice-item:hover:not(:has(.choice-mark:is([aria-checked=true],:disabled))).choice-mark" ||
+						value === "transparent" ||
+						value === "none",
+					`${name}: ${arm} gives the selected choice a separate fill (${value})`,
+				);
+			}
+		}
+	}
 });
 
 it("puts the answering portrait and live turn ahead of the card and removes table action flags", () => {
@@ -299,6 +384,7 @@ it("ships the configured game list and retires the former window layout", () => 
 	);
 	assert.doesNotMatch(read("table.css"), SEAT_INDEX_PATTERN);
 });
+
 it("registers the question window and its onward control in the frame and press lists", () => {
 	const registry = readPageRegistry(
 		resolveSourcePath("src/cloudforest/page-registry.mjs"),

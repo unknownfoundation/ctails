@@ -1,16 +1,16 @@
 // A fixed deck and explicit seed give both checkpoint and action tests a live position.
+
 import assert from "node:assert/strict";
-import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+import RULES from "../../../src/cloudforest/config/records/rules/book.mjs";
+import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/build/content/rules.mjs";
+import { readPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../src/cloudforest/config/checkpoint.mjs";
+import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
-import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { buildEffectiveRules as effectiveRules } from "../../../src/cloudforest/build/content/rules.mjs";
-import RULES from "../../../data/cloudforest/rules/book.json" with {
-	type: "json",
-};
 import { card, makeSeats } from "./table-fixtures.mjs";
 
-startPageInputs();
+readPageInputs();
 
 const { games, shared } = effectiveRules(RULES);
 
@@ -20,6 +20,7 @@ const RANKS = [
 	["Q", "court", "court"],
 	["A", "ace", "ace"],
 ];
+
 export const seededCards = Array.from({ length: 128 }, (_, i) => {
 	const [rank, band, height] = RANKS[i % RANKS.length];
 	const restsOn = [`line-${i}`];
@@ -36,7 +37,7 @@ export const seededCards = Array.from({ length: 128 }, (_, i) => {
 
 const seats = makeSeats(2);
 
-export function openSeededTable(game, seed) {
+export const openSeededTable = (game, seed) => {
 	const rule = games[game.id];
 	const questions =
 		game === collect
@@ -46,6 +47,7 @@ export function openSeededTable(game, seed) {
 				}))
 			: seededCards;
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		game,
 		rule,
 		shared,
@@ -66,4 +68,4 @@ export function openSeededTable(game, seed) {
 	const { table } = engine.start(draft, inputs);
 	assert.ok(table, `opening ${inputs.tableId}`);
 	return { engine, table };
-}
+};

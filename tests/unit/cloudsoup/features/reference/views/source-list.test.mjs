@@ -7,18 +7,29 @@ import {
 	listMarkupNodes,
 	parseHtml,
 	readTextContent,
-	resolveCollapsedText,
+	formatCollapsedText,
 } from "../../../../../../src/shared/build/html.mjs";
 import { markupInputs } from "../../../../../fixtures/cloudsoup/reference-presentation.mjs";
 
 const GUIDE = "https://docs.aws.amazon.com/example/latest/guide/guide.html";
-const { renderSourceList: sourceList } = buildSourceListView(markupInputs);
+
+const { renderSourceList } = buildSourceListView(markupInputs);
+
+const sourceList = (addresses, cardId, { pricing, costId } = {}) =>
+	renderSourceList(
+		markupInputs.buildSourceList(addresses, pricing, costId),
+		cardId,
+	);
+
 const LIMITS = "https://docs.aws.amazon.com/example/latest/guide/limits.html";
+
 const PRICING = "https://docs.aws.amazon.com/example/latest/guide/pricing.html";
+
 const OWNER = "made-up-service";
 
 const entriesOf = (markup) =>
 	[...listMarkupNodes(parseHtml(markup))].filter((node) => node.name === "li");
+
 const linkOf = (entry) =>
 	[...listMarkupNodes(entry)].find((node) => node.name === "a");
 
@@ -110,7 +121,7 @@ describe("sourceList", () => {
 			assert.equal(
 				findAddressPathProblem(
 					link,
-					resolveCollapsedText(readTextContent(link)),
+					formatCollapsedText(readTextContent(link)),
 				),
 				null,
 			);
@@ -126,7 +137,7 @@ describe("sourceList", () => {
 			assert.equal(
 				findAddressPathProblem(
 					link,
-					resolveCollapsedText(readTextContent(link)),
+					formatCollapsedText(readTextContent(link)),
 				),
 				null,
 				link.attributes.href,
@@ -150,4 +161,24 @@ describe("sourceList", () => {
 	it("draws nothing for a card that records no page", () => {
 		assert.equal(sourceList([], OWNER), "");
 	});
+});
+
+it("a card with two documentation pages and no pricing page has exactly two ordinary rows", () => {
+	const rows = entriesOf(
+		sourceList([GUIDE, LIMITS], OWNER, {
+			pricing: null,
+			costId: "unused-cost",
+		}),
+	);
+	assert.deepEqual(
+		rows.map((entry) => [
+			entry.attributes["data-kind"],
+			readTextContent(linkOf(entry)),
+			linkOf(entry).attributes.href,
+		]),
+		[
+			[undefined, GUIDE, GUIDE],
+			[undefined, LIMITS, LIMITS],
+		],
+	);
 });

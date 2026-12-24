@@ -1,4 +1,5 @@
 // Use shipped records and words to observe source links without a browser.
+import { FAMILY_GLOBAL_NAME } from "../../../src/shared/consts/family-global.mjs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
@@ -17,13 +18,16 @@ import {
 import { readAnchors } from "./check-source-link-rules.mjs";
 
 const OUTSIDE_ADDRESS = /^https?:\/\//i;
+
 const REVEALED_TABLE = {
 	question: { revealed: true, judged: false, picks: [], choices: [] },
 	phase: "answered",
 	answerLeftMs: 0,
 };
+
 const loadSourceModule = (root, path) =>
 	import(pathToFileURL(join(root, path)).href);
+
 const buildSourceOutputIdentity = (path) => {
 	return { path, file: path };
 };
@@ -486,7 +490,7 @@ const loadBalloonSources = async ({
 			.text,
 		{
 			window: {
-				CTales: {
+				[FAMILY_GLOBAL_NAME]: {
 					parts: {
 						declare: writePartList,
 					},
@@ -661,7 +665,9 @@ const loadStaticSources = async ({
 }) => {
 	if (kind === "reference") {
 		const path = settings.referencePresentation;
-		const { reference } = await readModule(root, path);
+		const module = await readModule(root, path);
+		module.readPageInputs();
+		const { reference } = module;
 		const anchors = readAnchors(
 			parseHtml(reference.renderSourceList([settings.storageGuide], "example")),
 		);
@@ -677,7 +683,7 @@ const loadStaticSources = async ({
 	const anchors = readAnchors(
 		parseHtml(
 			renderNamedSource({
-				address: settings.storageGuide,
+				address: resolveSourcePageAddress(settings.storageGuide),
 				name: "Storage guide",
 			}),
 		),

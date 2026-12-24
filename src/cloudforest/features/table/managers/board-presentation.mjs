@@ -1,55 +1,21 @@
+import { JOKER_KIND_ID } from "../../../consts/deck-vocabulary.mjs";
 import {
-	ANSWERS_ALOUD,
-	GAME,
-	VERDICT_WRONG,
-	VERDICT_LATE,
-	ACTION_PICK,
+	ACTION_CONFIRM,
 	ACTION_MARK,
 	ACTION_NEXT,
-	ACTION_CONFIRM,
+	ACTION_PICK,
 	ACTION_SHOW,
+	ANSWER_MODE_ALOUD,
+	GAME,
+	VERDICT_LATE,
+	VERDICT_WRONG,
 } from "../../../consts/game-vocabulary.mjs";
-import {
-	JOKER_KIND_ID,
-	requireCardChoiceLabel,
-	readCardSuit,
-} from "../../../engine/deck/deck-vocabulary.mjs";
+import { listRightNames } from "../../../shared/list-right-names.mjs";
+import { readJudgedResult } from "../engine/table-scene.mjs";
+import { resolveVerdictWord } from "../engine/verdict-words.mjs";
 import { buildBoardView } from "../views/board-view.mjs";
 
-export function buildTableBoardView(inputs) {
-	return buildBoardView(inputs, buildBoardPresentation(inputs));
-}
-
-export function buildBoardPresentation({ table, actions, cards }) {
-	const question = table.question;
-	const card = question && cards.get(question.id);
-	const result = question?.judged ? table.results.at(-1) : null;
-	const physical = question?.placeId
-		? table.cardPlaces[question.placeId]
-		: null;
-	const findControl = (type) => actions.find((action) => action.type === type);
-	const readSeatAnimal = (id) =>
-		table.seats.find((seat) => seat.id === id).animals[0];
-	return {
-		question,
-		card,
-		result,
-		portrait: readSeatAnimal,
-		control: findControl,
-		readQuestion: () =>
-			buildQuestionPresentation({
-				table,
-				question,
-				card,
-				result,
-				physical,
-				actions,
-				control: findControl,
-			}),
-	};
-}
-
-function buildQuestionPresentation({
+const buildQuestionPresentation = ({
 	table,
 	question,
 	card,
@@ -57,24 +23,21 @@ function buildQuestionPresentation({
 	physical,
 	actions,
 	control,
-}) {
-	const spoken = question.mode === ANSWERS_ALOUD;
+}) => {
+	const spoken = question.mode === ANSWER_MODE_ALOUD;
 	const several = question.required > 1;
 	const late = result?.outcome === VERDICT_LATE;
-	const missLabel = spoken ? "verdict.missed" : "verdict.wrong";
-	const hasService = !card.stripHidden;
+	const missLabel = resolveVerdictWord(VERDICT_WRONG, question.mode);
+	const hasService = !card.stripHidden && Boolean(card.page.service.trim());
 	const service = hasService ? card.page.service : null;
-	const requireChoiceName = (id) => requireCardChoiceLabel(card, id);
-	const listRightNames = () => card.right.map(requireChoiceName);
-	const listPickedNames = () => question.picks.map(requireChoiceName);
-	const calculateMarkOrder = (action) =>
-		Number(action.outcome !== VERDICT_WRONG);
+	const listPickedNames = () =>
+		question.picks.map((id) => card.choiceLabels[id]);
 	const nextLabel =
 		question.placeId || table.game === GAME.flash ? "act.continue" : "act.next";
 	const openingLabel = spoken ? "setup.aloud" : "common.choose";
 	const resolveVerdictLabel = () => {
 		if (late) {
-			return "verdict.noAnswer";
+			return resolveVerdictWord(VERDICT_LATE, question.mode);
 		}
 		if (result?.outcome === VERDICT_WRONG) {
 			return missLabel;
@@ -82,9 +45,8 @@ function buildQuestionPresentation({
 	};
 	return {
 		phase: `${card.id}:${table.phase}`,
-		timed: !question.revealed && table.answerLeftMs > 0,
-		shownSuit: () =>
-			physical ? (physical.suit ?? JOKER_KIND_ID) : readCardSuit(card),
+		timed: table.answerLeftMs > 0,
+		shownSuit: () => (physical ? (physical.suit ?? JOKER_KIND_ID) : card.suit),
 		service,
 		// The first two controls can be drawn even when the engine declines the intent.
 		next: { action: control(ACTION_NEXT), label: nextLabel },
@@ -97,7 +59,8 @@ function buildQuestionPresentation({
 			.filter((action) => action.type === ACTION_MARK)
 			.sort(
 				(first, second) =>
-					calculateMarkOrder(first) - calculateMarkOrder(second),
+					Number(first.outcome !== VERDICT_WRONG) -
+					Number(second.outcome !== VERDICT_WRONG),
 			)
 			.map((action) => ({
 				action,
@@ -119,7 +82,7 @@ function buildQuestionPresentation({
 				);
 				return {
 					action,
-					text: requireChoiceName(id),
+					text: card.choiceLabels[id],
 					role: several ? "checkbox" : "radio",
 					picked,
 					picksFull: several && !action && !picked,
@@ -127,7 +90,7 @@ function buildQuestionPresentation({
 			}),
 		}),
 		verdictLabel: resolveVerdictLabel(),
-		right: listRightNames,
+		right: () => listRightNames(card),
 		recordedPicks: question.picks.length && !late ? listPickedNames : null,
 		searchSubject: () => ({
 			type: "answer",
@@ -136,8 +99,38 @@ function buildQuestionPresentation({
 			service: hasService ? service : "",
 			situation: card.page.prompt.clue,
 			ask: card.page.prompt.ask,
-			answer: listRightNames(),
+			answer: listRightNames(card),
 			pick: spoken || late ? [] : listPickedNames(),
 		}),
 	};
-}
+};
+
+const buildBoardPresentation = ({ table, actions, cards }) => {
+	const question = table.question;
+	const card = question && cards.get(question.id);
+	const result = readJudgedResult(table);
+	const physical = question?.placeId
+		? table.cardPlaces[question.placeId]
+		: null;
+	const findControl = (type) => actions.find((action) => action.type === type);
+	return {
+		question,
+		card,
+		result,
+		control: findControl,
+		readQuestion: () =>
+			buildQuestionPresentation({
+				table,
+				question,
+				card,
+				result,
+				physical,
+				actions,
+				control: findControl,
+			}),
+	};
+};
+
+export const buildTableBoardView = (inputs) => {
+	return buildBoardView(inputs, buildBoardPresentation(inputs));
+};

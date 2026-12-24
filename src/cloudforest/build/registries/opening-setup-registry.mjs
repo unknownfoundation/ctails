@@ -21,11 +21,6 @@ export default {
 		},
 		{
 			page: "cloudforest/index.html",
-			state: "?game=last-card&state=choose",
-			shows: "Last card at the table with a card ready to play",
-		},
-		{
-			page: "cloudforest/index.html",
 			state: "?step=2",
 			shows:
 				'"Set the table" for Last card on its first page, "Your table": two seats and the players',
@@ -84,21 +79,6 @@ export default {
 		},
 		{
 			page: "cloudforest/index.html",
-			state: "?game=collect&state=ready&services=5",
-			shows: "The opening Collect hand and a list of five different services",
-		},
-		{
-			page: "cloudforest/rules-collect.html",
-			state: "#services-3",
-			shows: "Collect's rules with three services",
-		},
-		{
-			page: "cloudforest/rules-collect.html",
-			state: "#services-5",
-			shows: "Collect's rules with five services",
-		},
-		{
-			page: "cloudforest/index.html",
 			state: "?step=3&game=last-card&seats=3",
 			shows: "Last card with three seats",
 		},
@@ -122,6 +102,62 @@ export default {
 			state: "?step=3&areas=cost&state=small",
 			shows:
 				'"The game" with the Cost pool for four seats and every height available',
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?step=3&game=last-card&seats=2&areas=storage",
+			shows: "Storage Last card with two seats",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?step=3&game=collect&seats=3",
+			shows: "Full-deck Collect with three seats",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?step=3&game=last-card&seats=4",
+			shows: "The full deck at four seats",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?step=3&game=collect&seats=4&areas=identity",
+			shows: "Collect starts with four seats in one area",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?step=3&game=flash&seats=4",
+			shows: "The fixed-board Flash setup for four seats",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?step=3&game=flash",
+			shows: '"The game" for Flash cards: Choose or Say under Answers',
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?step=3&game=ladder&seats=3&areas=developer-tools",
+			shows: "Three-seat Ladder in Developer Tools with its rung choices",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?step=3&game=ladder&seats=1&areas=generative-ai",
+			shows: "Solo Ladder in Generative AI with its rung choices",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?step=3&game=ladder&seats=4&areas=storage",
+			shows: "Four-seat Ladder in Storage with its rung choices",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?step=3&game=ladder&seats=3&areas=containers",
+			design: "?step=3&game=ladder&seats=3&areas=networking",
+			shows: "Three-seat Ladder in Containers with its rung choices",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?step=3&game=ladder&seats=4",
+			shows: "Four-seat Ladder across all areas with the full rung menu",
 		},
 	],
 };

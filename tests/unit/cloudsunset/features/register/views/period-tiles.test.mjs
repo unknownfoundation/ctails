@@ -9,6 +9,7 @@ import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs
 test("the tiles show exact counts and keep the press hidden until the page binds it", () => {
 	const doc = builtDocument(
 		renderTiles({
+			columnCount: 2,
 			periods: [
 				{
 					id: "ends-next",
@@ -21,7 +22,7 @@ test("the tiles show exact counts and keep the press hidden until the page binds
 			gone: 3,
 			checkedOn: "2027-01-04",
 			words: {
-				formatDayMonthYear: (day) => day,
+				renderDayMonthYear: (day) => day,
 				renderRewritableDay: (day) => `<time>${day}</time>`,
 				renderLabelledWord: (key, options) => options?.fill?.date ?? key,
 			},

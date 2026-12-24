@@ -16,16 +16,24 @@ import {
 import { CLASS_NAME_SETTINGS } from "./settings.mjs";
 
 const RULE = "class-names";
+
 const CLASS_KIND = "class";
+
 const CLASS_NAME = /^[a-z]+(?:-[a-z]+)*$/;
+
 const HOOK_PART = /^(?:[a-z]+|[0-9]+)$/;
+
 const FRAGMENT_SEPARATOR = "";
+
 const WORD = /^[a-z]+$/;
+
 const HOOK_MARKER = Object.freeze({
 	[HOOK_KIND.customProperty]: "--",
 	[HOOK_KIND.dataAttribute]: "data-",
 });
+
 const LEADING_WORD = new RegExp(`^([a-z]+)${TEMPLATE_HOLE}`);
+
 const SOURCE_KIND = /\.(?:css|html|svg|m?js)$/;
 
 // A part next to a placeholder is a fragment of a word, so only the whole parts are judged;
@@ -163,6 +171,14 @@ const readClassObservations = (occurrences, accepted) => {
 	return observations;
 };
 
+const readSpelling = async () => {
+	// CSpell's published declarations fail strict compilation. Resolve its pinned spelling API at execution.
+	const spelling = await import(import.meta.resolve("cspell"));
+	if (typeof spelling.trace !== "function")
+		throw new Error("CSpell must provide the spelling dictionary reader");
+	return spelling.trace;
+};
+
 export const runClassNames = async (context, loadSpelling) => {
 	const { root, sourceFolder, selectedProduct, listCheckFiles } = context;
 	const files = listCheckFiles(
@@ -202,14 +218,6 @@ export const runClassNames = async (context, loadSpelling) => {
 		...report,
 		lines: [...unprovable, ...report.lines],
 	};
-};
-
-const readSpelling = async () => {
-	// CSpell's published declarations fail strict compilation. Resolve its pinned spelling API at execution.
-	const spelling = await import(import.meta.resolve("cspell"));
-	if (typeof spelling.trace !== "function")
-		throw new Error("CSpell must provide the spelling dictionary reader");
-	return spelling.trace;
 };
 
 if (import.meta.main) {

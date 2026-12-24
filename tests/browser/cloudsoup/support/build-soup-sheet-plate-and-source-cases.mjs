@@ -63,7 +63,7 @@ export const buildSoupSheetPlateAndSourceCases = ({
 				);
 				assert.equal(kind.well.width, caseControlSize.well);
 				// the kind's mark stands beside its word and repeats it, so it is decorative: every mark keeps the same white well,
-				// the Cost diamond included, with no dark plate or outline (the owners' word)
+				// the Cost diamond included, with no dark plate or outline
 				assert.ok(
 					kind.contrast >= caseMinContrast &&
 						kind.decorative &&

@@ -13,7 +13,7 @@
 	color: var(--paper-ink);
 	box-shadow: var(--window-shadow-on-wood);
 }
-.table[data-engine="last-card"][data-state="suit"][data-cover=""] .name-suit {
+.table[data-game="last-card"][data-state="suit"][data-cover=""] .name-suit {
 	display: grid;
 }
 @scope (:root[data-screen-class="phone"]) {
@@ -35,6 +35,12 @@
 	grid-template-columns: repeat(4, minmax(0, var(--suit-key-size)));
 	gap: var(--suit-key-gap);
 	inline-size: 100%;
+}
+@media (--condition-tablet) {
+	.name-suit .suits {
+		padding-block-start: var(--window-row-gap);
+		border-block-start: var(--line) solid var(--paper-ink);
+	}
 }
 .suits button {
 	min-inline-size: 0;

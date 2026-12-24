@@ -12,13 +12,34 @@ import { checkGrammar } from "./check-grammar.mjs";
 /** @typedef {{file: string, line: number, column: number, code: string}} Diagnostic */
 
 const LINE_BREAK = /\r?\n/;
-const INDENTED_DIAGNOSTIC_CONTINUATION = /^ {2,}\S/;
+
+export const INDENTED_DIAGNOSTIC_CONTINUATION = /^ {2,}\S/;
+
 const QUOTE = /['"]/;
 
 const DECLARATION = /\.d\.[cm]?ts$/;
-const DIAGNOSTIC =
+
+export const DIAGNOSTIC =
 	/^(?<file>.+?)\((?<row>\d+),(?<column>\d+)\): error TS(?<code>\d+): \s*\S/;
+
 const GLOBAL_DIAGNOSTIC = /^error TS\d+: /;
+
+// Diagnostics whose cause is implicit any; their count is reported without annotation requests.
+export const IMPLICIT_ANY_CODES = new Set([
+	"7005",
+	"7006",
+	"7015",
+	"7017",
+	"7019",
+	"7022",
+	"7023",
+	"7024",
+	"7031",
+	"7034",
+	"7053",
+	"7057",
+]);
+
 // These diagnostics identify module resolution or import binding failures, including side-effect imports.
 const IMPORT_ERRORS = new Set([
 	"1192",
@@ -185,7 +206,7 @@ const checkInputEvidence = (
 	return { sources, findings };
 };
 
-/** @param {CompilerRoot[]} roots @param {string} name @param {string} modules @param {Set<string>} listed */
+/** @param {CompilerRoot[]} roots @param {string} name @param {{modules: string, listed: Set<string>}} packages */
 const checkIsolatedPackages = (roots, name, { modules, listed }) => {
 	const findings = [];
 

@@ -1,14 +1,11 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { scoreFlight } from "../../../../../../src/cloudballoon/features/flight/flight.mjs";
 import {
-	showSunVerdict,
-	startEnding,
 	bindScoreFlightEndings,
-	stopEnding,
 	isSunMoving,
-	showLanding,
-	showFlightScore,
 	showInitialScore,
+	showSunVerdict,
 } from "../../../../../../src/cloudballoon/features/flight/managers/score-flight.mjs";
 import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 
@@ -24,7 +21,7 @@ it("applies the supplied height and length to the scene and updates the right-co
 		nodes: { ".world": world, ".flag-number": flag },
 		words: { "question.right": "{n} right" },
 	});
-	showFlightScore({ height: 2.25, steps: 20, right: 7 });
+	scoreFlight.showFlightScore({ height: 2.25, steps: 20, right: 7 });
 	assert.deepEqual(
 		[...style],
 		[
@@ -39,7 +36,7 @@ it("applies the supplied height and length to the scene and updates the right-co
 	assert.deepEqual(cleared, ["ending", "landing", "sun-right", "sun-wrong"]);
 });
 
-function flightScene(test) {
+const flightScene = (test) => {
 	const classes = new Set();
 	const changes = [];
 	const world = {
@@ -77,7 +74,7 @@ function flightScene(test) {
 		finish: (selector, animationName) =>
 			endings.get(selector)({ animationName }),
 	};
-}
+};
 
 it("turns the right-answer rays off when their animation finishes", (test) => {
 	const { classes, finish } = flightScene(test);
@@ -107,11 +104,11 @@ it("keeps a wrong-answer animation running after a stale rays ending", (test) =>
 
 it("restarts landing by clearing its class, reading layout and adding it again", (test) => {
 	const { changes, classes } = flightScene(test);
-	showLanding();
+	scoreFlight.showLanding();
 	assert.ok(classes.has("landing"));
 	changes.length = 0;
 
-	showLanding();
+	scoreFlight.showLanding();
 
 	assert.deepEqual(changes, [
 		["remove", "landing"],
@@ -122,7 +119,7 @@ it("restarts landing by clearing its class, reading layout and adding it again",
 
 it("clears landing at the end of the land animation only", (test) => {
 	const { classes, finish } = flightScene(test);
-	showLanding();
+	scoreFlight.showLanding();
 
 	finish("main", "rise");
 	assert.ok(classes.has("landing"));
@@ -132,17 +129,17 @@ it("clears landing at the end of the land animation only", (test) => {
 
 it("clears a begun ending when the manager clears it", (test) => {
 	const { classes } = flightScene(test);
-	startEnding();
+	scoreFlight.startEnding();
 	assert.ok(classes.has("ending"));
 
-	stopEnding();
+	scoreFlight.stopEnding();
 
 	assert.equal(classes.has("ending"), false);
 });
 
 it("clears the ending when the flag cloth finishes animating", (test) => {
 	const { classes, finish } = flightScene(test);
-	startEnding();
+	scoreFlight.startEnding();
 	assert.ok(classes.has("ending"));
 
 	finish(".flag-cloth");

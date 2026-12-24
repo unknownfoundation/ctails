@@ -1,4 +1,5 @@
 // Standalone family resources ship at the same addresses for every reader.
+import { FAMILY_PRESS_SOUND_PATH } from "../../../src/shared/build/places.mjs";
 import { FAMILY_FOLDER, FAMILY_ENTRIES } from "../../../src/sites.mjs";
 import { REPOSITORY_LAYOUT } from "./repository-layout.mjs";
 
@@ -8,7 +9,7 @@ export const DELIVERY_SUPPORT = Object.freeze({
 	soundOutput: "sound.js",
 	soundCheckOutput: "sound-check.js",
 	press: Object.freeze({
-		at: "shared/sound/press.js",
+		at: FAMILY_PRESS_SOUND_PATH,
 		feature: FAMILY_ENTRIES.pressSound,
 		settings:
 			FAMILY_FOLDER +

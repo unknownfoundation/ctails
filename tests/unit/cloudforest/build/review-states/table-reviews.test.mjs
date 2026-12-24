@@ -1,26 +1,27 @@
 // Addressed reviews carry the same playable position and verdict the page restores.
-import { readPageRegistry } from "../../../../../src/shared/build/read-page-registry.mjs";
-import { startPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
-import { resolveSourceUrl } from "../../../../../scripts/shared/testing/roots.mjs";
-import { describe, it } from "node:test";
+
 import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { gunzipSync } from "node:zlib";
-import { existsSync } from "node:fs";
-import { buildReviewTables } from "../../../../../src/cloudforest/build/review-states/table-reviews.mjs";
-import { buildReviewPosition as reviewPosition } from "../../../../../src/cloudforest/build/review-states/review-position.mjs";
-import { flashGame as flash } from "../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { buildFlashReviewPosition as flashReview } from "../../../../../src/cloudforest/build/review-states/flash-review.mjs";
-import { buildBoardReviewParts } from "../../../../../src/cloudforest/build/review-states/board-review-parts.mjs";
+import { resolveSourceUrl } from "../../../../../scripts/shared/testing/roots.mjs";
 import {
 	forest,
 	ruleBook,
 } from "../../../../../src/cloudforest/build/content/page-data.mjs";
+import { readPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
+import { flashGame as flash } from "../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { buildFlashReviewPosition as flashReview } from "../../../../../src/cloudforest/build/review-states/flash-review.mjs";
+import { buildReviewPosition as reviewPosition } from "../../../../../src/cloudforest/build/review-states/review-position.mjs";
+import { buildReviewTables } from "../../../../../src/cloudforest/build/review-states/table-reviews.mjs";
+import { readPageRegistry } from "../../../../../src/shared/build/read-page-registry.mjs";
 
-startPageInputs();
+readPageInputs();
 
 const registry = resolveSourceUrl("src/cloudforest/page-registry.mjs");
+
 const groups = buildReviewTables(readPageRegistry(registry).states);
-function position(game, address) {
+
+const position = (game, address) => {
 	const { positions, fields } = JSON.parse(
 		gunzipSync(Buffer.from(groups[`review-${game}`], "base64")),
 	);
@@ -31,17 +32,10 @@ function position(game, address) {
 			fields[key][index],
 		]),
 	);
-}
+};
 
 it("the short solo end addresses build a one-seat Ladder and Flash podium", () => {
-	const rows = readPageRegistry(registry).states;
-	const { "review-flash": flashPart } = buildBoardReviewParts(
-		rows.filter(({ state }) => state === "?screen=end&game=flash&seats=1"),
-	);
-	const flashKey = "game=flash&screen=end&seats=1";
-	assert.ok(Object.hasOwn(flashPart.positions, flashKey), flashKey);
-	const flashReport =
-		flashPart.fields.report[flashPart.positions[flashKey].report];
+	const flashReport = position("flash", "game=flash&screen=end&seats=1").report;
 	const ladderReport = position(
 		"ladder",
 		"game=ladder&screen=end&seats=1",
@@ -56,21 +50,6 @@ it("the short solo end addresses build a one-seat Ladder and Flash podium", () =
 	}
 	assert.equal(ladderReport.reason, "top");
 	assert.equal(flashReport.reason, "board-empty");
-});
-
-it("the Ladder turn recipe and its driver live with the build", () => {
-	const build = new URL(
-		"../../../../../src/cloudforest/build/review-states/",
-		import.meta.url,
-	);
-	assert.equal(
-		existsSync(resolveSourceUrl(new URL("ladder-review.mjs", build))),
-		true,
-	);
-	assert.equal(
-		existsSync(resolveSourceUrl(new URL("review-position.mjs", build))),
-		true,
-	);
 });
 
 it("the longest-clue review opens a card whose clue is as long as any in the current deck", () => {
@@ -102,7 +81,7 @@ it("opens ordinary Flash reviews on the fixed board and restores the requested s
 		[["1", "2", "3", "4"], 20],
 	]) {
 		const params = new URLSearchParams({ seats: String(ids.length) });
-		const review = reviewPosition(flash, params);
+		const review = reviewPosition(flash, params, {});
 		const table = review.table;
 		assert.deepEqual(
 			table.seats.map((seat) => seat.id),
@@ -111,7 +90,7 @@ it("opens ordinary Flash reviews on the fixed board and restores the requested s
 		assert.equal(table.zones.laid.length, places);
 		assert.equal(table.way, ruleBook.games.flash.ways[0]);
 		assert.equal(table.runningSince, 0);
-		assert.equal(table.v, 18);
+		assert.equal(table.v, 20);
 		assert.deepEqual(
 			table.zones.laid,
 			reviewPosition(flash, params, { seed: 0 }).table.zones.laid,
@@ -122,12 +101,7 @@ it("opens ordinary Flash reviews on the fixed board and restores the requested s
 });
 
 it("projects a Flash question with the longest clue among matching opening faces", () => {
-	const page = "cloudforest/index.html";
-	const {
-		"review-flash": { positions, fields },
-	} = buildBoardReviewParts([{ page, state: "?game=flash&state=question" }]);
-	const row = positions["game=flash&state=question"];
-	const q = fields.question[row.question];
+	const q = position("flash", "game=flash&state=question").question;
 	assert.ok(q?.id, "the registered question projects an open question");
 	const opening = flashReview(new URLSearchParams("state=pick"));
 	const records = new Map(forest.cards.map((card) => [card.id, card]));
@@ -153,8 +127,14 @@ it("orders a one-character clue ahead of a missing clue", () => {
 		forest.cards.map(({ id }) => [id, { prompt: {} }]),
 	);
 	pages[withClue] = { prompt: { clue: "A" } };
-	const table = flashReview(new URLSearchParams("state=question"), { pages });
-	assert.equal(table.question?.id, withClue);
+	const original = forest.pages;
+	forest.pages = pages;
+	try {
+		const table = flashReview(new URLSearchParams("state=question"));
+		assert.equal(table.question?.id, withClue);
+	} finally {
+		forest.pages = original;
+	}
 });
 
 it("projects the requested Flash cover, the second board and the final report", () => {
@@ -219,7 +199,7 @@ describe("Seats in both review builders", () => {
 					: {};
 				const lastCardSeats =
 					ids.length === 1 ? null : fields.seats[positions[address].seats];
-				const flashSeats = reviewPosition(flash, params).table.seats;
+				const flashSeats = reviewPosition(flash, params, {}).table.seats;
 				const expected = ids.map((id, slot) => ({
 					id,
 					slots: [slot],
@@ -229,5 +209,26 @@ describe("Seats in both review builders", () => {
 				assert.deepEqual(flashSeats, expected);
 			},
 		);
+	}
+});
+
+it("excludes rules-page addresses and Setup steps from review packs", () => {
+	assert.deepEqual(
+		buildReviewTables([
+			{
+				state: "game=ladder&state=choose",
+				page: "cloudforest/rules-ladder.html",
+			},
+			{ state: "game=flash&state=pick&step=2", page: "cloudforest/index.html" },
+		]),
+		{},
+	);
+});
+
+it("restores every slept question with a pause cover", () => {
+	for (const game of ["last-card", "collect", "ladder", "flash"]) {
+		const key =
+			game === "last-card" ? "?state=slept" : `game=${game}&state=slept`;
+		assert.deepEqual(position(game, key).covers, ["pause"]);
 	}
 });

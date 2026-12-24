@@ -4,18 +4,20 @@ import { it } from "node:test";
 import { GOLDEN_SETTINGS } from "../../../../run/build-golden/settings.mjs";
 import {
 	checkFiles,
-	checkGolden,
 	checkGoldenManifest,
 	readBuiltFiles,
-	saveGolden,
 } from "../../../../run/build-golden/read-golden-receipts.mjs";
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
 import { prepareGoldenValues } from "./fixtures/golden-values.mjs";
 
 const SHA256_DIGEST_PATTERN = /^[a-f\d]{64}$/;
+
 const LINK_SYMBOLIC_PATTERN = /link.*symbolic link/;
+
 const INVALID_BUILD_GOLDEN_ENTRY_PATTERN = /invalid build golden entry/;
+
 const MISSING_DISTRIBUTION_FILES_PATTERN = /missing distribution files/;
+
 const EXPECTED_REVISION_AND_FILES_PATTERN = /expected a revision and files/;
 
 const delivered = [
@@ -25,26 +27,34 @@ const delivered = [
 	"cloudsoup/.index",
 	"cloudsunset/.index",
 ];
+
 const build = (fixture, destination = fixture.root) => {
 	for (const file of delivered)
 		fixture.put(join(destination, "dist", file), "held");
 };
-const save = (fixture, revision = "accepted") =>
-	saveGolden(fixture.root, revision, {
-		settings: GOLDEN_SETTINGS,
+
+const readHeldBuild = (fixture, revision = "accepted") => ({
+	revision,
+	files: readBuiltFiles(fixture.root, true, {
+		roots: GOLDEN_SETTINGS.distributionRoots,
 		files: fixture,
-	});
-const compare = (fixture, [root, roots], golden) =>
-	checkGolden(root, golden, {
-		settings: GOLDEN_SETTINGS,
-		roots,
-		files: fixture,
-	});
+	}),
+});
+
+const compare = (
+	fixture,
+	[root, roots = GOLDEN_SETTINGS.distributionRoots],
+	golden,
+) =>
+	checkFiles(
+		golden.files,
+		readBuiltFiles(root, false, { roots, files: fixture }),
+	);
 
 it("refuses malformed and unordered receipt members or an incomplete inventory", () => {
 	const ready = prepareGoldenValues();
 	build(ready);
-	const { revision, files } = save(ready);
+	const { revision, files } = readHeldBuild(ready);
 	const roots = GOLDEN_SETTINGS.distributionRoots;
 	const [first, second] = files;
 	for (const change of [
@@ -86,7 +96,7 @@ it("refuses malformed and unordered receipt members or an incomplete inventory",
 it("compares a relocated distribution by identity and finds exactly one changed file", () => {
 	const ready = prepareGoldenValues();
 	build(ready);
-	const golden = save(ready);
+	const golden = readHeldBuild(ready);
 	const moved = { site: "relocated/dist" };
 	ready.mkdirSync(join(ready.root, "relocated"));
 	ready.renameSync(join(ready.root, "dist"), join(ready.root, moved.site));
@@ -107,7 +117,7 @@ it("compares a second build, then names added, changed and removed paths", () =>
 	const ready = prepareGoldenValues();
 	build(ready);
 	build(ready, ready.candidate);
-	const golden = save(ready);
+	const golden = readHeldBuild(ready);
 	assert.equal(golden.files.length, 5);
 	const members = golden.files.map(
 		({ distribution, path }) => `${distribution}/${path}`,
@@ -138,11 +148,7 @@ it("refuses symlinks in a distribution", () => {
 	const ready = prepareGoldenValues();
 	build(ready);
 	ready.symlinkSync("../outside", join(ready.root, "dist/link"));
-	assert.throws(() => save(ready), LINK_SYMBOLIC_PATTERN);
-	assert.equal(
-		ready.existsSync(join(ready.root, GOLDEN_SETTINGS.goldenPath)),
-		false,
-	);
+	assert.throws(() => readHeldBuild(ready), LINK_SYMBOLIC_PATTERN);
 });
 
 it("names every removed file even when the candidate omits an entire product directory", () => {
@@ -150,7 +156,7 @@ it("names every removed file even when the candidate omits an entire product dir
 	build(ready);
 	build(ready, ready.candidate);
 	ready.put(join(ready.root, "dist/cloudsunset/assets/chart.svg"), "<svg/>");
-	const golden = save(ready);
+	const golden = readHeldBuild(ready);
 	ready.rmSync(join(ready.candidate, "dist/cloudsunset"), { recursive: true });
 
 	assert.deepEqual(compare(ready, [ready.candidate], golden), [
@@ -166,7 +172,7 @@ it("distinguishes binary bytes with the same UTF-8 decoding", () => {
 	assert.equal(held.toString("utf8"), changed.toString("utf8"));
 	ready.put(join(ready.root, "dist/picture.bin"), held);
 	ready.put(join(ready.candidate, "dist/picture.bin"), held);
-	const golden = save(ready);
+	const golden = readHeldBuild(ready);
 	assert.deepEqual(compare(ready, [ready.candidate], golden), []);
 	ready.put(join(ready.candidate, "dist/picture.bin"), changed);
 	assert.deepEqual(compare(ready, [ready.candidate], golden), [
@@ -177,7 +183,7 @@ it("distinguishes binary bytes with the same UTF-8 decoding", () => {
 it("refuses a receipt outside its distribution and reports an absent candidate distribution", () => {
 	const ready = prepareGoldenValues();
 	build(ready);
-	const golden = save(ready);
+	const golden = readHeldBuild(ready);
 	const { roots, files } = {
 		roots: GOLDEN_SETTINGS.distributionRoots,
 		files: ready,

@@ -1,23 +1,29 @@
 // Pick from visible legal actions. Only the answer oracle inspects the opened question's solution.
-import { formatHandZone } from "../../../src/cloudforest/features/table/engine/hands.mjs";
+import {
+	ACE_KIND,
+	JACK_KIND,
+	JOKER_KIND_ID,
+	KING_KIND,
+	NUMBER_KIND,
+	QUEEN_KIND,
+} from "../../../src/cloudforest/consts/deck-vocabulary.mjs";
+import { ZONE_LAID } from "../../../src/cloudforest/consts/game-vocabulary.mjs";
 import { calculateCollectProgress as collectProgress } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { formatHandZone } from "../../../src/cloudforest/features/table/engine/hands.mjs";
 
 const LAST_CARD_PREFERENCE = [
-	"queen",
-	"jack",
-	"ace",
-	"joker",
-	"number",
-	"king",
+	QUEEN_KIND,
+	JACK_KIND,
+	ACE_KIND,
+	JOKER_KIND_ID,
+	NUMBER_KIND,
+	KING_KIND,
 ];
+
 const LADDER_WEIGHT = {
 	simple: "numberWeight",
 	middle: "courtWeight",
 	hard: "aceWeight",
-};
-
-export const answerOutcome = (accuracy, random) => {
-	return random() < accuracy ? "right" : "wrong";
 };
 
 const select = (actions, random, score = () => 0) => {
@@ -64,12 +70,16 @@ const actionScore = (table, action, { cell, cards, middleAccuracy }) => {
 		return isBase || accuracy >= middleAccuracy ? weight : -weight;
 	}
 	if (action.type === "choose" && table.game === "flash") {
-		const slot = table.zones.laid.indexOf(action.id);
+		const slot = table.zones[ZONE_LAID].indexOf(action.id);
 		return table.rules.game.pointsByPrintedBand[
 			cards.get(table.flash.questions[slot]).band
 		];
 	}
 	return 0;
+};
+
+export const answerOutcome = (accuracy, random) => {
+	return random() < accuracy ? "right" : "wrong";
 };
 
 export const createGamePlayer = (

@@ -3,12 +3,6 @@ export default {
 	keys: [],
 	browser: [
 		{
-			keys: ["Enter"],
-			page: "cloudballoon/index.html",
-			where: "the first link, “Skip to the quiz”",
-			does: "moves focus past the family bar to the main content",
-		},
-		{
 			keys: ["Tab", "Shift+Tab"],
 			page: "cloudballoon/index.html",
 			where: "a dialog is open, with focus initially on its title",

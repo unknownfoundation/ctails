@@ -2,6 +2,7 @@ import { basename, dirname, join, relative, sep } from "node:path";
 import { calculateTextOrder } from "../../repository/calculate-text-order.mjs";
 
 const directory = Symbol("directory");
+
 const link = Symbol("symbolic link");
 
 const fileError = (code, path) =>

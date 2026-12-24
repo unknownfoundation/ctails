@@ -1,18 +1,17 @@
 // The generated payload retains the field order used for the published part checksums.
-import { FAMILY_SOURCE_PATH } from "../../../shared/build/places.mjs";
-import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
+
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { formatPartRegistration } from "../../../shared/build/packed-parts.mjs";
+import { AWS_ICON_ASSET_DIRECTORY } from "../../../shared/consts/icon-paths.mjs";
+import { readFamilySourcePath } from "../../../shared/build/places.mjs";
+import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
 import { listQuestionCardKeys } from "../../features/quiz/quiz.mjs";
-import {
-	areaNamesById,
-	serviceGroupsById,
-	servicesByCardKey,
-} from "./read-catalogue.mjs";
 import { SOURCE_ROOT } from "../paths.mjs";
+import { areaNamesById } from "./read-catalogue.mjs";
+import { serviceGroupsById, servicesByCardKey } from "./read-quiz-data.mjs";
 
-function buildAreaPartQuestion({
+const buildAreaPartQuestion = ({
 	id,
 	family,
 	choice_kind,
@@ -29,7 +28,7 @@ function buildAreaPartQuestion({
 	group,
 	groupPosition,
 	kind,
-}) {
+}) => {
 	return {
 		id,
 		family,
@@ -71,9 +70,9 @@ function buildAreaPartQuestion({
 		groupPosition,
 		kind,
 	};
-}
+};
 
-export function formatAreaPart(id, questions) {
+export const formatAreaPart = (id, questions) => {
 	const serviceIds = new Set(questions.flatMap(listQuestionCardKeys));
 	const services = Object.fromEntries(
 		[...serviceIds].map((key) => {
@@ -87,13 +86,10 @@ export function formatAreaPart(id, questions) {
 			} = servicesByCardKey[key];
 			if (icon === undefined)
 				return [key, { name, field, href: linkAddress, iconSrc: null }];
-			const image =
-				icon &&
-				buildSourceFileReader(SOURCE_ROOT).read(
-					join(FAMILY_SOURCE_PATH, "assets/icons/aws", icon),
-				);
-			const iconSource = image
-				? `data:image/svg+xml;base64,${image.toString("base64")}`
+			const iconSource = icon
+				? `data:image/svg+xml;base64,${buildSourceFileReader(SOURCE_ROOT)
+						.read(join(readFamilySourcePath(), AWS_ICON_ASSET_DIRECTORY, icon))
+						.toString("base64")}`
 				: null;
 			return [
 				key,
@@ -122,4 +118,4 @@ export function formatAreaPart(id, questions) {
 		}),
 	);
 	return formatPartRegistration(id, bytes.toString("base64"));
-}
+};

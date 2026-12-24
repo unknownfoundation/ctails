@@ -1,29 +1,20 @@
-import {
-	bindKeyboardFocus,
-	bindPageLayerCloser,
-} from "../../../shared/keyboard/keyboard.mjs";
 import { bindLayerKeys } from "./managers/layer-keys.mjs";
 import { buildLayerState } from "./managers/layer-state.mjs";
-import { renderPhoneHead } from "./phone-head-view.mjs";
+import { renderPhoneHead } from "./views/phone-head-view.mjs";
 import {
 	buildDrawerAndSearchLayers,
 	readLayerElements,
 } from "./layer-adapter.mjs";
-import { buildDrawerAndSearchLayerView } from "./layer-view.mjs";
+import { buildDrawerAndSearchLayerView } from "./views/layer-view.mjs";
 
 export { readLayerElements, renderPhoneHead };
 
-const layerKeyboard = {
-	observeFocus: bindKeyboardFocus,
-	registerCloser: bindPageLayerCloser,
-};
-
-export function bindDrawerAndSearchLayers({
+export const bindDrawerAndSearchLayers = ({
 	page,
 	dismissSearchResults,
-	keyboard = layerKeyboard,
+	keyboard,
 	placeLayout,
-}) {
+}) => {
 	const layout = buildDrawerAndSearchLayers(page);
 	const view = buildDrawerAndSearchLayerView({
 		...page,
@@ -41,4 +32,4 @@ export function bindDrawerAndSearchLayers({
 		bindKeys: (intents) =>
 			bindLayerKeys({ page: layout, layers, keyboard, actions: intents }),
 	};
-}
+};

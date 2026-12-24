@@ -1,20 +1,21 @@
 // Read the same physical deck count through the projection and clock that paint the table.
-import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
-import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
-// The VM probes exercise these modules with browser doubles.
-import "../../../../../../src/cloudforest/features/table/managers/deck-status.mjs";
-import "../../../../../../src/cloudforest/features/table/views/deck-status.mjs";
-import { startBoardGame } from "../../../../../fixtures/cloudforest/board-game-position.mjs";
-import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { game as startGame } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
+import { startBoardPage } from "../../../../../../src/cloudforest/adapters/board-page.mjs";
+import { readPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { applyDecks } from "../../../../../../src/cloudforest/features/table/managers/deck-status.mjs";
+import { applyStoredTableScene } from "../../../../../../src/cloudforest/features/table/managers/table-painting.mjs";
+import { applyScriptWords } from "../../../../../../src/cloudforest/shared/script-word-book.mjs";
+import { startBoardGame } from "../../../../../fixtures/cloudforest/board-game-position.mjs";
+import { buildReviewTable as frozenTable } from "../../../../../fixtures/cloudforest/review-table-fixture.mjs";
 import { tableSceneFor } from "../../../../../fixtures/cloudforest/scene-fixture.mjs";
-import { buildReviewTable as frozenTable } from "../../../../../../src/cloudforest/build/review-states/table-reviews.mjs";
+import { game as startGame } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
 
-startPageInputs();
+readPageInputs();
 
-function deckReading() {
+const deckReading = (test) => {
 	const element = () => ({
 		hidden: true,
 		textContent: "",
@@ -44,34 +45,24 @@ function deckReading() {
 		".decks-words": words,
 		".deck .deck-left": badge,
 	};
-	const sandbox = {
-		gameData: { shared: { timer: { signals: [], lastTicks: [] } } },
-		table: {},
-		DECKS_LEFT: ".title .decks-left",
-		DECK_STACK: ".deck",
-		findElement: (selector) => parts[selector],
-		MILLISECONDS_PER_SECOND: 1000,
-		CLOCK_MINUTE: 60,
-		formatWord: (key, values, wordCount) =>
-			key +
-			":" +
-			(values?.count ?? "") +
-			(values?.total ? `/${values.total}` : "") +
-			":" +
-			(wordCount ?? ""),
+	const table = { querySelector: (selector) => parts[selector] };
+	holder.querySelector = (selector) => parts[selector];
+	test.after(() => Reflect.deleteProperty(globalThis, "document"));
+	globalThis.document = {
+		documentElement: {},
+		getElementById: () => table,
 	};
-	const paint = runForestModules({
-		paths: [
-			"features/table/managers/deck-status.mjs",
-			"features/table/views/deck-status.mjs",
-		],
-		source: "\npaintDecks",
-		sandbox,
+	startBoardPage({ params: {} });
+	applyScriptWords({
+		"clock.decksOf": { one: "clock.decksOf:{count}/{total}:" },
+		"clock.decksLeft": { one: "clock.decksLeft:{count}:{count}" },
+		"clock.lastDeck": { one: "clock.lastDeck::" },
+		"heap.cardsLeft": { one: "heap.cardsLeft:{count}:{count}" },
 	});
 	return {
-		paint: (table) => {
-			sandbox.tableScene = tableSceneFor(table);
-			paint(table);
+		paint: (position) => {
+			applyStoredTableScene(tableSceneFor(position));
+			applyDecks(position);
 		},
 		holder,
 		count,
@@ -79,13 +70,13 @@ function deckReading() {
 		badge,
 		deck,
 	};
-}
+};
 
 for (const id of ["last-card", "ladder"]) {
-	it(`${id} shows the physical card count and marks the last deck`, () => {
-		const { paint, holder, count, words, badge, deck } = deckReading();
+	it(`${id} shows the physical card count and marks the last deck`, (test) => {
+		const { paint, holder, count, words, badge, deck } = deckReading(test);
 		const { table } = startGame({ id, seats: 2, length: 5 });
-		const total = table.rules.game.deckRebuildLimit;
+		const total = table.rules.game.deckCount;
 		const faces = Object.keys(table.cardPlaces);
 		for (const { id: seat } of table.seats) table.zones[`hand:${seat}`] = [];
 		table.cardQuestions = {};
@@ -115,8 +106,8 @@ for (const id of ["last-card", "ladder"]) {
 	it(
 		id +
 			" hides both counts and clears the previous deck description at no-deck",
-		() => {
-			const { paint, holder, badge, deck } = deckReading();
+		(test) => {
+			const { paint, holder, badge, deck } = deckReading(test);
 			paint(startGame({ id, seats: 2, length: 5 }).table);
 			assert.equal(badge.hidden, false);
 			assert.ok(deck["aria-description"]);
@@ -134,8 +125,8 @@ for (const id of ["last-card", "ladder"]) {
 	);
 }
 
-it("Collect shows its physical count and Flash omits deck counts", () => {
-	const { paint, holder, badge } = deckReading();
+it("Collect shows its physical count and Flash omits deck counts", (test) => {
+	const { paint, holder, badge } = deckReading(test);
 	paint(startGame({ id: "collect", seats: 2 }).table);
 	assert.equal(holder.hidden, false);
 	assert.equal(badge.hidden, false);

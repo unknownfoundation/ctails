@@ -23,9 +23,31 @@ import {
 	isSourceRecordFile,
 	readSourceRecord,
 	renderSourceRecord,
+	resolveProductRecordPath,
 } from "../../../src/shared/build/source-record.mjs";
 
 const ERROR_CLASS_PREFIX = /^\w*Error:/;
+
+const openPseudoScratch = (root, settings) => {
+	return realpathSync(
+		mkdtempSync(
+			join(
+				resolveScratchParent(root, settings.scratch),
+				settings.scratchPrefix,
+			),
+		),
+	);
+};
+
+const closePseudoScratch = (scratch) =>
+	rmSync(scratch, { recursive: true, force: true });
+
+const runPseudoBuild = (scratch, settings, { product, reviewAddresses }) =>
+	spawnSync(process.execPath, [join(scratch, settings.command), product], {
+		cwd: scratch,
+		encoding: "utf8",
+		env: buildReviewEnvironment(process.env, { reviewAddresses }),
+	});
 
 export const copyPseudoInputs = (
 	{ root, scratch, sources, settings, layout },
@@ -74,26 +96,6 @@ export const copyPseudoInputs = (
 	}
 };
 
-const openPseudoScratch = (root, settings) => {
-	return realpathSync(
-		mkdtempSync(
-			join(
-				resolveScratchParent(root, settings.scratch),
-				settings.scratchPrefix,
-			),
-		),
-	);
-};
-const closePseudoScratch = (scratch) =>
-	rmSync(scratch, { recursive: true, force: true });
-
-const runPseudoBuild = (scratch, settings, { product, reviewAddresses }) =>
-	spawnSync(process.execPath, [join(scratch, settings.command), product], {
-		cwd: scratch,
-		encoding: "utf8",
-		env: buildReviewEnvironment(process.env, { reviewAddresses }),
-	});
-
 export const buildPseudoLocaleTree = (
 	{
 		root,
@@ -134,12 +136,24 @@ export const buildPseudoLocaleTree = (
 		const sharedLocales = join(scratch, familyFolder, settings.localeFolder);
 		const productSourceFolder = join(sourceFolder, product);
 		const own = join(scratch, productSourceFolder, settings.localeFolder);
+		// Name suggestions are factual values with their own length and uniqueness rules.
+		const nameSuggestions =
+			product === "cloudforest"
+				? resolveProductRecordPath(product, "setup/names.json", {
+						exists: copiedSources.exists,
+					})
+				: undefined;
 		let files = 0;
 		for (const folder of [sharedLocales, own]) {
-			const inputs = copiedSources.list(folder).filter(isSourceRecordFile);
+			const inputs = copiedSources
+				.list(folder)
+				.filter(
+					(file) => isSourceRecordFile(file) && !file.endsWith(".schema.json"),
+				);
 			if (!inputs.length)
 				throw new Error(`${relative(scratch, folder)}: no locale files`);
 			for (const file of inputs) {
+				if (file === nameSuggestions) continue;
 				const value = resolvePseudoLocale(
 					readSourceRecord(copiedSources.readFile(file, "utf8")),
 					file,

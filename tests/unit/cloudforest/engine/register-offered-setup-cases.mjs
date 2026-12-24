@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { card } from "../../../fixtures/cloudforest/table-fixtures.mjs";
 import { ruleBook } from "../../../../src/cloudforest/build/content/page-data.mjs";
-import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import {
 	flashGame as flash,
 	ladderGame as ladder,
 	lastCardGame,
-} from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+} from "../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import {
-	startBoardGame,
 	offerFor,
+	startBoardGame,
 } from "../../../fixtures/cloudforest/board-game-position.mjs";
+import { card } from "../../../fixtures/cloudforest/table-fixtures.mjs";
 
 export const registerOfferedSetupCases = () => {
 	const AREAS = ["one", "two"];

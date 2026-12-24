@@ -1,20 +1,26 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	requireValidSchema,
 	checkRecord,
+	requireValidSchema,
 	SchemaError,
 } from "../../../../src/shared/build/schema.mjs";
 
 const SCHEMA_PATTERN_NO_REGULAR_PATTERN =
 	/schema #: "pattern" is no regular expression/;
+
 const SCHEMA_TYPE_PATTERN = /schema #: "type" is \[\]/;
+
 const TABLE_SEATS_INTEGER_PATTERN = /table\.seats.*integer/;
+
 const SCHEMA_OTHER_VALIDATOR_KNOWS_PATTERN =
 	/schema #: "\$schema" is "other", the validator knows/;
+
 const PROPERTIES_SEATS_KEYWORD_UNKNOWN_LIMIT_PATTERN =
 	/#\/properties\/seats: the keyword "unknownLimit"/;
+
 const VALIDATOR_KNOWS_HOLDS_PATTERN = /validator knows and holds/;
+
 const SCHEMA_TYPE_INTEGER_DATE_PATTERN =
 	/schema #: "type" is \["integer","date"\]/;
 
@@ -28,6 +34,54 @@ it("refuses an unknown schema keyword at the property that declares it", () => {
 			error instanceof SchemaError &&
 			PROPERTIES_SEATS_KEYWORD_UNKNOWN_LIMIT_PATTERN.test(error.message),
 	);
+});
+
+const unsupportedForms = [
+	["$defs", { named: { type: "string" } }],
+	["$id", "https://example.invalid/schemas/record.schema.json"],
+	["$ref", "#/$defs/named"],
+	["allOf", [{ type: "string" }]],
+	["anyOf", [{ type: "string" }, { type: "null" }]],
+	["const", null],
+	["contains", { type: "string" }],
+	["dependentRequired", { owner: ["id"] }],
+	["description", "A member"],
+	["else", false],
+	["format", "uuid"],
+	["if", { required: ["owner"] }],
+	["maxContains", 1],
+	["maximum", 10],
+	["minContains", 1],
+	["minLength", 1],
+	["minimum", 0],
+	["not", { type: "null" }],
+	["propertyNames", { type: "string" }],
+	["then", { required: ["id"] }],
+	["title", "Record"],
+	["unevaluatedProperties", false],
+	["uniqueItems", true],
+	["version", "1.0.0"],
+	["x-field-kind", "computed"],
+	["x-reader-text", "name"],
+	["$comment", "Record"],
+	["examples", ["record"]],
+];
+
+it("refuses unsupported schema keywords unless explicitly ignored", () => {
+	for (const [keyword, lawful] of unsupportedForms) {
+		const schema = { type: "string", [keyword]: lawful };
+		assert.throws(
+			() => requireValidSchema(schema),
+			(error) =>
+				error instanceof SchemaError &&
+				error.message ===
+					`schema #: the keyword "${keyword}" is not one the validator knows`,
+		);
+		assert.doesNotThrow(() =>
+			requireValidSchema(schema, { ignore: [keyword] }),
+		);
+		assert.deepEqual(checkRecord(schema, "record", { ignore: [keyword] }), []);
+	}
 });
 
 it("accepts the same schema with an explicitly ignored generator annotation", () => {
@@ -115,16 +169,18 @@ it("accepts the known dialect, a list of types, and an item count of zero", () =
 	assert.deepEqual(checkRecord(schema, null), []);
 });
 
-it("requires exactly one alternative and reports the reasons in declaration order", () => {
+it("requires exactly one alternative and reports the validator reasons", () => {
 	const schema = {
 		oneOf: [{ type: "integer" }, { type: "number", exclusiveMinimum: 0 }],
 	};
 	assert.deepEqual(checkRecord(schema, 0), []);
 	assert.deepEqual(checkRecord(schema, 1), [
-		"$: matches 2 of the 2 alternatives of oneOf, which allows exactly one",
+		'$: must match exactly one schema in oneOf ({"passingSchemas":[0,1]})',
 	]);
 	assert.deepEqual(checkRecord(schema, "one"), [
-		"$: matches none of the 2 alternatives of oneOf (1: $: is string, the schema says integer; 2: $: is string, the schema says number)",
+		'$: must be integer ({"type":"integer"})',
+		'$: must be number ({"type":"number"})',
+		'$: must match exactly one schema in oneOf ({"passingSchemas":null})',
 	]);
 });
 
@@ -137,15 +193,15 @@ it("reports missing fields and unnamed fields without rejecting named properties
 	};
 	assert.deepEqual(checkRecord(schema, { name: "Table" }), []);
 	assert.deepEqual(checkRecord(schema, { seats: 4 }), [
-		'$: lacks "name"',
-		'$: holds "seats", which the schema does not name',
+		`$: must have required property 'name' ({"missingProperty":"name"})`,
+		'$: must NOT have additional properties ({"additionalProperty":"seats"})',
 	]);
 });
 
 it("names an extra field when the schema forbids additional properties and declares none", () => {
 	assert.deepEqual(
 		checkRecord({ type: "object", additionalProperties: false }, { extra: 1 }),
-		['$: holds "extra", which the schema does not name'],
+		['$: must NOT have additional properties ({"additionalProperty":"extra"})'],
 	);
 });
 
@@ -166,20 +222,47 @@ it("checks array size, the prefix member and subsequent members at their own pat
 	};
 	assert.deepEqual(checkRecord(schema, ["Name", 1]), []);
 	assert.deepEqual(checkRecord(schema, []), [
-		"$: holds 0 items, the schema asks for at least 1",
+		'$: must NOT have fewer than 1 items ({"limit":1})',
 	]);
 	assert.deepEqual(checkRecord(schema, [false, "one", 2]), [
-		"$: holds 3 items, the schema allows at most 2",
-		"$[0]: is boolean, the schema says string",
-		"$[1]: is string, the schema says integer",
+		'$: must NOT have more than 2 items ({"limit":2})',
+		'$[0]: must be string ({"type":"string"})',
+		'$[1]: must be integer ({"type":"integer"})',
 	]);
 });
 
 it("refuses values outside an enumeration and treats an empty enumeration as admitting nothing", () => {
 	assert.deepEqual(checkRecord({ enum: ["one"] }, "one"), []);
 	assert.deepEqual(checkRecord({ enum: ["one", 2] }, "other"), [
-		'$: "other" is not one of one, 2',
+		'$: must be equal to one of the allowed values ({"allowedValues":["one",2]})',
 	]);
-	assert.deepEqual(checkRecord({ enum: [] }, 1), ["$: 1 is not one of "]);
+	assert.deepEqual(checkRecord({ enum: [] }, 1), ["$: must NOT be valid ({})"]);
 	assert.throws(() => checkRecord({ unrecognized: 1 }, 1), SchemaError);
+});
+
+it("keeps the diagnostic path for a nested additional property", () => {
+	const schema = {
+		type: "object",
+		properties: {
+			records: {
+				type: "array",
+				items: {
+					type: "object",
+					properties: { name: { type: "string" } },
+					additionalProperties: false,
+				},
+			},
+		},
+	};
+
+	assert.deepEqual(
+		checkRecord(
+			schema,
+			{ records: [{ name: "One", extra: true }] },
+			{ root: "file" },
+		),
+		[
+			'file.records[0]: must NOT have additional properties ({"additionalProperty":"extra"})',
+		],
+	);
 });

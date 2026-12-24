@@ -1,5 +1,5 @@
 // Source fields the page may omit, with the condition and reason for each exception.
-import { AREA_FORM_BRIEF } from "../../../src/cloudsoup/engine/area-services.mjs";
+import { AREA_FORM_BRIEF } from "../../../src/cloudsoup/consts/area-forms.mjs";
 
 const UNTITLED_LINES = [
 	"definition",
@@ -9,6 +9,7 @@ const UNTITLED_LINES = [
 	"grows-when",
 	"cost-vs",
 ];
+
 const SECTION_LABEL_LINES = [
 	"use",
 	"instead",

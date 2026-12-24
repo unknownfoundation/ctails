@@ -4,6 +4,7 @@ import { requireBrowserLevel } from "../../../../shared/config/bundles.mjs";
 
 const UNSUPPORTED_BROWSER_LEVEL_TOMORROW_PATTERN =
 	/unsupported browser level: "tomorrow"/;
+
 const UNSUPPORTED_BROWSER_LEVEL_NULL_PATTERN =
 	/unsupported browser level: null/;
 

@@ -1,13 +1,18 @@
 // Match complete facts from product records against the letters left after pseudo-locale substitution.
-import { resolveLetterTileInitial as initial } from "../../../../../../src/cloudsoup/build/content/letter-tile-initial.mjs";
-import { resolveServiceInitial as letterOf } from "../../../../../../src/cloudsunset/build/content/icons.mjs";
-import { buildSourceAddressLabel as sourceAddressLabel } from "../../../../../../src/shared/sources/build-source-address-label.mjs";
+import { resolveLetterTileInitial as initial } from "../../../../../../src/shared/words/service-name.mjs";
+import { resolveSourcePageAddress } from "../../../../../../src/shared/sources/source-addresses.mjs";
 import { parseCssValue } from "../../../../../../scripts/shared/syntax/read-lexemes.mjs";
+
 const LOCALE_MARK = /⟦[\p{L}\p{M}]+⟧/gu;
+
 const LETTER_RUN = /[\p{L}\p{M}]+/gu;
+
 const CSS_STRING = /"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'/g;
+
 const SPACE = /\s+/g;
+
 const BOUNDARY = /[\p{L}\p{M}\p{N}_]/u;
+
 const NO_FACTS = new Map();
 
 const normalized = (value) => value.replace(SPACE, " ").trim();
@@ -75,21 +80,17 @@ const isWholeFact = ({ source, target, facts, resolve }) => {
 	return false;
 };
 
-const isInitialFact = ({ source, target, resolve, value, product }) => {
+const isInitialFact = ({ source, target, resolve, value }) => {
 	if (source.initial && target === "text") {
 		const name = valueFrom(source.initial, resolve);
-		if (
-			typeof name === "string" &&
-			value === (product === "cloudsunset" ? letterOf(name) : initial(name))
-		)
-			return true;
+		if (typeof name === "string" && value === initial(name)) return true;
 	}
 	return false;
 };
 
-const readFactPart = ({ value, target, source, facts, resolve, product }) => {
+const readFactPart = ({ value, target, source, facts, resolve }) => {
 	if (!source) return value;
-	if (isInitialFact({ source, target, resolve, value, product })) return "";
+	if (isInitialFact({ source, target, resolve, value })) return "";
 	if (source.unfoldField && target === "text") {
 		const record = valueFrom(source.unfoldField, resolve);
 		const letters = record?.unfold?.words
@@ -98,9 +99,8 @@ const readFactPart = ({ value, target, source, facts, resolve, product }) => {
 		if (value === letters?.[source.letterIndex]) return "";
 	}
 	if (source.address) {
-		const { href, peers, whole, full } = source.address;
-		const shortened = sourceAddressLabel(href, peers);
-		const label = shortened && full ? href : shortened;
+		const { href, whole } = source.address;
+		const label = resolveSourcePageAddress(href);
 		if (target === "aria-label" && label) return value.replace(label, " ");
 		if (target === "text" && whole === label) return "";
 	}
@@ -112,7 +112,7 @@ export const findStateWords = ({
 	observations,
 	pageState: { page, state, width },
 	facts,
-	options: { resolve = () => undefined, product } = {},
+	options: { resolve = () => undefined } = {},
 }) => {
 	const findings = new Set();
 	for (const { selector, target, value, source } of observations) {
@@ -122,7 +122,7 @@ export const findStateWords = ({
 			? [...value.matchAll(CSS_STRING)].map(([, double, single]) =>
 					parseCssValue(double ?? single),
 				)
-			: [readFactPart({ value, target, source, facts, resolve, product })];
+			: [readFactPart({ value, target, source, facts, resolve })];
 		const canUseFacts =
 			!isGenerated ||
 			(typeof source?.generated === "string" &&

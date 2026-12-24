@@ -1,79 +1,91 @@
 // Browser assertions for the family components before individual products adopt them.
+import {
+	buildFootPresentation,
+	renderFoot,
+	renderFootScene,
+} from "../../../../src/shared/build/foot.mjs";
+import { buildAnswerSourceLinks } from "../../../../src/shared/sources/source-policy.mjs";
+import { FAMILY_FOLDER } from "../../../../src/sites.mjs";
 
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import { PAGE_ASSETS } from "../../../../scripts/build/render-pages/settings.mjs";
 import assert from "node:assert/strict";
-
 import { readFileSync } from "node:fs";
-
 import { test, usingBrowser } from "../support/register-case.mjs";
-
 import { renderAboutBody } from "../../../../src/shared/windows/render-about-body.mjs";
 import {
 	renderConfirmationSheet,
 	renderReadingSheet,
 } from "../../../../src/shared/windows/sheet.mjs";
-import {
-	renderSectionSources,
-	renderSourceLinks,
-} from "../../../../src/shared/sources/source-links.mjs";
-import {
-	renderFoot,
-	renderFootScene,
-} from "../../../../src/shared/build/foot.mjs";
+import { renderSourceLinks } from "../../../../src/shared/sources/source-links.mjs";
 import { formatHtmlText } from "../../../../src/shared/markup/escape.mjs";
-
 import { addressPage } from "../support/addresses/page.mjs";
 import { reachedState } from "../support/addresses/registered.mjs";
 import { browser } from "../support/browser-session.mjs";
-
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
-
 import { registerFamilyComponentStateCases } from "./register-family-component-state-cases.mjs";
+
 const PORT = Number(process.env.LOOK_BROWSER_PORT ?? 9728);
+
 const SETTLE = 150;
+
 const READING_CAP = 640,
 	READING_MEASURE = 544,
 	CONFIRMATION_CAP = 448,
 	NARROW_BAR = 14,
 	WIDE_BAR = 16;
+
 const TAP_TARGET = 44,
 	SOURCE_MARK_TARGET = 24,
 	HOVER_LIFT = -4;
+
 const SHADOW_X = 3,
 	SHADOW_DEPTH = 7;
+
 const ROUND_RADIUS = 999,
 	CONTRAST_AA = 4.5,
 	RGB_CHANNELS = 3,
 	HEX_RADIX = 16;
+
 const VIEWS = [
 	[360, 740],
 	[768, 1024],
 	[1280, 720],
 	[1440, 900],
 ];
+
 const SITE = new URL("../../../../", import.meta.url);
-const FAMILY_SOURCE_PATH = new URL("src/shared/", SITE);
+
+const FAMILY_SOURCE_PATH = new URL(`${FAMILY_FOLDER}/`, SITE);
+
 const LONG_ABOUT_PARAGRAPHS = 28;
 
 const read = (name) =>
 	readFileSync(resolveSourceUrl(new URL(name, FAMILY_SOURCE_PATH)), "utf8");
+
 const built = (product, name) => new URL(`dist/${product}/${name}`, SITE);
+
 const json = (name) => readSourceRecord(read(name));
+
 const words = Object.fromEntries(
 	["about", "bar", "common", "masthead", "source"].map((name) => [
 		name,
 		json(`locales/${name === "common" ? "control" : name}.mjs`),
 	]),
 );
+
 const word = (key) =>
 	key.split(".").reduce((value, part) => value[part], words);
+
 const label = (key) => formatHtmlText(word(key));
+
 const evidence = { word, escape: formatHtmlText };
+
 const awsPage = {
 	address: "https://docs.aws.amazon.com/storage/index.html",
 	name: "Storage guide",
 };
+
 const STORAGE_HEADINGS = [
 	["storage/amazon-s3/index.html", "Amazon Elastic File System"],
 	["storage/amazon-efs/index.html", "Amazon Simple Storage Service"],
@@ -82,13 +94,15 @@ const STORAGE_HEADINGS = [
 const fixture = (product, styles, script) => {
 	const sheets = [styles];
 	const footer = renderFoot({
-		templatePath: PAGE_ASSETS.foot,
-		page: "cloudsoup/index.html",
+		presentation: buildFootPresentation({
+			templatePath: PAGE_ASSETS.foot,
+			page: "cloudsoup/index.html",
+			links: [{ href: "https://elsewhere.example/", word: "An outside guide" }],
+		}),
 		aboutWords: words.about,
-		used: new Set(),
+		recordWord: () => undefined,
 		scene: renderFootScene(""),
 		newTab: word("common.newTab"),
-		links: [{ href: "https://elsewhere.example/", word: "An outside guide" }],
 	});
 	const cards = [
 		{
@@ -98,12 +112,13 @@ const fixture = (product, styles, script) => {
 		{ address: "../cloudsoup/backup/index.html", name: "Cloud Backup" },
 	];
 	const sources = renderSourceLinks({
-		cards,
-		awsPage,
+		sources: buildAnswerSourceLinks({
+			cards,
+			awsPage,
+			migrationGuide: { address: "/guide.html", name: "Migration" },
+		}),
 		...evidence,
-		migrationGuide: { address: "/guide.html", name: "Migration" },
 	});
-	const marks = renderSectionSources({ pages: [awsPage], ...evidence });
 	const body = renderAboutBody({
 		about: words.about,
 		product,
@@ -140,10 +155,11 @@ ${sheets.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n")}
 <button id="reading-trigger" type="button">Read About</button>
 <button id="primary" class="action-button" type="button"><span>Primary action</span></button>
 <button id="disabled" class="action-button quiet-button" type="button" disabled><span>Unavailable</span></button>
-${sources}<div><h2>Storage</h2>${marks}</div>
+${sources}
 </main>${about}${confirm}${footer}
 <script>${script}</script></body></html>`;
 };
+
 const forceState = async (page, selector, states) => {
 	const { root } = await page.send("DOM.getDocument");
 	const { nodeId } = await page.send("DOM.querySelector", {
@@ -157,6 +173,7 @@ const forceState = async (page, selector, states) => {
 	});
 	assert.equal(response.code, undefined, response.message);
 };
+
 const measureControl = (selector) => {
 	const control = document.querySelector(selector);
 	const face = control.matches("button") ? control.firstElementChild : control;

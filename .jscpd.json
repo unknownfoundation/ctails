@@ -1,23 +1,18 @@
 {
 	"absolute": true,
+	"exitCode": 1,
 	"failOnEmpty": true,
 	"format": ["javascript"],
 	"ignore": [
-		"**/data/**",
-		"**/dist/**",
-		"**/docs/**",
-		"**/tests/fixtures/cloudforest/last-card-table-fixture.mjs",
-		"**/tests/fixtures/cloudforest/collect-table-fixture.mjs",
-		"**/tests/fixtures/cloudforest/flash-table-fixture.mjs"
+		"**/src/**/{assets,config,locales,registries}/**",
+		"**/src/**/*.tokens.mjs",
+		"**/src/**/{page-registry,parameters,tokens}.mjs"
 	],
-	"minLines": 5,
-	"minTokens": 50,
-	"mode": "mild",
 	"noColors": true,
 	"noGitignore": false,
 	"noTips": true,
 	"path": ["scripts", "tests", "src"],
 	"pattern": "**/*.{js,mjs}",
-	"reporters": ["console", "json"],
-	"threshold": 0.6053584359160029
+	"reporters": ["console"],
+	"threshold": 0
 }

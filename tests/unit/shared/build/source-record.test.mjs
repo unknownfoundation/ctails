@@ -4,10 +4,22 @@ import {
 	isSourceRecordFile,
 	readSourceRecord,
 	readSourceRecordModule,
+	readProductRecordValue,
 	renderSourceRecord,
 	resolveSourceRecordPath,
 	SourceRecordShapeError,
 } from "../../../../src/shared/build/source-record.mjs";
+
+it("preserves the module syntax failure when a broken record is also invalid JSON", () => {
+	assert.throws(
+		() => readSourceRecord("export default { name: };"),
+		(error) =>
+			error instanceof SyntaxError &&
+			error.message.includes("JSON") &&
+			error.cause instanceof SyntaxError &&
+			error.cause.message.includes("(1:23)"),
+	);
+});
 
 it("keeps the record-shape error for a valid module with a nonliteral export", () => {
 	assert.throws(
@@ -26,6 +38,21 @@ it("reads a single literal export including nested arrays, quoted keys and negat
 		),
 		{ name: "Guide", "part-label": [null, true, false, 1, -2, {}] },
 	);
+});
+
+it("refuses a repeated record key, including an escaped or numeric spelling", () => {
+	for (const [source, key] of [
+		['export default { name: "One", "name": "Two" };', "name"],
+		[String.raw`export default { rows: [{ id: 1, "\u0069d": 2 }] };`, "id"],
+		['export default { 1: "One", "1": "Two" };', "1"],
+	]) {
+		assert.throws(
+			() => readSourceRecord(source),
+			(error) =>
+				error instanceof SourceRecordShapeError &&
+				error.message.includes(JSON.stringify(key)),
+		);
+	}
 });
 
 it("refuses record syntax that requires an expression, inherited name, or executable property", () => {
@@ -100,4 +127,42 @@ it("falls back to JSON when the source includes the module markers as text", () 
 	assert.deepEqual(readSourceRecord('{"text":"export default"}'), {
 		text: "export default",
 	});
+});
+
+it("requires a literal module for a site record and JSON for a pipeline record", () => {
+	assert.deepEqual(
+		readProductRecordValue(
+			'export default { name: "Guide" };',
+			"src/site/config/records/book.mjs",
+		),
+		{ name: "Guide" },
+	);
+	assert.deepEqual(
+		readProductRecordValue('{"name":"Guide"}', "data/site/book.json"),
+		{ name: "Guide" },
+	);
+	assert.throws(
+		() =>
+			readProductRecordValue(
+				'{"name":"One","name":"Two"}',
+				"src/site/config/records/book.mjs",
+			),
+		SourceRecordShapeError,
+	);
+	assert.throws(
+		() =>
+			readProductRecordValue(
+				'export default { name: "Guide" };',
+				"data/site/book.json",
+			),
+		SyntaxError,
+	);
+	assert.throws(
+		() =>
+			readProductRecordValue(
+				"export default null;",
+				"src/site/locales/names.mjs",
+			),
+		SourceRecordShapeError,
+	);
 });

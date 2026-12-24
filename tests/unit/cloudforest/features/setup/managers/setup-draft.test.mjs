@@ -1,21 +1,23 @@
 // The setup hands the table its seats in clockwise slot order, whatever the players are called or hold.
-import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
-// The VM probes exercise these modules with browser doubles.
-import "../../../../../../src/cloudforest/features/setup/managers/setup-draft.mjs";
-import "../../../../../../src/cloudforest/features/setup/adapters/setup-fields.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildSeatsForTable } from "../../../../../../src/cloudforest/engine/table-seats.mjs";
+import { loadDecks } from "../../../../../../src/cloudforest/adapters/parts.mjs";
+import { applyAnswerIndex } from "../../../../../../src/cloudforest/adapters/answer-index.mjs";
+import { readSetupAreas } from "../../../../../../src/cloudforest/features/setup/managers/areas.mjs";
+import {
+	applySelectedGame,
+	showSetup,
+} from "../../../../../../src/cloudforest/features/setup/managers/setup.mjs";
+import { buildSetupDraft } from "../../../../../../src/cloudforest/features/setup/managers/setup-draft.mjs";
+import { setup } from "../../../../../fixtures/cloudforest/compose-pages-fixture.mjs";
 
-const PLAYER_ROWS = ".players li";
-const DRAW_ANIMAL_IMAGE = ".draw-animal img";
-const NAME_INPUT = ".name-in";
 const SEAT_IDS_BY_COUNT = {
 	1: ["1"],
 	2: ["1", "3"],
 	3: ["1", "2", "3"],
 	4: ["1", "2", "3", "4"],
 };
+
 // Names and animals as the players left them, in the order of the setup's rows; none is in alphabetical order.
 const ROWS = [
 	{ name: "Zed", placeholder: "First", animal: "owl" },
@@ -24,51 +26,34 @@ const ROWS = [
 	{ name: "Bo", placeholder: "Fourth", animal: "bat" },
 ];
 
-function setupPositionFor(
-	rows,
-	assignSeats = buildSeatsForTable,
+const setupPositionFor = async (
+	test,
+	game,
 	{ height = 10, captions = true } = {},
-) {
-	const elements = rows.map((row) => ({ row }));
-	const pick = (selector, from) => {
-		if (selector === DRAW_ANIMAL_IMAGE)
-			return { dataset: { animal: from.row.animal } };
-		if (selector === 'input[name="captions"]') return { checked: captions };
-		if (selector === NAME_INPUT)
-			return { value: from.row.name, placeholder: from.row.placeholder };
-		throw new Error(`Unexpected selector ${selector}`);
-	};
-	return runForestModules({
-		paths: [
-			"features/setup/managers/setup-draft.mjs",
-			"features/setup/adapters/setup-fields.mjs",
-		],
-		source: "\nbuildSetupPosition",
-		sandbox: {
-			GAME: { ladder: "ladder" },
-			CAPTION_SWITCH: 'input[name="captions"]',
-			PLAYER_ROWS,
-			DRAW_ANIMAL_IMAGE,
-			NAME_INPUT,
-			setupDialogElement: {},
-			findElement: pick,
-			selectElements: () => elements,
-			formatCappedSeatName: (name) => name.trim(),
-			isSpokenWay: () => false,
-			ANSWERS_ALOUD: "aloud",
-			gameData: {
-				offers: {
-					"last-card": { ways: ["pick"], captionShown: true },
-					ladder: { ways: ["pick"], captionShown: true },
-				},
-			},
-			lengthChoice: { unit: "rungs", value: height },
-			readSelectedAreas: () => ["one"],
-			readSetupSeconds: () => 120,
-			buildSeatsForTable: assignSeats,
-		},
-	});
-}
+) => {
+	const { dialog } = setup("step=3", test);
+	await Promise.all([loadDecks(readSetupAreas()), applyAnswerIndex()]);
+	applySelectedGame(game);
+	showSetup(2);
+	for (const [index, element] of dialog
+		.querySelectorAll(".players li")
+		.entries()) {
+		const row = ROWS[index];
+		const field = element.querySelector(".name-in");
+		field.value = row.name;
+		field.placeholder = row.placeholder;
+		element.querySelector(".draw-animal img").dataset.animal = row.animal;
+	}
+	dialog.querySelector('input[name="captions"][value="on"]').checked = captions;
+	if (game === "ladder") {
+		const input = dialog
+			.querySelectorAll(".length-choices input")
+			.find((field) => Number(field.value) === height);
+		input.checked = true;
+		await input.fire("change");
+	}
+	return buildSetupDraft;
+};
 
 describe("Setup draft", () => {
 	for (const count of [1, 2, 3, 4]) {
@@ -76,12 +61,10 @@ describe("Setup draft", () => {
 			"at seat count " +
 				count +
 				", each occupied seat keeps its row’s animal and name",
-			() => {
+			async (test) => {
 				const rows = ROWS.slice(0, count);
-				// The draft is built in another realm, so its arrays and objects are copied by value to compare.
-				const draft = JSON.parse(
-					JSON.stringify(setupPositionFor(ROWS)("last-card", String(count))),
-				);
+				const build = await setupPositionFor(test, "last-card");
+				const draft = build("last-card", String(count));
 				assert.equal(draft.captionShown, true);
 				assert.deepEqual(
 					draft.seats.map((seat) => seat.id),
@@ -114,11 +97,12 @@ describe("Setup draft", () => {
 		[5, true],
 		[15, false],
 	]) {
-		it(`sends the selected ${height} rungs and caption setting to Start`, () => {
-			const draft = setupPositionFor(ROWS, buildSeatsForTable, {
+		it(`sends the selected ${height} rungs and caption setting to Start`, async (test) => {
+			const build = await setupPositionFor(test, "ladder", {
 				height,
 				captions,
-			})("ladder", "2");
+			});
+			const draft = build("ladder", "2");
 			assert.equal(draft.height, height);
 			assert.equal(draft.captionShown, captions);
 			assert.equal(Object.hasOwn(draft, "length"), false);
@@ -126,13 +110,12 @@ describe("Setup draft", () => {
 		});
 	}
 
-	it("passes the player count and occupied portraits to the shared seat assignment", () => {
-		const assignments = [];
-		const setup = setupPositionFor(ROWS, (count, portraits) => {
-			assignments.push([count, [...portraits]]);
-			return buildSeatsForTable(count, portraits);
-		});
-		setup("last-card", "2");
-		assert.deepEqual(assignments, [[2, ["owl", "fox"]]]);
+	it("passes the player count and occupied portraits to the shared seat assignment", async (test) => {
+		const build = await setupPositionFor(test, "last-card");
+		const { seats } = build("last-card", "2");
+		assert.deepEqual(
+			[[seats.length, seats.flatMap((seat) => seat.animals)]],
+			[[2, ["owl", "fox"]]],
+		);
 	});
 });

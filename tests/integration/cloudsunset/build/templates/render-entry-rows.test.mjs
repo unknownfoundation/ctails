@@ -1,30 +1,28 @@
 // A row says which of three things its replacement is: named, stated by AWS as none, or not recorded.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { buildEntryRows } from "../../../../../src/cloudsunset/build/content/entry-presentations.mjs";
+import { renderRows } from "../../../../../src/cloudsunset/build/templates/render-entry-rows.mjs";
 import {
+	listMarkupNodes,
 	parseHtml,
 	readTextContent,
-	listMarkupNodes,
 } from "../../../../../src/shared/build/html.mjs";
-import { renderRows } from "../../../../../src/cloudsunset/build/templates/render-entry-rows.mjs";
 
-const MADE_UP_REPLACEMENT_STATUS_NOT_PATTERN =
-	/madeup: replacement_status not-recorded holds a replacement/;
-const MADE_UP_REPLACEMENT_STATUS_NAMED_PATTERN =
-	/madeup: replacement_status named holds no replacement/;
 const MADE_UP_REPLACEMENT_STATUS_MAYBE_PATTERN =
 	/madeup: replacement_status maybe/;
-const MADE_UP_REPLACEMENT_STATUS_NONE_PATTERN =
-	/madeup: replacement_status none-named holds a replacement/;
 
 const CHECKED_ON = "2026-11-22";
+
 const NONE_LINE = "AWS names no replacement";
+
 const NAMED = "Amazon CloudWatch";
+
 const elements = (node) =>
 	[...listMarkupNodes(node)].filter((child) => child.type === "element");
 
 // a retirement of the register: only what a test names differs
-function entry(fields = {}) {
+const entry = (fields = {}) => {
 	const record = {
 		name: "Amazon Madeup",
 		category: null,
@@ -50,19 +48,21 @@ function entry(fields = {}) {
 		icon: null,
 		record,
 	};
-}
+};
 
-function moveOf(item) {
-	const html = renderRows([item], {
-		checkedOn: CHECKED_ON,
-		icons: new Map(),
-		deferArtwork: false,
-	});
+const moveOf = (item) => {
+	const html = renderRows(
+		buildEntryRows([item], {
+			checkedOn: CHECKED_ON,
+			icons: new Map(),
+			deferArtwork: false,
+		}),
+	);
 	const [move] = elements(parseHtml(html)).filter(
 		(node) => node.attributes.class === "row-move",
 	);
 	return move;
-}
+};
 
 describe("the replacement of a row", () => {
 	it("names the replacement where the register names one, after the arrow and the words Move to", () => {
@@ -115,26 +115,22 @@ describe("the replacement of a row", () => {
 		assert.equal(new Set(texts).size, 3);
 	});
 
-	it("refuses a replacement the register names under a status that says it names none", () => {
-		assert.throws(
-			() =>
-				moveOf(entry({ replacement: NAMED, replacement_status: "none-named" })),
-			new RegExp(MADE_UP_REPLACEMENT_STATUS_NONE_PATTERN),
-		);
-		assert.throws(
-			() =>
-				moveOf(
-					entry({ replacement: NAMED, replacement_status: "not-recorded" }),
-				),
-			new RegExp(MADE_UP_REPLACEMENT_STATUS_NOT_PATTERN),
-		);
+	it("omits a replacement that contradicts its absence or missing status", () => {
+		for (const status of ["none-named", "not-recorded"]) {
+			const move = moveOf(
+				entry({ replacement: NAMED, replacement_status: status }),
+			);
+			assert.equal(readTextContent(move), "");
+			assert.equal(elements(move).length, 1);
+		}
 	});
 
-	it("refuses a status named without a replacement, and a status the register does not hold", () => {
-		assert.throws(
-			() => moveOf(entry({ replacement: null, replacement_status: "named" })),
-			new RegExp(MADE_UP_REPLACEMENT_STATUS_NAMED_PATTERN),
+	it("omits a named replacement without a destination and refuses an unknown status", () => {
+		const move = moveOf(
+			entry({ replacement: null, replacement_status: "named" }),
 		);
+		assert.equal(readTextContent(move), "");
+		assert.equal(elements(move).length, 1);
 		assert.throws(
 			() => moveOf(entry({ replacement_status: "maybe" })),
 			new RegExp(MADE_UP_REPLACEMENT_STATUS_MAYBE_PATTERN),

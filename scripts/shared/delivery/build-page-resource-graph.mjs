@@ -1,4 +1,5 @@
 // Read the runtime resource addresses the site writes into page markup and loader parts.
+import { FAMILY_GLOBAL_NAME } from "../../../src/shared/consts/family-global.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -10,9 +11,13 @@ import {
 } from "./first-load-weight.mjs";
 
 const WHITESPACE_SEPARATOR = /\s+/;
+
 const LAST_PATH_MEMBER = /[^/]*$/;
 
-const PART = /^window\.CTales\.parts\.register\("[a-z0-9-]+",([\s\S]*)\);\s*$/;
+const PART = new RegExp(
+	String.raw`^window\.${FAMILY_GLOBAL_NAME}\.parts\.register\("[a-z0-9-]+",([\s\S]*)\);\s*$`,
+);
+
 const LOCAL = /^(?![\w+.-]+:|\/\/|#).+/;
 
 const physicalGraphFiles = {
@@ -69,31 +74,6 @@ const buildListedImageLookup = (dist, read, files) => {
 	};
 };
 
-export const listVisualReferences = (node) => {
-	const { attributes } = node;
-	const urls = [];
-
-	if (attributes.style) urls.push(...listCssResources(attributes.style));
-	if (node.name === "style")
-		urls.push(
-			...listCssResources(
-				node.children.map((child) => child.text ?? "").join(""),
-			),
-		);
-	if (attributes.srcset && !attributes.srcset.includes("data:")) {
-		urls.push(
-			...attributes.srcset
-				.split(",")
-				.map((candidate) => candidate.trim().split(WHITESPACE_SEPARATOR)[0]),
-		);
-	}
-	if (attributes.poster) urls.push(attributes.poster);
-	if (node.name === "image" || node.name === "use")
-		urls.push(attributes.href ?? attributes["xlink:href"] ?? "");
-
-	return urls;
-};
-
 const writePartReferences = (
 	attributes,
 	page,
@@ -126,6 +106,31 @@ const writePartReferences = (
 			);
 		}
 	}
+};
+
+export const listVisualReferences = (node) => {
+	const { attributes } = node;
+	const urls = [];
+
+	if (attributes.style) urls.push(...listCssResources(attributes.style));
+	if (node.name === "style")
+		urls.push(
+			...listCssResources(
+				node.children.map((child) => child.text ?? "").join(""),
+			),
+		);
+	if (attributes.srcset && !attributes.srcset.includes("data:")) {
+		urls.push(
+			...attributes.srcset
+				.split(",")
+				.map((candidate) => candidate.trim().split(WHITESPACE_SEPARATOR)[0]),
+		);
+	}
+	if (attributes.poster) urls.push(attributes.poster);
+	if (node.name === "image" || node.name === "use")
+		urls.push(attributes.href ?? attributes["xlink:href"] ?? "");
+
+	return urls;
 };
 
 const buildRuntimeResourceLookup = (

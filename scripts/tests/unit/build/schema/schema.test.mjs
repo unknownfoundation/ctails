@@ -3,10 +3,13 @@ import { it } from "node:test";
 import { runSchemaCommand } from "../../../../build/schema/schema.mjs";
 
 const LEADING_USAGE_PATTERN = /^usage:/;
+
 const LEADING_SCHEMA_JSON_POSITION_PATTERN = /^schema: .*JSON.*position/;
 
 const INPUT = "cards.json";
+
 const OUTPUT = "cards.schema.json";
+
 const CARDS = '[{"card":"table"}]\n';
 
 const prepareSchema = (files) => {

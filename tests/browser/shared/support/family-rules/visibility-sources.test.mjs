@@ -1,6 +1,5 @@
 // The visibility rules refuse raw addresses and repeated source labels, and accept distinct named sources.
 import { it } from "node:test";
-
 import {
 	PRODUCT_URL,
 	viewport,
@@ -14,6 +13,7 @@ import {
 import { findVisibilityFindings } from "./rules.mjs";
 
 const judge = buildJudge(findVisibilityFindings);
+
 const expectFindings = buildFindingsExpectation(judge);
 
 it("rejects quotation markup and styling, raw addresses, unsafe outbound links and leaked field names", () => {
@@ -46,7 +46,6 @@ it("rejects quotation markup and styling, raw addresses, unsafe outbound links a
 				rel: "",
 			},
 		},
-		// The final mend made the family bar's sibling links same-tab only.
 		{
 			selector: "#site-new-tab",
 			text: "Play",
@@ -86,7 +85,6 @@ it("accepts named safe links, internal same-tab links and exact field keys only 
 			text: "Storage",
 			link: { href: `${PRODUCT_URL}storage/index.html`, target: "", rel: "" },
 		},
-		// The final mend made links between the four sites in the family bar same-tab.
 		{
 			selector: "#another-site",
 			text: "Cloud Forest",
@@ -108,7 +106,7 @@ it("accepts named safe links, internal same-tab links and exact field keys only 
 	expectFindings({ elements }, []);
 });
 
-it("allows the exact shortened label of a numbered source and refuses a raw or unrelated URL", () => {
+it("allows the exact full label of a numbered source and refuses a shortened or unrelated URL", () => {
 	const href = "https://docs.aws.amazon.com/efs/latest/ug/features.html";
 	const link = {
 		href,
@@ -119,10 +117,10 @@ it("allows the exact shortened label of a numbered source and refuses a raw or u
 	const elements = [
 		{
 			selector: "#source",
-			text: "docs.aws.amazon.com/…/features.html",
+			text: href,
 			link,
 		},
-		{ selector: "#raw", text: href, link },
+		{ selector: "#short", text: "docs.aws.amazon.com/…/features.html", link },
 		{
 			selector: "#unrelated",
 			text: "docs.aws.amazon.com/…/another.html",
@@ -130,7 +128,7 @@ it("allows the exact shortened label of a numbered source and refuses a raw or u
 		},
 	];
 	expectFindings({ elements }, [
-		["G6", "#raw"],
+		["G6", "#short"],
 		["G6", "#unrelated"],
 	]);
 });

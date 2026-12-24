@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindLogoReplay } from "../../../../../../src/cloudballoon/features/flight/managers/logo-replay.mjs";
 
-function masthead(t, playState) {
+const masthead = (t, playState) => {
 	const logo = new EventTarget();
 	const aerostat = new EventTarget();
 	const classes = new Set();
@@ -29,7 +29,7 @@ function masthead(t, playState) {
 		},
 		replaying: () => classes.has("is-again"),
 	};
-}
+};
 
 it("one or more presses during the first rise start one replay when it ends", (t) => {
 	const logo = masthead(t, "running");

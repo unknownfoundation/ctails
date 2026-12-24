@@ -3,6 +3,7 @@ import { it } from "node:test";
 import { readStumpSurface } from "../../../../../src/cloudforest/build/content/read-stump-surface.mjs";
 
 const STUMP_SVG_MISSING_BARK_PATTERN = /stump\.svg: missing stump-bark ellipse/;
+
 const STUMP_SVG_INVALID_VIEW_BOX_PATTERN =
 	/stump\.svg: invalid viewBox or stump-bark ellipse/;
 

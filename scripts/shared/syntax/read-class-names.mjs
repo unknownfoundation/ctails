@@ -13,30 +13,49 @@ import {
 
 const CSS_COMMENTS_OR_STRINGS =
 	/\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g;
+
 const CSS_BOUNDARY =
 	/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\\[\s\S]|[;{}]/g;
+
 const CSS_ATTRIBUTE = /\[(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\]"'])*\]/g;
+
 const CLASS_ATTRIBUTE =
 	/^\[\s*class\s*~?=\s*(?:"([^"]*)"|'([^']*)'|([^\]\s]+))/i;
+
 const CSS_ESCAPE =
 	/\\(?:([0-9a-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([^\n\r\f]))/gu;
+
 const CSS_NAME_START = /[a-zA-Z_\u0080-\u{10ffff}]/u.source;
+
 const CSS_IDENTIFIER_START = `(?:${CSS_NAME_START}|${CSS_ESCAPE.source})`;
+
 const CSS_IDENTIFIER_CONTINUATION = `(?:${CSS_IDENTIFIER_START}|[0-9-])*`;
+
 const CSS_SELECTOR_TOKEN = new RegExp(
 	`\\.((?:${CSS_IDENTIFIER_START}|-(?:-|${CSS_IDENTIFIER_START}))${CSS_IDENTIFIER_CONTINUATION})|${CSS_ESCAPE.source}|"(?:\\\\[\\s\\S]|[^"\\\\])*"|'(?:\\\\[\\s\\S]|[^'\\\\])*'`,
 	"gu",
 );
+
 const CSS_SELECTOR_AT_RULE = /^@(?:scope|nest)\b|^@supports\s+selector\(/i;
+
 const JAVASCRIPT_EXTENSION = /\.m?js$/;
+
 const HTML_TAG = /<[a-z]/i;
+
 const CLASS_SEPARATOR = /[ \t\n\r\f]+/;
+
 export const TEMPLATE_HOLE = "\0";
+
 const MARKUP_PLACEHOLDER = /\{\{[a-z][\w-]*\}\}/gi;
+
 const UNPROVABLE_REASON = "class value depends on a non-literal expression";
+
 const UNICODE_LAST_CODE_POINT = 0x10ffff;
+
 const UNICODE_FIRST_SURROGATE = 0xd800;
+
 const UNICODE_LAST_SURROGATE = 0xdfff;
+
 const CLASS_LIST_METHODS = new Set([
 	"add",
 	"remove",
@@ -44,6 +63,7 @@ const CLASS_LIST_METHODS = new Set([
 	"replace",
 	"contains",
 ]);
+
 const ALL_CLASS_ARGUMENTS = new Set(["add", "remove", "replace"]);
 
 function* readClassNames(value, line) {
@@ -99,6 +119,27 @@ function* readClassSelectors(selector, { clean, start }) {
 	}
 }
 
+const readClassArguments = (node) => {
+	const method = readMemberName(node.callee);
+
+	if (method === "setAttribute" && readString(node.arguments[0]) === "class")
+		return node.arguments.slice(1, 2);
+	if (
+		readMemberName(node.callee.object) !== "classList" ||
+		!CLASS_LIST_METHODS.has(method)
+	)
+		return [];
+
+	return ALL_CLASS_ARGUMENTS.has(method)
+		? node.arguments
+		: node.arguments.slice(0, 1);
+};
+
+function* readScriptClassValue(value, line) {
+	yield* readClassNames(value, line);
+	if (value.includes(TEMPLATE_HOLE)) yield { line, reason: UNPROVABLE_REASON };
+}
+
 export function* readSelectorClassNames(source) {
 	const clean = source.replace(CSS_COMMENTS_OR_STRINGS, (value) =>
 		value.startsWith("/*") ? value.replace(/[^\n]/g, " ") : value,
@@ -118,16 +159,6 @@ export function* readSelectorClassNames(source) {
 	}
 }
 
-const readStringVariants = (node) => {
-	if (node?.type === "ConditionalExpression")
-		return [
-			...readStringVariants(node.consequent),
-			...readStringVariants(node.alternate),
-		];
-
-	return [readComposedString(node) ?? TEMPLATE_HOLE];
-};
-
 export const readComposedString = (node) => {
 	if (node?.type === "TemplateLiteral") return readTemplateString(node);
 	if (node?.type !== "BinaryExpression" || node.operator !== "+")
@@ -139,6 +170,16 @@ export const readComposedString = (node) => {
 	if (left === undefined && right === undefined) return;
 
 	return (left ?? TEMPLATE_HOLE) + (right ?? TEMPLATE_HOLE);
+};
+
+const readStringVariants = (node) => {
+	if (node?.type === "ConditionalExpression")
+		return [
+			...readStringVariants(node.consequent),
+			...readStringVariants(node.alternate),
+		];
+
+	return [readComposedString(node) ?? TEMPLATE_HOLE];
 };
 
 const readTemplateString = (node) => {
@@ -167,22 +208,6 @@ const readLiteralMarkup = (node) => {
 		return value;
 };
 
-const readClassArguments = (node) => {
-	const method = readMemberName(node.callee);
-
-	if (method === "setAttribute" && readString(node.arguments[0]) === "class")
-		return node.arguments.slice(1, 2);
-	if (
-		readMemberName(node.callee.object) !== "classList" ||
-		!CLASS_LIST_METHODS.has(method)
-	)
-		return [];
-
-	return ALL_CLASS_ARGUMENTS.has(method)
-		? node.arguments
-		: node.arguments.slice(0, 1);
-};
-
 function* readScriptClassNames(source, { path, line: startLine }) {
 	const program = parseScript(source, path);
 
@@ -206,11 +231,6 @@ function* readScriptClassNames(source, { path, line: startLine }) {
 		if (markup && HTML_TAG.test(markup) && !readLiteralMarkup(parent))
 			yield* readDocumentClassNames(markup, { path, line, isScript: true });
 	}
-}
-
-function* readScriptClassValue(value, line) {
-	yield* readClassNames(value, line);
-	if (value.includes(TEMPLATE_HOLE)) yield { line, reason: UNPROVABLE_REASON };
 }
 
 function* readDocumentClassNames(source, { path, line, isScript }) {

@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { inspectBareNumbers as inspectNumbers } from "../../../../shared/testing/fixtures/number-check-values.mjs";
-
 import { describe, it } from "node:test";
-
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
 
 const SIGNED_BARE_NUMBER_FINDING_PATTERN = /number -?7135$/;
+
 const PLANTED_BARE_NUMBER_PATTERN = /-?7135/;
+
 const UNSIGNED_BARE_NUMBER_FINDING_PATTERN = /number 7135$/;
-const TRAILING_1_FINDING_PATTERN = /1 finding$/;
 
 const buildTree = (changes = {}) => ({
 	"src/soup/x.mjs": "// x\nconst LIMIT = 40;\nconst half = LIMIT / 2;\n",
@@ -161,6 +160,20 @@ describe("bare numbers check", () => {
 				'bare-numbers: src/soup/components/bar/bar.css:2: raw "12px"',
 			),
 		);
+	});
+
+	it("finds a raw length inside a feature query", () => {
+		const path = "src/soup/components/bar/bar.css";
+		const result = inspectNumbers(
+			buildTree({
+				[path]: "@supports (width: 12px) { .bar { width: auto; } }",
+			}),
+		);
+		assert.equal(result.code, 1);
+		assert.deepEqual(result.lines, [
+			`bare-numbers: ${path}:1: raw "12px"`,
+			"bare-numbers: 2 stylesheets and scripts read, 1 finding",
+		]);
 	});
 
 	it("passes a number inside a string, a comment and a regular expression", () => {
@@ -354,21 +367,14 @@ describe("bare number formatting", () => {
 		]);
 	});
 });
-it("requires a tool's named duration to be supplied by command settings", () => {
+
+it("permits a named tool duration in its owning module", () => {
 	const root = {
 		"scripts/run/example/example.mjs":
 			"const WAIT_MS = 350;\nexport { WAIT_MS };",
-		"scripts/run/example/settings.mjs": "export const WAIT_MS = 350;",
 	};
 	const result = inspectNumbers(root);
-
-	assert.equal(result.code, 1, result.stderr);
-	assert.ok(
-		result.lines.includes(
-			"bare-numbers: scripts/run/example/example.mjs:1: supply WAIT_MS from tool settings",
-		),
-	);
-	assert.match(result.last, TRAILING_1_FINDING_PATTERN);
+	assert.equal(result.code, 0, result.lines.join("\n"));
 });
 
 it("accepts named nested values and keeps family CSS outside a product request", () => {

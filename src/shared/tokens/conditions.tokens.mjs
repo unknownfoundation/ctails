@@ -23,7 +23,7 @@ export default {
 				{
 					name: "--condition-tablet",
 					$value: "(min-width: 48rem)",
-					$description: "Width where the tablet spacing applies.",
+					$description: "Width where tablet spacing applies.",
 				},
 				{
 					name: "--condition-under-desktop",
@@ -33,7 +33,7 @@ export default {
 				{
 					name: "--condition-desktop",
 					$value: "(min-width: 64rem)",
-					$description: "Width where the desktop layout applies.",
+					$description: "Width where desktop layout applies.",
 				},
 				{
 					name: "--condition-small-screen",
@@ -62,10 +62,6 @@ export default {
 				{
 					name: "--condition-imprecise-input",
 					$value: "(hover: none), (pointer: coarse)",
-				},
-				{
-					name: "--condition-full-motion",
-					$value: "(prefers-reduced-motion: no-preference)",
 				},
 				{
 					name: "--condition-reduced-motion",

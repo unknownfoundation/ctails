@@ -1,13 +1,16 @@
 // A Collect face draws its service from the supplied card.
+
+import { JOKER_KIND_ID } from "../consts/deck-vocabulary.mjs";
 import {
 	CARD_CORNER_CLASS,
 	SERVICE_CAPTION_VALUE,
 } from "../consts/page-markup.mjs";
-import { JOKER_KIND_ID } from "../engine/deck/deck-vocabulary.mjs";
+import { renderDecorativeSuit } from "./card.mjs";
 import { formatJokerArtKey } from "./format-joker-art-key.mjs";
+
 // Collect keeps the full service name with the face even when only its icon is visible.
 
-export function renderCollectFace(
+export const renderCollectFace = (
 	place,
 	{
 		service,
@@ -16,16 +19,12 @@ export function renderCollectFace(
 		escape: formatHtmlText,
 		markRank = () => "",
 	},
-) {
+) => {
 	const { id, kind, rank, suit, artId } = place;
 	const joker = kind === JOKER_KIND_ID;
 	if (!joker && place.service && !service?.tile)
 		throw new Error(`Collect card ${id} has no icon for ${place.service}`);
-	const sign = suit
-		? '<svg class="sign" aria-hidden="true"><use href="#suit-' +
-			formatHtmlText(suit) +
-			'"></use></svg>'
-		: "";
+	const sign = suit ? renderDecorativeSuit(suit) : "";
 	const portrait = artId ?? suit;
 	const art =
 		'<svg class="art" aria-hidden="true"><use href="#' +
@@ -44,7 +43,7 @@ export function renderCollectFace(
 	if (joker) {
 		name = formatWord(formatJokerArtKey(artId));
 	} else {
-		if (service) {
+		if (service?.service.trim()) {
 			name = formatWord("collect.cardName", {
 				service: service.service,
 				rank,
@@ -77,22 +76,26 @@ export function renderCollectFace(
 		icon +
 		"</span>"
 	);
-}
+};
 
-export function renderCollectAim(
+export const renderCollectAim = (
 	entries,
 	matched,
 	{ service, formatWord, escape: formatHtmlText },
-) {
+) => {
 	return entries
 		.map((id, index) => {
 			const entry = service(id);
 			if (!entry?.tile) throw new Error(`Collect list has no icon for ${id}`);
 			const { tile, service: name } = entry;
-			const label = formatWord(
-				matched[index] ? "collect.matched" : "collect.unmatched",
-				{ service: name },
-			);
+			let key;
+			if (name.trim())
+				key = matched[index] ? "collect.matched" : "collect.unmatched";
+			else
+				key = matched[index]
+					? "collect.matchedUnnamed"
+					: "collect.unmatchedUnnamed";
+			const label = formatWord(key, { service: name });
 			return (
 				"<li" +
 				(matched[index] ? " data-matched" : "") +
@@ -104,4 +107,4 @@ export function renderCollectAim(
 			);
 		})
 		.join("");
-}
+};

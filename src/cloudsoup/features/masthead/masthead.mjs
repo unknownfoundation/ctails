@@ -1,17 +1,17 @@
+import { MASTHEAD_HOME } from "../../consts/page-selectors.mjs";
 import {
 	buildBowlLettersControls,
-	buildMastheadPlacement,
 	readMastheadElements,
-} from "./bowl-letters-adapter.mjs";
+} from "./masthead-adapter.mjs";
 import { bindBowlLetters } from "./bowl-letters-manager.mjs";
-import { paintBowlLetters } from "./bowl-letters-view.mjs";
-import { buildMastheadView } from "./masthead-view.mjs";
+import { paintBowlLetters } from "./views/bowl-letters-view.mjs";
+import { buildMastheadPlacement } from "./views/masthead-view.mjs";
 
-export { buildMastheadPlacement, buildMastheadView, readMastheadElements };
+export { buildMastheadPlacement, readMastheadElements };
 
-export function bindMasthead(page) {
-	const masthead = page.findElement(".masthead-home");
+export const bindMasthead = (page) => {
+	const masthead = page.readReferenceElement(MASTHEAD_HOME);
 	bindBowlLetters(buildBowlLettersControls(masthead, page), (letters) =>
 		paintBowlLetters({ ...letters, masthead, pageDocument: page.pageDocument }),
 	);
-}
+};

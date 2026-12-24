@@ -8,8 +8,10 @@ import {
 
 const CANNOT_READ_JSON_AT_RECORDS_SETTINGS_SYNTAX_ERROR_PATTERN =
 	/Cannot read JSON at \/records\/settings\.json: SyntaxError/;
+
 const EXPECTED_AN_OBJECT_AT_RECORDS_SETTINGS_JSON_PATTERN =
 	/Expected an object at \/records\/settings\.json/;
+
 const CANNOT_READ_LINKED_ROOT_RECORD_SETTINGS_JSON_PATTERN =
 	/Cannot read a linked root record: settings\.json/;
 

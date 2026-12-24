@@ -15,12 +15,11 @@ test("the scene assembles every slot once in the reading order", () => {
 		renderDay: (day, field) => `<time data-field="${field}">${day}</time>`,
 		renderLabelledWord: (key, options) => options?.fill?.date ?? key,
 		renderWord: (key) => key,
-		drawing: (name) => {
+		renderDrawing: (name) => {
 			order.push(name);
 			return "";
 		},
-		readLogo: () => "",
-		writeBuildProblem: () => undefined,
+		logo: "",
 		slots: {
 			next: render("next"),
 			ruler: render("ruler"),

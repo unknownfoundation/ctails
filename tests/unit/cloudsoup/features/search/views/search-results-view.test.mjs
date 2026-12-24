@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { bindSearchResultsView } from "../../../../../../src/cloudsoup/features/search/views/search-results-view.mjs";
+import { buildSearchPage } from "../../../../../../src/cloudsoup/features/search/adapters/search-page-adapter.mjs";
+import {
+	buildSearchPlacement,
+	buildSearchResultsView,
+} from "../../../../../../src/cloudsoup/features/search/views/search-results-view.mjs";
 import { mountReference } from "../../../../../fixtures/cloudsoup/mount-reference.mjs";
 
-function mountSearchResults(context) {
-	const { document } = mountReference(context);
+const mountSearchResults = (context) => {
+	const { document, page } = mountReference(context);
 	const get = (id) => document.getElementById(id);
-	const view = bindSearchResultsView({
+	const view = buildSearchResultsView({
 		clearSearchButton: get("find-clear"),
 		drop: get("drop"),
 		empty: get("empty"),
@@ -21,23 +25,63 @@ function mountSearchResults(context) {
 		searchStatus: get("search-status"),
 	});
 	get("drop").dataset.home = "index.html";
-	return { document, get, view };
-}
+	return { document, get, view, page };
+};
 
 it("shows the announcement only while the part is loading", (context) => {
 	const { get, view } = mountSearchResults(context);
-	view.paintLoadState("loading");
+	view.paintLoadState("loading", {
+		isDropHidden: false,
+		isLoadingHidden: false,
+	});
 	assert.equal(get("drop").querySelector(".search-loading").hidden, false);
 	assert.equal(get("drop").dataset.partState, "loading");
-	view.paintLoadState("ready");
+	view.paintLoadState("ready", { isDropHidden: false, isLoadingHidden: true });
 	assert.equal(get("drop").querySelector(".search-loading").hidden, true);
 	assert.equal(get("drop").dataset.partState, "ready");
+});
+
+it("hides the empty results region after a failed load while leaving the query state available", (context) => {
+	const { get, view } = mountSearchResults(context);
+	view.paintLoadState("loading", {
+		isDropHidden: false,
+		isLoadingHidden: false,
+	});
+	view.paintLoadState("failed", { isDropHidden: true, isLoadingHidden: true });
+	assert.equal(get("drop").dataset.partState, "failed");
+	assert.equal(get("drop").querySelector(".search-loading").hidden, true);
+	assert.equal(get("drop").hidden, true);
+	view.paintResults({
+		hasQuery: true,
+		isDropHidden: false,
+		isFinding: true,
+		groups: [],
+		retirements: [],
+		resultWords: null,
+	});
+	assert.equal(get("drop").hidden, false);
+	view.paintResults({
+		hasQuery: false,
+		isDropHidden: true,
+		isFinding: false,
+		groups: [],
+		retirements: [],
+		resultWords: null,
+	});
+	assert.equal(get("drop").hidden, true);
+	view.paintLoadState("loading", {
+		isDropHidden: false,
+		isLoadingHidden: false,
+	});
+	assert.equal(get("drop").hidden, false);
+	assert.equal(get("drop").querySelector(".search-loading").hidden, false);
 });
 
 it("draws the supplied empty view model", (context) => {
 	const { get, view } = mountSearchResults(context);
 	view.paintResults({
 		hasQuery: true,
+		isDropHidden: false,
 		isFinding: true,
 		groups: [],
 		retirements: [],
@@ -58,6 +102,7 @@ it("announces a retirement-only result and resets every search mark when cleared
 	entry.textContent = "Retiring service";
 	view.paintResults({
 		hasQuery: true,
+		isDropHidden: false,
 		isFinding: true,
 		groups: [],
 		retirements: [{ fragment: entry }],
@@ -74,6 +119,7 @@ it("announces a retirement-only result and resets every search mark when cleared
 	assert.equal(get("find-clear").hidden, false);
 	view.paintResults({
 		hasQuery: false,
+		isDropHidden: false,
 		isFinding: false,
 		groups: [],
 		retirements: [],
@@ -86,9 +132,10 @@ it("announces a retirement-only result and resets every search mark when cleared
 });
 
 it("removes old groups, count and empty state before drawing a fresh pending query", (context) => {
-	const { get, view } = mountSearchResults(context);
+	const { page, get, view } = mountSearchResults(context);
 	view.paintResults({
 		hasQuery: true,
+		isDropHidden: false,
 		isFinding: true,
 		groups: [
 			{
@@ -97,7 +144,7 @@ it("removes old groups, count and empty state before drawing a fresh pending que
 					name: { text: "Area", ref: "area.name" },
 					cycle: 1,
 				},
-				hits: [{ html: "<li>Card</li>" }],
+				fragments: [buildSearchPage(page).buildResultFragment("<li>Card</li>")],
 				total: 1,
 			},
 		],
@@ -112,6 +159,7 @@ it("removes old groups, count and empty state before drawing a fresh pending que
 	assert.equal(get("results").textContent.includes("Card"), true);
 	view.paintResults({
 		hasQuery: true,
+		isDropHidden: false,
 		isFinding: true,
 		groups: [],
 		retirements: [],
@@ -120,4 +168,23 @@ it("removes old groups, count and empty state before drawing a fresh pending que
 	assert.equal(get("found").textContent, "");
 	assert.equal(get("results").querySelector(".result-area"), null);
 	assert.equal(get("empty").hidden, true);
+});
+
+it("leaves results already placed in search alone", () => {
+	const search = { appendChild: () => assert.fail("moved the results") };
+	const drop = { parentNode: search };
+	buildSearchPlacement({ search, drop }).writeResultsInSearch();
+	assert.equal(drop.parentNode, search);
+});
+
+it("places desktop results before the reading column's first child", () => {
+	const supplied = {};
+	const drop = {};
+	const moves = [];
+	const main = {
+		firstChild: supplied,
+		insertBefore: (...args) => moves.push(args),
+	};
+	buildSearchPlacement({ main, drop }).writeResultsInMain();
+	assert.deepEqual(moves, [[drop, supplied]]);
 });

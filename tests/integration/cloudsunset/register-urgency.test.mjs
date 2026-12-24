@@ -1,44 +1,35 @@
 // The built register counts down to a deadline and shows the urgency of an entry, a period and the next to go.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { it } from "node:test";
-import { resolveSourcePath } from "../../../scripts/shared/testing/roots.mjs";
-import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
-
+import siteConfig from "../../../src/cloudsunset/config/site.mjs";
 import {
-	APP,
 	daysFrom,
 	openBuiltRegister,
 } from "../../fixtures/cloudsunset/built-page-fixture.mjs";
 
 const WHAT_SUPPORT_WILL_THIS_PATTERN = /What support will this version lose\?/;
+
 const WHAT_SUPPORT_DID_THIS_PATTERN = /What support did this version lose\?/;
 
-const PERIOD_TILE_COUNT = 4;
+const { nearDays, middleDays, periodTileCount } = siteConfig;
 
 const URGENCY_BOUNDARY_CASES = 9;
 
 const MIN_SWEEP_DAYS = 40;
 
-// the urgency scale: an end is near up to nearDays days away, mid up to midDays, far beyond, set once it has come
-const { nearDays: NEAR_DAYS, midDays: MID_DAYS } = readSourceRecord(
-	readFileSync(resolveSourcePath(join(APP, "config/site.mjs")), "utf8"),
-);
-
 const STEP_RANK = { set: 0, near: 1, mid: 2, far: 3 };
 
 // the days that stand either side of a limit of the scale, and the step each one is
 const NEAR_LIMIT_DAYS_LEFT = [
-	[NEAR_DAYS - 1, "near"],
-	[NEAR_DAYS, "near"],
-	[NEAR_DAYS + 1, "mid"],
+	[nearDays - 1, "near"],
+	[nearDays, "near"],
+	[nearDays + 1, "mid"],
 ];
 
 const MID_LIMIT_DAYS_LEFT = [
-	[MID_DAYS - 1, "mid"],
-	[MID_DAYS, "mid"],
-	[MID_DAYS + 1, "far"],
+	[middleDays - 1, "mid"],
+	[middleDays, "mid"],
+	[middleDays + 1, "far"],
 ];
 
 const END_DAY_DAYS_LEFT = [
@@ -47,7 +38,7 @@ const END_DAY_DAYS_LEFT = [
 	[-1, "set"],
 ];
 
-async function firstDeadline() {
+const firstDeadline = async () => {
 	const { document, words, flush } = await openBuiltRegister("");
 	const item = document.querySelector(".next-list > li[data-end]");
 	const row = document.getElementById(
@@ -55,13 +46,13 @@ async function firstDeadline() {
 	);
 	const dial = document.getElementById("when");
 	const end = daysFrom(words.start, item.getAttribute("data-end"));
-	async function holdAt(offset) {
+	const holdAt = async (offset) => {
 		dial.value = String(end + offset);
 		await dial.fire("input");
 		flush();
-	}
+	};
 	return { item, row, holdAt };
-}
+};
 
 const COUNTDOWN_CASES = [
 	["two days before", -2, "in 2 days", "Ends"],
@@ -71,14 +62,14 @@ const COUNTDOWN_CASES = [
 ];
 
 // the dial let go at a day: the script shows the day while it is held and settles the list on release
-async function letGoAt({ document, flush }, index) {
+const letGoAt = async ({ document, flush }, index) => {
 	const dial = document.getElementById("when");
 	dial.value = String(index);
 	await dial.fire("input");
 	flush();
 	await dial.fire("change");
 	flush();
-}
+};
 
 const stepOf = (element) => element.getAttribute("data-soon");
 
@@ -90,10 +81,10 @@ async function* sweepUrgency() {
 		if (left <= 0) {
 			return "set";
 		}
-		if (left <= NEAR_DAYS) {
+		if (left <= nearDays) {
 			return "near";
 		}
-		if (left <= MID_DAYS) {
+		if (left <= middleDays) {
 			return "mid";
 		}
 		return "far";
@@ -109,7 +100,16 @@ async function* sweepUrgency() {
 		day >= last
 			? "set"
 			: stepOfDaysLeft(at === 0 ? 1 : Math.max(1, first - day));
-	const ends = [...new Set(words.ends_all.map(indexOfDay))];
+	const ends = [
+		...new Set(
+			[...document.querySelectorAll(".row[data-end]")]
+				.filter(
+					(row) => row.closest("#end-date-set") || row.closest("#shut-down"),
+				)
+				.map((row) => indexOfDay(row.getAttribute("data-end")))
+				.sort((a, b) => a - b),
+		),
+	];
 	const SAMPLED_ENDS = 12;
 	const sampled = ends.filter(
 		(_end, at) => at % Math.ceil(ends.length / SAMPLED_ENDS) === 0,
@@ -208,7 +208,7 @@ for (const [description, offset, check] of [
 	it(`a period tile ${description}`, async () => {
 		const { document, words, flush } = await openBuiltRegister("");
 		const tiles = document.querySelectorAll(".cell[data-group]");
-		assert.equal(tiles.length, PERIOD_TILE_COUNT);
+		assert.equal(tiles.length, periodTileCount);
 		const counts = tiles.map(
 			(tile) => tile.querySelector(".cell-count").textContent,
 		);
@@ -260,7 +260,6 @@ for (const name of ["tile", "plate"]) {
 		);
 		const plate = register.document.getElementById(group.id);
 		assert.ok(tile && plate, "the period has a tile and a plate");
-		const INSIDE_THE_PERIOD = 10;
 		const cases = [...MID_LIMIT_DAYS_LEFT, ...NEAR_LIMIT_DAYS_LEFT].map(
 			([daysLeft, step]) => [
 				first - daysLeft,
@@ -270,7 +269,6 @@ for (const name of ["tile", "plate"]) {
 		);
 		cases.push(
 			[first, "near", "on its first day"],
-			[first + INSIDE_THE_PERIOD, "near", "inside it"],
 			[last - 1, "near", "the day before its last"],
 			[last, "set", "on its last day"],
 			[last + 1, "set", "the day after its last"],

@@ -4,7 +4,9 @@ import { runProductBuild } from "../../../../build/product/run-product-build.mjs
 import { BUILD_STAGES } from "../../../../build/site/list-build-stages.mjs";
 
 const root = "/product-build";
+
 const product = "cloudsoup";
+
 const stage = (script) => `${root}/${script}`;
 
 it("runs the registered browser entry between stylesheet and delivery stages", () => {

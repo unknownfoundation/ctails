@@ -1,5 +1,5 @@
 // Publish Latin font faces together so the stylesheet always has its local sources.
-import "../../shared/node/require-node-version.mjs";
+import "../../shared/require-node-version.mjs";
 import {
 	cpSync,
 	existsSync,
@@ -22,9 +22,13 @@ import {
 import { FONT_FETCH } from "./settings.mjs";
 
 const LATIN_MARKER = "/* latin */";
+
 const FACE_RULE = /^\s*(@font-face\s*\{[^{}]*\})/;
+
 const FACE_URL = /url\((https:\/\/[^)]+\.woff2)\)/;
+
 const FACE_STYLE = /font-style:\s*([\p{L}\p{N}_]+)/u;
+
 const SOURCE_LINE = /src:[^\n]*\n/;
 
 const loadFontBytes = async (address, { browser, timeout }, request) => {

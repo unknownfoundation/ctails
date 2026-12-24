@@ -1,14 +1,18 @@
 // Exercise marked enumerations on controlled pages so the check can prove both lawful and refused text.
 
 const STATUS = "cloudsunset/register#retirements[].status";
+
 const STATUS_VALUES = ["announced", "closed-to-new", "ending", "ended"];
+
 const CATEGORY = "cloudsunset/register#retirements[].category";
+
 const WORDS_OF_SITE = {
 	"status.announced": "Announced",
 	"status.noNewCustomers": "No new customers",
 	"status.ending": "Ending",
 	"status.ended": { one: "Ended", many: "Ended" },
 };
+
 const MAP = {
 	[STATUS]: {
 		announced: "status.announced",
@@ -42,8 +46,10 @@ const context = {
 
 const buildPageMarkup = (body) =>
 	`<!doctype html>\n<html lang="en">\n<head>\n<title>A title</title>\n</head>\n<body>\n${body}\n</body>\n</html>`;
+
 const buildShownWord = (value, key, { text, set = STATUS }) =>
 	`<span data-closed-set="${set}" data-closed-value="${value}" data-label="${key}">${text}</span>`;
+
 const buildPlant = (name, body, { expect = [], words = MAP } = {}) => ({
 	name,
 	pages: { "index.html": buildPageMarkup(body) },
@@ -75,7 +81,7 @@ export const PLANTS = [
 			text: "Ended",
 			set: "cloudsunset/register#retirements[].mood",
 		}),
-		{ expect: ["names no closed set in the product’s data/closed-sets.json"] },
+		{ expect: ["names no closed set in the product’s closed-sets record"] },
 	),
 	buildPlant(
 		"a value with no word key",

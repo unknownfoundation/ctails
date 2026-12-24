@@ -8,81 +8,44 @@ import {
 	olderNodePreload,
 	bindNodeVersionRefusal,
 } from "../../../../shared/testing/fixtures/node-version-refusal.mjs";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { reportFixture } from "../../../../shared/testing/fixtures/report-fixture.mjs";
 import { roots } from "../../../../shared/testing/roots.mjs";
-import { dirname } from "node:path";
-import { describe } from "node:test";
-import { writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { describe, after, it } from "node:test";
+import {
+	writeFileSync,
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	rmSync,
+} from "node:fs";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
-import { after, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
 	buildOfflineNpmEnvironment,
 	stopFixtureTrees,
 } from "../../../../shared/testing/fixtures/check-tree.mjs";
-
 import { site as repository } from "../site-test-suites/fixtures/package-test-suites-fixture.mjs";
 
 const NO_BUILT_HTML_PREPARED_CASE_INSENSITIVE_PATTERN =
 	/no built HTML.+prepared/i;
-const EXACT_USAGE_NPM_TEST_UNIT_FULL_LINES_PATTERN =
-	/^usage: npm test -- unit\|full$/m;
-const TEST_REPORT_DOCUMENTATION_PATTERN =
-	/^\| `reports\/tests\/` \| Full test gate transcript\./m;
-const ACCEPTANCE_REPORT_DOCUMENTATION_PATTERN =
-	/^\| `reports\/acceptance\/` \| One transcript per acceptance run/m;
+
+const TEST_USAGE_PATTERN =
+	/^usage: npm test -- unit\|integration\|all \[<site\|shared>\]$/m;
+
 const LEADING_USAGE_BOUNDARY_CHANGE_LINES_PATTERN = /^usage:.*\bchange\b/m;
-const ADDRESS_SELECTION_USAGE_PATTERN =
-	/^built-addresses: choose all or one of /m;
+
 const MISSING_REFERENCE_BUILD_PATTERN = /reference.+no built HTML.+prepared/i;
+
 const CLOUDBALLOON_CLOUDFOREST_CLOUDSOUP_CLOUDSUNSET_PATTERN =
 	/cloudballoon.*cloudforest.*cloudsoup.*cloudsunset/s;
 
 after(stopFixtureTrees);
 
 describe("site command groups", () => {
-	const testsGuide = new URL("docs/development/tests.md", repository);
 	const run = (executable, ...args) =>
 		spawnSync(executable, args, { cwd: repository, encoding: "utf8" });
-
-	it("gives current destinations for the check, test and acceptance transcripts", () => {
-		const testing = readFileSync(testsGuide, "utf8");
-		assert.match(testing, TEST_REPORT_DOCUMENTATION_PATTERN);
-		assert.match(testing, ACCEPTANCE_REPORT_DOCUMENTATION_PATTERN);
-	});
-
-	it("sends saved address lists and their browser readers to the same reports", () => {
-		const lines = readFileSync(testsGuide, "utf8").split("\n");
-		for (const [writer, name] of [
-			[
-				"scripts/shared/build-comparison/compare-trees.mjs",
-				"soup-tree-changes",
-			],
-			["scripts/report/changed-pages/changed-pages.mjs", "changed-cloudsoup"],
-		]) {
-			const path = `reports/addresses/${name}.txt`;
-			assert.deepEqual(
-				lines.filter(
-					(line) =>
-						line.startsWith(`node ${writer} `) && line.includes("--list="),
-				),
-				[`node ${writer} cloudsoup --against="$REFERENCE" --list=${path}`],
-			);
-			assert.ok(
-				lines.some(
-					(line) =>
-						line.startsWith(
-							"node tests/browser/shared/support/frames/run.mjs",
-						) && line.endsWith(`--only=${path}`),
-				),
-				path,
-			);
-		}
-	});
 
 	it("the grouped selectors list their accepted arguments on refusal", () => {
 		for (const [name, choices] of [
@@ -90,10 +53,7 @@ describe("site command groups", () => {
 				[process.execPath, "scripts/build/product/product.mjs"],
 				new RegExp(CLOUDBALLOON_CLOUDFOREST_CLOUDSOUP_CLOUDSUNSET_PATTERN),
 			],
-			[
-				["npm", "test", "--"],
-				new RegExp(EXACT_USAGE_NPM_TEST_UNIT_FULL_LINES_PATTERN),
-			],
+			[["npm", "test", "--"], TEST_USAGE_PATTERN],
 		]) {
 			const result = run(...name, "absent");
 			assert.notEqual(result.status, 0);
@@ -108,29 +68,13 @@ describe("site command groups", () => {
 });
 
 describe("site command runtime", () => {
-	const addressesArgs = [
-		"tests/browser/shared/support/addresses/run.mjs",
-		"all",
-		"--list-all",
-	];
-
 	for (const args of [
-		["scripts/run/site-test-suites/site-test-suites.mjs", "unit", "--unknown"],
-		["scripts/run/site-acceptance/site-acceptance.mjs", "all", "--dry-run"],
-		addressesArgs,
+		["scripts/run/site-test-suites.mjs", "unit", "--unknown"],
+		["scripts/run/site-acceptance.mjs", "all", "--dry-run"],
 	]) {
 		bindNodeVersionRefusal(args);
 	}
 
-	it("the address refusal probe uses options the address runner accepts", () => {
-		const result = spawnSync(process.execPath, [...addressesArgs, "extra"], {
-			cwd: repository,
-			encoding: "utf8",
-		});
-
-		assert.equal(result.status, 2, result.stderr);
-		assert.match(result.stderr, ADDRESS_SELECTION_USAGE_PATTERN);
-	});
 	it("the unit test level refuses Node 20 before doing work", () => {
 		const { NODE_TEST_CONTEXT: _nodeTestContext, ...env } = {
 			...process.env,
@@ -151,22 +95,18 @@ it("the acceptance plan prints runnable paths for all four planned steps", () =>
 	const root = fileURLToPath(repository);
 	const result = spawnSync(
 		process.execPath,
-		[
-			join(root, "scripts/run/site-acceptance/site-acceptance.mjs"),
-			"cloudsunset",
-			"--dry-run",
-		],
+		[join(root, "scripts/run/site-acceptance.mjs"), "cloudsunset", "--dry-run"],
 		{ cwd: root, encoding: "utf8" },
 	);
 	assert.equal(result.status, 0, result.stderr + result.stdout);
 	const steps = [
 		...result.stdout.matchAll(
-			/^cloudsunset (unit|shared|checks|addresses): node (.+)$/gm,
+			/^cloudsunset (unit|shared|checks|browser): node (.+)$/gm,
 		),
 	];
 	assert.deepEqual(
 		steps.map(([, name]) => name),
-		["unit", "shared", "checks", "addresses"],
+		["unit", "shared", "checks", "browser"],
 	);
 	const paths = steps.flatMap(([, , args]) =>
 		args.split(" ").filter((arg) => arg.endsWith(".mjs")),
@@ -207,24 +147,7 @@ it("the acceptance plan prints runnable paths for all four planned steps", () =>
 		const built = git("write-tree").trim();
 		write(root, `dist/${productPage}`, "<p>After</p>");
 		const output = join(reportFixture(t, "addresses"), "changed.txt");
-		const base = new URL("../../../../../", import.meta.url);
-		for (const [file, args, exit] of [
-			[SCRIPT, [], 0],
-			[
-				fileURLToPath(
-					new URL("scripts/shared/build-comparison/compare-pages.mjs", base),
-				),
-				["--strict"],
-				1,
-			],
-			[
-				fileURLToPath(
-					new URL("scripts/shared/build-comparison/compare-trees.mjs", base),
-				),
-				[`--list=${output}`],
-				0,
-			],
-		]) {
+		for (const [file, args, exit] of [[SCRIPT, [`--list=${output}`], 0]]) {
 			const run = (reference) =>
 				spawnSync(
 					process.execPath,

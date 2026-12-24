@@ -14,6 +14,25 @@ export const registerFamilyKeys = (view, current, open) => {
 			["cloudsunset", "index.html?dialog=about", "#about"],
 		]) {
 			await open(product, address, view);
+			assert.deepEqual(
+				await page.read((targetSelector) => {
+					const dialog = document.querySelector(targetSelector);
+					const heading = document.getElementById(
+						dialog.getAttribute("aria-labelledby"),
+					);
+					const style = getComputedStyle(heading);
+					return {
+						focused: document.activeElement === heading,
+						outlined:
+							style.outlineStyle !== "none" &&
+							style.outlineStyle !== "hidden" &&
+							parseFloat(style.outlineWidth) > 0,
+						shadow: style.boxShadow,
+					};
+				}, selector),
+				{ focused: true, outlined: false, shadow: "none" },
+				`${product} About title`,
+			);
 			await tab.key(" ");
 			await page.until(
 				(targetSelector) => !document.querySelector(targetSelector).open,

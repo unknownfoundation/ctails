@@ -8,11 +8,13 @@ import {
 const UNKNOWN_ASSET_LICENCE_UNKNOWN_PATTERN = /Unknown asset licence unknown/;
 
 const aws = { architecture_icons: "https://example.test/icons" };
+
 const icon = {
 	id: "architecture-icons",
 	source_address: "https://example.test/download",
 	licence_address: "https://example.test/icons",
 };
+
 const font = {
 	id: "besley",
 	licence: "ofl-1.1",
@@ -43,6 +45,22 @@ it("separates icon credits from fonts and groups only identical font licences", 
 		).hasSharedLicence,
 		false,
 	);
+});
+
+it("counts each contractual or repeated icon destination once", () => {
+	const siteTerms = "https://example.test/terms";
+	const contract = { ...aws, site_terms: siteTerms };
+	const contractual = buildBundledAssetCredits(
+		[{ ...icon, source_address: siteTerms }],
+		contract,
+	);
+	assert.equal(contractual.hasOwnIconSource, false);
+	const sameLicence = buildBundledAssetCredits(
+		[{ ...icon, licence_address: icon.source_address }],
+		contract,
+	);
+	assert.equal(sameLicence.hasOwnIconSource, true);
+	assert.equal(sameLicence.hasOwnIconLicence, false);
 });
 
 it("goes on without an icon credit that was left out, and names an unsupported licence", () => {

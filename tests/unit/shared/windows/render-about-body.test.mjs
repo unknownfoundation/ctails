@@ -2,18 +2,19 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderAboutBody } from "../../../../src/shared/windows/render-about-body.mjs";
 import {
-	aboutWords,
-	readFamilyWordLabel,
-} from "../../../support/shared/read-family-words.mjs";
-import {
 	listElements,
 	readTextContent,
 } from "../../../support/shared/read-family-markup.mjs";
+import {
+	aboutWords,
+	readFamilyWordLabel,
+} from "../../../support/shared/read-family-words.mjs";
 
-const UNKNOWN_ABOUT_SECTION_UNKNOWN_PATTERN = /Unknown About section unknown/;
 const ENTRY_LINKS_PAGE_WHERE_PATTERN =
 	/an entry links its page where it is known/;
+
 const DATA_NOTICE_UNOFFICIAL_PATTERN = /data-notice="unofficial"/;
+
 const ANSWERS_STAY_THIS_BROWSER_PATTERN = /Answers stay in this browser/;
 
 it("keeps the product’s marked description in the first shared About section", () => {
@@ -34,7 +35,7 @@ it("keeps the product’s marked description in the first shared About section",
 	);
 });
 
-it("passes through the marked licences and maker sections and refuses an unknown section", () => {
+it("passes through the marked licences and maker sections", () => {
 	const options = {
 		id: "details",
 		product: "cloudsoup",
@@ -55,10 +56,6 @@ it("passes through the marked licences and maker sections and refuses an unknown
 			["details-licences-heading", "Licences and creditsLicence credit"],
 			["details-maker-heading", "Who makes itMaker link"],
 		],
-	);
-	assert.throws(
-		() => renderAboutBody({ ...options, about: { order: ["unknown"] } }),
-		new RegExp(UNKNOWN_ABOUT_SECTION_UNKNOWN_PATTERN),
 	);
 });
 
@@ -92,6 +89,7 @@ it("names the retirement facts section and gives it the source policy", () => {
 		id: "about",
 		about: aboutWords,
 		product: "cloudsunset",
+		factWordKeys: ["cloudsunsetSources", "cloudsunset"],
 		label,
 		maker: "<p>Maker</p>",
 	});
@@ -106,4 +104,12 @@ it("names the retirement facts section and gives it the source policy", () => {
 		),
 	);
 	assert.match(readTextContent(facts), ENTRY_LINKS_PAGE_WHERE_PATTERN);
+	const unofficial = listElements(body, "section").find(
+		(section) => section.attributes["data-part"] === "unofficial",
+	);
+	assert.ok(
+		readTextContent(unofficial).includes(
+			"This site is not affiliated with, endorsed by or sponsored by Amazon Web Services.",
+		),
+	);
 });

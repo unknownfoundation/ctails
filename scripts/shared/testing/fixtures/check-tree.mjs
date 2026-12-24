@@ -1,28 +1,32 @@
 // Scratch trees supply their own check input registries.
-import { buildTestScratch } from "../test-scratch.mjs";
-import { renderSourceRecord } from "../../../../src/shared/build/source-record.mjs";
-import { writeFixtureSiteRegistry } from "../site-registry.mjs";
+
+import { spawnSync } from "node:child_process";
 import {
 	copyFileSync,
 	cpSync,
 	existsSync,
 	mkdirSync,
 	readdirSync,
-	writeFileSync,
 	rmSync,
 	utimesSync,
+	writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { renderSourceRecord } from "../../../../src/shared/build/source-record.mjs";
+import { writeFixtureSiteRegistry } from "../site-registry.mjs";
+import { buildTestScratch } from "../test-scratch.mjs";
 
 const CHECK_CONFIG_MODULE_PATH =
 	/^scripts\/(?:check\/[^/]+|shared\/config)\/[^/]+\.mjs$/;
+
 const CHECK_SOURCE_FILE_COUNT =
 	/^([a-z-]+: .*, \d+ findings?(?: in [^,]+)?), (\d+) source files$/;
 
 const CHECKS = fileURLToPath(new URL("../../../check/", import.meta.url));
+
 const JSON_INDENT = 2;
+
 const trees = [];
 
 // A planted built check can exercise discovery alongside empty law settings.
@@ -42,6 +46,23 @@ const buildSettingsSource = (value) => {
 	return `export default ${code};\n`;
 };
 
+// Measure the source population independently of the check’s finding and unit counts.
+const readCheckOutput = (stdout) => {
+	let sourceFiles;
+	const lines = stdout
+		.split("\n")
+		.filter(Boolean)
+		.map((line) =>
+			line.replace(CHECK_SOURCE_FILE_COUNT, (_, summary, count) => {
+				sourceFiles = Number(count);
+
+				return summary;
+			}),
+		);
+
+	return { lines, last: lines.at(-1) ?? "", sourceFiles };
+};
+
 export const buildPageSettingsSource = (content) => {
 	const code = typeof content === "string" ? content : JSON.stringify(content);
 
@@ -55,7 +76,8 @@ const write = (root, path, content) => {
 			return buildPageSettingsSource(content);
 		}
 		if (
-			(path.includes("/locales/") ||
+			(path.includes("/config/records/") ||
+				path.includes("/locales/") ||
 				path.endsWith(".tokens.mjs") ||
 				path.endsWith("/styles/tokens.mjs") ||
 				path.endsWith("/config/robots-agents.mjs")) &&
@@ -80,22 +102,6 @@ const write = (root, path, content) => {
 	writeFileSync(join(root, path), renderFixtureSource());
 };
 
-export const buildCheckFixtureTree = (files = {}) => {
-	const root = buildTestScratch("check-test-");
-
-	trees.push(root);
-	mkdirSync(join(root, "src"), { recursive: true });
-	for (const [path, content] of Object.entries(files))
-		write(root, path, content);
-	if (
-		Object.hasOwn(files, "scripts/shared/testing/roots.mjs") ||
-		Object.hasOwn(files, "scripts/shared/testing/build-reference.mjs")
-	)
-		writeSourceFiles(root);
-
-	return root;
-};
-
 // Copy source readers and browser graph support from the same tree.
 export const writeSourceFiles = (root, { timestamp } = {}) => {
 	writeFixtureSiteRegistry(root);
@@ -103,12 +109,18 @@ export const writeSourceFiles = (root, { timestamp } = {}) => {
 		"src/shared/build/source-files.mjs",
 		"src/shared/build/source-record.mjs",
 		"src/shared/build/read-page-registry.mjs",
-		"src/shared/build/is-record.mjs",
+		"src/shared/is-record.mjs",
 		"src/shared/build/places.mjs",
 		"src/shared/build/site-build-description.mjs",
 		"src/shared/compare-text.mjs",
 		"src/shared/build/resolve-parts.mjs",
+		"src/shared/build/left-out-report.mjs",
+		"src/shared/consts/time.mjs",
+		"src/shared/consts/family-global.mjs",
+		"src/shared/consts/icon-paths.mjs",
+		"src/shared/consts/part-state.mjs",
 		"src/shared/build/select-held-records.mjs",
+		"src/shared/sources/source-addresses.mjs",
 		"src/shared/build/schema.mjs",
 		"src/shared/build/read-value-kind.mjs",
 		"src/shared/build/review-addresses.mjs",
@@ -129,9 +141,11 @@ export const writeSourceFiles = (root, { timestamp } = {}) => {
 		"scripts/shared/config/repository-scratch.mjs",
 		"scripts/shared/config/report-folders.mjs",
 		"scripts/shared/config/repository-layout.mjs",
+		"scripts/shared/config/command-paths.mjs",
 		"scripts/shared/config/asset-paths.mjs",
 		"scripts/shared/config/part-delivery.mjs",
 		"scripts/shared/delivery/script-addresses.mjs",
+		"scripts/shared/delivery/read-distribution-inventory.mjs",
 		"scripts/shared/delivery/page-resources.mjs",
 		"scripts/shared/config/bundles.mjs",
 		"scripts/shared/config/delivery-support.mjs",
@@ -141,6 +155,7 @@ export const writeSourceFiles = (root, { timestamp } = {}) => {
 		"scripts/check/product-records/settings.mjs",
 		"scripts/shared/repository/build-check-file-reader.mjs",
 		"scripts/shared/repository/build-check-context.mjs",
+		"scripts/shared/repository/code-roles.mjs",
 		"scripts/shared/repository/build-product-feature-reader.mjs",
 		"scripts/shared/repository/repository-scratch.mjs",
 		"scripts/shared/repository/report-run.mjs",
@@ -152,12 +167,39 @@ export const writeSourceFiles = (root, { timestamp } = {}) => {
 	}
 };
 
+export const buildCheckFixtureTree = (files = {}) => {
+	const root = buildTestScratch("check-test-");
+
+	trees.push(root);
+	mkdirSync(join(root, "src"), { recursive: true });
+	for (const [path, content] of Object.entries(files))
+		write(root, path, content);
+	if (
+		Object.hasOwn(files, "scripts/shared/testing/roots.mjs") ||
+		Object.hasOwn(files, "scripts/shared/build-comparison/build-reference.mjs")
+	)
+		writeSourceFiles(root);
+
+	return root;
+};
+
 export const writeBuildFixtureTools = (root) => {
 	for (const path of [
 		"scripts",
 		"src/shared/build",
+		"src/shared/is-record.mjs",
+		"src/shared/consts/time.mjs",
+		"src/shared/consts/family-global.mjs",
+		"src/shared/consts/icon-paths.mjs",
+		"src/shared/locales/about.mjs",
+		"src/shared/consts/part-state.mjs",
+		"src/shared/sources/source-addresses.mjs",
+		"src/shared/words",
+		"src/shared/consts/web-search-routes.mjs",
+
 		"src/shared/compare-text.mjs",
 	]) {
+		mkdirSync(dirname(join(root, path)), { recursive: true });
 		cpSync(new URL(`../../../../${path}`, import.meta.url), join(root, path), {
 			recursive: true,
 		});
@@ -170,23 +212,6 @@ export const buildOfflineNpmEnvironment = (environment = process.env) => {
 		npm_config_offline: "true",
 		npm_config_update_notifier: "false",
 	};
-};
-
-// Measure the source population independently of the check’s finding and unit counts.
-const readCheckOutput = (stdout) => {
-	let sourceFiles;
-	const lines = stdout
-		.split("\n")
-		.filter(Boolean)
-		.map((line) =>
-			line.replace(CHECK_SOURCE_FILE_COUNT, (_, summary, count) => {
-				sourceFiles = Number(count);
-
-				return summary;
-			}),
-		);
-
-	return { lines, last: lines.at(-1) ?? "", sourceFiles };
 };
 
 // Supply ordinary check defaults unless the fixture is testing missing policy inputs.

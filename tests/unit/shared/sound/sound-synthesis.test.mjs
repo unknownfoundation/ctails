@@ -163,13 +163,13 @@ const CUE_DURATIONS = {
 	"--sound-horn": 0.25,
 	"--sound-knock": 0.125,
 	"--sound-note": 0.25,
-	"--sound-rain": 0.625,
 	"--sound-soft": 0.125,
 	"--sound-strike": 0.125,
 	"--sound-swish": 0.125,
 	"--sound-tap": 0.125,
 	"--sound-tick": 0.125,
 };
+
 const PARTIALS = [{ partialRatio: 1, levelShare: 1, lengthShare: 1 }];
 
 const SYNTHESIS_SETTINGS = {
@@ -191,30 +191,19 @@ const SYNTHESIS_SETTINGS = {
 		quieterShare: 0.5,
 		quietestShare: 0.25,
 	},
-	rain: {
-		kinds: 3,
-		stride: 1,
-		fade: 2,
-		lag: 1,
-		bandHz: 100,
-		bandStep: 10,
-		clicks: 1,
-		qualityRatio: 1,
-		levelShare: 1,
-		base: 1,
-		levelStep: 0.5,
-	},
 	horn: { levelShare: 1, holdShare: 0.5, reedsHz: [55, 110], wave: "triangle" },
 };
 
 const openSynthesis = (readClock = () => 1000) => {
+	const master = {};
 	const synthesis = buildSoundSynthesis({
 		settings: SYNTHESIS_SETTINGS,
 		calculateDurationSeconds: (name) => CUE_DURATIONS[name],
-		readMasterGain: () => undefined,
+		readDurationMilliseconds: (name) => CUE_DURATIONS[name] * 1000,
+		readMasterGain: () => master,
 		sources: { drawNoise: () => 0.75, readClock },
 	});
-	return { synthesis, ...openSynthesisContext() };
+	return { synthesis, master, ...openSynthesisContext() };
 };
 
 const NOISE = { duration: 0.25, frequency: 800, quality: 1, peak: 0.5 };
@@ -363,26 +352,8 @@ it("sounds the first deal at the opening pitch even when the clock reads under o
 	]);
 });
 
-it("layers rain bursts at their scheduled pitches and levels", () => {
-	const { synthesis, context, starts, gainNodes } = openSynthesis();
-
-	synthesis.startRain(context, 80);
-
-	assert.deepEqual(starts, [
-		["noise", 80, 100],
-		["noise", 80.25, 110],
-		["noise", 80.25, 120],
-		["noise", 80.375, 100],
-		["noise", 80.625, 110],
-	]);
-	assert.deepEqual(
-		gainNodes.map((gain) => gain.envelope[1][1]),
-		[0.25, 0.75, 1, 0.5, 0.375],
-	);
-});
-
 it("starts both horn reeds through one gain envelope and stops them together", () => {
-	const { synthesis, context, starts, stops, gainNodes, oscillators } =
+	const { synthesis, context, master, starts, stops, gainNodes, oscillators } =
 		openSynthesis();
 
 	synthesis.startHorn(context, 90);
@@ -398,7 +369,7 @@ it("starts both horn reeds through one gain envelope and stops them together", (
 		["set", 0.5, 90.125],
 		["ramp", 0.001, 90.25],
 	]);
-	assert.equal(hornGain.output, context.destination);
+	assert.equal(hornGain.output, master);
 	assert.deepEqual(
 		oscillators.map((oscillator) => oscillator.output),
 		[hornGain, hornGain],

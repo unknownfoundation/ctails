@@ -1,8 +1,7 @@
-import { balloonStaticReading } from "./balloon-static-reading.mjs";
 // Measure the quiz's visible controls and drive its actions in the browser.
+import { balloonStaticReading } from "./balloon-static-reading.mjs";
 
 import { balloonReviewCases } from "./verdict-links.mjs";
-
 import { coveredReadingLinks } from "../../shared/support/addresses/read-covered-links.mjs";
 import { buildBalloonEvidenceAndSavedAnswerCases } from "./build-balloon-evidence-and-saved-answer-cases.mjs";
 import { buildBalloonArtworkAndClockCases } from "./build-balloon-artwork-and-clock-cases.mjs";
@@ -10,15 +9,19 @@ import { buildBalloonChoiceAndRecoveryCases } from "./build-balloon-choice-and-r
 import { readPixelsOfFirstRow } from "./read-first-row-pixels.mjs";
 
 const PART_SCRIPT_PATTERN = /,"([^"]+)"/;
+
 const STORAGE_PATTERN = /Storage/;
 
 // the phone view's width, where the scene and the page take their narrow forms
 const PHONE_VIEW_WIDTH = 360;
 
 const TIMER_WARNING_SECONDS = Object.freeze([60, 30, 10]);
+
 const BAR_SAMPLE_SHARES = [0, 0.5, 1];
+
 // the card's own ground lies this many pixels outside a row's edge, in its padding
 const EDGE_PROBE = 4;
+
 // a channel's difference, of 255 levels, from the card's ground under which a pixel is the ground's own rim
 const VISIBLE_DIFFERENCE = 16;
 

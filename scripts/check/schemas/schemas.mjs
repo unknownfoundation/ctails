@@ -1,6 +1,7 @@
 // Validates each content file against the schema beside it and reports violations.
 // Products: feature schemas
 // Usage: [<site>] [--root=<folder>]
+import { readProductRecordValue } from "../../../src/shared/build/source-record.mjs";
 import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
 import { COMMAND_PATHS } from "../check-policies/settings.mjs";
 import { SHARED_PATHS } from "../../shared/config/command-paths.mjs";
@@ -13,7 +14,9 @@ import { checkRecord, SchemaError } from "../../../src/shared/build/schema.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 
 const ANNOTATIONS = ["$comment"];
-const JSON_EXTENSION = /\.json$/;
+
+const JSON_EXTENSION = /\.mjs$/;
+
 const readSourceCount = (root) =>
 	buildSourceFileReader(root).countReads(CHECK_CONTEXT.authoredRoots);
 
@@ -29,7 +32,7 @@ const readSchemaFindings = (
 	try {
 		return checkRecord(
 			JSON.parse(readFileText(schema)),
-			JSON.parse(readFileText(file)),
+			readProductRecordValue(readFileText(file), file),
 			{ root: basename(file), ignore: ANNOTATIONS },
 		).map((finding) => `${path}: ${finding}`);
 	} catch (error) {
@@ -55,12 +58,14 @@ export const runSchemas = (context, countSourceFiles = readSourceCount) => {
 		for (const filePath of listCheckFiles(
 			join(
 				root,
-				REPOSITORY_LAYOUT.dataFolder,
+				REPOSITORY_LAYOUT.sourceFolder,
 				product,
+				REPOSITORY_LAYOUT.configurationFolder,
+				"records",
 				COMMAND_PATHS.contentFolder,
 			),
 			(fileName) =>
-				fileName.endsWith(".json") &&
+				fileName.endsWith(".mjs") &&
 				!fileName.endsWith(SHARED_PATHS.schemaSuffix),
 		)) {
 			filesRead++;

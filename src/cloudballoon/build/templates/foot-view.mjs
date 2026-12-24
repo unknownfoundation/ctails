@@ -3,7 +3,7 @@
 // script, and its button the page's own quiet button that opens "About this page" once the script is there.
 const renderBalloonFoot = ({
 	buildStamp,
-	templatePath,
+	presentation,
 	siteFoot,
 	scene,
 	aboutWords,
@@ -12,10 +12,12 @@ const renderBalloonFoot = ({
 	used,
 }) =>
 	siteFoot({
-		templatePath,
+		presentation,
 		...buildStamp,
 		aboutWords,
-		used,
+		recordWord: (key) => {
+			used.add(key);
+		},
 		scene,
 		newTab: formatWord("common.newTab"),
 		aboutClass: " about-open",

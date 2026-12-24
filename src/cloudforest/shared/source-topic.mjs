@@ -1,20 +1,21 @@
 // The missed-card review names the AWS guide and any section linked by the card.
+import { buildAnswerSourceLinks } from "../../shared/sources/source-policy.mjs";
+
 const htmlSuffixPattern = /\.html$/;
+
 const initialCapitalPattern = /^[A-Z]/;
-export function resolveSourceTopic(
-	linkAddress,
-	formatWord,
-	knows = () => true,
-) {
+
+const formatWordKeySegment = (part) =>
+	part
+		.replace(initialCapitalPattern, (letter) => letter.toLowerCase())
+		.replace(/[-/_]([a-zA-Z0-9])/g, (_match, letter) => letter.toUpperCase());
+
+const resolveSourceTopic = (linkAddress, formatWord, knows) => {
 	const url = new URL(linkAddress);
 	const path = url.pathname
 		.slice(1)
 		.replace("/latest/", "/")
 		.replace(htmlSuffixPattern, "");
-	const formatWordKeySegment = (part) =>
-		part
-			.replace(initialCapitalPattern, (letter) => letter.toLowerCase())
-			.replace(/[-/_]([a-zA-Z0-9])/g, (_match, letter) => letter.toUpperCase());
 	const page = `source.pages.${formatWordKeySegment(path)}`;
 	const section =
 		url.hash && `source.sections.${formatWordKeySegment(url.hash.slice(1))}`;
@@ -24,9 +25,9 @@ export function resolveSourceTopic(
 		page: formatWord(page),
 		section: formatWord(section),
 	});
-}
+};
 
-export function renderSourceRow(
+export const renderSourceRow = (
 	card,
 	{
 		formatWord,
@@ -36,7 +37,7 @@ export function renderSourceRow(
 		webSearch,
 		large = false,
 	},
-) {
+) => {
 	const {
 		soup,
 		soupNames,
@@ -46,15 +47,19 @@ export function renderSourceRow(
 		name: soupName,
 		address: soup[soupNames.indexOf(soupName)],
 	}));
-	const name =
-		resolveSourceTopic(address, formatWord, hasWord) ??
-		formatWord("common.awsPage");
+	const awsPage = address
+		? {
+				address,
+				name:
+					resolveSourceTopic(address, formatWord, hasWord) ??
+					formatWord("common.awsPage"),
+			}
+		: undefined;
 	return render({
-		cards,
-		awsPage: { address, name },
+		sources: buildAnswerSourceLinks({ cards, awsPage }),
 		webSearch,
 		large,
 		word: formatWord,
 		escape: formatHtmlText,
 	});
-}
+};

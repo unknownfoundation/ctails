@@ -37,6 +37,7 @@ export const buildRecordSourceValues = (
 					return { ...entry, isFile: () => false };
 				}),
 			exists,
+			hasPath: context.hasPath,
 			readFile,
 			read: readFile,
 			isRegularFile: (file) =>

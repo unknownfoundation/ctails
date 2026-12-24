@@ -7,7 +7,9 @@ import { findScriptAddress } from "../../../scripts/shared/delivery/script-addre
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
 
 const site = new URL("../../../src/cloudforest/", import.meta.url);
+
 export const dist = new URL("../../dist/cloudforest/", site);
+
 export const read = (name, base = dist) =>
 	readFileSync(
 		base === site
@@ -15,7 +17,8 @@ export const read = (name, base = dist) =>
 			: findScriptAddress(new URL(name, base)),
 		"utf8",
 	);
-export function part(name) {
+
+export const part = (name) => {
 	let data;
 	runInNewContext(read(`parts/${name}.js`), {
 		window: {
@@ -32,7 +35,10 @@ export function part(name) {
 	return typeof data === "string"
 		? JSON.parse(gunzipSync(Buffer.from(data, "base64")))
 		: data;
-}
-const window = {};
+};
+
+const window = { CTales: {} };
+
 runInNewContext(read("board-views.js"), { window, URL });
+
 export const views = window.CTales.forestBoards;

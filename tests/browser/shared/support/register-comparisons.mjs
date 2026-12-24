@@ -5,14 +5,16 @@ import { REPORT_FOLDERS } from "../../../../scripts/shared/config/report-folders
 import {
 	ROOT,
 	knownAs,
+	registry,
 	roots,
 } from "../../../../scripts/shared/testing/roots.mjs";
-import { compareFrames } from "./frames/same.mjs";
+import { compareFrames } from "./frames/compare-frames.mjs";
 import { compareMotion } from "./motion/run.mjs";
 import { test, usingBrowser } from "./register-case.mjs";
 import { readSceneList } from "./scene-list.mjs";
 
 const deviceTag = (width) => (width === "360" ? "@phone" : "@desktop");
+
 const FRAME_PORT = "9250";
 
 export const hasPreparedReference = () =>
@@ -70,7 +72,13 @@ export const compareKeyStateFrame = async (site, state, width) => {
 
 // The motion scenes of a site (tests/browser/<site>/motion/scenes.json), each held at its start and end moments at both widths.
 export const registerMotionComparisons = (site) => {
-	for (const entry of readSceneList(site, "motion")) {
+	const arrivals = registry(site, ROOT)
+		.states.filter((state) => state.plays)
+		.map((state) => ({
+			...state,
+			name: state.page + (state.state || " (plain)"),
+		}));
+	for (const entry of [...arrivals, ...readSceneList(site, "motion")]) {
 		for (const width of ["360", "1440"]) {
 			test(
 				`motion ${entry.name} at ${width} ${deviceTag(width)}`,

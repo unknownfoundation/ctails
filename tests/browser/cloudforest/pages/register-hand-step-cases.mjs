@@ -265,7 +265,7 @@ export const registerHandStepCases = ({
 	// Measure the stacked hand's exposed strips and the wide hand's even steps and painted caption clearance.
 	const COLLECT_WITH_LARGEST_HANDS = "?game=collect&state=ready";
 	const STACKED_WIDTHS = [360, 650];
-	const WIDE_WIDTHS = [1000, 1440];
+	const WIDE_WIDTHS = [1024, 1440];
 
 	const VISIBLE_STRIP = 40;
 	const CARDS_TO_MEASURE_AT_LEAST = 2;

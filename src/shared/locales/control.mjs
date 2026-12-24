@@ -8,5 +8,4 @@ export default {
 	leave: "Leave",
 	maker: "Unknown Foundation",
 	newTab: "(opens a new tab)",
-	skip: "Skip to the content",
 };

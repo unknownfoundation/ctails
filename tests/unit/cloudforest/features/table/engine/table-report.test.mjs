@@ -6,12 +6,15 @@ const counts = {
 	bottom: { rightAnswers: 1, missedAnswers: 2 },
 	left: { rightAnswers: 2, missedAnswers: 1 },
 };
+
 const card = (id) => ({
 	area: "compute",
 	service: id,
 	rests_on: [`${id}/proof`],
 });
+
 const miss = { id: "miss", seat: "bottom", outcome: "wrong" };
+
 const table = {
 	earlierMisses: [],
 	results: [{ id: "right", seat: "bottom", outcome: "right" }, miss],
@@ -19,6 +22,7 @@ const table = {
 	activeMs: 5250,
 	answerCounts: counts,
 	seatTimes: { bottom: 3750, left: 1500 },
+	rules: { shared: { firstPlace: 1 } },
 };
 
 it("reports Flash standings and misses with the original question evidence", () => {
@@ -30,12 +34,11 @@ it("reports Flash standings and misses with the original question evidence", () 
 	};
 	assert.deepEqual(
 		buildTableReport({
-			table,
+			tablePosition: table,
 			reason: "board-empty",
 			game,
 			card,
 			usesPlaces: false,
-			firstPlace: 1,
 		}),
 		{
 			reason: "board-empty",
@@ -69,12 +72,11 @@ it("reports retained misses and the ranking of a physical-card game", () => {
 	const previous = { id: "earlier", seat: "left", count: 2 };
 	assert.deepEqual(
 		buildTableReport({
-			table: { ...table, earlierMisses: [previous] },
+			tablePosition: { ...table, earlierMisses: [previous] },
 			reason: "goal",
 			game,
 			card,
 			usesPlaces: true,
-			firstPlace: 1,
 		}),
 		{
 			reason: "goal",

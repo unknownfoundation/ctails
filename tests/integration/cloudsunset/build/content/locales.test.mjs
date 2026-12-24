@@ -1,4 +1,6 @@
 // Substitute words at the locale-file boundary and render the register with those words.
+import { buildFootPresentation } from "../../../../../src/shared/build/foot.mjs";
+import { readBarMarkup } from "../../../../../src/shared/build/render-bar.mjs";
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -22,8 +24,11 @@ import {
 } from "../../../../../src/shared/build/source-record.mjs";
 
 const CLASS_SEP_DOT_PATTERN = /class="sep"[^>]*>DOT</;
+
 const CLASS_ROW_ARROW_ARROW_PATTERN = /class="row-arrow"[^>]*>ARROW</;
+
 const MISSING_REGISTER_PATTERN = /missing\.register/;
+
 const TEXT_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 test("the register and the moved dial use the same translated months, date order and range", async (t) => {
@@ -58,7 +63,7 @@ test("the register and the moved dial use the same translated months, date order
 		t.mock.restoreAll();
 		syncBuiltinESMExports();
 	});
-	const { formatDayMonthYear: dmy, renderMonthRange: formatMonthRange } =
+	const { renderDayMonthYear: dmy, renderMonthRange: formatMonthRange } =
 		await import(
 			"../../../../../src/cloudsunset/build/templates/date-text.mjs"
 		);
@@ -68,11 +73,20 @@ test("the register and the moved dial use the same translated months, date order
 	const { buildRegisterModel: stand } = await import(
 		"../../../../../src/cloudsunset/build/content/register-model.mjs"
 	);
+	const { buildRegisterPagePresentation } = await import(
+		"../../../../../src/cloudsunset/build/content/register-presentation.mjs"
+	);
 	const day = "2027-03-31";
 	const html = page({
-		checkedOn: day,
-		standing: stand(day),
-		pageAssets: PAGE_ASSETS,
+		presentation: buildRegisterPagePresentation(
+			stand(day),
+			day,
+			PAGE_ASSETS.logos,
+		),
+		navigation: {
+			bar: readBarMarkup("cloudsunset", PAGE_ASSETS.bar),
+			foot: buildFootPresentation({ templatePath: PAGE_ASSETS.foot }),
+		},
 	});
 	const visible = (markup) => markup.replace(/<[^>]+>/g, "");
 	assert.equal(dmy(day), "2027/Third/31");
@@ -98,8 +112,8 @@ test("the register and the moved dial use the same translated months, date order
 			contents: `
     import { startRegisterPage, bindRegisterControls, bindRegisterSearch, buildAddressedWalk } from './src/cloudsunset/features/register/register.mjs';
     import { buildLayout } from './src/cloudsunset/features/layout/layout.mjs';
-    startRegisterPage(settings);
-    bindRegisterControls(buildLayout());
+    startRegisterPage(settings, () => undefined);
+    bindRegisterControls(buildLayout(), () => undefined);
     bindRegisterSearch();
     buildAddressedWalk("2027-04-01")();
   `,
@@ -152,7 +166,7 @@ test("the range exception applies only between months in period tiles and group 
 		assert.equal(row.text, "\u2060–\u2060");
 		assert.deepEqual(row.files, ["cloudsunset/index.html"]);
 	}
-	function uses(html) {
+	const uses = (html) => {
 		return [...listMarkupNodes(parseHtml(html))]
 			.filter((node) => node.type === "text" && node.text.trim() === range.text)
 			.map((node) => {
@@ -170,7 +184,7 @@ test("the range exception applies only between months in period tiles and group 
 					month(parent.children[at + 1])
 				);
 			});
-	}
+	};
 	const start = '<time datetime="2027-03">Mar</time>';
 	const end = '<time datetime="2027-04">Apr 2027</time>';
 	assert.deepEqual(

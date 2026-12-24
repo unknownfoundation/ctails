@@ -3,8 +3,6 @@
 import { bindViewportResize } from "../adapters/screen.mjs";
 
 export const bindWrappedSelection = (document, window, container) => {
-	if (!container) return;
-
 	let paintedLink;
 	let fragments = [];
 	const onSelectionWrapChange = () => {

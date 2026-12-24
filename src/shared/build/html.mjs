@@ -1,6 +1,7 @@
 // Read generated markup with source locations so a page finding can identify the text or element it judges.
 
 const htmlSpace = /\s/;
+
 const rawCloseTag = /^<\/[^>]*>/;
 
 const voidElements = new Set([
@@ -19,10 +20,11 @@ const voidElements = new Set([
 	"track",
 	"wbr",
 ]);
+
 const codeElements = new Set(["script", "style"]);
-export const isCodeElement = (name) => codeElements.has(name);
 
 const plainTextElements = new Set(["textarea", "title"]);
+
 const ends = {
 	li: ["li"],
 	dt: ["dt", "dd"],
@@ -33,6 +35,7 @@ const ends = {
 	option: ["option"],
 	p: ["p"],
 };
+
 const namedEntities = new Map([
 	["amp", "&"],
 	["lt", "<"],
@@ -93,6 +96,7 @@ const namedEntities = new Map([
 	["verbar", "|"],
 	["VerticalLine", "|"],
 ]);
+
 const blocks = new Set([
 	"address",
 	"article",
@@ -127,6 +131,7 @@ const blocks = new Set([
 	"table",
 	"ul",
 ]);
+
 // A block inside a boundary cannot close a paragraph outside it.
 const paragraphBoundaries = new Set([
 	"button",
@@ -138,35 +143,22 @@ const paragraphBoundaries = new Set([
 	"object",
 	"marquee",
 ]);
+
 const entity = /&(?:#(\d+);?|#[xX]([0-9a-fA-F]+);?|([a-zA-Z][a-zA-Z0-9]*);)/g;
+
 const HEXADECIMAL = 16;
+
 const MAX_CODE_POINT = 0x10ffff;
+
 const COMMENT_OPEN = "<!--";
+
 const COMMENT_CLOSE = "-->";
+
 const tagName = /^[a-zA-Z][^\s/>]*/;
+
 const attributeName = /^[^\s=/>]+/;
+
 const unquotedValue = /^[^\s>]+/;
-
-// Keep unknown entities visible so a checker can report their exact spelling.
-export const parseHtmlEntities = (text, onEscape = () => null) => {
-	return text.replace(
-		entity,
-		(whole, ...[decimal, hexadecimal, named, index]) => {
-			const codePoint =
-				decimal !== undefined
-					? Number(decimal)
-					: parseInt(hexadecimal, HEXADECIMAL);
-			let decoded = namedEntities.get(named) ?? whole;
-			if (decimal !== undefined || hexadecimal !== undefined)
-				decoded =
-					codePoint <= MAX_CODE_POINT ? String.fromCodePoint(codePoint) : whole;
-
-			onEscape(index, whole, decoded);
-
-			return decoded;
-		},
-	);
-};
 
 const findOpenParagraph = (from) => {
 	for (let node = from; node.parent; node = node.parent) {
@@ -212,6 +204,60 @@ const readAttributeValue = (html, from) => {
 	}
 
 	return { value, start, end: index };
+};
+
+const findClosingParent = (open, name) => {
+	for (let node = open; node.parent; node = node.parent)
+		if (node.name === name) return node.parent;
+
+	return open;
+};
+
+const readSpecialMarkupTag = (html, at) => {
+	if (html.startsWith(COMMENT_OPEN, at)) {
+		const close = html.indexOf(COMMENT_CLOSE, at + COMMENT_OPEN.length);
+
+		return { end: close < 0 ? html.length : close + COMMENT_CLOSE.length };
+	}
+
+	const second = html[at + 1] ?? "";
+
+	if (second === "!" || second === "?") {
+		const close = html.indexOf(">", at);
+
+		return { end: close < 0 ? html.length : close + 1 };
+	}
+	if (second === "/") {
+		const closingTag = tagName.exec(html.slice(at + 2))?.[0];
+		const close = html.indexOf(">", at);
+
+		return { end: close < 0 ? html.length : close + 1, closingTag };
+	}
+
+	return null;
+};
+
+export const isCodeElement = (name) => codeElements.has(name);
+
+// Keep unknown entities visible so a checker can report their exact spelling.
+export const parseHtmlEntities = (text, onEscape = () => null) => {
+	return text.replace(
+		entity,
+		(whole, ...[decimal, hexadecimal, named, index]) => {
+			const codePoint =
+				decimal !== undefined
+					? Number(decimal)
+					: parseInt(hexadecimal, HEXADECIMAL);
+			let decoded = namedEntities.get(named) ?? whole;
+			if (decimal !== undefined || hexadecimal !== undefined)
+				decoded =
+					codePoint <= MAX_CODE_POINT ? String.fromCodePoint(codePoint) : whole;
+
+			onEscape(index, whole, decoded);
+
+			return decoded;
+		},
+	);
 };
 
 // Quoted attribute values can contain a greater-than sign without ending the tag.
@@ -292,37 +338,6 @@ const writeRawText = (html, at, { node, lower, line }) => {
 	return stop + (closeTag?.length ?? 0);
 };
 
-const findClosingParent = (open, name) => {
-	for (let node = open; node.parent; node = node.parent)
-		if (node.name === name) return node.parent;
-
-	return open;
-};
-
-const readSpecialMarkupTag = (html, at) => {
-	if (html.startsWith(COMMENT_OPEN, at)) {
-		const close = html.indexOf(COMMENT_CLOSE, at + COMMENT_OPEN.length);
-
-		return { end: close < 0 ? html.length : close + COMMENT_CLOSE.length };
-	}
-
-	const second = html[at + 1] ?? "";
-
-	if (second === "!" || second === "?") {
-		const close = html.indexOf(">", at);
-
-		return { end: close < 0 ? html.length : close + 1 };
-	}
-	if (second === "/") {
-		const closingTag = tagName.exec(html.slice(at + 2))?.[0];
-		const close = html.indexOf(">", at);
-
-		return { end: close < 0 ? html.length : close + 1, closingTag };
-	}
-
-	return null;
-};
-
 export const parseHtml = (html) => {
 	const root = buildElement("#document", {
 		attributes: {},
@@ -333,7 +348,7 @@ export const parseHtml = (html) => {
 	let at = 0;
 	let line = 1;
 
-	const applySourceOffset = (to) => {
+	const writeSourceOffset = (to) => {
 		for (let i = at; i < to; i++) if (html[i] === "\n") line++;
 		at = to;
 	};
@@ -349,12 +364,12 @@ export const parseHtml = (html) => {
 			});
 	};
 
-	const applyOpeningTag = () => {
+	const writeOpeningTag = () => {
 		const name = tagName.exec(html.slice(at + 1))?.[0];
 
 		if (!name) {
 			const startLine = line;
-			applySourceOffset(at + 1);
+			writeSourceOffset(at + 1);
 			writeText("<", { decoded: false, startLine, start: at - 1 });
 
 			return;
@@ -368,7 +383,7 @@ export const parseHtml = (html) => {
 			{ tagStart: at, line },
 		);
 
-		applySourceOffset(end);
+		writeSourceOffset(end);
 		if (ends[lower]?.includes(open.name)) open = open.parent;
 		if (blocks.has(lower)) {
 			const paragraph = findOpenParagraph(open);
@@ -388,7 +403,7 @@ export const parseHtml = (html) => {
 		const rawText = codeElements.has(lower) || plainTextElements.has(lower);
 
 		if (rawText) {
-			applySourceOffset(writeRawText(html, at, { node, lower, line }));
+			writeSourceOffset(writeRawText(html, at, { node, lower, line }));
 
 			return;
 		}
@@ -401,19 +416,19 @@ export const parseHtml = (html) => {
 		if (textEnd > at) {
 			const startLine = line;
 			const raw = html.slice(at, textEnd);
-			applySourceOffset(textEnd);
+			writeSourceOffset(textEnd);
 			writeText(raw, { decoded: true, startLine, start: textEnd - raw.length });
 			continue;
 		}
 		const specialTag = readSpecialMarkupTag(html, at);
 
 		if (specialTag) {
-			applySourceOffset(specialTag.end);
+			writeSourceOffset(specialTag.end);
 			if (specialTag.closingTag)
 				open = findClosingParent(open, specialTag.closingTag.toLowerCase());
 			continue;
 		}
-		applyOpeningTag();
+		writeOpeningTag();
 	}
 
 	return root;
@@ -429,7 +444,7 @@ export function* readAncestors(node) {
 }
 
 // Preserve no-break spaces and joiners because the record owns those characters.
-export const resolveCollapsedText = (text) =>
+export const formatCollapsedText = (text) =>
 	text.replace(/[ \t\r\n\f]+/g, " ").trim();
 
 export const readTextContent = (node) => {

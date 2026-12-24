@@ -1,18 +1,32 @@
 // Sitting transitions driven through ordered events.
-import { it } from "node:test";
+
 import assert from "node:assert/strict";
-import { question, rules } from "../../fixtures/cloudballoon/quiz-fixtures.mjs";
-import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
+import { it } from "node:test";
+import { buildQuestionPool } from "../../../src/cloudballoon/build/content/quiz/question-pool.mjs";
+import {
+	areaFiles,
+	catalogueRecord,
+} from "../../../src/cloudballoon/build/content/read-quiz-data.mjs";
+import quizRules from "../../../src/cloudballoon/features/quiz/config/quiz-rules.mjs";
+import { drawQuestions } from "../../../src/cloudballoon/features/quiz/engine/draw-questions.mjs";
+import { buildClockSetup } from "../../../src/cloudballoon/features/quiz/engine/quiz-setup.mjs";
 import {
 	buildSittingOpening as buildOpening,
+	buildQuestionControls,
 	applySittingInput as step,
 } from "../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
+import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
+import {
+	pool,
+	question,
+	rules,
+} from "../../fixtures/cloudballoon/quiz-fixtures.mjs";
 
 import {
-	subject,
-	orders,
-	open,
 	act,
+	open,
+	orders,
+	subject,
 	types,
 } from "../../fixtures/cloudballoon/sitting-fixture.mjs";
 
@@ -205,18 +219,15 @@ it("Again requests the original scope and length, Continue preserves play and Le
 	}).state;
 	s = act({ currentStep: step, state: s, type: "next" }).state;
 	assert.deepEqual(act({ currentStep: step, state: s, type: "again" }).events, [
-		{ type: "againAsked", scope: "A", n: 2 },
+		{ type: "againAsked", scope: "A", questionCount: 2 },
 	]);
 	const fresh = open(buildOpening, 2, { sittingId: "fresh" }).state;
 	assert.equal(fresh.height, 0);
 	assert.deepEqual(fresh.results, {});
-	const { buildAnswerHistory: answers } = await import(
-		"../../../src/cloudballoon/adapters/answer-history.mjs"
+	const { answerHistoryOf: answers } = await import(
+		"../../fixtures/cloudballoon/quiz-fixtures.mjs"
 	);
-	const { drawQuestions } = await import(
-		"../../../src/cloudballoon/features/quiz/engine/draw-questions.mjs"
-	);
-	const { storeOf, pool } = await import(
+	const { storeOf } = await import(
 		"../../fixtures/cloudballoon/quiz-fixtures.mjs"
 	);
 	const area = pool("A", 2),
@@ -230,12 +241,12 @@ it("Again requests the original scope and length, Continue preserves play and Le
 	});
 	const draw = () =>
 		drawQuestions({
-			seeded: buildSeededRandom,
+			random: buildSeededRandom(0),
+			previous: [],
 			areas: [area],
 			scope: "A",
 			length: 1,
 			histories: { A: history.readAnsweredIds("A") },
-			seed: 0,
 		});
 	const initial = draw();
 	const playing = open(buildOpening, 1, initial).state;
@@ -258,7 +269,7 @@ it("Again requests the original scope and length, Continue preserves play and Le
 	assert.notEqual(draw().questions[0].id, event.id);
 });
 
-it("Each distinct service counts its original questions and current rights", async () => {
+it("The report counts original questions and replaces a missed result on retry", async () => {
 	const { buildSittingReport: report } = await import(
 		"../../../src/cloudballoon/features/quiz/engine/sitting-report.mjs"
 	);
@@ -272,11 +283,11 @@ it("Each distinct service counts its original questions and current rights", asy
 		choiceOrders: orders(questions),
 	}).state;
 	s = answerAndAdvance(s, ["c", "a", "c"]);
-	assert.deepEqual(report(s).byService, {
-		A: { right: 1, n: 1 },
-		B: { right: 1, n: 2 },
-	});
-	assert.equal(report(s).n, 3);
+	assert.deepEqual(
+		report(s).missed.map(({ id }) => id),
+		["single"],
+	);
+	assert.equal(report(s).questionCount, 3);
 	assert.equal(report(s).right, 2);
 	s = act({
 		currentStep: step,
@@ -290,11 +301,13 @@ it("Each distinct service counts its original questions and current rights", asy
 		type: "pick",
 		changes: { choice: "c" },
 	}).state;
-	assert.deepEqual(report(s).byService.B, { right: 2, n: 2 });
+	assert.equal(report(s).questionCount, 3);
+	assert.equal(report(s).right, 3);
+	assert.deepEqual(report(s).missed, []);
 });
 
 it("Replaying the same inputs gives the same events with sound on or off", () => {
-	function replay(sound) {
+	const replay = (sound) => {
 		const options = {
 			sound,
 			store: new Proxy(
@@ -318,7 +331,7 @@ it("Replaying the same inputs gives the same events with sound on or off", () =>
 			...answered.events,
 			...act({ currentStep: step, state: answered.state, type: "next" }).events,
 		];
-	}
+	};
 	const events = replay("off");
 	assert.deepEqual(events, replay("on"));
 	assert.deepEqual(
@@ -326,3 +339,146 @@ it("Replaying the same inputs gives the same events with sound on or off", () =>
 		["started", "questionOpened", "answered", "verdict", "ended"],
 	);
 });
+
+const finishMissedRound = (opening, outcome) => {
+	let state = opening;
+	const ids = [...opening.order];
+	for (const [index, id] of ids.entries()) {
+		const {
+			question: current,
+			required,
+			endsRound,
+		} = buildQuestionControls(state);
+		assert.equal(current.id, id);
+		assert.equal(endsRound, index === ids.length - 1);
+		if (outcome === "late") {
+			state = act({
+				currentStep: step,
+				state,
+				type: "tick",
+				changes: { at: state.lastAt + state.remainingMs },
+			}).state;
+		} else {
+			const wrong = current.choices.find((choice) => !choice.is_right).id;
+			state = act({
+				currentStep: step,
+				state,
+				type: "pick",
+				changes: { choice: wrong },
+			}).state;
+			if (required > 1) {
+				const other = current.choices.find((choice) => choice.id !== wrong).id;
+				state = act({
+					currentStep: step,
+					state,
+					type: "pick",
+					changes: { choice: other },
+				}).state;
+				state = act({ currentStep: step, state, type: "confirm" }).state;
+			}
+		}
+		assert.equal(state.phase, "verdict");
+		assert.equal(state.results[id].outcome, outcome);
+		const next = act({ currentStep: step, state, type: "next" });
+		state = next.state;
+		if (endsRound) {
+			const [report] = next.events;
+			assert.equal(report.type, "ended");
+			assert.equal(report.questionCount, ids.length);
+			assert.equal(report.right, 0);
+			assert.equal(report.missed.length, ids.length);
+			assert.equal(report.timed.length, outcome === "late" ? ids.length : 0);
+		}
+	}
+	assert.equal(state.phase, "report");
+	assert.equal(state.index, ids.length);
+	return state;
+};
+
+const playMissedScope = ({ offered, scope, length, outcome }) => {
+	const selected = drawQuestions({
+		areas: Object.values(offered.parts),
+		areaOrder: offered.offeredAreas,
+		scope,
+		length,
+		random: buildSeededRandom(0),
+		previous: [],
+		histories: {},
+	});
+	assert.equal(selected.questions.length, length);
+	assert.equal(new Set(selected.questions.map(({ id }) => id)).size, length);
+	const started = open(buildOpening, length, {
+		scope,
+		rules: quizRules,
+		...selected,
+	}).state;
+	const report = finishMissedRound(started, outcome);
+	const retry = act({
+		currentStep: step,
+		state: report,
+		type: "retry",
+		changes: { choiceOrders: orders(selected.questions) },
+	}).state;
+	assert.deepEqual(new Set(retry.order), new Set(started.order));
+	assert.equal(retry.round, 2);
+	finishMissedRound(retry, outcome);
+};
+
+for (const outcome of ["wrong", "late"]) {
+	it(`every offered catalogue scope and its retry finish when every answer is ${outcome}`, () => {
+		const offered = buildQuestionPool({
+			catalogue: catalogueRecord,
+			areaFiles,
+		});
+		for (const { id, questionCount } of offered.quizzes) {
+			const { length } = buildClockSetup({
+				total: questionCount,
+				rules: quizRules,
+				preference: 60,
+				seconds: 120,
+			});
+			assert.equal(
+				length,
+				questionCount < 20
+					? questionCount
+					: Math.floor(Math.min(questionCount, 60) / 20) * 20,
+			);
+			playMissedScope({ offered, scope: id, length, outcome });
+		}
+	});
+
+	it(`one-question and mixed-area sittings and their retries finish when every answer is ${outcome}`, () => {
+		const short = pool("short", 1);
+		short.questions[0].choices[0].is_right = true;
+		const long = pool("long", 39);
+		const empty = pool("empty", 0);
+		const offered = buildQuestionPool({
+			catalogue: {
+				quizzes: ["all", "short", "long", "empty"].map((id) => ({ id })),
+			},
+			areaFiles: [short, long, empty],
+		});
+		assert.deepEqual(
+			offered.quizzes.map(({ id, questionCount }) => [id, questionCount]),
+			[
+				["all", 40],
+				["short", 1],
+				["long", 39],
+			],
+		);
+		for (const [scope, total, expected] of [
+			["short", 1, 1],
+			["long", 39, 20],
+			["all", 40, 40],
+		]) {
+			const { length } = buildClockSetup({
+				total,
+				rules: quizRules,
+				preference: 60,
+				seconds: 120,
+			});
+			assert.equal(length, expected);
+			playMissedScope({ offered, scope, length, outcome });
+		}
+	});
+}

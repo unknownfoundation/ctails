@@ -1,211 +1,87 @@
 // Scenery projects the fitted table into CSS coordinates.
-import { readBoardViews } from "../adapters/board-script.mjs";
 import {
-	isHandArrangementStacked,
-	applyHandPositions,
-	readTableTurnSeat,
-} from "./seats.mjs";
+	ARRANGEMENT_PLACED,
+	ARRANGEMENT_STACKED,
+	ARRANGEMENT_UNFITTED,
+	ZONE_LAID,
+} from "../../../consts/game-vocabulary.mjs";
+
 import {
-	selectElements,
-	pageDocument,
 	findElement,
+	pageDocument,
+	selectElements,
 	table,
-	root,
-} from "../../../board-page.mjs";
+} from "../../../adapters/board-page.mjs";
+import { readBoardViews } from "../../../adapters/board-script.mjs";
+import { gameData, tableSeats } from "../../../adapters/game-tables.mjs";
+import { schedulePageFrame } from "../../../adapters/page-lifecycle.mjs";
+import { readPixels } from "../../../adapters/token-reads.mjs";
 import {
-	gameData,
-	stackedArrangement,
-	readScreenClass,
-	tableSeats,
-} from "../../../game-tables.mjs";
-import { readToken } from "../../../adapters/token-reads.mjs";
-import { playing, findPlaySeat } from "./table-opening.mjs";
+	bindHandRailEvents,
+	isHandDragCaptured,
+	isHandScrollable,
+	readHandOffset,
+	scrollHandTo,
+	writeHandDragCapture,
+} from "../adapters/hand-rail.mjs";
 import {
-	paintCloudTransform,
-	readCloudBox,
-	readRearCloudBounds,
-	readStumpClouds,
-	readStumpMatrix,
-	paintCloudVisibility,
-} from "../views/stump-cloud.mjs";
-import {
-	paintCreaturePlacement,
-	paintHandPoses,
-	paintSeatPlacement,
-	paintCentrePlacement,
-	paintClearedTableLayout,
-	paintFlashSpacing,
-	paintHandScroll,
-	paintHandWidth,
-	paintTitleBottom,
-	calculateRoundedLayoutLength,
-} from "../views/table-layout.mjs";
-import { readSeatId } from "../views/acting-seat.mjs";
-import {
-	isOpeningDeal,
-	readCloudClearance,
 	bindTableBox,
+	isOpeningDeal,
+	readCloudBox,
+	readCloudClearance,
 	readHandWidths,
 	readLayoutCardId,
 	readLayoutCards,
+	readRearCloudBounds,
+	readStumpClouds,
+	readStumpMatrix,
 	readTableBox,
+	readTableContentWidth,
 	readTableStump,
 	readTableTitleBottom,
 	readVisibleHands,
 } from "../adapters/table-box.mjs";
+import { readSeatId } from "../adapters/table-elements.mjs";
 import {
-	bindHandRailEvents,
-	writeHandDragCapture,
-	isHandDragCaptured,
-	isHandScrollable,
-	readHandDragFontSize,
-	readHandOffset,
-	scrollHandTo,
-} from "../adapters/hand-rail.mjs";
-import { schedulePageFrame } from "../../../adapters/page-lifecycle.mjs";
+	paintCloudTransform,
+	paintCloudVisibility,
+} from "../views/stump-cloud.mjs";
+import {
+	paintCentrePlacement,
+	paintClearedTableLayout,
+	paintCritterPlacement,
+	paintHandPoses,
+	paintHandScroll,
+	paintHandWidth,
+	paintSeatPlacement,
+	paintTitleBottom,
+} from "../views/table-layout.mjs";
+import {
+	applyHandPositions,
+	isHandArrangementStacked,
+	readTableTurnSeat,
+} from "./seats.mjs";
+import { findPlaySeat, playing } from "./table-opening.mjs";
+
+let resolveTableArrangement;
 
 let applySeatLights;
+
 let applySeatLightOrder;
+
 // the table's box also changes where its content grows (a phone), so the places follow the box and not the window alone
 let tableObserver;
+
 let measuredWidth;
+
 let measuredHeight;
+
 export let tableLayout;
 
-export function bindTableScenery({
-	applySeatLights: applySeatLightsInput,
-	applySeatLightOrder: orderSeatLightsInput,
-}) {
-	applySeatLights = applySeatLightsInput;
-	applySeatLightOrder = orderSeatLightsInput;
-}
-
-export function measureStackedHand(hand) {
-	const { width, scroll } = readHandWidths(hand);
-	paintHandScroll(hand, width > 0 && scroll > width);
-}
-export function bindHandRail(hand) {
-	let pointer, pressX, pressLeft;
-	const onHandPress = (event) => {
-		if (
-			event.pointerType !== "mouse" ||
-			event.button !== 0 ||
-			!isHandScrollable(hand)
-		)
-			return;
-		pointer = event.pointerId;
-		pressX = event.clientX;
-		pressLeft = readHandOffset(hand);
-	};
-	const onHandMove = (event) => {
-		if (pointer !== event.pointerId || !event.buttons) return;
-		const distance = event.clientX - pressX;
-		if (!isHandDragCaptured(hand, pointer)) {
-			const threshold =
-				readHandDragFontSize(root) * parseFloat(readToken("--space-2"));
-			if (Math.abs(distance) < threshold) return;
-			writeHandDragCapture(hand, pointer);
-		}
-		scrollHandTo(hand, pressLeft - distance);
-	};
-	const clearHandPointer = () => {
-		pointer = undefined;
-	};
-	bindHandRailEvents(hand, {
-		press: onHandPress,
-		move: onHandMove,
-		release: clearHandPointer,
-	});
-}
-export function applyTableLayout() {
-	const tablePosition = playing?.table;
-	const box = readTableBox(table);
-	if (!(tablePosition && box.width)) return;
-	const screenClass = readScreenClass();
-	const layout = readBoardViews().layout;
-	const settings = layout.resolveLayoutSettings(
-		gameData.layout,
-		screenClass,
-		tablePosition.game,
-	);
-	const hasBoard = settings.middle === "board";
-	if (!(tablePosition.rules.game.handSize || hasBoard)) return;
-	measuredWidth = box.width;
-	measuredHeight = box.height;
-	const stump = readTableStump(table, findElement);
-	if (!tableObserver) {
-		tableObserver = bindTableBox({
-			table,
-			stump,
-			onResize: () => {
-				const current = readTableBox(table);
-				if (
-					current.width !== measuredWidth ||
-					current.height !== measuredHeight
-				)
-					applyTableLayout();
-				else paintFittedStumpClouds(stump);
-			},
-		});
-	}
-	if (isHandArrangementStacked !== stackedArrangement.matches)
-		applyHandPositions(tablePosition, stackedArrangement.matches);
-	const active = tablePosition.seats.map((row) => row.id);
-	const arrangement =
-		settings.arrangement === "stacked" ||
-		!settings.seats.seatPlaces[layout.buildSeatCountKey(active.length)]
-			? "stacked"
-			: settings.arrangement;
-	const isStacked = arrangement === "stacked";
-	if (isStacked) {
-		tableLayout = null;
-		paintClearedTableLayout({
-			table,
-			seats: tableSeats,
-			findElement,
-			selectElements,
-		});
-	}
-	// the seats' lengths below change the stump's size, so its clouds are fitted once the page has laid it out again
-	schedulePageFrame(() => paintFittedStumpClouds(stump));
-	if (hasBoard) {
-		const { stackedColumns, columns, stackedGap, gap } = settings.board;
-		paintFlashSpacing(
-			table,
-			isStacked ? stackedColumns : columns,
-			isStacked ? stackedGap : gap,
-		);
-	}
-	arrangements[arrangement]({
-		tablePosition,
-		box,
-		screenClass,
-		settings,
-		active,
-		layout,
-		hasBoard,
-	});
-	applySeatLights();
-}
-
-const arrangements = {
-	stacked: ({ settings }) => applyStackedArrangement(settings),
-	unfitted: (context) => applyModelArrangement(context, false),
-	placed: (context) => applyModelArrangement(context, true),
-};
-
-function applyStackedArrangement(settings) {
-	paintTitleBottom(table, readTableTitleBottom(table, findElement));
-	const width =
-		settings.board?.stackedCardWidth ?? settings.hand.stackedCardWidth;
-	paintHandWidth(table, width);
-	readVisibleHands(tableSeats, findElement).forEach(measureStackedHand);
-}
-
-function applyModelArrangement(
+const applyModelArrangement = (
 	{ tablePosition, box, screenClass, settings, active, layout, hasBoard },
 	shouldMeasureSeats,
-) {
+) => {
 	const { calculateTableLayout, seatMeasurements } = layout;
 	const hands = active.map((id) =>
 		readLayoutCards(findPlaySeat(id), selectElements),
@@ -222,11 +98,11 @@ function applyModelArrangement(
 		counts: hands.map((hand) => hand.length),
 		hands: hands.map((hand) => hand.map(readLayoutCardId)),
 		screenClass,
-		boardPlaces: hasBoard ? tablePosition.zones.laid.length : undefined,
+		boardPlaces: hasBoard ? tablePosition.zones[ZONE_LAID].length : undefined,
 	};
 	tableLayout = calculateTableLayout(gameData.layout, options);
 	paintHandWidth(table, tableLayout.cardWidth);
-	const paintSeats = () =>
+	const applySeats = () =>
 		active.forEach((id, index) => {
 			paintSeatPlacement(
 				findPlaySeat(id),
@@ -234,13 +110,13 @@ function applyModelArrangement(
 				findElement,
 			);
 		});
-	paintSeats();
+	applySeats();
 	if (!hasBoard && shouldMeasureSeats) {
 		tableLayout = calculateTableLayout(gameData.layout, {
 			...options,
 			...seatMeasurements(active.map(findPlaySeat), hands),
 		});
-		paintSeats();
+		applySeats();
 	}
 	paintHandPoses(hands, tableLayout.seats);
 	paintCentrePlacement(
@@ -249,19 +125,27 @@ function applyModelArrangement(
 			centre: tableLayout.centre,
 			board: tableLayout.board,
 			labelHeight: settings.centre.labelHeight,
-			boardWidth: findBoardWidth(tableLayout),
 		},
 	);
-	paintCreaturePlacement(table, findElement, tableLayout.creatures);
-}
+	paintCritterPlacement(table, findElement, tableLayout.critters);
+};
 
-export function startTableScenery() {
-	tableLayout = null;
-	tableObserver = null;
-}
+// A cloud that cannot fit between the title and the top plate is left out.
+const resolveCloudShift = ({ cloud, words, plate, air }) => {
+	const isIntersectingCloud = (box) =>
+		box.top < cloud.bottom && box.bottom > cloud.top;
+	const start = Math.max(
+		-Infinity,
+		...words.filter(isIntersectingCloud).map((box) => box.right + air),
+	);
+	const end = plate && isIntersectingCloud(plate) ? plate.left - air : Infinity;
+	if (cloud.left >= start && cloud.right <= end) return 0;
+	if (!Number.isFinite(start + end) || end - start < cloud.width) return null;
+	return (start + end - cloud.left - cloud.right) / 2;
+};
 
 // Keep the cloud drawings at their own proportions as the stump stretches.
-function paintFittedStumpClouds(stump) {
+const applyFittedStumpClouds = (stump) => {
 	const matrix = readStumpMatrix(stump);
 	if (!matrix) return;
 	const horizontal = Math.hypot(matrix.a, matrix.b),
@@ -292,27 +176,140 @@ function paintFittedStumpClouds(stump) {
 		else if (across)
 			paintCloudTransform(cloud, `translate(${across / horizontal} 0) ${lift}`);
 	}
-}
+};
 
-// A cloud that cannot fit between the title and the top plate is left out.
-function resolveCloudShift({ cloud, words, plate, air }) {
-	const isIntersectingCloud = (box) =>
-		box.top < cloud.bottom && box.bottom > cloud.top;
-	const start = Math.max(
-		-Infinity,
-		...words.filter(isIntersectingCloud).map((box) => box.right + air),
-	);
-	const end = plate && isIntersectingCloud(plate) ? plate.left - air : Infinity;
-	if (cloud.left >= start && cloud.right <= end) return 0;
-	if (!Number.isFinite(start + end) || end - start < cloud.width) return null;
-	return (start + end - cloud.left - cloud.right) / 2;
-}
+export const bindTableScenery = ({
+	resolveArrangement,
+	applySeatLights: applySeatLightsInput,
+	applySeatLightOrder: applySeatLightOrderInput,
+}) => {
+	resolveTableArrangement = resolveArrangement;
+	applySeatLights = applySeatLightsInput;
+	applySeatLightOrder = applySeatLightOrderInput;
+};
 
-// Summing rounded cards and gaps keeps the last card from wrapping.
-function findBoardWidth({ board, cardWidth }) {
-	if (!board) return;
-	return (
-		calculateRoundedLayoutLength(cardWidth) * board.columns +
-		calculateRoundedLayoutLength(board.gap) * (board.columns - 1)
-	);
-}
+export const measureStackedHand = (hand) => {
+	const { width, scroll } = readHandWidths(hand);
+	paintHandScroll(hand, width > 0 && scroll > width);
+};
+
+const applyStackedArrangement = ({
+	settings,
+	layout,
+	tablePosition,
+	hasBoard,
+}) => {
+	paintTitleBottom(table, readTableTitleBottom(table, findElement));
+	if (hasBoard) {
+		const { board, cardWidth } = layout.calculateStackedFlashBoard(settings, {
+			width: readTableContentWidth(table),
+			boardPlaces: tablePosition.zones[ZONE_LAID].length,
+		});
+		paintHandWidth(table, cardWidth);
+		paintCentrePlacement({ table, findElement }, { board });
+	} else {
+		paintHandWidth(table, settings.hand.stackedCardWidth);
+	}
+	readVisibleHands(tableSeats, findElement).forEach(measureStackedHand);
+};
+
+const arrangements = {
+	[ARRANGEMENT_STACKED]: applyStackedArrangement,
+	[ARRANGEMENT_UNFITTED]: (context) => applyModelArrangement(context, false),
+	[ARRANGEMENT_PLACED]: (context) => applyModelArrangement(context, true),
+};
+
+export const bindHandRail = (hand) => {
+	let pointer, pressX, pressLeft;
+	const onHandPress = (event) => {
+		if (
+			event.pointerType !== "mouse" ||
+			event.button !== 0 ||
+			!isHandScrollable(hand)
+		)
+			return;
+		pointer = event.pointerId;
+		pressX = event.clientX;
+		pressLeft = readHandOffset(hand);
+	};
+	const onHandMove = (event) => {
+		if (pointer !== event.pointerId || !event.buttons) return;
+		const distance = event.clientX - pressX;
+		if (!isHandDragCaptured(hand, pointer)) {
+			const threshold = readPixels("--space-2");
+			if (Math.abs(distance) < threshold) return;
+			writeHandDragCapture(hand, pointer);
+		}
+		scrollHandTo(hand, pressLeft - distance);
+	};
+	const clearHandPointer = () => {
+		pointer = undefined;
+	};
+	bindHandRailEvents(hand, {
+		press: onHandPress,
+		move: onHandMove,
+		release: clearHandPointer,
+	});
+};
+
+export const applyTableHandArrangement = (tablePosition) => {
+	const { isStacked } = resolveTableArrangement(tablePosition);
+	applyHandPositions(tablePosition, isStacked);
+};
+
+export const applyTableLayout = (tablePosition) => {
+	const box = readTableBox(table);
+	if (!(tablePosition && box.width)) return;
+	const layout = readBoardViews().layout;
+	const { screenClass, settings, arrangement, isStacked } =
+		resolveTableArrangement(tablePosition);
+	const hasBoard = settings.middle === "board";
+	if (!(tablePosition.rules.game.handSize || hasBoard)) return;
+	measuredWidth = box.width;
+	measuredHeight = box.height;
+	const stump = readTableStump(table, findElement);
+	if (!tableObserver) {
+		tableObserver = bindTableBox({
+			table,
+			stump,
+			onResize: () => {
+				const current = readTableBox(table);
+				if (
+					current.width !== measuredWidth ||
+					current.height !== measuredHeight
+				)
+					applyTableLayout(playing?.table);
+				else applyFittedStumpClouds(stump);
+			},
+		});
+	}
+	if (isHandArrangementStacked !== isStacked)
+		applyHandPositions(tablePosition, isStacked);
+	const active = tablePosition.seats.map((row) => row.id);
+	if (isStacked) {
+		tableLayout = null;
+		paintClearedTableLayout({
+			table,
+			seats: tableSeats,
+			findElement,
+			selectElements,
+		});
+	}
+	// the seats' lengths below change the stump's size, so its clouds are fitted once the page has laid it out again
+	schedulePageFrame(() => applyFittedStumpClouds(stump));
+	arrangements[arrangement]({
+		tablePosition,
+		box,
+		screenClass,
+		settings,
+		active,
+		layout,
+		hasBoard,
+	});
+	applySeatLights();
+};
+
+export const startTableScenery = () => {
+	tableLayout = null;
+	tableObserver = null;
+};

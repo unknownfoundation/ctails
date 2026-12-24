@@ -18,7 +18,6 @@ export const FONT_FETCH = Object.freeze({
 		fraunces: "Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900",
 		besley: "Besley:ital,wght@0,400..900;1,400..900",
 		"atkinson-hyperlegible":
-			// biome-ignore lint/security/noSecrets: Public font-axis query for Atkinson Hyperlegible.
 			"Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700",
 		fredoka: "Fredoka:wght@300..700",
 		outfit: "Outfit:wght@300..800",

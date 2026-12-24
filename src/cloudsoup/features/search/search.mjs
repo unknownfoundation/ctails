@@ -1,42 +1,42 @@
 import {
-	formatLowerSearchText,
-	buildPreparedSearchIndex,
-} from "./engine/search-index.mjs";
-import { bindSearchManager } from "./search-manager.mjs";
-import {
 	buildSearchLayer,
 	buildSearchPage,
-	buildSearchPlacement,
 	readSearchElements,
-} from "./search-page-adapter.mjs";
+} from "./adapters/search-page-adapter.mjs";
+import { buildPreparedSearchIndex } from "./engine/search-index.mjs";
+import { buildUncoveredService } from "./engine/uncovered-service.mjs";
+import { bindSearchManager } from "./search-manager.mjs";
 import { buildSearchMarkup } from "./views/search-markup.mjs";
-import { renderResultFragment } from "./views/search-result-group.mjs";
-import { bindSearchResultsView } from "./views/search-results-view.mjs";
+import {
+	buildSearchPlacement,
+	buildSearchResultsView,
+} from "./views/search-results-view.mjs";
 
 export {
 	buildSearchLayer,
-	buildSearchPlacement,
 	buildSearchMarkup,
+	buildSearchPlacement,
+	buildUncoveredService,
 	readSearchElements,
 };
 
-export function bindSearch(page, layers) {
-	const search = buildSearchPage(page, renderResultFragment);
+export const bindSearch = (page, layers) => {
+	const search = buildSearchPage(page);
 	return bindSearchManager(
 		search,
-		bindSearchResultsView({ ...search.controls, find: page.find }),
+		buildSearchResultsView({ ...search.controls, find: page.find }),
 		layers,
 	);
-}
+};
 
-export function buildRenderedSearchIndex({
+export const buildRenderedSearchIndex = ({
 	areas,
 	uncovered,
 	home,
 	resolveAreaCycle,
 	renderServiceRow,
 	renderUncoveredService,
-}) {
+}) => {
 	const prepared = buildPreparedSearchIndex(areas, uncovered, {
 		resolveAreaCycle,
 	});
@@ -46,10 +46,9 @@ export function buildRenderedSearchIndex({
 			headingId,
 			name,
 			cycle,
-			cards: cards.map(({ card, status, names, definition }) => ({
-				status,
+			cards: cards.map(({ card, names, definition }) => ({
 				names,
-				definition: formatLowerSearchText(definition?.text ?? ""),
+				definition: (definition?.text ?? "").toLowerCase(),
 				// Every page resolves the same search part's result links from the site's home.
 				html: renderServiceRow({
 					card,
@@ -63,8 +62,8 @@ export function buildRenderedSearchIndex({
 			})),
 		})),
 		uncovered: prepared.uncovered.map((entry) => ({
-			name: formatLowerSearchText(entry.name),
-			html: renderUncoveredService(entry),
+			name: entry.name.toLowerCase(),
+			html: renderUncoveredService(buildUncoveredService(entry)),
 		})),
 	};
-}
+};

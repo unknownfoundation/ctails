@@ -14,8 +14,11 @@ import {
 } from "../../../../../run/mutation-tests/mutation-tests.mjs";
 
 export const MUTATION_ROOT = "/mutation-values";
+
 export const MODULE_PATH = "src/subject.mjs";
+
 export const TEST_PATH = "tests/subject.test.mjs";
+
 export const TEST_HEAD =
 	"import { it } from 'node:test';\nimport assert from 'node:assert/strict';\nimport * as subject from '../src/subject.mjs';\n";
 

@@ -6,13 +6,17 @@ import { checkVerdictSources } from "./source-control-measure.mjs";
 import { builtDocument } from "../../../fixtures/shared/built-document.mjs";
 
 const VISIBLE_ZERO_PATTERN = /visible|zero/i;
+
 const HOVER_OVERLAPS_PATTERN = /hover: .*overlaps/;
+
 const FOCUS_OVERLAPS_PATTERN = /focus: .*overlaps/;
+
 const STATIC_VERDICTS_FEWER_PATTERN = /1 static verdicts have fewer/;
 
 const sources =
 	'<div class="source-links"><a class="source-link"><span>Cloud Soup</span></a>' +
 	'<a class="source-link"><span>AWS page</span></a></div>';
+
 const question = (className, open = true) =>
 	`<article class="${className}"><details class="answer" ${open ? "open" : ""}>` +
 	sources +

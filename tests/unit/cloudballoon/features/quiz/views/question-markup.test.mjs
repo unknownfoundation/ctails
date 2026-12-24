@@ -1,9 +1,10 @@
 // A fact's page is offered once under the right answer; a wrong choice keeps only the links that differ from it.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { buildAnswerLinks } from "../../../../../../src/cloudballoon/features/quiz/engine/evidence.mjs";
+import { buildAnswerSourceLinks } from "../../../../../../src/shared/sources/source-policy.mjs";
 import { renderSourceLinks } from "../../../../../../src/shared/sources/source-links.mjs";
 import {
-	answerLinks,
 	buildQuestionView,
 	buildRenderedVerdictLinks,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
@@ -28,36 +29,51 @@ const firstWrongChoice = (reviewQuestion) => {
 };
 
 const HREF_CLOUDSOUP_PATTERN = /href="[^"]*cloudsoup/;
+
 const VERDICT_SOURCE_ROW_LEAVES_PATTERN =
 	/^Verdict source row leaves the explanation\./;
+
 const CLASS_CHOICE_SAY_DIFFERENCE_PATTERN =
 	/<p class="choice-say"[^>]*\.difference\.text">It covers one zone.<\/p>/;
+
 const HREF_HTTPS_DOCS_AWS_PATTERN =
 	/href="https:\/\/docs\.aws\.amazon\.com\/example\/right\.html"/;
+
 const DIV_CLASS_SOURCE_LINKS_PATTERN = /^<div class="source-links">/;
+
 const DIV_CLASS_SOURCE_LINKS_EXPRESSION =
 	/^<div class="source-links source-links-compact">/;
+
 const FIRST_PATTERN = /<a\b/;
+
 const CLASS_CHOICE_SAY_COVERS_PATTERN =
 	/<p class="choice-say"[^>]*>It covers one zone.<\/p>/;
 
 const PHONE_WIDTH = 360;
+
 const VERDICT_HEIGHT = 40;
+
 const ROW_OVERFLOW = 10;
+
 const VERDICT_TOP = 578;
+
 const VERDICT_BOTTOM = 618;
+
 const EXPLANATION_BOX = {
 	left: 32,
 	right: 328,
 	top: 522,
 	bottom: VERDICT_BOTTOM,
 };
+
 const VERDICT_PLATE_BOX = { left: 32, right: 328, top: 445, bottom: 514 };
+
 const VERDICT_CHIPS = [
 	{ name: "Cloud Soup", left: EXPLANATION_BOX.left, right: 120 },
 	{ name: "AWS page", left: 128, right: 208 },
 	{ name: "Search the web", left: 216, right: EXPLANATION_BOX.right },
 ];
+
 const NARROW_CHIP_METRICS = {
 	lines: 2,
 	size: "16px 700 8px",
@@ -66,6 +82,7 @@ const NARROW_CHIP_METRICS = {
 	markGap: 1,
 	markSize: 12,
 };
+
 const OTHER_WRONG_CHOICE_INDEX = 3;
 
 it("accepts taller verdict faces and rejects a missed edge hit", async () => {
@@ -76,13 +93,15 @@ it("accepts taller verdict faces and rejects a missed edge hit", async () => {
 		hits: [label, label, label],
 	}));
 	let openedState;
+	const loadAddress = (address) => {
+		openedState = new URL(address).searchParams.get("state");
+	};
+	const checkReady = (reachedState) => {
+		assert.ok(reachedState());
+	};
 	const page = {
-		open: function loadAddress(address) {
-			openedState = new URL(address).searchParams.get("state");
-		},
-		until: function checkReady(reachedState) {
-			assert.ok(reachedState());
-		},
+		open: loadAddress,
+		until: checkReady,
 		read: () => targets,
 	};
 	const isReady = () => openedState === "evidence";
@@ -138,12 +157,15 @@ it("the shared Balloon verdict check rejects a row moved 10 px below its explana
 });
 
 const RIGHT_PAGE = "https://docs.aws.amazon.com/example/right.html";
+
 const OTHER_PAGE = "https://docs.aws.amazon.com/example/other.html";
+
 const line = (pointer, service, pages) => ({
 	pointer,
 	card: { area: "compute", service },
 	pages,
 });
+
 const services = {
 	"compute/first": {
 		href: "../cloudsoup/first.html",
@@ -156,6 +178,7 @@ const services = {
 		field: "cloudsoup/index.json#second",
 	},
 };
+
 const question = {
 	id: "example",
 	field: "cloudballoon/areas/compute.json#questions[0]",
@@ -187,18 +210,17 @@ const question = {
 	],
 };
 
-function linksUnder(index, asked = question) {
-	const html = answerLinks({
-		question: asked,
-		index,
-		services,
+const linksUnder = (index, asked = question) => {
+	const html = renderSourceLinks({
+		sources: buildAnswerSourceLinks(
+			buildAnswerLinks({ question: asked, index, services }),
+		),
 		word: formatWord,
-		render: renderSourceLinks,
 		escape: formatHtmlText,
 	});
 
 	return [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
-}
+};
 
 describe("The links in static reading and missed answers", () => {
 	it("stand under each of two wrong choices that rest on one page the right answer does not", () => {
@@ -285,12 +307,11 @@ describe("The links in static reading and missed answers", () => {
 				question.thread[2],
 			],
 		};
-		const html = answerLinks({
-			question: moved,
-			index: 1,
-			services,
+		const html = renderSourceLinks({
+			sources: buildAnswerSourceLinks(
+				buildAnswerLinks({ question: moved, index: 1, services }),
+			),
 			word: formatWord,
-			render: renderSourceLinks,
 			escape: formatHtmlText,
 		});
 
@@ -327,7 +348,11 @@ it("keeps the AWS evidence for a term with no Cloud Soup page in both readings",
 		render: renderSourceLinks,
 		escape: formatHtmlText,
 	};
-	const staticLinks = answerLinks({ ...shared, index: 0 });
+	const staticLinks = renderSourceLinks({
+		sources: buildAnswerSourceLinks(buildAnswerLinks({ ...shared, index: 0 })),
+		word: formatWord,
+		escape: formatHtmlText,
+	});
 	const liveLinks = buildRenderedVerdictLinks({
 		...shared,
 		order: ["a", "b", "c"],

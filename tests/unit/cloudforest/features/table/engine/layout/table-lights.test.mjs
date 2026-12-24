@@ -4,22 +4,71 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { calculateTextOrder } from "../../../../../../../scripts/shared/repository/calculate-text-order.mjs";
+import { tableLayoutSettings as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { readPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { calculateTableLights as tableLights } from "../../../../../../../src/cloudforest/features/table/engine/layout/table-lights.mjs";
-import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import {
-	TALL as desktopLayoutTall,
-	LOW as desktopLayoutLow,
-	turnLayout as desktopLayoutTurnLayout,
+	calculateTableLayout,
 	handCases as desktopLayoutHandCases,
+	LOW as desktopLayoutLow,
+	TALL as desktopLayoutTall,
+	turnLayout as desktopLayoutTurnLayout,
 } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 import { tableSceneFor } from "../../../../../../fixtures/cloudforest/scene-fixture.mjs";
 import {
 	game,
 	hand,
 } from "../../../../../../fixtures/cloudforest/sheet-table.mjs";
-import { compareAsText } from "../../../../../../support/compare-as-text.mjs";
+
+// the seats whose hands the rules of this phase give a press to, and whether the deck takes one
+const expectedPlaces = (table, actions) => {
+	const seat = table.turnSeat;
+	if (table.covers.length || WINDOW_PHASES.has(table.phase) || table.question)
+		return { seats: [], deck: false };
+	const types = new Set(actions.map((action) => action.type));
+	const deck = types.has("draw");
+	const own = ["play", "remove"].some((type) => types.has(type));
+	return { seats: own ? [seat] : [], deck };
+};
+
+const choose = (match, step) => {
+	const actions = match.engine.listLegalActions(match.table);
+	// a draw now and then, where a seat may draw, so the walk meets the deck as a place to press
+	const draw = actions.find((action) => action.type === "draw");
+	if (draw && step % 4 === 0) return draw;
+	for (const type of PRIORITY) {
+		const options = actions.filter((action) => action.type === type);
+		if (!options.length) continue;
+		if (type === "mark")
+			return (
+				options.find(
+					(action) => action.outcome === (step % 3 ? "right" : "wrong"),
+				) ?? options[0]
+			);
+		return options[step % options.length];
+	}
+	return null;
+};
+
+const lightsOf = (table, scene) => {
+	const order = table.seats.map(({ id }) => id);
+	const index = (id) => order.indexOf(id);
+	const counts = order.map((id) => hand(table, id)?.length ?? 0);
+	const layout = calculateTableLayout(config, {
+		game: table.game,
+		seatCount: order.length,
+		box: BOX,
+		turn: index(table.turnSeat),
+		counts,
+	});
+	const places = {
+		actor: index(scene.lights.actor),
+		seats: scene.lights.seats.map(index),
+		deck: scene.lights.deck,
+	};
+	return { layout, places, pools: tableLights(config, layout, places) };
+};
 
 const prepareTableActions = ({ match, id, seats, stepState }) => {
 	const table = match.table,
@@ -28,8 +77,8 @@ const prepareTableActions = ({ match, id, seats, stepState }) => {
 	const expected = expectedPlaces(table, actions);
 	const label = `${id} ${seats} step ${stepState.step} ${table.phase}`;
 	assert.deepEqual(
-		[...scene.lights.seats].sort(compareAsText),
-		[...expected.seats].sort(compareAsText),
+		[...scene.lights.seats].sort(calculateTextOrder),
+		[...expected.seats].sort(calculateTextOrder),
 		`${label}: bright hands`,
 	);
 	assert.equal(scene.lights.deck, expected.deck, `${label}: the deck`);
@@ -99,61 +148,15 @@ const preparePlacesSeatsPoolPoolsFind = ({
 	return { allowed };
 };
 
-startPageInputs();
+readPageInputs();
 
 const BOX = { width: 1440, height: 847 };
+
 const STEPS = 400;
+
 const WINDOW_PHASES = new Set(["question", "shown", "judged"]);
+
 const PRIORITY = ["play", "remove", "nameSuit", "draw", "show", "mark", "next"];
-
-// the seats whose hands the rules of this phase give a press to, and whether the deck takes one
-function expectedPlaces(table, actions) {
-	const seat = table.turnSeat;
-	if (table.covers.length || WINDOW_PHASES.has(table.phase) || table.question)
-		return { seats: [], deck: false };
-	const types = new Set(actions.map((action) => action.type));
-	const deck = types.has("draw");
-	const own = ["play", "remove"].some((type) => types.has(type));
-	return { seats: own ? [seat] : [], deck };
-}
-
-function choose(match, step) {
-	const actions = match.engine.listLegalActions(match.table);
-	// a draw now and then, where a seat may draw, so the walk meets the deck as a place to press
-	const draw = actions.find((action) => action.type === "draw");
-	if (draw && step % 4 === 0) return draw;
-	for (const type of PRIORITY) {
-		const options = actions.filter((action) => action.type === type);
-		if (!options.length) continue;
-		if (type === "mark")
-			return (
-				options.find(
-					(action) => action.outcome === (step % 3 ? "right" : "wrong"),
-				) ?? options[0]
-			);
-		return options[step % options.length];
-	}
-	return null;
-}
-
-function lightsOf(table, scene) {
-	const order = table.seats.map(({ id }) => id);
-	const index = (id) => order.indexOf(id);
-	const counts = order.map((id) => hand(table, id)?.length ?? 0);
-	const layout = calculateTableLayout(config, {
-		game: table.game,
-		seatCount: order.length,
-		box: BOX,
-		turn: index(table.turnSeat),
-		counts,
-	});
-	const places = {
-		actor: index(scene.lights.actor),
-		seats: scene.lights.seats.map(index),
-		deck: scene.lights.deck,
-	};
-	return { layout, places, pools: tableLights(config, layout, places) };
-}
 
 describe("The table light", () => {
 	for (const id of ["last-card", "ladder", "collect"])
@@ -305,63 +308,55 @@ describe("The shape of the light", () => {
 				);
 			}
 		}
-	});
-});
-
-{
-	const TALL = desktopLayoutTall,
-		LOW = desktopLayoutLow,
-		turnLayout = desktopLayoutTurnLayout,
-		handCases = desktopLayoutHandCases;
-
-	describe("The pool of light under the open hand", () => {
-		it("lays the acting hand's pool in the table's one pool shape, centred on the hand and covering it", () => {
-			let pools = 0;
-			for (const {
+		let pools = 0;
+		for (const {
+			game: currentGame,
+			seatCount,
+			box,
+			turn,
+			count,
+			label,
+		} of desktopLayoutHandCases(
+			[desktopLayoutTall, desktopLayoutLow],
+			(most) => [1, most],
+		)) {
+			const layout = desktopLayoutTurnLayout({
 				game: currentGame,
 				seatCount,
 				box,
-				turn,
-				count,
+				options: { turn, count },
+			});
+			const light = layout.turnLight,
+				seat = layout.seats[turn];
+			const paddingShare = 1 + config.turnLight.padShare;
+			assert.ok(
+				Math.abs(
+					light.width -
+						Math.max(
+							seat.row.width * paddingShare,
+							(seat.row.height * paddingShare) /
+								config.turnLight.poolHeightShare,
+						),
+				) < 0.001,
 				label,
-			} of handCases([TALL, LOW], (most) => [1, most])) {
-				const layout = turnLayout({
-					game: currentGame,
-					seatCount,
-					box,
-					options: { turn, count },
-				});
-				const light = layout.turnLight,
-					seat = layout.seats[turn];
-				const share = 1 + config.turnLight.padShare;
-				assert.ok(
-					Math.abs(
-						light.width -
-							Math.max(
-								seat.row.width * share,
-								(seat.row.height * share) / config.turnLight.poolHeightShare,
-							),
-					) < 0.001,
-					label,
-				);
-				assert.ok(
-					Math.abs(
-						light.height - light.width * config.turnLight.poolHeightShare,
-					) < 0.001,
-					label,
-				);
-				assert.ok(
-					Math.abs(light.x - (seat.row.x + seat.row.width / 2)) < 0.001,
-					label,
-				);
-				assert.ok(
-					Math.abs(light.y - (seat.row.y + seat.row.height / 2)) < 0.001,
-					label,
-				);
-				pools++;
-			}
-			// three games, 9 seats in turn over two, three and four seats, two boxes, two counts of cards
-			assert.equal(pools, 3 * 9 * 2 * 2);
-		});
+			);
+			assert.ok(
+				Math.abs(
+					light.height - light.width * config.turnLight.poolHeightShare,
+				) < 0.001,
+				label,
+			);
+			assert.ok(
+				Math.abs(light.x - (seat.row.x + seat.row.width / 2)) < 0.001,
+				label,
+			);
+			assert.ok(
+				Math.abs(light.y - (seat.row.y + seat.row.height / 2)) < 0.001,
+				label,
+			);
+			pools++;
+		}
+		// three games, 9 seats in turn over two, three and four seats, two boxes, two counts of cards
+		assert.equal(pools, 3 * 9 * 2 * 2);
 	});
-}
+});

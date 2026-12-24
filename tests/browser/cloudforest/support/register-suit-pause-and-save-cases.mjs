@@ -1,18 +1,14 @@
 import assert from "node:assert/strict";
-import { findCheckpointKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
+import { findCheckpointKey } from "../../../../src/cloudforest/adapters/checkpoint-keys.mjs";
+import { SETTINGS_KEY, TABLE_VIEWPORTS } from "./forest-case-values.mjs";
 import {
-	TABLE_VIEWPORTS,
-	SETTINGS_KEY,
-	LEGACY_WARNING,
-} from "./forest-case-values.mjs";
-import {
-	startPublicGame,
-	readSaved,
 	GAME_KEY,
-	waitForRestoredQuestion,
 	PLAY_ON,
+	readSaved,
+	startPublicGame,
+	waitForRestoredQuestion,
 } from "./forest-checkpoint-actions.mjs";
-import { shown, QUESTION } from "./forest-page-observations.mjs";
+import { QUESTION, shown } from "./forest-page-observations.mjs";
 
 const checkTestAtViews = ({ testAtViews, page }) => {
 	testAtViews({
@@ -174,7 +170,7 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 				assert.deepEqual(
 					await page.read(() => [
 						location.search,
-						document.querySelector("#table").dataset.engine,
+						document.querySelector("#table").dataset.game,
 						document.querySelector("#table").dataset.cover,
 						document.activeElement.id,
 						Boolean(document.querySelector("#leave[open],dialog:modal")),
@@ -192,7 +188,7 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 
 const checkTestAtViews3 = ({ testAtViews, page }) => {
 	testAtViews({
-		name: "a legacy v18 checkpoint keeps its picked question and answer balance through one Play on",
+		name: "a current checkpoint keeps its picked question and answer balance through one Play on",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
 			await page.open();
@@ -209,15 +205,9 @@ const checkTestAtViews3 = ({ testAtViews, page }) => {
 			const picked = await readSaved(page);
 			assert.equal(picked.question.picks.length, 1);
 			const key = findCheckpointKey(picked.game);
-			const checkpoint = {
-				...picked,
-				covers: ["leave"],
-				answerLeftMs: 29_000,
-				signalsSent: [LEGACY_WARNING],
-			};
-			await page.open("", { storage: { [GAME_KEY]: key, [key]: checkpoint } });
-			await waitForRestoredQuestion(page, checkpoint);
-			assert.deepEqual(await readSaved(page), checkpoint);
+			await page.open("", { storage: { [GAME_KEY]: key, [key]: picked } });
+			await waitForRestoredQuestion(page, picked);
+			assert.deepEqual(await readSaved(page), picked);
 			await page.press(
 				PLAY_ON,
 				() => document.querySelector("#question-window").open,
@@ -225,8 +215,8 @@ const checkTestAtViews3 = ({ testAtViews, page }) => {
 			const resumed = await readSaved(page);
 			assert.deepEqual(resumed.question, picked.question);
 			assert.deepEqual(resumed.zones, picked.zones);
-			assert.equal(resumed.answerLeftMs, 29_000);
-			assert.deepEqual(resumed.signalsSent, [LEGACY_WARNING]);
+			assert.equal(resumed.answerLeftMs, picked.answerLeftMs);
+			assert.deepEqual(resumed.signalsSent, picked.signalsSent);
 			assert.deepEqual(resumed.covers, []);
 		},
 	});

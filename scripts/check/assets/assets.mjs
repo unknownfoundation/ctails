@@ -4,6 +4,7 @@ import {
 	readSourceRecord,
 	resolveSourceRecordPath,
 } from "../../../src/shared/build/source-record.mjs";
+import { ICON_DIRECTORY } from "../../../src/shared/consts/icon-paths.mjs";
 import { writeOutputReport } from "../../shared/repository/output-lines.mjs";
 import { REGISTRY, PRODUCT_RECORD_FOLDERS } from "./settings.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
@@ -19,19 +20,26 @@ import {
 import { join, basename, posix, sep, relative } from "node:path";
 
 const JAVASCRIPT_EXTENSION = /\.m?js$/;
+
 const SVG_EXTENSION = /\.svg$/;
 
 const FOLDER_END = "/";
+
 const LISTED_BY = "listedBy";
+
 const SCRIPT = /\.(m?js)$/;
-const DRAWING_CALLS = new Set(["drawing", "renderDrawing"]);
+
+const DRAWING_CALLS = new Set(["renderDrawing"]);
+
 const SOURCE = /\.(m?js|html|css)$/;
+
 const BUILD_SHELVES = new Set([
 	"templates",
 	"content",
 	"review-states",
 	"registries",
 ]);
+
 // Relative owner names let a module’s source role witness the registered owner.
 const readSourceOwners = (sourceFolder, code) => {
 	const owners = new Set();
@@ -166,6 +174,63 @@ const readSourceFacts = (files, { readFileText, resolveRelativePath }) => {
 	};
 };
 
+const checkUnlistedAssets = (files, rows, { where, findings }) => {
+	const folders = Object.keys(rows).filter((path) => path.endsWith(FOLDER_END));
+
+	for (const filePath of files)
+		if (
+			!(
+				filePath in rows ||
+				folders.some((folder) => filePath.startsWith(folder))
+			)
+		)
+			findings.push(`${where}: ${filePath} is not listed`);
+};
+
+const checkAssetRow = (
+	rowPath,
+	row,
+	{
+		files,
+		where,
+		registryLicence,
+		owners,
+		isShared,
+		sources,
+		drawingNames,
+		iconNames,
+		context,
+		findings,
+	},
+) => {
+	if (!(rowPath.endsWith(FOLDER_END) || files.includes(rowPath)))
+		findings.push(`${where}: ${rowPath} is listed, and there is no such file`);
+	if (!row.is) findings.push(`${where}: ${rowPath} does not say what it is`);
+	if (!(row.licence || registryLicence))
+		findings.push(`${where}: ${rowPath} has no licence`);
+	for (const owner of row.usedBy || [])
+		if (!owners.has(owner))
+			findings.push(
+				`${where}: ${rowPath} is used by "${owner}", which is no ${isShared ? "site" : "component or module"}`,
+			);
+	if (rowPath.endsWith(FOLDER_END)) {
+		checkFolder(where, rowPath, { row, files, context, findings });
+
+		return;
+	}
+
+	const name = basename(rowPath).replace(SVG_EXTENSION, "");
+
+	if (
+		!(
+			sources.includes(basename(rowPath)) ||
+			drawingNames.has(name) ||
+			iconNames.has(rowPath)
+		)
+	)
+		findings.push(`${where}: ${rowPath} is named by no source`);
+};
+
 const checkAssetRegistry = (
 	{ assetFolder, sourceFolder, isShared = false },
 	context,
@@ -242,10 +307,10 @@ const checkAssetRegistry = (
 	const readProductRecordText = (product) =>
 		PRODUCT_RECORD_FOLDERS.flatMap((recordFolder) =>
 			listCheckFiles(
-				recordFolder === "content"
-					? join(root, REPOSITORY_LAYOUT.dataFolder, product, recordFolder)
-					: join(root, REPOSITORY_LAYOUT.sourceFolder, product, recordFolder),
-				(fileName) => fileName.endsWith(".json"),
+				join(root, REPOSITORY_LAYOUT.sourceFolder, product, recordFolder),
+				(fileName, path) =>
+					fileName.endsWith(".json") ||
+					(fileName.endsWith(".mjs") && path.includes("/config/records/")),
 			).map(readFileText),
 		).join("\n");
 	const own = readSourceFacts(code, context);
@@ -273,7 +338,7 @@ const checkAssetRegistry = (
 					...readProductRecordText(product).matchAll(
 						/"icon"\s*:\s*"([a-z0-9-]+)"/g,
 					),
-				].map((match) => `icons/${match[1]}.svg`),
+				].map((match) => `${ICON_DIRECTORY}/${match[1]}.svg`),
 			),
 	);
 	const owners = isShared
@@ -303,63 +368,6 @@ const checkAssetRegistry = (
 
 	for (const [rowPath, row] of Object.entries(rows))
 		checkAssetRow(rowPath, row, evidence);
-};
-
-const checkUnlistedAssets = (files, rows, { where, findings }) => {
-	const folders = Object.keys(rows).filter((path) => path.endsWith(FOLDER_END));
-
-	for (const filePath of files)
-		if (
-			!(
-				filePath in rows ||
-				folders.some((folder) => filePath.startsWith(folder))
-			)
-		)
-			findings.push(`${where}: ${filePath} is not listed`);
-};
-
-const checkAssetRow = (
-	rowPath,
-	row,
-	{
-		files,
-		where,
-		registryLicence,
-		owners,
-		isShared,
-		sources,
-		drawingNames,
-		iconNames,
-		context,
-		findings,
-	},
-) => {
-	if (!(rowPath.endsWith(FOLDER_END) || files.includes(rowPath)))
-		findings.push(`${where}: ${rowPath} is listed, and there is no such file`);
-	if (!row.is) findings.push(`${where}: ${rowPath} does not say what it is`);
-	if (!(row.licence || registryLicence))
-		findings.push(`${where}: ${rowPath} has no licence`);
-	for (const owner of row.usedBy || [])
-		if (!owners.has(owner))
-			findings.push(
-				`${where}: ${rowPath} is used by "${owner}", which is no ${isShared ? "site" : "component or module"}`,
-			);
-	if (rowPath.endsWith(FOLDER_END)) {
-		checkFolder(where, rowPath, { row, files, context, findings });
-
-		return;
-	}
-
-	const name = basename(rowPath).replace(SVG_EXTENSION, "");
-
-	if (
-		!(
-			sources.includes(basename(rowPath)) ||
-			drawingNames.has(name) ||
-			iconNames.has(rowPath)
-		)
-	)
-		findings.push(`${where}: ${rowPath} is named by no source`);
 };
 
 export const runAssets = (context) => {

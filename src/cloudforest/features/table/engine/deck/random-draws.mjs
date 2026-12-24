@@ -1,36 +1,40 @@
 // Reconstruct the family stream lazily when a transition actually needs randomness.
-export function buildPositionRandom(table, seeded) {
+export const TABLE_SEED_RANGE = 4294967296;
+
+export const buildPositionRandom = (tablePosition, seeded) => {
 	let random;
 	return () => {
 		if (!random) {
-			random = seeded(table.seed);
-			for (let i = 0; i < table.draws; i++) random();
+			random = seeded(tablePosition.seed);
+			for (let i = 0; i < tablePosition.draws; i++) random();
 		}
-		table.draws++;
+		tablePosition.draws++;
 		return random();
 	};
-}
+};
 
-export function buildShuffledCards(ids, random) {
+export const buildShuffledCards = (ids, random) => {
 	const shuffled = [...ids];
 	for (let i = shuffled.length - 1; i > 0; i--) {
 		const j = Math.floor(random() * (i + 1));
 		[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
 	}
 	return shuffled;
-}
+};
 
-export function drawStartingSeat(seats, random) {
+export const drawStartingSeat = (seats, random) => {
 	return seats[Math.floor(random() * seats.length)].id;
-}
+};
 
-export function buildHandReceipts(seats, size, draw) {
+export const buildHandReceipts = (seats, size, draw) => {
 	const receipts = [];
 	for (let index = 0; index < size; index++) {
 		for (const seat of seats) {
 			const id = draw(seat, index);
-			if (id !== null && id !== undefined) receipts.push({ seat, id });
+			receipts.push({ seat, id });
 		}
 	}
 	return receipts;
-}
+};
+
+export const calculateMixedSeed = (seed, offset) => (seed ^ offset) >>> 0;

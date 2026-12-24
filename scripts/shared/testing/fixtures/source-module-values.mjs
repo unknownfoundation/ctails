@@ -7,16 +7,16 @@ import { parseScript } from "../../syntax/read-program.mjs";
 
 const readSource = (file) => readFileSync(join(ROOT, file), "utf8");
 
+const listImports = (source, file) =>
+	parseScript(source, file).body.flatMap(({ source: specifier }) =>
+		specifier?.value.startsWith(".") ? [specifier] : [],
+	);
+
 export const replaceSourceModuleText = (file, original, replacement) => {
 	const text = readSource(file);
 	assert.equal(text.split(original).length, 2, file);
 	return text.replace(original, replacement);
 };
-
-const listImports = (source, file) =>
-	parseScript(source, file).body.flatMap(({ source: specifier }) =>
-		specifier?.value.startsWith(".") ? [specifier] : [],
-	);
 
 export const buildSourceModuleReader = ({
 	replacements = {},

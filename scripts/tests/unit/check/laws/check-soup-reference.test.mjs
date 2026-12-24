@@ -5,8 +5,10 @@ import { parseHtml } from "../../../../../src/shared/build/html.mjs";
 import { checkSoupReference } from "../../../../check/laws/check-soup-reference.mjs";
 
 const PAGE = "cloudsoup/storage/example/index.html";
+
 const CARD_SOURCE =
-	"a card source must be the AWS page mark beside its title, the icon-only mark beside Cost, or a row in its source list";
+	"a card source must be a row in its source list; no heading carries a source mark";
+
 const findingsAtPage = (...diagnostics) =>
 	diagnostics.map((diagnostic) => `${PAGE}:1: ${diagnostic}`);
 
@@ -40,7 +42,7 @@ describe("Cloud Soup page rules", () => {
 		);
 	});
 
-	it("requires the family Mark at the title with an accessible AWS page label", () => {
+	it("a heading mark is a finding", () => {
 		const href = "https://docs.aws.amazon.com/guide.html";
 		const named = `<a class="section-source" data-label-aria="source.awsPage" href="${href}"></a>`;
 		const square = `<a class="section-source" href="${href}"></a>`;
@@ -49,15 +51,21 @@ describe("Cloud Soup page rules", () => {
 		const buildCostHeadingMarkup = (link) =>
 			`<article class="soup-service"><section data-kind="cost"><div class="kind-head">${link}</div></section></article>`;
 
-		assert.deepEqual(readFindings(buildServiceHeadingMarkup(named)), []);
-		assert.deepEqual(readFindings(buildCostHeadingMarkup(square)), []);
+		assert.deepEqual(
+			readFindings(buildServiceHeadingMarkup(named)),
+			findingsAtPage(CARD_SOURCE),
+		);
+		assert.deepEqual(
+			readFindings(buildCostHeadingMarkup(square)),
+			findingsAtPage(CARD_SOURCE),
+		);
 		assert.deepEqual(
 			readFindings(
 				buildCostHeadingMarkup(
 					`<span class="section-source-links">${square}</span>`,
 				),
 			),
-			[],
+			findingsAtPage(CARD_SOURCE),
 		);
 		assert.deepEqual(
 			readFindings(buildServiceHeadingMarkup(square)),

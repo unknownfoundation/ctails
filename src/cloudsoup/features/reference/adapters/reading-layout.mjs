@@ -1,13 +1,11 @@
 import {
+	ON_CARD_CLASS,
 	LINK,
 	OVERVIEW_SERVICE_LINK,
 } from "../../../consts/page-selectors.mjs";
-import { readFragmentId } from "../../../../shared/addresses/read-fragment-id.mjs";
 import { focusWithoutRing } from "../../../adapters/reference-page.mjs";
-import {
-	readReducedMotion,
-	scrollWithMotion,
-} from "../../../../shared/motion/motion.mjs";
+import { scrollWithMotion } from "../../../../shared/motion/motion.mjs";
+import { readReducedMotion } from "../../../../shared/adapters/screen.mjs";
 import {
 	AREA_LINK,
 	GROUP_SQUARE,
@@ -18,15 +16,17 @@ import {
 	VIEW_NAME,
 	ROW_BUTTON,
 } from "../consts/reference-selectors.mjs";
-import { bindReadingPosition, writePageFragment } from "../history-adapter.mjs";
+import { bindReadingPosition, writePageFragment } from "./history-adapter.mjs";
 
 const ROW_HEADS = `${ROW_BUTTON}, h2, h3, h4`;
 
-export function buildDrawerSideControls({ findElement, side }) {
+const readBounds = (element) => element.getBoundingClientRect();
+
+export const buildDrawerSideControls = ({ readReferenceElement, side }) => {
 	return {
 		readDrawerLink: () =>
-			findElement('a.go[aria-current="page"]', side) ||
-			findElement(".side-area.is-current > .go-side-area", side),
+			readReferenceElement('a.go[aria-current="page"]', side) ||
+			readReferenceElement(`.side-area.is-current > ${AREA_LINK}`, side),
 		scrollDrawer: () => {
 			side.scrollTop = 0;
 		},
@@ -34,17 +34,13 @@ export function buildDrawerSideControls({ findElement, side }) {
 			link.scrollIntoView({ block: "nearest" });
 			focusWithoutRing(link);
 		},
-		paintSideOpen: (isOpen) => side.classList.toggle("open", isOpen),
-		paintSideInert: (isInert) => {
-			side.inert = isInert;
-		},
 	};
-}
+};
 
-export function buildReadingControls(page, keyboard) {
+export const buildReadingControls = (page, keyboard) => {
 	const {
-		findElement,
-		selectElements,
+		readReferenceElement,
+		listReferenceElements,
 		browser,
 		pageDocument,
 		root,
@@ -54,37 +50,50 @@ export function buildReadingControls(page, keyboard) {
 		siteBar,
 		topBar,
 		navigation,
-		calculateTokenPixels,
+		readTokenPixels,
 	} = page;
-	const readBounds = (element) => element.getBoundingClientRect();
-	const readMarks = () => findElement(MARKS, readingElement);
+	const readMarks = () => readReferenceElement(MARKS, readingElement);
 	return {
 		readBounds,
 		readMarks,
-		readViewportHeight: page.layout?.readViewportHeight,
+		bindGroupAnimationEnd(group, callback) {
+			const onAnimationEnd = () => {
+				callback();
+				group.removeEventListener("animationend", onAnimationEnd);
+			};
+			group.addEventListener("animationend", onAnimationEnd);
+		},
+		bindRowTransitionEnd(row, callback) {
+			const onTransitionEnd = () => {
+				callback();
+				row.removeEventListener("transitionend", onTransitionEnd);
+			};
+			row.addEventListener("transitionend", onTransitionEnd);
+		},
+		readViewportHeight: page.layout.readViewportHeight,
 		scrollTo: (element, options) => scrollWithMotion(element, options, browser),
 		isMotionReduced: () => readReducedMotion(browser),
 		focusTargetHeading(target) {
 			const section = target.classList.contains("section-alias")
 				? target.parentElement
 				: target;
-			focusWithoutRing(findElement(ROW_HEADS, section) || section);
+			focusWithoutRing(readReferenceElement(ROW_HEADS, section) || section);
 		},
 		onLoad: (callback) => browser.addEventListener("load", callback),
-		onResponsiveChange: page.layout?.onResponsiveChange,
-		isNarrow: page.layout?.isNarrow,
-		readFonts: () => pageDocument.fonts?.ready,
-		readAreaList: () => findElement(".side .list"),
-		readCurrentArea: () => findElement(".areas > li.is-current", side),
-		readAreaLink: (area) => findElement(AREA_LINK, area),
-		readAreas: () => findElement(".side .areas"),
+		onResponsiveChange: page.layout.onResponsiveChange,
+		isNarrow: page.layout.isNarrow,
+		readFonts: () => pageDocument.fonts.ready,
+		readAreaList: () => readReferenceElement(".side .list"),
+		readCurrentArea: () => readReferenceElement(".areas > li.is-current", side),
+		readAreaLink: (area) => readReferenceElement(AREA_LINK, area),
+		readAreas: () => readReferenceElement(".side .areas"),
 		resetAreaScroll: (list) => {
 			list.scrollTop = 0;
 		},
 		adjustAreaScroll: (list, distance) => {
 			list.scrollTop += distance;
 		},
-		onOpeningGesture(callback) {
+		bindOpeningGesture(callback) {
 			for (const type of ["wheel", "touchstart", "pointerdown"])
 				pageDocument.addEventListener(type, callback, {
 					once: true,
@@ -92,12 +101,11 @@ export function buildReadingControls(page, keyboard) {
 				});
 			keyboard.observeInput(callback);
 		},
-		canResizeObserve: () => Boolean(browser.ResizeObserver),
 		bindSizeObservation(callback, ...elements) {
 			const observation = new browser.ResizeObserver(callback);
 			for (const element of elements) observation.observe(element);
 		},
-		readTabs: () => findElement(MARKS, main),
+		readTabs: () => readReferenceElement(MARKS, main),
 		readBarHeights: () => ({
 			top: topBar.offsetHeight,
 			family: siteBar.offsetHeight,
@@ -108,11 +116,11 @@ export function buildReadingControls(page, keyboard) {
 			observation.observe(siteBar);
 		},
 		overviewGroup: (element) => element.closest(GROUP_SQUARE),
-		isRow: (element) => element?.classList?.contains("row"),
+		isRow: (element) => element.classList.contains("row"),
 		isRowOpen: (row) => row.classList.contains(ROW_OPEN),
-		selectFollowingRows(row) {
+		listFollowingRows(row) {
 			const list = row.closest(".area-view") || main;
-			return selectElements(".rows > li", list)
+			return listReferenceElements(".rows > li", list)
 				.filter(
 					(element) =>
 						// biome-ignore lint/suspicious/noBitwiseOperators: compareDocumentPosition returns a bit mask
@@ -127,9 +135,10 @@ export function buildReadingControls(page, keyboard) {
 		readServiceRow: (target) => target.closest(OVERVIEW_SERVICE_ROW),
 		isNativeLink: (target) => Boolean(target.closest("a")),
 		isNativeControl: (target) => Boolean(target.closest("a, button")),
-		followServiceLink: (row) => findElement(OVERVIEW_SERVICE_LINK, row).click(),
+		followServiceLink: (row) =>
+			readReferenceElement(OVERVIEW_SERVICE_LINK, row).click(),
 		hasSelection: page.hasSelection,
-		isCard: () => root.classList.contains("on-card"),
+		isCard: () => root.classList.contains(ON_CARD_CLASS),
 		bindReadingPosition: () =>
 			bindReadingPosition({
 				window: browser,
@@ -138,32 +147,27 @@ export function buildReadingControls(page, keyboard) {
 				navigation,
 			}),
 		readLink: (target) => target.closest(LINK),
-		isSkipLink: (link) => link.classList.contains("skip"),
 		readHref: (link) => link.getAttribute("href"),
 		isInSide: (link) => side.contains(link),
 		isCurrentPageLink: (link) => link.getAttribute("aria-current") === "page",
-		readHeading: () => findElement(VIEW_NAME, readingElement),
+		readHeading: () => readReferenceElement(VIEW_NAME, readingElement),
 		isFromResults: page.isFromResults,
 		readHash: () => browser.location.hash,
-		resolveViewFragment: page.resolveViewFragment,
+		readViewFragment: page.readViewFragment,
 		isReturning: page.isReturning,
 		pushFragment: (fragment) =>
 			writePageFragment(browser.history, browser.location, fragment),
 		onHashChange: (callback) =>
 			browser.addEventListener("hashchange", callback),
-		readPanels: () => selectElements(PANEL, readingElement),
+		readPanels: () => listReferenceElements(PANEL, readingElement),
 		readPanelTarget() {
-			const id = readFragmentId(browser.location.hash);
-			const target = id ? pageDocument.getElementById(id) : null;
-			const panel =
-				target && readingElement.contains(target)
-					? target.closest(PANEL)
-					: null;
+			const target = page.readViewFragment(browser.location.hash);
+			const panel = target?.closest(PANEL) ?? null;
 			return { panel, bounds: panel && readBounds(target) };
 		},
 		readPanelId: (panel) => panel.id,
-		readFollowMinimum: () => calculateTokenPixels("--follow-min"),
-		readReadingGap: () => calculateTokenPixels("--space-1"),
+		readFollowMinimum: () => readTokenPixels("--follow-min"),
+		readReadingGap: () => readTokenPixels("--space-1"),
 		readScrollY: () => browser.scrollY,
 		readPageHeight: () => root.scrollHeight,
 		onScroll: (callback) =>
@@ -175,4 +179,4 @@ export function buildReadingControls(page, keyboard) {
 			main.addEventListener("focusin", (event) => callback(event.target)),
 		isInside: (marks, target) => marks.contains(target),
 	};
-}
+};

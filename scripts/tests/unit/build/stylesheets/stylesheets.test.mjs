@@ -6,6 +6,7 @@ import { buildStylesheetBundle } from "../../../../shared/delivery/build-stylesh
 import { buildStylesheetValues } from "../../../../shared/testing/fixtures/stylesheet-values.mjs";
 
 const SHARED_LAYER_SUMMARY_PATTERN = /2 sources in one layer.*0 faults/;
+
 const NARROW_CARD_PLATE_WIDTH_PATTERN =
 	/@container card \(max-width: 55\.999em\) \{ \.plate \{ width: auto; \} \}/;
 

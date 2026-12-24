@@ -4,9 +4,13 @@ import { sleep } from "../../shared/support/browser-session.mjs";
 import { openTable } from "./table-page.mjs";
 
 const ENTER_SETTLE = 250;
+
 const START_TRIES = 100;
+
 const START_STEP = 30;
+
 const TABLE_TRIES = 100;
+
 const TABLE_STEP = 50;
 
 // the controls a table offers next, in the order a player would take them: the game's own advance first, then a card, a choice, a verdict
@@ -28,7 +32,7 @@ const FIND_NEXT_CONTROL = `(() => {
 
 export const waitForReadyTable = async (page) => {
 	const selector =
-		'#main[data-screen="play"] #table:is([data-game-state="ready"],[data-game-state="choose"],[data-engine="flash"][data-game-state="pick"]):not([data-moving],[data-opening-deal])';
+		'#main[data-screen="play"] #table:is([data-game-state="ready"],[data-game-state="choose"],[data-game="flash"][data-game-state="pick"]):not([data-moving],[data-opening-deal])';
 	for (let attempt = 0; attempt < TABLE_TRIES; attempt++) {
 		if (
 			await page.js(
@@ -47,6 +51,7 @@ const settlePress = async (page, settled) => {
 		await page.settle();
 	} else await sleep(ENTER_SETTLE);
 };
+
 const pressSelector = async (page, selector, settled = false) => {
 	const focus = await page.js(`(() => {
     const control = [...document.querySelectorAll(${JSON.stringify(selector)})].find(element => element.checkVisibility({visibilityProperty:true}) && !element.disabled);
@@ -59,6 +64,7 @@ const pressSelector = async (page, selector, settled = false) => {
 	await page.key("Enter");
 	await settlePress(page, settled);
 };
+
 export const startGame = async (
 	page,
 	{ game, seats, width, height, length, captions, seed, answers },
@@ -138,7 +144,7 @@ export const startGame = async (
 		`the table of ${game} shows the seat in turn`,
 	);
 	assert.equal(
-		await page.js("document.querySelector('#table').dataset.engine"),
+		await page.js("document.querySelector('#table').dataset.game"),
 		game,
 	);
 };

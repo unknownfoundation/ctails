@@ -1,25 +1,35 @@
 // Validate the table settings and stump surface before supplying them to layout consumers.
 import { join } from "node:path";
-import { readSourceRecord } from "../../../shared/build/source-record.mjs";
 import { checkRecord } from "../../../shared/build/schema.mjs";
+import { readSourceRecord } from "../../../shared/build/source-record.mjs";
+import {
+	ARRANGEMENT_PLACED,
+	ARRANGEMENT_STACKED,
+	ARRANGEMENT_UNFITTED,
+} from "../../consts/game-vocabulary.mjs";
+import { buildSeatCountKey, listSeatIds } from "../../engine/table-seats.mjs";
 import { readStumpSurface } from "./read-stump-surface.mjs";
 
 const TABLE_FILE = "table.mjs";
+
+const arrangementSchema = {
+	enum: [ARRANGEMENT_STACKED, ARRANGEMENT_UNFITTED, ARRANGEMENT_PLACED],
+};
+
 const LAYOUT_FOLDER = "config/table-layout";
-const arrangementSchema = { enum: ["stacked", "unfitted", "placed"] };
 
 /** @typedef {{ properties?: Record<string, LayoutSchema>, [key: string]: unknown }} LayoutSchema */
-/** @typedef {Pick<ReturnType<typeof import("../../../shared/build/source-files.mjs").buildSourceFileReader>, "read" | "exists" | "listGameRuleFiles">} LayoutSources */
+/** @typedef {Pick<ReturnType<typeof import("../../../shared/build/source-files.mjs").buildSourceFileReader>, "read" | "exists" | "listSourceRecordFiles">} LayoutSources */
 
 /** @param {LayoutSchema} schema @param {unknown} value @param {string} file */
-function checkLayoutRecord(schema, value, file) {
+const checkLayoutRecord = (schema, value, file) => {
 	const findings = checkRecord(schema, value, { root: file });
 	if (findings.length) throw new Error(findings.join("\n"));
-}
+};
 
 // A layer can override part of a record. Arrays replace whole and retain their item rules.
 /** @param {LayoutSchema} schema @returns {LayoutSchema} */
-function buildLayerSchema(schema) {
+const buildLayerSchema = (schema) => {
 	if (!schema.properties) return schema;
 	return {
 		type: "object",
@@ -31,25 +41,26 @@ function buildLayerSchema(schema) {
 			]),
 		),
 	};
-}
+};
 
-/** @param {Record<string, unknown>} layers @param {LayoutSchema} schema @param {Record<string, unknown>} screenBounds @param {string} file */
-function checkScreenLayers({ layers, schema, screenBounds, file }) {
+/** @param {{layers: Record<string, unknown>, schema: LayoutSchema, screenBounds: Record<string, unknown>, file: string}} inputs */
+const checkScreenLayers = ({ layers, schema, screenBounds, file }) => {
 	for (const [screenClass, layer] of Object.entries(layers)) {
 		const path = `${file}.screenClasses.${screenClass}`;
 		if (!Object.hasOwn(screenBounds, screenClass))
 			throw new Error(`${path}: unknown screen class`);
 		checkLayoutRecord(schema, layer, path);
 	}
-}
+};
 
-/** @param {LayoutSources} sources @param {string} siteSourceFolder @param {string[]} games @param {Record<string, unknown>} screenBounds */
-export function readTableLayoutSettings({
+/** @param {{sources: LayoutSources, siteSourceFolder: string, games: string[], screenBounds: Record<string, unknown>, handSize: number}} inputs */
+export const readTableLayoutSettings = ({
 	sources,
 	siteSourceFolder,
 	games,
 	screenBounds,
-}) {
+	handSize,
+}) => {
 	const folder = join(siteSourceFolder, LAYOUT_FOLDER);
 	/** @param {string} file */
 	const read = (file) =>
@@ -81,7 +92,7 @@ export function readTableLayoutSettings({
 	});
 
 	const gameFiles = new Map(games.map((game) => [`${game}.mjs`, game]));
-	for (const file of sources.listGameRuleFiles(folder))
+	for (const file of sources.listSourceRecordFiles(folder))
 		if (file !== TABLE_FILE && !gameFiles.has(file))
 			throw new Error(
 				`${join(LAYOUT_FOLDER, file)}: game not listed in config/site.mjs`,
@@ -137,5 +148,26 @@ export function readTableLayoutSettings({
 	const surface = readStumpSurface((file) =>
 		String(sources.read(join(siteSourceFolder, file), "utf8")),
 	);
-	return { ...table, surface, games: gameLayers, screenBounds };
-}
+	const fullSeatPlaces = table.seats.seatPlaces.forSeats4;
+	if (new Set(fullSeatPlaces).size !== fullSeatPlaces.length)
+		throw new Error(`${tableFile}.seats.seatPlaces.forSeats4: duplicate place`);
+	const seatPlaces = Object.fromEntries(
+		fullSeatPlaces
+			.map((_place, index) => index + 1)
+			.map((count) => [
+				buildSeatCountKey(count),
+				listSeatIds(count).map((id) => fullSeatPlaces[Number(id) - 1]),
+			]),
+	);
+	return {
+		...table,
+		seats: {
+			...table.seats,
+			seatPlaces,
+			ring: { ...table.seats.ring, initialHandTarget: handSize },
+		},
+		surface,
+		games: gameLayers,
+		screenBounds,
+	};
+};

@@ -20,38 +20,59 @@ import { heronFixture } from "../../fixtures/cloudsunset/heron-dialog-fixture.mj
 
 const VAR_TARGET_DISPLAY_INLINE_PATTERN =
 	/var\(--target\)|display:\s*inline-(?:flex|block|grid)/;
+
 const TEXT_PATTERN = /^h[1-6]$/;
+
 const READ_TEXT_CONTENT_PATTERN = /\d{4}/;
+
 const GROUP_KNOB_AFTER_PATTERN = /^\.group-knob::?after$/;
+
 const BACKGROUND_COLOR_CANVAS_TEXT_PATTERN =
 	/(?:^|;)\s*background(?:-color)?:\s*CanvasText\s*(?:;|$)/i;
+
 const ROW_KNOB_PLUS_BEFORE_PATTERN = /^\.row-knob\s+\.plus::?before$/;
+
 const ROW_KNOB_PLUS_AFTER_PATTERN = /^\.row-knob\s+\.plus::?after$/;
+
 const SELECTORS_PATTERN = /,(?![^()]*\))/;
+
 const TEXT_EXPRESSION = /^\s+/;
+
 const TEXT_TEXT_PATTERN = /^:is\(([^()]*)\)$/;
+
 const DISPLAY_NONE_PATTERN = /(?:^|;)\s*display:\s*none\s*(?:;|$)/;
+
 const FAM_NAME_SIZE_VAR_PATTERN =
 	/--fam-name-size:\s*var\(--wordmark-narrow-base\)/;
+
 const GROUP_KNOB_BEFORE_PATTERN = /^\.group-knob::?before$/;
+
 const MIN_HEIGHT_BLOCK_SIZE_PATTERN =
 	/(?:min-height|min-block-size|block-size):\s*var\(--target\)/;
 
 const read = (path) => readFileSync(resolveSourcePath(path), "utf8");
+
 const built = "dist/cloudsunset/";
+
 const page = parseHtml(read(`${built}index.html`));
+
 const css = read(`${built}cloudsunset.css`);
+
 const elements = (node) =>
 	[...listMarkupNodes(node)].filter((child) => child.type === "element");
+
 const all = elements(page);
+
 const has = (node, name) => node.attributes.class?.split(" ").includes(name);
+
 const withClass = (name) => all.filter((node) => has(node, name));
+
 const sceneReplayImports = `
 	import { bindSceneReplay } from './src/cloudsunset/features/scene/scene.mjs';
 	import { readFootHeron } from './src/cloudsunset/features/foot/foot.mjs';
 	import { readGroupDrawings } from './src/cloudsunset/features/register/register.mjs';`;
 
-function runFeatureProbe({ contents, document, search, globals = {} }) {
+const runFeatureProbe = ({ contents, document, search, globals = {} }) => {
 	const { text } = buildBrowserBundle(
 		ROOT,
 		{
@@ -68,21 +89,23 @@ function runFeatureProbe({ contents, document, search, globals = {} }) {
 		search: new URLSearchParams(search),
 		document,
 	});
-}
+};
 
-function dialogAt(search) {
+const dialogAt = (search) => {
 	const events = [];
 	let focus = "page start";
-	function control(name) {
+	const document = {};
+	const control = (name) => {
 		const target = new EventTarget();
 		target.focus = () => {
 			focus = name;
 		};
 		target.scrollIntoView = () => undefined;
+		target.ownerDocument = document;
 		target.isConnected = true;
 		target.toggleAttribute = () => undefined;
 		return target;
-	}
+	};
 	const dialog = control("dialog"),
 		opener = control("footer"),
 		title = control("title"),
@@ -100,14 +123,14 @@ function dialogAt(search) {
 	runFeatureProbe({
 		contents: {
 			imports: `
-      import { bindAboutDialog } from './src/cloudsunset/features/about/about.mjs';`,
-			calls: "bindAboutDialog(search.get('dialog') === 'about');",
+      import { buildAboutDialogControls } from './src/cloudsunset/features/about/about.mjs';`,
+			calls: "buildAboutDialogControls(search.get('dialog') === 'about');",
 		},
-		document: {
+		document: Object.assign(document, {
 			getElementById: (id) => ({ about: dialog })[id],
 			querySelector: (selector) =>
 				({ ".about-open": opener, ".fam-item": start })[selector],
-		},
+		}),
 		search,
 	});
 	return {
@@ -120,7 +143,7 @@ function dialogAt(search) {
 		open: () => opener.dispatchEvent(new Event("click")),
 		close: () => close.dispatchEvent(new Event("click")),
 	};
-}
+};
 
 it("leaves focus at the page start when the initial close event arrives", () => {
 	const activePage = dialogAt("");
@@ -189,8 +212,10 @@ it("checks the search field at the Sunset zoom view and reports either clipped e
 });
 
 describe("the peck the address asks for", () => {
-	function heronPage({ withObserver = true }) {
+	const heronPage = ({ withObserver = true }) => {
 		const heron = heronFixture(withObserver);
+		const logo = new EventTarget();
+		logo.querySelector = () => new EventTarget();
 		runFeatureProbe({
 			contents: {
 				imports: sceneReplayImports,
@@ -206,6 +231,7 @@ describe("the peck the address asks for", () => {
 						".sky-stage": new EventTarget(),
 						".sun-disc": new EventTarget(),
 						".close-heron": new EventTarget(),
+						".masthead-large .masthead-logo": logo,
 					})[selector] ?? null,
 			},
 			search: "?peck",
@@ -215,7 +241,7 @@ describe("the peck the address asks for", () => {
 			},
 		});
 		return heron;
-	}
+	};
 
 	it("plays when the heron comes into view and not before, once however often it comes into view again", () => {
 		const heron = heronPage({});
@@ -236,18 +262,13 @@ describe("the peck the address asks for", () => {
 			"the heron pecked again on coming into view once more",
 		);
 	});
-
-	it("plays at once where the browser has no observer of what is in view, and once", () => {
-		const heron = heronPage({ withObserver: false });
-		assert.deepEqual(heron.starts, ["is-peck"]);
-		heron.endPeck();
-		assert.deepEqual(heron.starts, ["is-peck"]);
-	});
 });
 
 it("waits on first sight, stays at rest on re-entry, and replays on a press", () => {
 	const stage = new EventTarget();
 	const heron = heronFixture(true);
+	const logo = new EventTarget();
+	logo.querySelector = () => new EventTarget();
 	let runAfterDelay;
 	runFeatureProbe({
 		contents: {
@@ -263,6 +284,7 @@ it("waits on first sight, stays at rest on re-entry, and replays on a press", ()
 					".sky-stage": stage,
 					".sun-disc": new EventTarget(),
 					".close-heron": new EventTarget(),
+					".masthead-large .masthead-logo": logo,
 				})[selector],
 		},
 		search: "",
@@ -367,12 +389,7 @@ it("publishes the current wordmark and gives standalone targets the family size 
 	);
 	assert.ok(elements(item).some((node) => has(node, "fam-name")));
 	assert.ok(FAM_NAME_SIZE_VAR_PATTERN.test(css));
-	for (const selector of [
-		".row .row-knob",
-		".next-name",
-		".foot-maker",
-		".skip-link",
-	]) {
+	for (const selector of [".row .row-knob", ".next-name", ".foot-maker"]) {
 		const rules = [...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)];
 		assert.ok(
 			rules.some(

@@ -1,7 +1,7 @@
 // Reconcile quiz questions and artwork with the indexed area, thread and reference cards.
 import { buildAddress } from "../../../src/shared/addresses/addresses.mjs";
 import { buildCardPagePath } from "../../../src/cloudsoup/build/paths.mjs";
-import { isRecord } from "../../../src/shared/build/is-record.mjs";
+import { isRecord } from "../../../src/shared/is-record.mjs";
 import {
 	resolveServiceFieldReference,
 	resolveTermFieldReference,
@@ -10,6 +10,7 @@ import { checkThread } from "./check-thread.mjs";
 import { calculateTextOrder } from "../../shared/repository/calculate-text-order.mjs";
 
 const ICON_COUNT = 3;
+
 const TERM_KEY_LENGTH = 3;
 
 const checkCardDisplay = (row, match, { path, context }) => {
@@ -397,7 +398,6 @@ export const checkBalloon = (reader, soup) => {
 		equal(
 			group.field,
 			reader.settings.roles.quiz +
-				// biome-ignore lint/security/noSecrets: Public diagnostic address for a group name.
 				"/index.json#groups[id=" +
 				group.id +
 				"].name",

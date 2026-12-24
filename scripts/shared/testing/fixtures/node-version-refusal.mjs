@@ -4,7 +4,9 @@ import { spawnSync } from "node:child_process";
 import { it } from "node:test";
 
 const repositoryRoot = new URL("../../../../", import.meta.url);
+
 const OLDER_NODE = "20.20.2";
+
 export const olderNodePreload =
 	"data:text/javascript," +
 	encodeURIComponent(

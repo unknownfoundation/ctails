@@ -2,23 +2,36 @@
 const WHITESPACE = /\s/;
 
 const REGEXP = /\/(?:\\[^\n]|\[(?:\\[^\n]|[^\]\\\n])*\]|[^/\\[\n])+\/[a-z]*/y;
+
 const TOKEN =
 	/[\p{ID_Start}$_][\p{ID_Continue}$]*|\d+(?:\.\d+)?|===|!==|=>|\?\.|\?\?=|\|\|=|&&=|\+=|==|!=|<=|>=|\?\?|\|\||&&|[^\s]/uy;
+
 const COMMENT = /\/\/[^\n]*|\/\*[\s\S]*?\*\//y;
+
 const REGEXP_AFTER = /^(?:[=,;:({[!&|?]|=>|return|throw|case|yield)$/;
+
 /** @type {Set<string | undefined>} */
 const CONTROL_CONDITION = new Set(["if", "while", "for", "with"]);
+
 const CONDITION_KEYWORD_INDEX = -2;
+
 const FOR_AWAIT_KEYWORD_INDEX = -3;
 
 const HEXADECIMAL = 16;
+
 const OCTAL = 8;
+
 const MAXIMUM_CODE_POINT = 0x10ffff;
+
 const FIRST_SURROGATE = 0xd800;
+
 const LAST_SURROGATE = 0xdfff;
+
 const SIMPLE_ESCAPE = { n: "\n", r: "\r", t: "\t", f: "\f", v: "\v", b: "\b" };
+
 const STRING_ESCAPE =
 	/\\(?:u\{([\da-fA-F]+)\}|u([\da-fA-F]{4})|x([\da-fA-F]{2})|([0-3][0-7]{0,2}|[4-7][0-7]?)|(\r\n|[\n\r\u2028\u2029])|([^\n]))/g;
+
 const CSS_ESCAPE =
 	/\\(?:([\da-f]{1,6})(?:\r\n|[ \t\r\n\f])?|(\r\n|[\r\n\f])|([^\n]))/gi;
 

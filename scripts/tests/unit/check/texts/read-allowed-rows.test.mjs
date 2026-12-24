@@ -8,6 +8,7 @@ import {
 } from "../../../../shared/testing/fixtures/text-marking-values.mjs";
 
 const UNKNOWN_SITE_ROW_PATTERN = /row 1.*unknown site cloudsop/;
+
 const ROW_2_DUPLICATE_ALLOWED_SEPARATOR_PATTERN =
 	/row 2.*duplicate allowed separator/;
 
@@ -57,6 +58,7 @@ it("refuses unknown sites and repeated separator locations before filtering scop
 });
 
 const file = "scripts/check/texts/settings.mjs";
+
 const read = (value) =>
 	readAllowedRows(
 		{ file, value },

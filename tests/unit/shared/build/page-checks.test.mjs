@@ -16,7 +16,7 @@ it("reports page warnings in reading order within each check and preserves valid
 		'<a href="#repeat">Present</a>',
 		'<a href="#undrawn" data-not-drawn>Contents</a>',
 		'<a href="https://invalid.example/">Same tab</a>',
-		'<a href="https://valid.example/" target="_blank" rel="noopener">New tab</a>',
+		'<a href="https://valid.example/" target="_blank" rel="noopener noreferrer">New tab</a>',
 	].join("\n");
 	const warnings = [];
 	const labels = listPageLabels(html, {
@@ -74,8 +74,10 @@ it("allows a bare fragment and requires both protections on an outward link", ()
 	const address = `https://example.invalid/${"a".repeat(90)}`;
 	const missingTarget = `<a href="${address}" rel="noopener">`;
 	const missingRel = '<a href="https://example.invalid/" target="_blank">';
+	const missingNoreferrer =
+		'<a href="https://example.invalid/" target="_blank" rel="noopener">';
 	listPageLabels(
-		`<a href="#">Start</a>${missingTarget}Long</a>${missingRel}Other</a>`,
+		`<a href="#">Start</a>${missingTarget}Long</a>${missingRel}Other</a>${missingNoreferrer}Another</a>`,
 		{
 			used: new Set(),
 			warn: (warning) => warnings.push(warning),
@@ -84,6 +86,7 @@ it("allows a bare fragment and requires both protections on an outward link", ()
 	assert.deepEqual(warnings, [
 		`a link out without a new tab: ${missingTarget.slice(0, 80)}`,
 		`a link out without a new tab: ${missingRel}`,
+		`a link out without a new tab: ${missingNoreferrer}`,
 	]);
 });
 

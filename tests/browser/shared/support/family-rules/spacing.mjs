@@ -1,6 +1,7 @@
 // Compare gaps and heights from rectangles in a list or a visual row of direct controls.
 
 const HORIZONTAL = Object.freeze(["left", "right"]);
+
 const VERTICAL = Object.freeze(["top", "bottom"]);
 
 const shareTrack = (first, second, [start, end]) => {
@@ -150,7 +151,7 @@ export const findSpacingFindings = (
 				gaps.map(({ gap }) => gap),
 				tolerance,
 			)
-				? [{ rule: "FR.24", selector, detail: { gaps } }]
+				? [{ rule: "equal-heading-gaps", selector, detail: { gaps } }]
 				: [],
 		),
 	];

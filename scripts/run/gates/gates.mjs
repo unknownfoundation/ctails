@@ -5,7 +5,7 @@ import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { REPORT_FOLDERS } from "../../shared/config/report-folders.mjs";
 import { SITE_GATES, GATE_RUN } from "./settings.mjs";
 import { findTestSummaryProblem } from "./find-test-summary-problem.mjs";
-import "../../shared/node/require-node-version.mjs";
+import "../../shared/require-node-version.mjs";
 import { spawnSync } from "node:child_process";
 import {
 	closeSync,
@@ -16,7 +16,7 @@ import {
 	writeSync,
 } from "node:fs";
 import { join } from "node:path";
-import { createRequire } from "node:module";
+import { judgeBrowserStep } from "../../shared/repository/acceptance-step-plan.mjs";
 import { buildTestChildEnvironment } from "../script-tests/build-test-child-environment.mjs";
 import { ROOT } from "../../../src/shared/build/source-files.mjs";
 import { requireBuildManifest } from "../../shared/repository/product-discovery.mjs";
@@ -24,36 +24,28 @@ import { listCheckEntries } from "../../shared/repository/list-check-entries.mjs
 import { CHECK_CATALOGUE } from "../../shared/config/check-catalogue.mjs";
 import { resolveReportPath } from "../../shared/repository/report-run.mjs";
 
-const GOLDEN_COMPARISON_PROBLEM =
-	/^build: (?:no golden saved|\d+ files differ from the golden of .+)$/m;
 const FAILED_CHECK_SUMMARY = /^failed checks: (.+)$/m;
+
 const ONE_SUCCESSFUL_CHECK = /^all: 1 checks run, 0 failed$/;
 
 const node = process.execPath;
-const require = createRequire(import.meta.url);
-const readBrowserExecutable = () =>
-	require(GATE_RUN.browserLibrary).browserExecutable();
 
 const writeGateOutcome = (
 	gate,
 	result,
 	{ output, receipt: { count, results, writeRecord } },
 ) => {
-	const { informational, testSummary, name } = gate;
-
-	if (informational) {
-		if (!GOLDEN_COMPARISON_PROBLEM.test(output)) {
-			writeRecord("build: golden comparison unavailable\n");
-		}
-
-		return;
-	}
+	const { testSummary, browserSummary, name } = gate;
 
 	const terminalLine = output.trimEnd().split("\n").at(-1);
 	let problem;
-	if (testSummary) {
+	if (browserSummary) {
+		const verdict = judgeBrowserStep({ status: result.status, stdout: output });
+		writeRecord(`${verdict.summary}\n`);
+		if (!verdict.passed) problem = "incomplete Playwright result";
+	} else if (testSummary) {
 		problem = findTestSummaryProblem(output);
-	} else {
+	} else if (count) {
 		if (count.test(terminalLine)) {
 			problem = null;
 		} else {
@@ -80,8 +72,10 @@ const runGateCommand = (
 	writeRecord(`\n$ ${[command, ...args].join(" ")}\n`);
 
 	const environment = buildTestChildEnvironment(process.env, {
-		reviewAddresses: name === "review-build",
-		buildReady: name === "build-tests",
+		reviewAddresses: ["review-build", "review-checks", "browser"].includes(
+			name,
+		),
+		buildReady: name === "integration-tests" || name === "browser",
 	});
 	const result = spawnSync(command, args, {
 		cwd: root,
@@ -99,27 +93,25 @@ const runGateCommand = (
 	return { result, output };
 };
 
-const prepareGate = (command, prerequisite, root) => {
-	if (prerequisite === "browser") readBrowserExecutable();
+const prepareGate = (command, root) => {
 	if (command === "npm")
 		requireBuildManifest(root, REPOSITORY_LAYOUT.packageManifest);
 };
 
 const runGate = (gate, { results, execute, prepare, writeRecord }) => {
-	const { name, command = node, informational, requires, prerequisite } = gate;
+	const { name, command = node, requires } = gate;
 	const { args, count } = gate;
 
-	if (requires && !results.passed.includes(requires)) {
-		if (!informational) results.blocked.push(`${name} (requires ${requires})`);
-		else
-			writeRecord(
-				"build: golden comparison unavailable because the build failed\n",
-			);
-
+	const required = [requires ?? []].flat();
+	const missing = required.filter(
+		(dependency) => !results.passed.includes(dependency),
+	);
+	if (missing.length) {
+		results.blocked.push(`${name} (requires ${missing.join(", ")})`);
 		return;
 	}
 	try {
-		prepare(command, prerequisite);
+		prepare(command);
 	} catch (error) {
 		results.blocked.push(`${name} (${error.message})`);
 
@@ -133,6 +125,11 @@ const runGate = (gate, { results, execute, prepare, writeRecord }) => {
 		receipt: { count, results, writeRecord },
 	});
 };
+
+const readCheckNames = (root) =>
+	listCheckEntries(join(root, CHECK_CATALOGUE.folder), CHECK_CATALOGUE).map(
+		({ name }) => name,
+	);
 
 export const executeSiteGates = (gates, { execute, prepare, writeRecord }) => {
 	const results = { passed: [], failed: [], blocked: [], due: [] };
@@ -173,8 +170,7 @@ export const runGates = (label, gates, { filename, root = ROOT }) => {
 		results = executeSiteGates(gates, {
 			execute: (command, args, name) =>
 				runGateCommand(command, args, { root, name, journal }),
-			prepare: (command, prerequisite) =>
-				prepareGate(command, prerequisite, root),
+			prepare: (command) => prepareGate(command, root),
 			writeRecord,
 		});
 		const { passed, failed, blocked, due } = results;
@@ -193,11 +189,6 @@ export const runGates = (label, gates, { filename, root = ROOT }) => {
 
 	return Number(results.failed.length + results.blocked.length > 0);
 };
-
-const readCheckNames = (root) =>
-	listCheckEntries(join(root, CHECK_CATALOGUE.folder), CHECK_CATALOGUE).map(
-		({ name }) => name,
-	);
 
 export const runSiteGate = (
 	[label, selected, ...args],

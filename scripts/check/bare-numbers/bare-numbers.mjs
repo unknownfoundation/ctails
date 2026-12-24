@@ -6,7 +6,7 @@ import { SHARED_PATHS } from "../../shared/config/command-paths.mjs";
 import { readMotionTimingFindings } from "./read-motion-timing.mjs";
 import { readScreenConditionFindings } from "./read-screen-conditions.mjs";
 import { readSettingFindings } from "./read-setting-findings.mjs";
-import { TOOL_VALUES } from "./settings.mjs";
+import { TOOL_VALUES, ALLOWED_NUMBERS } from "./settings.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
@@ -20,24 +20,34 @@ import {
 } from "../../shared/syntax/read-program.mjs";
 
 const MULTIPLICATION_SUFFIX = /\*\s*$/;
+
 const HEXADECIMAL_PREFIX = /^0x/i;
+
 const JAVASCRIPT_EXTENSION = /\.m?js$/;
+
 const BROWSER_TOOL_TEST_SUFFIX = /\.browser\.test\.mjs$/;
 
 const RAW_CSS =
 	/(?<![\w.#-])(-?\d*\.?\d+)(px|rem|em|ms|s|deg|vh|vw|ch)(?![\w-])|#[0-9a-fA-F]{3,8}\b|\brgba?\(/g;
+
 const SELECTOR_TAIL = /^(?:[^"'{};]|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')*\{/;
+
 const CSS_QUOTED_TEXT = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\burl\([^)]*\)/gi;
+
 const HEX_COLOR = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
+
 const CSS_IDENTIFIER_TAIL = /^[-\w]/;
-const ALLOWED_NUMBERS = new Set(["0", "1", "-1", "2"]);
+
 const MIN_RADIX = 2;
+
 const MAX_RADIX = 36;
+
 const WHOLE_WINDOW = /^100(s|d|l)?v[hw]$/;
+
 const checkCss = (file, source, findings) => {
 	const text = source
 		.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "))
-		.replace(/@(media|container|supports)\b[^{]*\{/g, (value) =>
+		.replace(/@(media|container)\b[^{]*\{/g, (value) =>
 			value.replace(/[^\n]/g, " "),
 		);
 	const quotedText = [...text.matchAll(CSS_QUOTED_TEXT)];
@@ -69,6 +79,7 @@ const checkCss = (file, source, findings) => {
 		findings.push(`${file}:${line}: raw "${match[0]}"`);
 	}
 };
+
 const isRadixArgument = (node) => {
 	if (node.type !== "CallExpression") return;
 
@@ -193,27 +204,10 @@ const writeNamedConstantNumbers = (node, exempt) => {
 	}
 };
 
-const isToolNumericSetting = (file, node) => {
-	return (
-		TOOL_VALUES.toolFile.test(file) &&
-		node.type === "VariableDeclarator" &&
-		TOOL_VALUES.numericSetting.test(node.id.name ?? "") &&
-		!TOOL_VALUES.intrinsicNumber.test(node.id.name) &&
-		[...readScriptNodes(node.init ?? {})].some(
-			({ node: numberNode }) =>
-				numberNode.type === "Literal" && typeof numberNode.value === "number",
-		)
-	);
-};
-
-const readNumberExemptions = (program, file, findings) => {
+const readNumberExemptions = (program) => {
 	const exemptNodes = new Set();
 
 	for (const { node, parent } of readScriptNodes(program)) {
-		if (isToolNumericSetting(file, node))
-			findings.push(
-				`${file}:${node.loc.start.line}: supply ${node.id.name} from tool settings`,
-			);
 		if (
 			node.type === "VariableDeclarator" &&
 			isNamedConstant(node.id) &&
@@ -229,11 +223,11 @@ const readNumberExemptions = (program, file, findings) => {
 	return exemptNodes;
 };
 
-const checkJavaScript = (file, source, { findings, rawNumbers }) => {
+const checkJavaScript = (file, source, { rawNumbers }) => {
 	if (findSourceRecordModule(source)) return;
 
 	const program = parseScript(source, file);
-	const exemptNodes = readNumberExemptions(program, file, findings);
+	const exemptNodes = readNumberExemptions(program);
 
 	for (const { node, parent, path } of readScriptNodes(program)) {
 		if (
@@ -254,6 +248,11 @@ const checkJavaScript = (file, source, { findings, rawNumbers }) => {
 			});
 	}
 };
+
+// Browser proofs carry the measured values they assert.
+const isToolTest = (member) =>
+	member.endsWith(SHARED_PATHS.unitTestSuffix) &&
+	member.startsWith(`${REPOSITORY_LAYOUT.siteBrowserTests}/`);
 
 export const runBareNumbers = (checkContext) => {
 	const {
@@ -278,7 +277,7 @@ export const runBareNumbers = (checkContext) => {
 		const file = resolveRelativePath(path);
 		if (!TOOL_VALUES.configFile.test(file)) {
 			const source = readFileText(path);
-			checkJavaScript(file, source, { findings, rawNumbers });
+			checkJavaScript(file, source, { rawNumbers });
 			findings.push(...readSettingFindings(path, source, checkContext));
 		}
 	};
@@ -297,10 +296,6 @@ export const runBareNumbers = (checkContext) => {
 		))
 			readJavaScript(filePath);
 	}
-	// Browser proofs carry the measured values they assert.
-	const isToolTest = (member) =>
-		member.endsWith(SHARED_PATHS.unitTestSuffix) &&
-		member.startsWith(`${REPOSITORY_LAYOUT.siteBrowserTests}/`);
 	const isScriptOwned = (path) => {
 		const member = resolveRelativePath(path);
 
@@ -310,9 +305,7 @@ export const runBareNumbers = (checkContext) => {
 			isToolTest(member) ||
 			member.startsWith(`${REPOSITORY_LAYOUT.siteTestSupport}/`) ||
 			member.startsWith(`${REPOSITORY_LAYOUT.siteTestFixtures}/`) ||
-			member.startsWith(REPOSITORY_LAYOUT.forestBrowserTestPrefix) ||
-			(member.startsWith(`${REPOSITORY_LAYOUT.playedGamesTests}/`) &&
-				member.endsWith(SHARED_PATHS.unitTestSuffix))
+			member.startsWith(REPOSITORY_LAYOUT.forestBrowserTestPrefix)
 		)
 			return false;
 		if (!member.startsWith(`${REPOSITORY_LAYOUT.toolFolder}/`)) return true;

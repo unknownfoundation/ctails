@@ -1,101 +1,71 @@
 // The browser stores of a Forest table when another tab starts a game or a replacement write is interrupted.
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import { runForestModules } from "../../../support/cloudforest/module-probe.mjs";
-import { buildEndPrompt as endPrompt } from "../../../../src/cloudforest/features/table/engine/table-scene.mjs";
+import { probePauseCover } from "../../../fixtures/cloudforest/pause-cover-probe.mjs";
+
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { showTabsNotice } from "../../../../src/cloudforest/features/setup/managers/address-opening.mjs";
+import { isTableLost } from "../../../../src/cloudforest/features/table/managers/table-opening.mjs";
 import {
-	buildCheckpointStore,
-	assertStoredCheckpoint,
-	parseCheckpointTable,
-	storeFixture,
-	storeSnapshot,
-	storedSnapshot,
-} from "../../../fixtures/cloudforest/table-fixtures.mjs";
-
+	applyPlayingPosition,
+	bindTablePainting,
+} from "../../../../src/cloudforest/features/table/managers/table-painting.mjs";
 import {
-	current,
-	settingsKey,
-	answerKey,
-	flashKey,
-	ladderKey,
-	ids,
-	seats,
-	BOARD_SIZE,
-	draft,
-	engine,
-	ladderDraft,
-	ladderEngine,
-	startInputs,
-	newKeeper,
-	visit,
 	act,
 	active,
+	answerKey,
+	BOARD_SIZE,
+	current,
+	draft,
+	engine,
 	finish,
+	flashKey,
+	ids,
+	ladderDraft,
+	ladderEngine,
+	ladderKey,
+	newKeeper,
+	settingsKey,
+	startInputs,
+	visit,
 } from "../../../fixtures/cloudforest/browser-stores-fixture.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-opening.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-painting.mjs";
-import "../../../../src/cloudforest/features/table/managers/table-leaving.mjs";
-import "../../../../src/cloudforest/features/setup/managers/start-table.mjs";
-import "../../../../src/cloudforest/features/setup/managers/address-opening.mjs";
-import "../../../../src/cloudforest/features/about/about-sheet.mjs";
-import "../../../../src/cloudforest/features/about/about-adapter.mjs";
-import "../../../../src/cloudforest/features/setup/managers/setup.mjs";
-import "../../../../src/cloudforest/features/ending/managers/award-timing.mjs";
-import "../../../../src/cloudforest/features/ending/managers/ending.mjs";
-import "../../../../src/cloudforest/features/ending/views/ending-report.mjs";
+import { lastCardTable } from "../../../fixtures/cloudforest/sheet-table.mjs";
+import {
+	assertStoredCheckpoint,
+	buildCheckpointStore,
+	parseCheckpointTable,
+	storedSnapshot,
+	storeFixture,
+	storeSnapshot,
+} from "../../../fixtures/cloudforest/table-fixtures.mjs";
 
-startPageInputs();
+readPageInputs();
 
 const lastCardKey = "cloudforest.table-checkpoint.last-card";
 
-const ANSWER_WINDOW_MS = 120000;
-
 const MAXIMUM_CHECKPOINT_BYTES_PER_CARD = 1800;
 
-const CHECKPOINT_VERSION = 18;
-
-async function paintConflict({ table, events }) {
-	const notice = { hidden: true },
-		covers = [];
-	const ignorePresentation = () => undefined;
-	const paint = runForestModules({
-		paths: [
-			"features/table/managers/table-opening.mjs",
-			"features/table/managers/table-session-actions.mjs",
-			"features/table/managers/table-painting.mjs",
-			"features/table/managers/table-leaving.mjs",
-		],
-		source: "\napplyPlayingPosition",
-		sandbox: {
-			GAME: { collect: "collect" },
-			GAME_LAST_CARD: "last-card",
-			endPrompt,
-			isMotionBusy: false,
-			lastCardGame: null,
-			collectGame: null,
-			TABS_NOTICE: "notice-tabs",
-			COVER_PAUSED: "paused",
-			pageDocument: {
-				addEventListener: ignorePresentation,
-				getElementById: (id) => (id === "notice-tabs" ? notice : null),
-			},
-			window: {
-				addEventListener: ignorePresentation,
-				clearInterval: ignorePresentation,
-			},
-			stackedArrangement: { addEventListener: ignorePresentation },
-			showTabsNotice: () => {
-				notice.hidden = false;
-			},
-			hideQuestionWindow: ignorePresentation,
-			paintGameCover: (on, reason) => covers.push({ on, reason }),
-		},
+const paintConflict = async (test, { table, events }) => {
+	const { page, notices } = await probePauseCover(test, {
+		gameId: "last-card",
 	});
-	await paint(table, events);
-	return { noticeHidden: notice.hidden, covers };
-}
+	globalThis.window.clearInterval = () => undefined;
+	bindTablePainting({ applyPlayWake: () => undefined, showTabsNotice });
+	await applyPlayingPosition(table, events);
+	const surface = page.getElementById("table"),
+		cover = page.getElementById("cover");
+	assert.equal(isTableLost, true);
+	assert.equal(notices.words.dataset.label, "notice.tabs");
+	return {
+		noticeHidden: !notices.plate.matches(":popover-open"),
+		covers: [
+			{
+				on: cover.hasAttribute("data-window-open"),
+				reason: surface.dataset.cover,
+			},
+		],
+	};
+};
 
 it("the longest seeded board holds one position, one settings record and unique bounded history", async () => {
 	const { store, play } = await active();
@@ -163,20 +133,11 @@ it("another tab can Start and a stale move cannot publish a mixed table", async 
 	assert.deepEqual(first.play.table.covers, ["pause"]);
 });
 
-it("a queued stale Last Card move pauses visibly and publishes no second checkpoint", async () => {
+it("a queued stale Last Card move pauses visibly and publishes no second checkpoint", async (test) => {
 	const firstPosition = {
+		...lastCardTable().table,
 		tableId: "shared-last-card",
-		v: CHECKPOINT_VERSION,
-		revision: 0,
-		game: "last-card",
-		areas: ["one"],
-		answerMs: ANSWER_WINDOW_MS,
-		activeMs: 0,
 		runningSince: null,
-		covers: [],
-		visible: true,
-		phase: "pick",
-		seats,
 	};
 	const store = storeFixture();
 	storeSnapshot(store, firstPosition);
@@ -186,10 +147,10 @@ it("a queued stale Last Card move pauses visibly and publishes no second checkpo
 		releaseFirst = resolve;
 	});
 	let pending = Promise.resolve();
-	function lock(operation) {
+	const lock = (operation) => {
 		pending = pending.then(operation);
 		return pending;
-	}
+	};
 	const first = buildCheckpointStore({
 		store,
 		exclusive: (operation) =>
@@ -227,13 +188,13 @@ it("a queued stale Last Card move pauses visibly and publishes no second checkpo
 	assert.equal(store.getItem(current), lastCardKey);
 	assertStoredCheckpoint(store, lastCardKey, acceptedPosition);
 	assert.deepEqual(store.writes.slice(writeCount), [lastCardKey]);
-	assert.deepEqual(await paintConflict(stale), {
+	assert.deepEqual(await paintConflict(test, stale), {
 		noticeHidden: false,
 		covers: [{ on: true, reason: "paused" }],
 	});
 });
 
-it("End in an older tab reports the newer table and leaves its snapshot and history intact", async () => {
+it("End in an older tab reports the newer table and leaves its snapshot and history intact", async (test) => {
 	const first = await active();
 	await act(first.play, "pause");
 	const second = visit(first.store, ladderEngine, "newer-ladder");
@@ -248,14 +209,14 @@ it("End in an older tab reports the newer table and leaves its snapshot and hist
 	assert.equal(first.store.getItem(ladderKey), snapshot);
 	assert.equal(first.store.getItem(flashKey), null);
 	const reloaded = visit(first.store, ladderEngine);
-	await reloaded.play.loadPlayCheckpoint();
+	await reloaded.play.applyPlayCheckpoint();
 	assert.equal(reloaded.play.table.tableId, "newer-ladder");
 	assert.equal(reloaded.play.table.revision, 1);
 	assert.deepEqual(reloaded.history.buildAnsweredIds("one"), [ids[0]]);
 	assert.deepEqual(first.store.writes.slice(writes), []);
 	assert.deepEqual(stale.events, [{ type: "newerTableFound" }]);
 	assert.deepEqual(first.play.table.covers, ["pause"]);
-	assert.deepEqual(await paintConflict(stale), {
+	assert.deepEqual(await paintConflict(test, stale), {
 		noticeHidden: false,
 		covers: [{ on: true, reason: "paused" }],
 	});
@@ -271,13 +232,12 @@ it("either refused replacement write leaves the old game readable on reload", ()
 			if (key === refused) throw Error("write denied");
 			write(key, value);
 		};
-		const next = newKeeper(store).start({
-			engine,
-			draft,
-			inputs: {
-				...startInputs,
-				tableId: "replacement",
-			},
+		const next = newKeeper(store).saveOpeningCheckpoint({
+			start: () =>
+				engine.start(draft, {
+					...startInputs,
+					tableId: "replacement",
+				}),
 		});
 		assert.equal(next.table?.tableId, "replacement");
 		assert.equal(
@@ -304,7 +264,7 @@ it("a refused replacement pointer leaves the complete old save and a removable o
 	assert.equal(first.store.getItem(ladderKey), original);
 	assertStoredCheckpoint(first.store, flashKey, second.play.table);
 	const reloaded = visit(first.store, ladderEngine);
-	await reloaded.play.loadPlayCheckpoint();
+	await reloaded.play.applyPlayCheckpoint();
 	assert.deepEqual(reloaded.play.table, {
 		...parseCheckpointTable(original),
 		covers: ["pause"],
@@ -335,7 +295,7 @@ it("a published replacement beats its predecessor even when cleanup is interrupt
 	assert.deepEqual(storedSnapshot(first.store), replacement);
 	first.store.removeItem = remove;
 	const reloaded = visit(first.store);
-	await reloaded.play.loadPlayCheckpoint();
+	await reloaded.play.applyPlayCheckpoint();
 	assert.deepEqual(reloaded.play.table, {
 		...replacement,
 		covers: ["pause"],

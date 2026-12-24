@@ -2,16 +2,14 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-	writeHandDragCapture,
-	scrollHandTo,
+	bindHandRailEvents,
+	isHandDragCaptured,
 	isHandScrollable,
 	readHandOffset,
-	isHandDragCaptured,
-	readHandDragFontSize,
-	bindHandRailEvents,
+	scrollHandTo,
+	writeHandDragCapture,
 } from "../../../../../../src/cloudforest/features/table/adapters/hand-rail.mjs";
 import { HAND_SCROLL_ATTRIBUTE } from "../../../../../../src/cloudforest/features/table/consts/table-markup.mjs";
-import { installBrowserGlobals } from "../../../../../support/shared/install-browser-globals.mjs";
 
 it("captures and scrolls the active hand", () => {
 	const calls = [];
@@ -25,7 +23,7 @@ it("captures and scrolls the active hand", () => {
 	assert.equal(hand.scrollLeft, 56);
 });
 
-it("reads whether a hand scrolls, how far, whether a pointer is captured and the font size that scales a drag", (test) => {
+it("reads whether a hand scrolls, how far, whether a pointer is captured", () => {
 	const hand = {
 		scrollLeft: 120,
 		hasAttribute: (name) => name === HAND_SCROLL_ATTRIBUTE,
@@ -36,12 +34,6 @@ it("reads whether a hand scrolls, how far, whether a pointer is captured and the
 	assert.equal(readHandOffset(hand), 120);
 	assert.equal(isHandDragCaptured(hand, 7), true);
 	assert.equal(isHandDragCaptured(hand, 8), false);
-	const root = {};
-	installBrowserGlobals(test, {
-		getComputedStyle: (element) =>
-			element === root ? { fontSize: "18.5px" } : {},
-	});
-	assert.equal(readHandDragFontSize(root), 18.5);
 });
 
 it("starts and moves a drag with the given handlers and ends it on release, cancel and a lost capture", () => {

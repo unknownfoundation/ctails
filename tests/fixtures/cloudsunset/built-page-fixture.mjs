@@ -52,6 +52,9 @@ const browserFrameStubs = (frames) => ({
 	},
 	setTimeout: () => 0,
 	clearTimeout: () => undefined,
+	IntersectionObserver: class {
+		observe = () => undefined;
+	},
 });
 
 export const APP = fileURLToPath(
@@ -83,37 +86,32 @@ const DIAL = /<input type="range" id="([^"]+)"[^>]*\bvalue="(\d+)"/;
 
 const MAX_FRAMES = 20;
 
-export function built(path) {
+export const built = (path) => {
 	assert.ok(
 		existsSync(path),
 		`${path} is not built (node scripts/build/product/product.mjs cloudsunset)`,
 	);
 	return readFileSync(path, "utf8");
-}
+};
 
 export const daysFrom = (start, day) =>
 	Math.round((Date.parse(day + NOON) - Date.parse(start + NOON)) / DAY_MS);
 
 // The made browser: every element takes any call and answers with another element, keeps what is set on it and its
 // attributes, and lists its listeners; a query for several elements finds none but the ones `lists` names.
-export function makeBrowser({
+export const makeBrowser = ({
 	html,
 	clock,
 	search,
 	hash = "",
 	arrange = () => ({}),
-}) {
+}) => {
 	const words = WORDS.exec(html);
 	const dial = DIAL.exec(html);
 	assert.ok(words && dial, "the page holds no words for its script or no dial");
 	const insides = new WeakMap();
 	const created = [];
-	const lists = {
-		"#version-deadlines .entry-group": () => [
-			element({ id: "versions-ahead" }),
-		],
-	};
-	function element(initial = {}) {
+	const element = (initial = {}) => {
 		const store = new Map(Object.entries(initial));
 		const attributes = new Map();
 		const listeners = new Map();
@@ -143,7 +141,16 @@ export function makeBrowser({
 		);
 		insides.set(self, { store, attributes, listeners });
 		return self;
-	}
+	};
+	const lists = {
+		"#end-date-set .entry-group": () =>
+			JSON.parse(words[1]).groups.map((group) =>
+				element({ id: group.id, dataset: {} }),
+			),
+		"#version-deadlines .entry-group": () => [
+			element({ id: "versions-ahead" }),
+		],
+	};
 	const byId = new Map([
 		["sunset-words", element({ textContent: words[1] })],
 		[dial[1], element({ value: dial[2] })],
@@ -199,17 +206,16 @@ export function makeBrowser({
 		start: JSON.parse(words[1]).start,
 		dial: byId.get(dial[1]),
 		elementById: (id) => document.getElementById(id),
-		said: () =>
-			created.find((el) => inside(el).attributes.get("aria-live") === "polite"),
+		said: () => byId.get("day-announcement"),
 		press(el, type = "click") {
 			for (const listener of inside(el).listeners.get(type) ?? [])
 				listener({ type });
 			for (let n = 0; frames.length && n < MAX_FRAMES; n++) frames.shift()();
 		},
 	};
-}
+};
 
-export async function openBuiltRegister(state, html = built(BUILT_PAGE)) {
+export const openBuiltRegister = async (state, html = built(BUILT_PAGE)) => {
 	const location = new URL(pathToFileURL(BUILT_PAGE).href + state);
 	const document = builtDocument(html);
 	document.readyState = "complete";
@@ -271,10 +277,10 @@ export async function openBuiltRegister(state, html = built(BUILT_PAGE)) {
 		for (let count = 0; frames.length && count < MAX_FRAMES; count++)
 			frames.shift()();
 	};
-	function changeHash(hash) {
+	const changeHash = (hash) => {
 		location.hash = hash;
 		listeners.get("hashchange")();
 		flush();
-	}
+	};
 	return { document, location, words, landings, flush, changeHash };
-}
+};

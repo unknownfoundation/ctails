@@ -4,9 +4,13 @@ import {
 	SOUND_STRIKE,
 	SOUND_TAP,
 } from "./sound-synthesis.mjs";
+import horn from "../config/horn.mjs";
+import familySettings from "../config/sounds.mjs";
+import { parseCssDurationMilliseconds } from "../adapters/style-tokens.mjs";
 import { MILLISECONDS_PER_SECOND } from "../consts/time.mjs";
 
 const SOUND_LIMITER_ATTACK = "--sound-limiter-attack";
+
 const SOUND_LIMITER_RELEASE = "--sound-limiter-release";
 
 const buildSoundLayers = (
@@ -19,7 +23,6 @@ const buildSoundLayers = (
 		startNotes,
 		startKnock,
 		startDeal,
-		startRain,
 		startHorn,
 	},
 	calculateDurationSeconds,
@@ -70,41 +73,34 @@ const buildSoundLayers = (
 		},
 		knock: startKnock,
 		deal: startDeal,
-		rain: startRain,
 		horn: startHorn,
 	};
 };
 
 export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
 	const root = document.documentElement;
-	const { volumeShare: volume, sounds = {} } = settings;
-	const lengths = settings.lengths || {};
+	const {
+		volumeShare: volume,
+		sounds,
+		limiter: limiterSettings = familySettings.limiter,
+		silenceShare = familySettings.silenceShare,
+	} = settings;
 	let audioContext = null,
 		limiter = null,
 		masterGain = null;
-	const readSoundToken = (name) => {
-		return (
-			getComputedStyle(root).getPropertyValue(name).trim() ||
-			lengths[name] ||
-			""
+	const readDurationMilliseconds = (name) =>
+		parseCssDurationMilliseconds(
+			getComputedStyle(root).getPropertyValue(name).trim(),
 		);
-	};
-
-	const readDurationMilliseconds = (name) => {
-		const duration = readSoundToken(name);
-
-		return duration.endsWith("ms")
-			? parseFloat(duration)
-			: parseFloat(duration) * MILLISECONDS_PER_SECOND;
-	};
 
 	const calculateDurationSeconds = (name) => {
 		return readDurationMilliseconds(name) / MILLISECONDS_PER_SECOND;
 	};
 
 	const synthesis = buildSoundSynthesis({
-		settings,
+		settings: { ...settings, silenceShare, horn },
 		calculateDurationSeconds,
+		readDurationMilliseconds,
 		readMasterGain: () => masterGain,
 		sources: synthesisInputs,
 	});
@@ -129,15 +125,14 @@ export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
 	};
 
 	const resolveAudioContext = () => {
-		const AudioContext = window.AudioContext || window.webkitAudioContext;
+		const AudioContext = window.AudioContext;
 
-		if (!AudioContext) return null;
 		if (!audioContext) {
 			audioContext = new AudioContext();
 			limiter = audioContext.createDynamicsCompressor();
-			limiter.threshold.value = settings.limiter.thresholdDb;
-			limiter.knee.value = settings.limiter.kneeDb;
-			limiter.ratio.value = settings.limiter.compressionRatio;
+			limiter.threshold.value = limiterSettings.thresholdDb;
+			limiter.knee.value = limiterSettings.kneeDb;
+			limiter.ratio.value = limiterSettings.compressionRatio;
 			limiter.attack.value = calculateDurationSeconds(SOUND_LIMITER_ATTACK);
 			limiter.release.value = calculateDurationSeconds(SOUND_LIMITER_RELEASE);
 			masterGain = buildMasterGain();
@@ -157,14 +152,13 @@ export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
 		masterGain.disconnect();
 		masterGain = buildMasterGain();
 	};
-	// `after` (ms) lets a sound be laid along a motion, as the deal'layer flicks are along its cards
+	// `after` (ms) lets sound follow motion, as card flicks follow a deal.
 	const startSoundCue = (name, after) => {
 		if (!Object.hasOwn(sounds, name))
 			throw new Error(`Unknown sound cue "${name}"`);
 		if (!isSoundOn()) return;
 
 		const context = resolveAudioContext();
-		if (!context) return;
 
 		const layers = sounds[name];
 
@@ -185,11 +179,5 @@ export const buildSoundPlayer = (settings, isSoundOn, synthesisInputs) => {
 		play: startSoundCue,
 		wake: resolveAudioContext,
 		stop: stopScheduledCues,
-		isAudioReady: () => {
-			return Boolean(audioContext);
-		},
-		isAudioRunning: () => {
-			return Boolean(audioContext) && audioContext.state === "running";
-		},
 	};
 };

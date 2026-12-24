@@ -5,9 +5,12 @@ import { buildWordmarkStylesheet } from "../../../../build/wordmarks/build-wordm
 
 const SAMPLE_WORDMARK_SCALE_PATTERN =
 	/\.fam-sample \{\n\t--wordmark-cloud-width: 0\.98;\n\t--wordmark-word-width: 1;\n\t--wordmark-height: 1\.25;\n\t--wordmark-descent: -0\.3;\n\t--wordmark-space: 0\.25;/;
+
 const WORDMARK_SAMPLE_DIMENSIONS_PATTERN = /^sample \d+ \d+$/;
+
 const BASE_WORDMARK_SCALE_PATTERN =
 	/\.fam-base \{\n\s*--wordmark-cloud-width: 1;\n\s*--wordmark-word-width: 1;\n\s*--wordmark-height: 1\.2;\n\s*--wordmark-descent: -0\.3;\n\s*--wordmark-space: 0\.2;/;
+
 const SMALLER_WORDMARK_SCALE_PATTERN =
 	/\.fam-smaller \{\n\s*--wordmark-cloud-width: 0\.9;\n\s*--wordmark-word-width: 0\.9;\n\s*--wordmark-height: 1\.2;\n\s*--wordmark-descent: -0\.3;\n\s*--wordmark-space: 0\.18;/;
 

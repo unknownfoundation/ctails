@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 
 const NOT_PATTERN = /:not\((\[[a-z-]+\]|[a-z]+)\)$/;
+
 const FIRST_CHILD_PATTERN = /:first-child$/;
+
 const Z0_PATTERN = /^[a-z][a-z0-9-]*/;
 
 export const matchesElement = (node, selector) => {

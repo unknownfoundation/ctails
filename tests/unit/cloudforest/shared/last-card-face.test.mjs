@@ -1,19 +1,23 @@
 // Physical faces distinguish same-rank cards and keep their names across caption settings.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { buildNumberedLastCardCopies as lastCardCopyNumbers } from "../../../../src/cloudforest/engine/card-places.mjs";
 import { renderLastCardFace as lastCardFace } from "../../../../src/cloudforest/shared/last-card-face.mjs";
-import { buildNumberedLastCardCopies as lastCardCopyNumbers } from "../../../../src/cloudforest/features/table/engine/deck/card-places.mjs";
 import { formatSuitWord } from "../../../../src/cloudforest/shared/suit-words.mjs";
 
 const ARIA_LABEL_PATTERN = /aria-label="[^,]+, ([^",]+)/;
+
 const ARIA_LABEL_CONE_FOLLOW_PATTERN =
 	/aria-label="Cone to follow on 4, Acorn"/;
+
 const EFFECT_CORNER_PATTERN = /effect-corner/;
+
 const ACORN_CONE_PATTERN = />Acorn(?: 2)?<|>Cone</;
+
 const SUIT_ACORN_PATTERN = /#suit-acorn/;
 
-const rule = { kingDrawCount: 2 };
 const deck = { playSuits: ["cone", "leaf", "acorn", "mushroom"] };
+
 const words = {
 	"suit.cone": "Cone",
 	"suit.acorn": "Acorn",
@@ -24,12 +28,14 @@ const words = {
 	"card.jokerArt.ladybird": "Ladybird",
 	"card.jokerArt.crow": "Crow",
 };
-function word(key, { name, count, rank, suit, card, caption } = {}) {
+
+const word = (key, { name, count, rank, suit, card, caption } = {}) => {
 	if (key === "card.faceCopy") return `${name} ${count}`;
 	if (key === "card.playName") return `${rank}, ${suit}`;
 	if (key === "card.playCaption") return `${card}, ${caption}`;
 	return words[key];
-}
+};
+
 const acorn = {
 	id: "place-10",
 	kind: "number",
@@ -37,8 +43,11 @@ const acorn = {
 	suit: "acorn",
 	caption: "networking",
 };
+
 const cone = { ...acorn, id: "place-22", suit: "cone" };
+
 const secondAcorn = { ...acorn, id: "place-34" };
+
 const moth = {
 	id: "place-0",
 	kind: "joker",
@@ -46,15 +55,18 @@ const moth = {
 	artId: "moth",
 	caption: "networking",
 };
+
 const firefly = { ...moth, id: "place-1", artId: "firefly" };
+
 const ladybird = { ...moth, id: "place-2", artId: "ladybird" };
+
 const crow = { ...moth, id: "place-3", artId: "crow" };
 
-function faceIdentity(place, places, areaName) {
+const faceIdentity = (place, places, areaName) => {
 	const copyNumber = lastCardCopyNumbers(places).get(place.id);
 	const card = lastCardFace(place, {
 		deck,
-		rule,
+		effect: null,
 		copyNumber,
 		areaName,
 		formatWord: word,
@@ -63,7 +75,7 @@ function faceIdentity(place, places, areaName) {
 	});
 	if (place.kind !== "joker") assert.doesNotMatch(card, ACORN_CONE_PATTERN);
 	return card.match(ARIA_LABEL_PATTERN)?.[1];
-}
+};
 
 describe("Last card faces", () => {
 	it("names the printed suit on equally ranked cards with the same caption", () => {
@@ -81,7 +93,7 @@ describe("Last card faces", () => {
 				: word(key, values);
 		const card = lastCardFace(acorn, {
 			deck,
-			rule,
+			effect: null,
 			followMark: "cone",
 			formatWord: label,
 			formatSuitWord,
@@ -111,7 +123,7 @@ describe("Last card faces", () => {
 			const render = (showEffects) =>
 				lastCardFace(place, {
 					deck,
-					rule,
+					effect: { kind, count: kind === "king" ? 2 : 1 },
 					formatWord: label,
 					formatSuitWord,
 					escape: String,

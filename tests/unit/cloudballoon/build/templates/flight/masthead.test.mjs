@@ -7,8 +7,10 @@ import {
 
 const H1_CLASS_MASTHEAD_CONTENT_PATTERN =
 	/<h1 class="masthead-content" id="home-heading" tabindex="-1"><svg><\/svg>/;
+
 const HREF_INDEX_IMG_CLASS_PATTERN =
 	/href="index.html"><img class="masthead-logo" src="logo.svg" alt="" width="40" height="40">/;
+
 const DATA_LABEL_SITE_MASTHEAD_PATTERN = /data-label="site.masthead"/;
 
 it("draws the supplied large logo and keeps the small masthead a home link with the named logo file", () => {

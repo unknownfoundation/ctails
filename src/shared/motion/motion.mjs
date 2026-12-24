@@ -1,7 +1,8 @@
-import { readScreenCondition } from "../adapters/screen.mjs";
+import { readScreenCondition, readReducedMotion } from "../adapters/screen.mjs";
 
 /** @type {WeakMap<Window, {element: Element, options: ScrollIntoViewOptions, stop: () => void}>} */
 const activeScrolls = new WeakMap();
+
 const fadeFields = new Set([
 	"opacity",
 	"visibility",
@@ -10,16 +11,6 @@ const fadeFields = new Set([
 	"easing",
 	"composite",
 ]);
-
-// The stylesheet resolves the system preference before scripts start, including on pages without scripts.
-/** @param {Window} [view] */
-export const readReducedMotion = (
-	view = /** @type {Window & typeof globalThis} */ (globalThis),
-) =>
-	view
-		.getComputedStyle(view.document.documentElement)
-		.getPropertyValue("--motion-preference")
-		.trim() === "reduce";
 
 /** @param {Animation} animation */
 const applyReducedAnimation = (animation) => {

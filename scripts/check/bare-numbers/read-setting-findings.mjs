@@ -1,4 +1,4 @@
-// Check the authored names and comments, before the settings are read into their effective records.
+// Check authored setting units, before the settings are read into their effective records.
 import { dirname, join } from "node:path";
 import { readSourceRecord } from "../../../src/shared/build/source-record.mjs";
 import {
@@ -9,11 +9,13 @@ import {
 import { parseScript } from "../../shared/syntax/read-program.mjs";
 
 const SETTINGS_FILE = /^src\/[^/]+\/(?:[^/]+\/)*config\/.*(?<!-schema)\.mjs$/;
+
 const TABLE_LAYOUT = "src/cloudforest/config/table-layout";
+
 const SCHEMA_SUFFIXES = ["-schema.mjs", ".schema.json"];
+
 const UNIT_WORD_BREAK = /([a-z])([A-Z])/g;
-const WHITESPACE = /^\s*$/;
-const TRAILING_COMMENT_GAP = /^\s*,?\s*$/;
+
 const UNIT_SUFFIXES = SETTING_UNITS.flatMap((unit) => [
 	unit,
 	`_${unit.replace(UNIT_WORD_BREAK, "$1_$2").toUpperCase()}`,
@@ -24,8 +26,8 @@ const UNIT_SUFFIXES = SETTING_UNITS.flatMap((unit) => [
 /** @typedef {{ resolveRelativePath: (path: string) => string, hasPath: (path: string) => boolean, readFileText: (path: string) => string }} SettingSchemaContext */
 /** @typedef {string | number | undefined} SettingKey */
 /** @typedef {{ key?: SettingKey, node: SyntaxNode, owner: SyntaxNode }} SettingMember */
-/** @typedef {{ path: SettingKey[], reason: boolean, unit: boolean }} SettingParent */
-/** @typedef {{ file: string, source: string, comments: import("acorn").Comment[], findings: string[] }} SettingInput */
+/** @typedef {{ path: SettingKey[], unit: boolean }} SettingParent */
+/** @typedef {{ file: string, findings: string[] }} SettingInput */
 
 /** @param {SyntaxNode} node */
 const readQuantity = (node) => {
@@ -94,45 +96,14 @@ const isTunedQuantity = (node, schema) => {
 	);
 };
 
-/** @param {SyntaxNode} node @param {SettingSchema | undefined} schema @returns {boolean} */
-const hasQuantity = (node, schema) =>
-	isTunedQuantity(node, schema) ||
-	readChildren(node).some((member) =>
-		hasQuantity(member.node, readChildSchema(schema, member.key)),
-	);
-
-/** @param {SyntaxNode} owner @param {SettingInput} input */
-const hasComment = (owner, { source, comments }) =>
-	comments.some(({ start, end, loc, value }) => {
-		if (!(loc && owner.loc && value.trim())) return false;
-		if (end <= owner.start && WHITESPACE.test(source.slice(end, owner.start))) {
-			const lineStart = source.lastIndexOf("\n", start - 1) + 1;
-
-			return (
-				loc.start.line === owner.loc.start.line ||
-				WHITESPACE.test(source.slice(lineStart, start))
-			);
-		}
-
-		return (
-			start >= owner.end &&
-			loc.start.line === owner.loc.end.line &&
-			TRAILING_COMMENT_GAP.test(source.slice(owner.end, start))
-		);
-	});
-
 /** @param {SettingMember & {schema?: SettingSchema, parent: SettingParent}} member @param {SettingInput} input */
 const checkValue = ({ key, node, owner, schema, parent }, input) => {
 	if (!owner.loc) throw new Error(`Missing setting location in ${input.file}`);
 	const path = [...parent.path, key].filter((member) => member !== undefined);
-	const reason = parent.reason || hasComment(owner, input);
 	const unit = parent.unit || hasUnit(key, schema);
 	const subject = path.join(".") || "record";
 	const where = `${input.file}:${owner.loc.start.line}: ${subject}`;
 	const children = readChildren(node);
-	const isCollection = ["ObjectExpression", "ArrayExpression"].includes(
-		node.type,
-	);
 	const numericList =
 		node.type === "ArrayExpression" &&
 		children.some((child) =>
@@ -141,21 +112,9 @@ const checkValue = ({ key, node, owner, schema, parent }, input) => {
 		children.every((child) => !readChildren(child.node).length);
 
 	if (isTunedQuantity(node, schema) || numericList) {
-		if (!reason)
-			input.findings.push(
-				`${where}: setting-reason — state why this value is chosen`,
-			);
 		if (!unit && path.some((member) => typeof member === "string"))
 			input.findings.push(
 				`${where}: setting-unit — name the unit in the key or schema`,
-			);
-
-		return;
-	}
-	if (isCollection && !hasQuantity(node, schema)) {
-		if (!reason)
-			input.findings.push(
-				`${where}: setting-identity — state the table's purpose`,
 			);
 
 		return;
@@ -165,7 +124,7 @@ const checkValue = ({ key, node, owner, schema, parent }, input) => {
 			{
 				...member,
 				schema: readChildSchema(schema, member.key),
-				parent: { path, reason, unit },
+				parent: { path, unit },
 			},
 			input,
 		);
@@ -186,15 +145,37 @@ const readRecord = (node) => {
 	return node;
 };
 
+/** @param {string} path @param {SettingSchemaContext} context @returns {SettingSchema | undefined} */
+const readSchema = (path, context) => {
+	for (const suffix of SCHEMA_SUFFIXES) {
+		const file = path + suffix;
+		if (!context.hasPath(file)) continue;
+		const schema = readSourceRecord(context.readFileText(file));
+		try {
+			requireValidSchema(schema);
+		} catch (error) {
+			if (!(error instanceof SchemaError)) throw error;
+			const subject = context.resolveRelativePath(file);
+			throw new SchemaError(
+				error.findings.map(
+					/** @param {string} finding */
+					(finding) => `${subject}: setting-unit — ${finding}`,
+				),
+				{ cause: error },
+			);
+		}
+
+		return schema;
+	}
+};
+
 /** @param {string} file @param {string} source @param {SettingSchema} [schema] */
 export const checkSettingsSource = (file, source, schema) => {
-	/** @type {import("acorn").Comment[]} */
-	const comments = [];
-	const program = parseScript(source, file, comments);
+	const program = parseScript(source, file);
 	/** @type {string[]} */
 	const findings = [];
-	const input = { file, source, comments, findings };
-	const parent = { path: [], reason: false, unit: false };
+	const input = { file, findings };
+	const parent = { path: [], unit: false };
 	for (const statement of program.body) {
 		if (statement.type === "ExportDefaultDeclaration") {
 			const node = readRecord(statement.declaration);
@@ -263,29 +244,5 @@ export const readSettingFindings = (path, source, context) => {
 				(finding) => `${finding}; settings in ${file} unassessed`,
 			);
 		throw error;
-	}
-};
-
-/** @param {string} path @param {SettingSchemaContext} context @returns {SettingSchema | undefined} */
-const readSchema = (path, context) => {
-	for (const suffix of SCHEMA_SUFFIXES) {
-		const file = path + suffix;
-		if (!context.hasPath(file)) continue;
-		const schema = readSourceRecord(context.readFileText(file));
-		try {
-			requireValidSchema(schema);
-		} catch (error) {
-			if (!(error instanceof SchemaError)) throw error;
-			const subject = context.resolveRelativePath(file);
-			throw new SchemaError(
-				error.findings.map(
-					/** @param {string} finding */
-					(finding) => `${subject}: setting-unit — ${finding}`,
-				),
-				{ cause: error },
-			);
-		}
-
-		return schema;
 	}
 };

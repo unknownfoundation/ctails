@@ -17,11 +17,15 @@ export const DISTRIBUTION = Object.freeze({
 	"dist/cloudsoup/index.html": "Soup",
 	"dist/cloudsunset/index.html": "Sunset",
 });
+
 const PACKAGE = '{"scripts":{"build":"node build.mjs"}}';
+
 const SOURCE_PREFIX = "sources";
+
 const TRACKED_SOURCE = "sources/held.txt";
 
 const COMMIT_SUFFIX = /\^\{commit\}$/;
+
 const FOLDER_SUFFIX = /\/$/;
 
 const prepareGoldenFiles = (aliases, copies) => {

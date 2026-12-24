@@ -1,15 +1,15 @@
-import { findElement, selectElements } from "../../../board-page.mjs";
+import { findElement, selectElements } from "../../../adapters/board-page.mjs";
+import { ALL_AREAS } from "../consts/setup-choices.mjs";
 import {
 	CAPTION_SWITCH,
 	DRAW_ANIMAL_IMAGE,
 	FIELD_MARK,
 	NAME_INPUT,
 	PLAYER_ROWS,
-	START,
 } from "../consts/setup-markup.mjs";
-import { ALL_AREAS } from "../consts/setup-choices.mjs";
+import { readStartButton } from "./area-controls.mjs";
 
-export function readSetupPlayers(dialog, count) {
+export const readSetupPlayers = (dialog, count) => {
 	const rows = selectElements(PLAYER_ROWS, dialog);
 	return {
 		animals: rows
@@ -18,24 +18,16 @@ export function readSetupPlayers(dialog, count) {
 		names: rows.map((row) => findElement(NAME_INPUT, row).value),
 		readDefaultName: (slot) => findElement(NAME_INPUT, rows[slot]).placeholder,
 	};
-}
+};
 
 export const readCaptionChoice = (dialog) =>
 	findElement(CAPTION_SWITCH, dialog).checked;
 
-export function bindStartPress(page, onPress) {
-	page.getElementById(START)?.addEventListener("click", onPress);
-}
+export const bindStartPress = (page, onPress) => {
+	readStartButton(page).addEventListener("click", onPress);
+};
 
-export function readStartFields(dialog) {
-	return {
-		game: dialog.dataset.game,
-		isOpen: !dialog.hidden,
-		page: dialog.dataset.page,
-	};
-}
-
-export const readSetupNameSuggestions = (dialog) =>
+export const readNameSuggestions = (dialog) =>
 	selectElements(NAME_INPUT, dialog).map((field) => field.placeholder);
 
 export const readAreaName = (chips, area) =>

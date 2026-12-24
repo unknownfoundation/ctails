@@ -2,21 +2,27 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
-import { runServiceIcons } from "../../../../check/service-icons/service-icons.mjs";
+import { runServiceIcons } from "../../../../check/service-icons.mjs";
 import { buildBuiltCheckValues } from "../../../../shared/testing/fixtures/built-check-values.mjs";
 
 const CLEAN_ICON_SUMMARY_PATTERN =
 	/1 source icons read, 1 built icons read, 2 symbols read, 0 findings$/;
+
 const UNUSED_CHATBOT_ICON_PATH_PATTERN =
 	/dist\/shared\/icons\/aws\/Arch_AWS-Chatbot_64\.svg: no page uses this icon/;
+
 const ICON_DIGEST_MISMATCH_PATTERN =
 	/Arch_Amazon-Quick_64\.svg: differs from the package digest/;
+
 const DIFFERS_FROM_THE_SOURCE_ARTWORK_PATTERN =
 	/differs from the source artwork/;
+
 const UNUSED_CHATBOT_ICON_PATTERN =
 	/Arch_AWS-Chatbot_64\.svg: no page uses this icon/;
+
 const MISSING_ICON_DIGEST_AUTHORITY_PATTERN =
 	/aws-icon-files\.\w+: missing package digest authority/;
+
 const NO_BUILT_PAGE_PATTERN = /no built page/;
 
 const inspectIcons = (files, { args = [], reviewBuild = false } = {}) => {
@@ -32,15 +38,22 @@ const inspectIcons = (files, { args = [], reviewBuild = false } = {}) => {
 };
 
 const SUNSET_SOURCE_FOLDER = "src/cloudsunset";
+
 const PAGE = "dist/cloudsunset/index.html";
+
 const SPRITE = `${SUNSET_SOURCE_FOLDER}/assets/aws-icons.html`;
+
 const ICONS = "src/shared/assets/icons/";
+
 const OUTPUT = "dist/shared/icons/";
+
 const ACTIVE = "Arch_Amazon-Quick_64.svg";
+
 const UNUSED = "Arch_AWS-Chatbot_64.svg";
 
 const artwork =
 	'<svg viewBox="0 0 64 64"><path fill="#abcdef" d="M0 0h64v64z"/></svg>';
+
 const buildManifest = (...icons) => ({
 	files: Object.fromEntries(
 		icons.map((icon) => [
@@ -49,10 +62,14 @@ const buildManifest = (...icons) => ({
 		]),
 	),
 });
+
 const MANIFEST = "src/shared/config/aws-icon-files.json";
+
 const image = `<img src="../shared/icons/aws/${ACTIVE}" alt="">`;
+
 const buildSymbol = (id) =>
 	`<symbol id="${id}"><path d="M0 0h24v24z"/></symbol>`;
+
 const runFixtureCase = (id) => `<svg><use href="#${id}"/></svg>`;
 
 const run = (html, files = {}) => {

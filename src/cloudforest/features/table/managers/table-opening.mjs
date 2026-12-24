@@ -1,268 +1,126 @@
 // A live table and an addressed review both draw accepted engine positions.
-import { tableSeats, gameData, animals } from "../../../game-tables.mjs";
-import { readNameOf } from "./seats.mjs";
-import { answerSecondsOf, buildTableEngine } from "../engine/table.mjs";
+
+import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
 import {
-	findElement,
-	pageDocument,
 	address,
+	findElement,
+	main,
+	pageDocument,
 	parameterNames,
 	table,
-	main,
-} from "../../../board-page.mjs";
-import { hasValidSeatPortraits } from "../../../engine/table-seats.mjs";
+} from "../../../adapters/board-page.mjs";
 import {
-	VERDICT_LATE,
-	COVER_SLEPT,
-	CREATURE_HEDGEHOG,
-	CREATURE_MUSHROOM,
-	GAME,
-	CREATURE_OWL,
-} from "../../../consts/game-vocabulary.mjs";
-import { collectGame } from "../engine/games/game-collect.mjs";
-import { decks, loadPart, loadDecks } from "../../../adapters/parts.mjs";
-import { loadTable } from "./table-parts.mjs";
-import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
-import { buildPlaySession } from "./play-session.mjs";
-import { startCreaturePress } from "./creature-motion.mjs";
+	gameData,
+	hasValidSetupPortraits,
+	tableSeats,
+} from "../../../adapters/game-tables.mjs";
+import { schedulePageTask } from "../../../adapters/page-lifecycle.mjs";
+import { readPackedJson } from "../../../adapters/packed-json.mjs";
+import { readDeck, loadDecks, loadPart } from "../../../adapters/parts.mjs";
+import { buildRandomTableSeed } from "../../../adapters/table-seed.mjs";
 import { readMilliseconds } from "../../../adapters/token-reads.mjs";
-import { formatWord } from "../../../adapters/script-words.mjs";
-import { readSeatId } from "../views/acting-seat.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../config/checkpoint.mjs";
 import {
-	paintOpeningSeats,
-	paintRulesAddress,
-	readTableCreature,
-} from "../views/table-opening.mjs";
-import {
-	buildTableId,
-	buildRandomTableSeed,
-	readPlayClock,
-} from "../adapters/table-source.mjs";
+	COVER_BACK,
+	COVER_SLEPT,
+	CRITTER_HEDGEHOG,
+	CRITTER_MUSHROOM,
+	CRITTER_OWL,
+	GAME,
+	VERDICT_LATE,
+} from "../../../consts/game-vocabulary.mjs";
+import { REVIEW_PART_PREFIX } from "../../../consts/resource-addresses.mjs";
+import { findSeatRange } from "../../../engine/offer.mjs";
+import { listSeatIds } from "../../../engine/table-seats.mjs";
+import { paintTableSeatCount } from "../../../shared/page-screen.mjs";
+import { formatWord } from "../../../shared/script-word-book.mjs";
+import { readTableCritter } from "../adapters/critter-controls.mjs";
+import { readSeatId } from "../adapters/table-elements.mjs";
+import { buildTableId, readPlayClock } from "../adapters/table-source.mjs";
+import { buildRestoredTableSettings } from "../engine/build-table-opening.mjs";
+import { TABLE_SEED_RANGE } from "../engine/deck/random-draws.mjs";
+import { collectGame } from "../engine/games/game-collect.mjs";
+import { buildTableEngine } from "../engine/table.mjs";
+import { paintRulesAddress } from "../views/table-opening.mjs";
+import { startCritterPress } from "./critter-motion.mjs";
+import { buildPlaySession } from "./play-session.mjs";
+import { buildBoardNames } from "./seat-names.mjs";
+import { applyTableResources } from "./table-parts.mjs";
 
 const reviewSeedPattern = /^\d+$/;
 
-let readScheduledGames;
-let applyBoardDetail;
-let applyBackCover;
-let clearPreviousView;
-let clearTurnLightHold;
-let applyPlayingPosition;
-let loadBoardViews;
-let readBoardDetail;
-let paintShufflePreview;
-let scheduleMotionTask;
-let showReviewNotice;
-let applyPlayHistoryGuard;
-let startPlayClock;
-let startAfterRules;
-let paintSetupPrompt;
-let readAreaOrder;
-let readCheckpointStore;
-let readPreferences;
-let readAnswerHistory;
-let readPackedJson;
-let takeLostGame;
-let startReplacementGame;
-let loadAnswerIndex;
+let readDeferredGames;
 
-export function bindTableOpening({
-	readScheduledGames: readScheduledGamesInput,
-	applyBoardDetail: rememberBoardDetailInput,
-	applyBackCover: rememberBackCoverInput,
-	clearPreviousView: resetPreviousViewInput,
-	clearTurnLightHold: releaseTurnLightInput,
-	applyPlayingPosition: applyPlayingPositionInput,
-	loadBoardViews: loadBoardViewsInput,
-	readBoardDetail: readBoardDetailInput,
-	paintShufflePreview: previewShuffleInput,
-	scheduleMotionTask: laterInput,
-	showReviewNotice: showReviewNoticeInput,
-	applyPlayHistoryGuard: guardPlayHistoryInput,
-	startPlayClock: armPlayClockInput,
-	startAfterRules: resumeAfterRulesInput,
-	paintSetupPrompt: paintSetupPromptInput,
-	readAreaOrder: areaOrder,
-	readCheckpointStore: checkpointStore,
-	readPreferences: readTablePreferences,
-	readAnswerHistory: answerHistory,
-	readPackedJson: unpackReview,
-	takeLostGame: readLostGame,
-	startReplacementGame: restoreLostGame,
-	loadAnswerIndex: readAnswerIndex,
-}) {
-	readScheduledGames = readScheduledGamesInput;
-	applyBoardDetail = rememberBoardDetailInput;
-	applyBackCover = rememberBackCoverInput;
-	clearPreviousView = resetPreviousViewInput;
-	clearTurnLightHold = releaseTurnLightInput;
-	applyPlayingPosition = applyPlayingPositionInput;
-	loadBoardViews = loadBoardViewsInput;
-	readBoardDetail = readBoardDetailInput;
-	paintShufflePreview = previewShuffleInput;
-	scheduleMotionTask = laterInput;
-	showReviewNotice = showReviewNoticeInput;
-	applyPlayHistoryGuard = guardPlayHistoryInput;
-	startPlayClock = armPlayClockInput;
-	startAfterRules = resumeAfterRulesInput;
-	paintSetupPrompt = paintSetupPromptInput;
-	readAreaOrder = areaOrder;
-	readCheckpointStore = checkpointStore;
-	readPreferences = readTablePreferences;
-	readAnswerHistory = answerHistory;
-	readPackedJson = unpackReview;
-	takeLostGame = readLostGame;
-	startReplacementGame = restoreLostGame;
-	loadAnswerIndex = readAnswerIndex;
-}
+let applyBackCover;
+
+let clearPreviousView;
+
+let clearTurnLightHold;
+
+let applyPlayingPosition;
+
+let loadBoardViews;
+
+let startShufflePreview;
+
+let showReviewNotice;
+
+let applyPlayHistoryGuard;
+
+let startPlayClock;
+
+let startAfterRules;
+
+let applySetupPrompt;
+
+let readAreaOrder;
+
+let readCheckpointStore;
+
+let readPreferences;
+
+let readAnswerHistory;
+
+let takeLostGame;
+
+let startReplacementGame;
+
+let applyAnswerIndex;
 
 export let playing;
+
 export let playingCards;
+
 export let playingGame;
+
 export let collectServices;
+
 export let isTableLost;
+
 export let playDraft;
-export let showCardCaptions;
-export let reviewing;
 
-export function findPlaySeat(id) {
-	return tableSeats.find((element) => readSeatId(element) === id);
-}
-export function readPlayName(id) {
-	return readNameOf(findPlaySeat(id));
-}
-export function hasValidSetupPortraits(rows) {
-	return hasValidSeatPortraits(rows, animals);
-}
-export async function startPlayReview(gameId) {
-	if (address.has(parameterNames.end) !== address.has(parameterNames.outcome))
-		return false;
-	const data = await loadPart(`review-${gameId}`);
-	const group = typeof data === "string" ? await readPackedJson(data) : data;
-	const position = findAddressedReview(group);
-	if (!position) return false;
-	const { entry, parameters, tablePosition } = position;
-	await Promise.all([
-		loadTable(tablePosition.game),
-		loadDecks(tablePosition.areas),
-		loadBoardViews(),
-	]);
-	const keeper = {
-		loadPlayCheckpoint: () => ({ table: tablePosition, events: [] }),
-		saveCheckpointTransition: (_expectedPosition, applyMove) => applyMove(),
-		start: ({ engine: openingEngine, draft, inputs }) =>
-			openingEngine.start(draft, inputs),
-	};
-	// A review clock stands at the printed instant until somebody acts on the table.
-	let origin = null;
-	const readReviewNow = () => {
-		if (origin === null) origin = readPlayClock();
-		return (tablePosition.runningSince ?? 0) + readPlayClock() - origin;
-	};
-	const engine = buildPlayingSession(tablePosition.game, tablePosition.areas, {
-		keeper,
-		now: readReviewNow,
-	});
-	applyBoardDetail({ state: parameters.get(parameterNames.state) });
-	if (["back", COVER_SLEPT].includes(readBoardDetail().state))
-		applyBackCover(readBoardDetail().state);
-	if (!(tablePosition.report || engine.isCheckpointValid(tablePosition)))
-		throw new Error(`Invalid review ${entry[0]}`);
-	playDraft = buildRestoredTableDraft(
-		tablePosition,
-		tablePosition.seats.map((row) => tablePosition.playerNames[row.id] ?? ""),
-	);
-	paintOpeningSeats(main, table, String(tablePosition.seats.length));
-	await playing.loadPlayCheckpoint();
-	if (readBoardDetail().state === "shuffle")
-		paintShufflePreview(Number(address.get(parameterNames.at) ?? 0));
-	if (!tablePosition.report) {
-		const creature = address.get(parameterNames.critter);
-		if ([CREATURE_OWL, CREATURE_HEDGEHOG, CREATURE_MUSHROOM].includes(creature))
-			scheduleMotionTask(
-				() =>
-					startCreaturePress(readTableCreature(table, findElement, creature)),
-				readMilliseconds("--hold-short"),
-			);
-	}
-	showReviewNotice();
-	return true;
-}
-export async function startPlaying(gameId, draft) {
-	buildPlayingSession(gameId, draft.areas, {
-		captionShown: draft.captionShown,
-	});
-	if (!hasValidSetupPortraits(draft.seats)) {
-		paintSetupPrompt("setup.blocked", formatWord("setup.portraitTaken"));
-		return;
-	}
-	await playing.start(draft);
-	if (!playing.table || isTableLost) return;
-	playDraft = draft;
-	applyPlayHistoryGuard();
-	startPlayClock();
-}
-export async function loadPlayingCheckpoint() {
-	const clearPreferences = () => readPreferences().clearTableSettings();
-	while (true) {
-		const checkpoints = readCheckpointStore();
-		const head = await checkpoints.readCurrentCheckpoint();
-		if (head) {
-			const restored = await loadPositionCheckpoint(head);
-			if (restored.changed) continue;
-			if (restored.table) return true;
-		} else {
-			const result = await checkpoints.loadPlayCheckpoint(() => false, null);
-			if (result.changed) continue;
-		}
-		const home = await checkpoints.clearTableCheckpoint(null, clearPreferences);
-		if (!home.events.length) {
-			const game = takeLostGame();
-			if (!game) return false;
-			await startReplacementGame(game);
-			return true;
-		}
-	}
-}
+export let shouldShowCardCaptions;
 
-export function applyLostTable() {
-	isTableLost = true;
-}
+export let isReviewing;
 
-function buildTableChoices(tablePosition) {
-	const rule = tablePosition.rules.game;
+const buildRestoredTableDraft = (tablePosition, names) => {
 	return {
-		...(rule.deckChoices && { decks: rule.deckRebuildLimit }),
-		...(tablePosition.game === GAME.collect && {
-			services: rule.fixedListEntries,
-		}),
-	};
-}
-
-function buildRestoredTableDraft(tablePosition, names) {
-	return {
-		game: tablePosition.game,
-		seats: tablePosition.seats,
+		...buildRestoredTableSettings(tablePosition),
 		names,
-		height: tablePosition.height,
-		captionShown: showCardCaptions,
-		way: tablePosition.way,
-		areas: tablePosition.areas,
-		answerSeconds: answerSecondsOf(tablePosition.answerMs),
-		...buildTableChoices(tablePosition),
+		captionShown: shouldShowCardCaptions,
 	};
-}
+};
 
-function buildPlayingSession(gameId, areas, options = {}) {
+const buildPlayingSession = (gameId, areas, options = {}) => {
 	playingGame =
-		gameId === GAME.collect ? collectGame : readScheduledGames()[gameId];
+		gameId === GAME.collect ? collectGame : readDeferredGames()[gameId];
 	// Both links leave by the same rules page and resume the same table on return.
 	paintRulesAddress(pageDocument, findElement, gameData.rulesPages[gameId]);
-	const cards = areas.flatMap((id) => decks.get(id));
-	reviewing = Boolean(options.keeper);
-	showCardCaptions =
+	const cards = areas.flatMap((id) => readDeck(id));
+	isReviewing = Boolean(options.keeper);
+	shouldShowCardCaptions =
 		options.captionShown ?? gameData.offers[gameId].captionShown;
 	isTableLost = false;
-	applyBoardDetail({});
 	applyBackCover(null);
 	playingCards = new Map(cards.map((card) => [card.id, card]));
 	collectServices =
@@ -274,6 +132,7 @@ function buildPlayingSession(gameId, areas, options = {}) {
 				)
 			: null;
 	const engine = buildTableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		cards,
 		areaOrder: readAreaOrder(),
 		game: playingGame,
@@ -297,7 +156,10 @@ function buildPlayingSession(gameId, areas, options = {}) {
 			const seed = Number(reviewSeed);
 			return {
 				seed:
-					reviewSeedPattern.test(reviewSeed ?? "") && seed === seed >>> 0
+					reviewSeedPattern.test(reviewSeed ?? "") &&
+					Number.isInteger(seed) &&
+					seed >= 0 &&
+					seed < TABLE_SEED_RANGE
 						? seed
 						: buildRandomTableSeed(),
 				tableId: buildTableId(),
@@ -307,11 +169,19 @@ function buildPlayingSession(gameId, areas, options = {}) {
 		...options,
 	});
 	return engine;
-}
+};
 
-function findAddressedReview(group) {
+const findAddressedReview = (group, gameId) => {
 	const parameters = new URLSearchParams(address);
 	parameters.delete(parameterNames.at);
+	const turn = parameters.get(parameterNames.turn);
+	if (
+		turn !== null &&
+		!listSeatIds(findSeatRange(gameData.offers[gameId].seats).maximum).includes(
+			turn,
+		)
+	)
+		parameters.delete(parameterNames.turn);
 	if (parameters.get(parameterNames.state) !== VERDICT_LATE)
 		parameters.delete(parameterNames.card);
 	const reviewKeys = new Set(Object.values(parameterNames));
@@ -341,25 +211,23 @@ function findAddressedReview(group) {
 			Object.entries(entry[1]).map(([key, i]) => [key, group.fields[key][i]]),
 		),
 	);
-	return { entry, parameters, tablePosition };
-}
+	return { parameters, tablePosition };
+};
 
-async function loadPositionCheckpoint(head) {
+const applyPositionCheckpoint = async (head) => {
 	const gameId = head.game;
-	const areas = readAreaOrder().filter(
-		(id) => Array.isArray(head?.areas) && head.areas.includes(id),
-	);
+	const areas = readAreaOrder().filter((id) => head.areas.includes(id));
 	await Promise.all([
-		loadAnswerIndex(),
+		applyAnswerIndex(),
 		loadDecks(areas),
-		loadTable(gameId),
+		applyTableResources(gameId),
 		loadBoardViews(),
 	]);
 	const priorSetup = readPreferences().readSettingsForTable(head.tableId);
 	const engine = buildPlayingSession(gameId, areas, {
 		captionShown: priorSetup?.captionShown,
 	});
-	const restored = await playing.loadPlayCheckpoint(
+	const restored = await playing.applyPlayCheckpoint(
 		engine.isCheckpointValid,
 		head,
 	);
@@ -374,4 +242,148 @@ async function loadPositionCheckpoint(head) {
 		await startAfterRules();
 	}
 	return restored;
-}
+};
+
+const clearPreferences = () => readPreferences().clearTableSettings();
+
+export const bindTableOpening = ({
+	readDeferredGames: readDeferredGamesInput,
+	applyBackCover: applyBackCoverInput,
+	clearPreviousView: clearPreviousViewInput,
+	clearTurnLightHold: clearTurnLightHoldInput,
+	applyPlayingPosition: applyPlayingPositionInput,
+	loadBoardViews: loadBoardViewsInput,
+	startShufflePreview: startShufflePreviewInput,
+	showReviewNotice: showReviewNoticeInput,
+	applyPlayHistoryGuard: applyPlayHistoryGuardInput,
+	startPlayClock: startPlayClockInput,
+	startAfterRules: startAfterRulesInput,
+	applySetupPrompt: applySetupPromptInput,
+	readAreaOrder: readAreaOrderInput,
+	readCheckpointStore: readCheckpointStoreInput,
+	readPreferences: readPreferencesInput,
+	readAnswerHistory: readAnswerHistoryInput,
+	takeLostGame: takeLostGameInput,
+	startReplacementGame: startReplacementGameInput,
+	applyAnswerIndex: applyAnswerIndexInput,
+}) => {
+	readDeferredGames = readDeferredGamesInput;
+	applyBackCover = applyBackCoverInput;
+	clearPreviousView = clearPreviousViewInput;
+	clearTurnLightHold = clearTurnLightHoldInput;
+	applyPlayingPosition = applyPlayingPositionInput;
+	loadBoardViews = loadBoardViewsInput;
+	startShufflePreview = startShufflePreviewInput;
+	showReviewNotice = showReviewNoticeInput;
+	applyPlayHistoryGuard = applyPlayHistoryGuardInput;
+	startPlayClock = startPlayClockInput;
+	startAfterRules = startAfterRulesInput;
+	applySetupPrompt = applySetupPromptInput;
+	readAreaOrder = readAreaOrderInput;
+	readCheckpointStore = readCheckpointStoreInput;
+	readPreferences = readPreferencesInput;
+	readAnswerHistory = readAnswerHistoryInput;
+	takeLostGame = takeLostGameInput;
+	startReplacementGame = startReplacementGameInput;
+	applyAnswerIndex = applyAnswerIndexInput;
+};
+
+export const findPlaySeat = (id) => {
+	return tableSeats.find((element) => readSeatId(element) === id);
+};
+
+export const readPlayName = (id) => {
+	return buildBoardNames(playing.table)[id];
+};
+
+export const startPlayReview = async (gameId) => {
+	if (address.has(parameterNames.end) !== address.has(parameterNames.outcome))
+		return false;
+	const data = await loadPart(REVIEW_PART_PREFIX + gameId);
+	const group = typeof data === "string" ? await readPackedJson(data) : data;
+	const position = findAddressedReview(group, gameId);
+	if (!position) return false;
+	const { parameters, tablePosition } = position;
+	await Promise.all([
+		applyTableResources(tablePosition.game),
+		loadDecks(tablePosition.areas),
+		loadBoardViews(),
+	]);
+	const keeper = {
+		loadPlayCheckpoint: () => ({ table: tablePosition, events: [] }),
+		saveCheckpointTransition: (_expectedPosition, applyMove) => applyMove(),
+		saveOpeningCheckpoint: ({ start }) => start(),
+	};
+	// A review clock stands at the printed instant until somebody acts on the table.
+	let origin = null;
+	const readReviewNow = () => {
+		if (origin === null) origin = readPlayClock();
+		return (tablePosition.runningSince ?? 0) + readPlayClock() - origin;
+	};
+	buildPlayingSession(tablePosition.game, tablePosition.areas, {
+		keeper,
+		now: readReviewNow,
+	});
+	const reviewState = parameters.get(parameterNames.state);
+	if ([COVER_BACK, COVER_SLEPT].includes(reviewState))
+		applyBackCover(reviewState);
+	playDraft = buildRestoredTableDraft(
+		tablePosition,
+		tablePosition.seats.map((row) => tablePosition.playerNames[row.id] ?? ""),
+	);
+	paintTableSeatCount(main, table, tablePosition.seats.length);
+	await playing.applyPlayCheckpoint();
+	if (reviewState === "shuffle")
+		startShufflePreview(Number(address.get(parameterNames.at) ?? 0));
+	if (!tablePosition.report) {
+		const critter = address.get(parameterNames.critter);
+		if ([CRITTER_OWL, CRITTER_HEDGEHOG, CRITTER_MUSHROOM].includes(critter))
+			schedulePageTask(
+				() => startCritterPress(readTableCritter(table, findElement, critter)),
+				readMilliseconds("--hold-short"),
+			);
+	}
+	showReviewNotice();
+	return true;
+};
+
+export const startPlaying = async (gameId, draft) => {
+	buildPlayingSession(gameId, draft.areas, {
+		captionShown: draft.captionShown,
+	});
+	if (!hasValidSetupPortraits(draft.seats)) {
+		applySetupPrompt("setup.blocked", formatWord("setup.portraitTaken"));
+		return;
+	}
+	await playing.start(draft);
+	if (!playing.table || isTableLost) return;
+	playDraft = draft;
+	applyPlayHistoryGuard();
+	startPlayClock();
+};
+
+export const applyPlayingCheckpointRecovery = async () => {
+	while (true) {
+		const checkpoints = readCheckpointStore();
+		const head = await checkpoints.readCurrentCheckpoint();
+		if (head) {
+			const restored = await applyPositionCheckpoint(head);
+			if (restored.changed) continue;
+			if (restored.table) return true;
+		} else {
+			const result = await checkpoints.loadPlayCheckpoint(() => false, null);
+			if (result.changed) continue;
+		}
+		const home = await checkpoints.clearTableCheckpoint(null, clearPreferences);
+		if (!home.events.length) {
+			const game = takeLostGame();
+			if (!game) return false;
+			await startReplacementGame(game);
+			return true;
+		}
+	}
+};
+
+export const applyLostTable = () => {
+	isTableLost = true;
+};

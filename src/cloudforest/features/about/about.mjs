@@ -1,18 +1,16 @@
-import { renderAbout, renderAboutNotices } from "./about-view.mjs";
 import {
 	aboutDialog,
 	bindAbout,
-	startAboutSheet,
 	showAboutSheet,
+	startAboutSheet,
 } from "./about-sheet.mjs";
-import { isOutsideSheet } from "./about-adapter.mjs";
+import { renderAbout, renderAboutNotices } from "./about-view.mjs";
 
 export {
-	renderAbout,
-	renderAboutNotices,
 	aboutDialog,
 	bindAbout,
-	startAboutSheet,
+	renderAbout,
+	renderAboutNotices,
 	showAboutSheet,
-	isOutsideSheet,
+	startAboutSheet,
 };

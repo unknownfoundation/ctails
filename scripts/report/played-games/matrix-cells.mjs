@@ -1,26 +1,40 @@
 // Plan reproducible cells using the same game, data and settings readers as the site.
+
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
-import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
+import { readdirSync, readFileSync } from "node:fs";
 import { readForest } from "../../../src/cloudforest/build/content/content.mjs";
-import playedGamesSettings from "../../../src/cloudforest/config/played-games.mjs";
 import { buildEffectiveRules } from "../../../src/cloudforest/build/content/rules.mjs";
-import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../src/cloudforest/config/checkpoint.mjs";
 import { resolveSelectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
-import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeatsForTable } from "../../../src/cloudforest/engine/table-seats.mjs";
+import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
+import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
+import { buildCandidateTableEngine as tableEngine } from "./build-candidate-table-engine.mjs";
+import playedGamesSettings from "./settings.mjs";
 
 const siteSourceFolder = "src/cloudforest/";
+
 const ENGINES = { "last-card": lastCardGame, ladder, collect, flash };
+
 const STRATEGIES = ["neutral", "strategic"];
+
 const TIMEOUTS = ["none", "periodic", "all"];
+
 const STRESS = ["plain", "cover", "restore"];
+
 const UINT32_MAX = 0xffffffff;
+
 const INTEGER_TEXT = /^\d+$/;
+
+// Older replay coordinates always used the original two-deck default.
+const LEGACY_DECK_COUNT = 2;
+
 const CELL_FIELDS = [
 	"game",
 	"seats",
@@ -33,38 +47,12 @@ const CELL_FIELDS = [
 	"timeout",
 	"strategy",
 	"stress",
+	"decks",
 ];
 
-export class PlayedGamesInputError extends Error {}
+const positive = (n) => Number.isSafeInteger(n) && n > 0;
 
-const requireChoice = (value, choices, name) => {
-	if (!choices.includes(value))
-		throw new PlayedGamesInputError(
-			`Invalid ${name} ${value} (choose ${choices.join(", ")})`,
-		);
-	return value;
-};
-
-const integer = (value, name, { maximum, minimum = 0 }) => {
-	if (
-		!INTEGER_TEXT.test(value) ||
-		Number(value) < minimum ||
-		Number(value) > maximum
-	) {
-		throw new PlayedGamesInputError(
-			"Invalid " +
-				name +
-				" " +
-				value +
-				" (expected " +
-				minimum +
-				" through " +
-				maximum +
-				")",
-		);
-	}
-	return Number(value);
-};
+const distinct = (values) => new Set(values).size === values.length;
 
 const runSettings = () => {
 	const settings = playedGamesSettings;
@@ -76,8 +64,6 @@ const runSettings = () => {
 		handSizeTrialsCount,
 		ladderLengthBandMinutes,
 	} = settings;
-	const positive = (n) => Number.isSafeInteger(n) && n > 0;
-	const distinct = (values) => new Set(values).size === values.length;
 	const valid =
 		[
 			settings.minuteDurationMs,
@@ -116,38 +102,8 @@ const runSettings = () => {
 			ladderLengthBandMinutes.ninetiethPercentileMaximum &&
 		settings.unfinishedMaximumShare >= 0 &&
 		settings.unfinishedMaximumShare < 1;
-	if (!valid) throw new Error("Invalid config/played-games.mjs");
+	if (!valid) throw new Error("Invalid played-games settings");
 	return settings;
-};
-
-export const readPlayedGameInputs = () => {
-	const deck = readForest();
-	const book = buildEffectiveRules(deck.rules);
-	const settings = runSettings();
-	const areaOrder = deck.parts.map((part) => part.id);
-	const hash = createHash("sha256").update(
-		JSON.stringify({
-			deck: deck.fingerprint,
-			cards: deck.cards,
-			areaOrder,
-			book,
-			settings,
-		}),
-	);
-	const sourceFiles = buildSourceFileReader();
-	const sources = [
-		...["engine", "adapters", "features", "shared"]
-			.flatMap((folder) => sourceFiles.listRoleFiles(siteSourceFolder + folder))
-			.filter((name) => name.endsWith(".mjs"))
-			.map((name) => sourceFiles.locate(name)),
-		...readdirSync(new URL("./", import.meta.url))
-			.filter((name) => name.endsWith(".mjs") && !name.endsWith(".test.mjs"))
-			.sort()
-			.map((name) => new URL(name, import.meta.url)),
-		sourceFiles.locate("src/shared/adapters/build-seeded-random.mjs"),
-	];
-	for (const source of sources) hash.update(readFileSync(source));
-	return { deck, book, settings, areaOrder, fingerprint: hash.digest("hex") };
 };
 
 const profilesFor = (
@@ -175,6 +131,81 @@ const profilesFor = (
 			]),
 		),
 	};
+};
+
+const addLadderTimerCells = (selected, { book, settings, add }) => {
+	for (const timer of book.shared.timer.choices) {
+		for (const fraction of settings.answerTimeFractionsShare)
+			add({ ...selected, timer, fraction });
+	}
+};
+
+const addSeatCells = (
+	{
+		game,
+		seats,
+		way,
+		rule,
+		baseline,
+		values,
+		strategies,
+		book,
+		areaOrder,
+		settings,
+	},
+	add,
+) => {
+	const base = { game, seats, way };
+	const levels = rule.heights ?? [baseline];
+	for (const setting of levels) {
+		const selected = { ...base, setting: String(setting) };
+		for (const accuracy of Object.keys(profilesFor(seats, settings)))
+			add({ ...selected, accuracy });
+		add({ ...selected, accuracy: "wrong", timeout: "all" });
+		if (game === "ladder")
+			addLadderTimerCells(selected, { book, settings, add });
+	}
+	for (const areas of [...areaOrder, areaOrder.slice(0, 2).join("+")])
+		add({ ...base, areas });
+	if (game === "collect") {
+		for (const setting of values) {
+			for (const strategy of strategies)
+				add({ ...base, setting: String(setting), strategy });
+		}
+	}
+	if (game === "last-card")
+		for (const setting of values) add({ ...base, setting: String(setting) });
+};
+
+export class PlayedGamesInputError extends Error {}
+
+const requireChoice = (value, choices, name) => {
+	if (!choices.includes(value))
+		throw new PlayedGamesInputError(
+			`Invalid ${name} ${value} (choose ${choices.join(", ")})`,
+		);
+	return value;
+};
+
+const integer = (value, name, { maximum, minimum = 0 }) => {
+	if (
+		!INTEGER_TEXT.test(value) ||
+		Number(value) < minimum ||
+		Number(value) > maximum
+	) {
+		throw new PlayedGamesInputError(
+			"Invalid " +
+				name +
+				" " +
+				value +
+				" (expected " +
+				minimum +
+				" through " +
+				maximum +
+				")",
+		);
+	}
+	return Number(value);
 };
 
 const gameChoices = ({ book, settings }, game) => {
@@ -260,6 +291,15 @@ const buildGameCell = (inputs, flags) => {
 		STRESS,
 		"stress profile",
 	);
+	if (!rule.deckChoices && flags.decks !== undefined)
+		throw new PlayedGamesInputError(`Deck count is not offered for ${game}`);
+	const decks = rule.deckChoices
+		? requireChoice(
+				Number(flags.decks ?? rule.deckCount),
+				rule.deckChoices,
+				"deck count",
+			)
+		: undefined;
 	const id = [
 		game,
 		seats,
@@ -272,6 +312,7 @@ const buildGameCell = (inputs, flags) => {
 		timeout,
 		strategy,
 		stress,
+		...(decks === undefined ? [] : [decks]),
 	].join("/");
 	return {
 		id,
@@ -287,59 +328,18 @@ const buildGameCell = (inputs, flags) => {
 		timeout,
 		strategy,
 		stress,
+		decks,
 	};
-};
-
-const addLadderTimerCells = (selected, { book, settings, add }) => {
-	for (const timer of book.shared.timer.choices) {
-		for (const fraction of settings.answerTimeFractionsShare)
-			add({ ...selected, timer, fraction });
-	}
-};
-
-const addSeatCells = (
-	{
-		game,
-		seats,
-		way,
-		rule,
-		baseline,
-		values,
-		strategies,
-		book,
-		areaOrder,
-		settings,
-	},
-	add,
-) => {
-	const base = { game, seats, way };
-	const levels = rule.heights ?? [baseline];
-	for (const setting of levels) {
-		const selected = { ...base, setting: String(setting) };
-		for (const accuracy of Object.keys(profilesFor(seats, settings)))
-			add({ ...selected, accuracy });
-		add({ ...selected, accuracy: "wrong", timeout: "all" });
-		if (game === "ladder")
-			addLadderTimerCells(selected, { book, settings, add });
-	}
-	for (const areas of [...areaOrder, areaOrder.slice(0, 2).join("+")])
-		add({ ...base, areas });
-	if (game === "collect") {
-		for (const setting of values) {
-			for (const strategy of strategies)
-				add({ ...base, setting: String(setting), strategy });
-		}
-	}
-	if (game === "last-card")
-		for (const setting of values) add({ ...base, setting: String(setting) });
 };
 
 const planCellMatrix = (inputs, filters = {}) => {
 	const { book, areaOrder, settings } = inputs;
 	const cells = new Map();
 	const add = (flags) => {
-		const row = buildGameCell(inputs, { ...flags, ...filters });
-		cells.set(row.id, row);
+		for (const decks of book.games[flags.game].deckChoices ?? [undefined]) {
+			const row = buildGameCell(inputs, { ...flags, ...filters, decks });
+			cells.set(row.id, row);
+		}
 	};
 	const games = filters.game
 		? [filters.game]
@@ -382,17 +382,54 @@ const readExactCell = (inputs, { cellId, matrix, selection }) => {
 		throw new PlayedGamesInputError("Use --cell without setup or matrix flags");
 	const parts = cellId.split("/");
 	try {
-		if (parts.length === CELL_FIELDS.length) {
-			const selected = buildGameCell(
-				inputs,
-				Object.fromEntries(CELL_FIELDS.map((key, i) => [key, parts[i]])),
+		if ([CELL_FIELDS.length - 1, CELL_FIELDS.length].includes(parts.length)) {
+			const flags = Object.fromEntries(
+				parts.map((part, index) => [CELL_FIELDS[index], part]),
 			);
-			if (selected.id === cellId) return [selected];
+			const isLegacy =
+				parts.length === CELL_FIELDS.length - 1 &&
+				inputs.book.games[flags.game]?.deckChoices;
+			if (isLegacy) flags.decks = String(LEGACY_DECK_COUNT);
+			const selected = buildGameCell(inputs, flags);
+			if (
+				selected.id === (isLegacy ? `${cellId}/${LEGACY_DECK_COUNT}` : cellId)
+			)
+				return [selected];
 		}
 	} catch (error) {
 		if (!(error instanceof PlayedGamesInputError)) throw error;
 	}
 	throw new PlayedGamesInputError(`Unknown cell ${cellId}`);
+};
+
+export const readPlayedGameInputs = () => {
+	const deck = readForest();
+	const book = buildEffectiveRules(deck.rules);
+	const settings = runSettings();
+	const areaOrder = deck.parts.map((part) => part.id);
+	const hash = createHash("sha256").update(
+		JSON.stringify({
+			deck: deck.fingerprint,
+			cards: deck.cards,
+			areaOrder,
+			book,
+			settings,
+		}),
+	);
+	const sourceFiles = buildSourceFileReader();
+	const sources = [
+		...["engine", "adapters", "features", "shared"]
+			.flatMap((folder) => sourceFiles.listRoleFiles(siteSourceFolder + folder))
+			.filter((name) => name.endsWith(".mjs"))
+			.map((name) => sourceFiles.locate(name)),
+		...readdirSync(new URL("./", import.meta.url))
+			.filter((name) => name.endsWith(".mjs") && !name.endsWith(".test.mjs"))
+			.sort()
+			.map((name) => new URL(name, import.meta.url)),
+		sourceFiles.locate("src/shared/adapters/build-seeded-random.mjs"),
+	];
+	for (const source of sources) hash.update(readFileSync(source));
+	return { deck, book, settings, areaOrder, fingerprint: hash.digest("hex") };
 };
 
 export const planPlayedGames = (inputs, flags) => {
@@ -470,11 +507,13 @@ export const prepareGameCell = ({ deck, book, areaOrder }, cell) => {
 		seats: buildSeatsForTable(cell.seats, shared.portraits),
 		way: cell.way,
 		answerSeconds: cell.timer,
+		...(rule.deckChoices && { decks: cell.decks }),
 		...(rule.heights && { height: Number(cell.setting) }),
 		...(rule.listKits && { services: Number(cell.setting) }),
 	};
 	const cards = new Map(offer.pool.map((card) => [card.id, card]));
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		game,
 		rule,
 		shared,

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { isDeepStrictEqual } from "node:util";
+import { isDeepStrictEqual, format } from "node:util";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { sleep } from "../support/browser-session.mjs";
@@ -11,7 +11,6 @@ import {
 import { readFrameLayout } from "../support/frames/read-frame-layout.mjs";
 import { PHONE, builtAddress } from "../support/look/catalogue-page.mjs";
 import { inspect } from "../support/look/measure-bar-overlap.mjs";
-import { format } from "node:util";
 
 const checkTypeMousePressedMouseReleasedLiveBindingsTab = async ({
 	liveBindings,

@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindPageClicks } from "../../../../../../src/cloudsoup/features/reference/managers/page-clicks.mjs";
 
-function clickRow({
+const clickRow = ({
 	selecting = false,
 	control = false,
 	disclosure = false,
-} = {}) {
+} = {}) => {
 	const row = {};
 	const target = {};
 	const effects = [];
@@ -29,7 +29,7 @@ function clickRow({
 	);
 	handler({ target });
 	return { row, effects };
-}
+};
 
 it("follows a service row's name for a plain click away from its controls", () => {
 	const { row, effects } = clickRow();

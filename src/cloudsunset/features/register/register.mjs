@@ -1,12 +1,16 @@
 // The site starts and builds the register through this entry.
+import { renderDayAnnouncement } from "./views/day-announcement.mjs";
 import {
 	REGISTER_WORDS_ID,
 	NOW_ATTRIBUTE,
+	ROWS_CLASS,
+	DAYS_LEFT_CLASS,
+	SECTION_CLASS,
 } from "./consts/register-selectors.mjs";
 import { readGroupDrawings } from "./adapters/register-page.mjs";
 import {
 	buildCardDays,
-	buildCardFacts,
+	buildEntryCategoryFacts,
 	buildCitations,
 	buildReplacement,
 	buildRowDate,
@@ -34,6 +38,7 @@ import {
 import {
 	resolvePeriodUrgencyStep,
 	resolveEndUrgency,
+	hasDaysLeft,
 } from "./engine/urgency.mjs";
 import { showAddressedEntry } from "./managers/address.mjs";
 import { startLiveCounts } from "./managers/counts.mjs";
@@ -50,13 +55,13 @@ import { bindEntryDisclosure } from "./managers/row-disclosure.mjs";
 import {
 	applyAddressedSearch,
 	bindRegisterSearch,
-	scrollToAddressedSearch,
+	applyAddressedSearchLanding,
 } from "./managers/search-filter.mjs";
 import { renderDateDial } from "./views/date-dial.mjs";
 import { renderEntryCardView } from "./views/entry-card.mjs";
 import { renderEntryContext } from "./views/entry-context.mjs";
 import {
-	renderGroupHead,
+	renderSectionHead,
 	renderQuarters,
 	renderSchedules,
 	renderSince,
@@ -79,13 +84,13 @@ export {
 	buildClosedYearId,
 	buildEndedYearId,
 	startRegisterPage,
-	scrollToAddressedSearch,
+	applyAddressedSearchLanding,
 	listAheadPeriods,
 	listQuarterTicks,
 	startLiveCounts,
 	showAddressedEntry,
 	buildCardDays,
-	buildCardFacts,
+	buildEntryCategoryFacts,
 	buildCitations,
 	showRegisterVisibility,
 	buildReplacement,
@@ -94,10 +99,11 @@ export {
 	buildAddressedWalk,
 	readGroupDrawings,
 	renderDateDial,
+	renderDayAnnouncement,
 	renderEntryCardView,
 	renderEntryContext,
 	renderEntryRow,
-	renderGroupHead,
+	renderSectionHead,
 	renderNextToGo,
 	renderQuarters,
 	renderSchedules,
@@ -115,6 +121,7 @@ export {
 	resolveRegisterOnDay,
 	resolveSearchReplacement,
 	resolveEndUrgency,
+	hasDaysLeft,
 	resolveSortName,
 	resolveStatusOnDay,
 	showDial,
@@ -124,4 +131,7 @@ export {
 	buildVersionYearId,
 	REGISTER_WORDS_ID,
 	NOW_ATTRIBUTE,
+	ROWS_CLASS,
+	DAYS_LEFT_CLASS,
+	SECTION_CLASS,
 };

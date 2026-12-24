@@ -1,12 +1,13 @@
-// Both choice groups use the same native radio control and disabled hint.
+// Both setup option groups use the same native radio control and disabled hint.
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import {
-	LENGTH_CHOICES,
+	LENGTH_OPTIONS,
 	QUIZ_ICONS,
-	TIME_CHOICES,
+	TIME_OPTIONS,
 } from "../consts/quiz-selectors.mjs";
-export function renderRadios(name, choices, formatWord) {
-	return choices
+
+export const renderSetupOptions = (name, options, formatWord) => {
+	return options
 		.map(
 			({ value, label, checked, disabled }) =>
 				'<label class="length-choice action-button quiet-button"' +
@@ -28,9 +29,9 @@ export function renderRadios(name, choices, formatWord) {
 				"</span></label>",
 		)
 		.join("");
-}
+};
 
-export function paintSetupQuiz(sheet, { area, name, marks, icons }) {
+export const paintSetupQuiz = (sheet, { area, name, marks, icons }) => {
 	sheet.dataset.area = area;
 	const heading = sheet.querySelector(".set-name");
 	heading.textContent = name;
@@ -39,14 +40,14 @@ export function paintSetupQuiz(sheet, { area, name, marks, icons }) {
 		else heading.setAttribute(mark, value);
 	}
 	sheet.querySelector(QUIZ_ICONS).innerHTML = icons;
-}
+};
 
-export function paintSetupLoad({
+export const paintSetupLoad = ({
 	start,
 	status,
 	load: { isReady, word, n: loadedCount, m: totalCount },
 	writeWord,
-}) {
+}) => {
 	start.disabled = !isReady;
 	if (word) {
 		writeWord(status, word, { n: loadedCount, m: totalCount });
@@ -55,17 +56,17 @@ export function paintSetupLoad({
 	status.textContent = "";
 	status.removeAttribute("data-label");
 	status.removeAttribute("data-label-fill");
-}
+};
 
-export function paintSetupOptions(sheet, { lengths, times, formatWord }) {
-	const options = sheet.querySelector(LENGTH_CHOICES);
+export const paintSetupOptions = (sheet, { lengths, times, formatWord }) => {
+	const options = sheet.querySelector(LENGTH_OPTIONS);
 	options.closest("fieldset").hidden = lengths.length === 0;
 	options.innerHTML = lengths.length
-		? renderRadios("len", lengths, formatWord)
+		? renderSetupOptions("len", lengths, formatWord)
 		: "";
-	sheet.querySelector(TIME_CHOICES).innerHTML = renderRadios(
+	sheet.querySelector(TIME_OPTIONS).innerHTML = renderSetupOptions(
 		"time",
 		times,
 		formatWord,
 	);
-}
+};

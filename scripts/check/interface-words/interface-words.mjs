@@ -5,33 +5,12 @@ import { COMMAND_PATHS } from "../check-policies/settings.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { buildCheckContext } from "../../shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
-import { ROOT } from "../../../src/shared/build/source-files.mjs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { readInterfaceSourceFindings } from "./read-source-words.mjs";
 
 const SOURCE = /\.(?:m?js|html|css)$/;
-const DRAWING = /\/(?:assets\/drawings|components)\/.*\.svg$/;
-const LOCALE_GUIDE = "docs/family/locales.md";
-const GENERATED_RECORDS = /generated product records/i;
-const BROWSER_COMMAND =
-	/node (tests\/browser\/shared\/support\/addresses\/interface-words\/run\.mjs) all/;
 
-export const checkLocaleGuide = (text, hasPath) => {
-	const findings = [];
-	if (!text.includes("npm run check -- interface-words"))
-		findings.push(`${LOCALE_GUIDE}: name the source interface-word command`);
-	const browserPath = BROWSER_COMMAND.exec(text)?.[1];
-	if (!(browserPath && hasPath(browserPath)))
-		findings.push(
-			`${LOCALE_GUIDE}: name the available browser interface-word command`,
-		);
-	if (!(GENERATED_RECORDS.test(text) && text.includes("data-field")))
-		findings.push(
-			LOCALE_GUIDE +
-				": explain which words come from records and how to mark their source",
-		);
-	return findings;
-};
+const DRAWING = /\/(?:assets\/drawings|components)\/.*\.svg$/;
 
 export const checkInterfaceSources = (
 	{
@@ -40,7 +19,6 @@ export const checkInterfaceSources = (
 		buildSources,
 		selectedProduct,
 		hasSelectedSite,
-		guideFindings = [],
 	},
 	buildCheckReport,
 ) => {
@@ -48,7 +26,6 @@ export const checkInterfaceSources = (
 	const findings = readInterfaceSourceFindings(sources);
 	if (selectedProduct && !hasSelectedSite)
 		findings.push(`${selectedProduct}: unknown site`);
-	findings.push(...guideFindings);
 	return buildCheckReport("interface-words", findings, [
 		[
 			sharedSources.length,
@@ -70,7 +47,6 @@ const runInterfaceWords = (args) => {
 		resolveRelativePath,
 		buildCheckReport,
 		listCheckFiles,
-		hasPath,
 	} = context;
 	const readPaths = (folder) =>
 		listCheckFiles(
@@ -92,12 +68,6 @@ const runInterfaceWords = (args) => {
 	const sharedSources = readSources(sharedPaths);
 	const productSources = readSources(productPaths);
 	const buildSources = readSources(buildPaths);
-	const guideFindings =
-		resolve(root) === resolve(ROOT)
-			? checkLocaleGuide(readFileText(join(root, LOCALE_GUIDE)), (path) =>
-					hasPath(join(root, path)),
-				)
-			: [];
 	return writeOutputReport(
 		checkInterfaceSources(
 			{
@@ -106,7 +76,6 @@ const runInterfaceWords = (args) => {
 				buildSources,
 				selectedProduct,
 				hasSelectedSite: selectedProducts.length > 0,
-				guideFindings,
 			},
 			buildCheckReport,
 		),

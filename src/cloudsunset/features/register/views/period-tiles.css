@@ -38,9 +38,13 @@
 }
 .cell-press {
 	--button-display: flex;
-	--button-shadow-x: 0px;
 	inline-size: 100%;
 	block-size: 100%;
+}
+@media (--condition-phone) {
+	.cell-press {
+		--button-shadow-x: 0px;
+	}
 }
 .cell-facts {
 	display: flex;
@@ -88,7 +92,7 @@
 }
 @media (--condition-small-screen) {
 	.ends-bar {
-		grid-template-columns: repeat(5, minmax(0, 1fr));
+		grid-template-columns: repeat(var(--period-tile-columns), minmax(0, 1fr));
 	}
 	.cell.is-gone {
 		grid-column: auto;

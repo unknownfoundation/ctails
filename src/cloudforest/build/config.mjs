@@ -1,12 +1,21 @@
 // Outputs and resource settings for the site build.
+import { AWS_ICON_DIRECTORY } from "../../shared/consts/icon-paths.mjs";
+import { GAME } from "../consts/game-vocabulary.mjs";
 import {
-	PARTS_DIRECTORY,
-	DEFERRED_BOARD_FILE,
+	ANSWER_INDEX_PART,
 	DECK_PART_PREFIX,
+	DEFERRED_BOARD_FILE,
+	END_PART,
+	PARTS_DIRECTORY,
+	QUESTION_PART,
+	REVIEW_PART_PREFIX,
+	TABLE_PART,
 } from "../consts/resource-addresses.mjs";
 
 export const COMPONENT_STYLE_FILE = "components.css";
+
 export const SCREEN_STYLE_FILE = "screens.css";
+
 export const SOUND_FILE = "sound.js";
 
 export const PAGE_CONFIG = Object.freeze({
@@ -23,28 +32,28 @@ export const PAGE_CONFIG = Object.freeze({
 		}),
 		files: Object.freeze([
 			Object.freeze({
-				name: "table",
+				name: TABLE_PART,
 			}),
 			Object.freeze({
-				name: "review-last-card",
+				name: REVIEW_PART_PREFIX + GAME.lastCard,
 			}),
 			Object.freeze({
-				name: "review-collect",
+				name: REVIEW_PART_PREFIX + GAME.collect,
 			}),
 			Object.freeze({
-				name: "review-ladder",
+				name: REVIEW_PART_PREFIX + GAME.ladder,
 			}),
 			Object.freeze({
-				name: "review-flash",
+				name: REVIEW_PART_PREFIX + GAME.flash,
 			}),
 			Object.freeze({
-				name: "end",
+				name: END_PART,
 			}),
 			Object.freeze({
-				name: "answer-index",
+				name: ANSWER_INDEX_PART,
 			}),
 			Object.freeze({
-				name: "game-last-card",
+				name: QUESTION_PART,
 			}),
 		]),
 	}),
@@ -58,12 +67,12 @@ export const PAGE_CONFIG = Object.freeze({
 		deferredFiles: "deferred-files.json",
 		sound: SOUND_FILE,
 		files: Object.freeze([
-			"shared/icons/aws/Arch_Amazon-CloudFront_64.svg",
-			"shared/icons/aws/Arch_Amazon-Route-53_64.svg",
-			"shared/icons/aws/Arch_AWS-Backup_64.svg",
-			"shared/icons/aws/Arch_AWS-Interconnect_64.svg",
-			"shared/icons/aws/Arch_AWS-Storage-Gateway_64.svg",
-			"shared/icons/aws/Arch_AWS-Transit-Gateway_64.svg",
+			`shared/${AWS_ICON_DIRECTORY}/Arch_Amazon-CloudFront_64.svg`,
+			`shared/${AWS_ICON_DIRECTORY}/Arch_Amazon-Route-53_64.svg`,
+			`shared/${AWS_ICON_DIRECTORY}/Arch_AWS-Backup_64.svg`,
+			`shared/${AWS_ICON_DIRECTORY}/Arch_AWS-Interconnect_64.svg`,
+			`shared/${AWS_ICON_DIRECTORY}/Arch_AWS-Storage-Gateway_64.svg`,
+			`shared/${AWS_ICON_DIRECTORY}/Arch_AWS-Transit-Gateway_64.svg`,
 			"shared/animals/owl.svg",
 			"shared/animals/fox.svg",
 			"shared/animals/hedgehog.svg",

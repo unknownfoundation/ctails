@@ -2,7 +2,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { checkDomains } from "../../../../check/domains/domains.mjs";
+import { checkDomains } from "../../../../check/domains.mjs";
 import { formatCheckSummary } from "../../../../shared/repository/command-metadata.mjs";
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
 

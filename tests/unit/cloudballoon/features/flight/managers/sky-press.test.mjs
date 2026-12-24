@@ -1,19 +1,20 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { bindScoreFlightEndings } from "../../../../../../src/cloudballoon/features/flight/managers/score-flight.mjs";
 import { bindSkyPress } from "../../../../../../src/cloudballoon/features/flight/managers/sky-press.mjs";
 import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
-import { bindScoreFlightEndings } from "../../../../../../src/cloudballoon/features/flight/managers/score-flight.mjs";
 
 it("reads the current report projection and only replays finished rays in the summit", (test) => {
 	const classes = new Set();
 	let screen = "end";
 	let replays = 0;
+	let animationState = "finished";
 	const rays = {
 		addEventListener: () => undefined,
 		getAnimations: () => [
 			{
 				animationName: "rays-round",
-				playState: "finished",
+				playState: animationState,
 				play() {
 					replays++;
 				},
@@ -63,6 +64,9 @@ it("reads the current report projection and only replays finished rays in the su
 	screen = "summit";
 	pressSun({});
 	assert.equal(replays, 0);
+	pressSun();
+	assert.equal(replays, 1);
+	animationState = "running";
 	pressSun();
 	assert.equal(replays, 1);
 	assert.deepEqual([...classes], []);

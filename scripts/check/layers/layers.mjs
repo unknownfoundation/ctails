@@ -14,6 +14,15 @@ import {
 	parseLiteralValue,
 	parseLexemes,
 } from "../../shared/syntax/read-lexemes.mjs";
+import {
+	parseScript,
+	readScriptNodes,
+	readString,
+} from "../../shared/syntax/read-program.mjs";
+import {
+	readSelectorCall,
+	readSelectorIds,
+} from "../../shared/syntax/read-hook-names.mjs";
 
 const IDENTIFIER_START = /^[\p{ID_Start}$_]/u;
 
@@ -30,6 +39,7 @@ const IMPORTS = {
 	build: null,
 	consts: new Set(),
 };
+
 const BROWSER_GLOBALS = new Set([
 	"window",
 	"document",
@@ -38,6 +48,7 @@ const BROWSER_GLOBALS = new Set([
 	"self",
 	"fetch",
 ]);
+
 const HISTORY_OPERATIONS = new Set([
 	"back",
 	"forward",
@@ -46,6 +57,7 @@ const HISTORY_OPERATIONS = new Set([
 	"replaceState",
 	"state",
 ]);
+
 const STORAGE_GLOBALS = new Set([
 	"localStorage",
 	"sessionStorage",
@@ -53,7 +65,9 @@ const STORAGE_GLOBALS = new Set([
 	"caches",
 	"cookie",
 ]);
+
 const STORAGE_OPERATIONS = new Set(["getItem", "setItem", "removeItem"]);
+
 const TIMERS = new Set([
 	"setTimeout",
 	"clearTimeout",
@@ -64,22 +78,35 @@ const TIMERS = new Set([
 	"requestIdleCallback",
 	"cancelIdleCallback",
 ]);
+
 const RESOURCE_GLOBALS = new Set([
 	"performance",
 	"crypto",
 	"process",
 	"Buffer",
 ]);
+
 const GLOBAL_RECEIVERS = new Set(["globalThis", "self", "window", "global"]);
+
 const LIVE_MEMBERS = new Map([
 	["Date", "now"],
 	["Math", "random"],
 ]);
+
 const FEATURE_PATH =
 	/^src\/[^/]+\/features\/[^/]+\/(?:(engine|views|managers|consts)\/|[^/]+-(view|manager)\.mjs$)/;
+
 const FEATURE_ROOT = /^(src\/[^/]+\/features\/[^/]+)\//;
-const FEATURE_ADAPTER = /\/features\/[^/]+\/(?:adapters\/|[^/]+-adapter\.mjs$)/;
+
+const FEATURE_SELECTOR_HOME =
+	/\/features\/[^/]+\/consts\/[^/]+-(?:selectors|markup)\.mjs$/;
+
+const FEATURE_HOOK_HOME = /\/features\/[^/]+\/consts\/[^/]+-hooks\.mjs$/;
+
+const SELECTOR_START = /^[.#[]/;
+
 const DOMAIN_PATH = /^src\/[^/]+\/([^/]+)\//;
+
 const ROLES = {
 	pages: "build",
 	shared: "lib",
@@ -94,8 +121,16 @@ const ROLES = {
 	styles: "components",
 	config: "consts",
 };
+
 // A mixed source folder needs exact module exceptions to keep its layer boundary narrow.
 const SCRIPT = /\.(?:[cm]?js)$/;
+
+const ENGINE_GLOBALS = new Set([
+	...BROWSER_GLOBALS,
+	...RESOURCE_GLOBALS,
+	...TIMERS,
+	...[...STORAGE_GLOBALS].filter((name) => name !== "cookie"),
+]);
 
 const resolveSourceRole = (file) => {
 	const [, shelf, suffix] = FEATURE_PATH.exec(file) ?? [];
@@ -263,7 +298,7 @@ const isReceiver = (token) => {
 const readImportCrossing = (
 	tokens,
 	index,
-	{ file, folder, allowed, resolveImportPath },
+	{ file, folder, allowed, resolveImportPath, selectorHomes },
 ) => {
 	const specifier = readModulePath(tokens, index);
 
@@ -271,13 +306,10 @@ const readImportCrossing = (
 	if (specifier?.startsWith(".")) {
 		const owner = FEATURE_ROOT.exec(file)?.[1];
 		const target = resolveImportPath(file, specifier);
-		if (
-			owner &&
-			target &&
-			FEATURE_ADAPTER.test(target) &&
-			!target.startsWith(`${owner}/`)
-		)
-			return `use a feature's adapter through site composition: ${specifier}`;
+		if (owner && target && !target.startsWith(`${owner}/`)) {
+			if (FEATURE_SELECTOR_HOME.test(target) || selectorHomes.has(target))
+				return `use a feature's selector through site composition: ${specifier}`;
+		}
 	}
 	if (
 		specifier !== null &&
@@ -334,32 +366,41 @@ const readEffectCrossing = (
 function* readBoundaryCrossings(
 	tokens,
 	file,
-	{ folder, parent, resolveImportPath },
+	{ folder, parent, resolveImportPath, selectorHomes },
 ) {
 	const allowed = IMPORTS[folder];
+	const readsEffects = ["lib", "components", "consts"].includes(folder);
+	const engineGlobals = file.includes("/engine/") ? ENGINE_GLOBALS : undefined;
 
 	for (const [index, token] of tokens.entries()) {
 		const previous = tokens[index - 1]?.value;
 		const next = tokens[index + 1]?.value;
-		const member = previous === "." || previous === "?.";
+		const member = [".", "?."].includes(previous);
 		if (token.kind === "code" && !member && allowed) {
 			const importCrossing = readImportCrossing(tokens, index, {
 				file,
 				folder,
 				allowed,
 				resolveImportPath,
+				selectorHomes,
 			});
 			if (importCrossing) yield [token.line, importCrossing];
 		}
 
-		if (folder === "lib" || folder === "components" || folder === "consts") {
+		if (readsEffects) {
 			const effectCrossing = readEffectCrossing(tokens, index, {
 				previous,
 				next,
 				parent,
 				member,
 			});
-			if (effectCrossing)
+			// Biome's engine restriction judges direct global reads. Member,
+			// computed, storage-operation and clock effects retain this scanner.
+			const isEngineGlobal =
+				!member &&
+				effectCrossing === token.value &&
+				engineGlobals?.has(token.value);
+			if (effectCrossing && !isEngineGlobal)
 				yield [token.line, `${folder} cannot use ${effectCrossing}`];
 		}
 
@@ -368,19 +409,99 @@ function* readBoundaryCrossings(
 				folder,
 				parent: token.value,
 				resolveImportPath,
+				selectorHomes,
 			});
 		for (const slot of token.slots ?? [])
 			yield* readBoundaryCrossings(slot.tokens, file, {
 				folder,
 				resolveImportPath,
+				selectorHomes,
 			});
+	}
+}
+
+const featureSelectorKey = (owner, selector) =>
+	`${owner.split("/")[1]}:${selector}`;
+
+const readDeclaredSelector = (node) => {
+	if (node.type !== "VariableDeclarator" || node.id.type !== "Identifier")
+		return;
+	const value = readString(node.init);
+	if (!value) return;
+	if (node.id.name.endsWith("_ID")) return `#${value}`;
+	if (SELECTOR_START.test(value)) return value;
+};
+
+const readFeatureSelectorOwners = (sources, findings) => {
+	const owners = new Map();
+	const selectorHomes = new Set();
+	const unassessedProducts = new Set();
+	for (const { file, source } of sources) {
+		if (!(FEATURE_SELECTOR_HOME.test(file) || FEATURE_HOOK_HOME.test(file)))
+			continue;
+		const owner = FEATURE_ROOT.exec(file)[1];
+		let program;
+		try {
+			program = parseScript(source, file);
+		} catch (error) {
+			const product = owner.split("/")[1];
+			unassessedProducts.add(product);
+			findings.add(
+				`${error.message}; selector ownership (selector-home imports and literal selector reads) unassessed for ${product}`,
+			);
+			continue;
+		}
+		for (const { node } of readScriptNodes(program)) {
+			const selector = readDeclaredSelector(node);
+			if (!selector) continue;
+			selectorHomes.add(file);
+			const key = featureSelectorKey(owner, selector);
+			if (!owners.has(key)) owners.set(key, new Set());
+			owners.get(key).add(owner);
+		}
+	}
+	return { owners, selectorHomes, unassessedProducts };
+};
+
+function* readForeignSelectorFindings(file, source, selectorOwnership) {
+	const { owners: selectorOwners, unassessedProducts } = selectorOwnership;
+	const owner = FEATURE_ROOT.exec(file)?.[1];
+	if (!(owner && selectorOwners.size)) return;
+	if (unassessedProducts.has(owner.split("/")[1])) return;
+	let program;
+	try {
+		program = parseScript(source, file);
+	} catch (error) {
+		yield `${error.message}; literal selector ownership reads unassessed`;
+		return;
+	}
+	for (const { node } of readScriptNodes(program)) {
+		if (node.type !== "CallExpression") continue;
+		const call = readSelectorCall(node);
+		if (!call) continue;
+		const line = node.loc.start.line;
+		const selectors = call.byId
+			? new Set([`#${call.value}`])
+			: new Set([
+					call.value,
+					...[...readSelectorIds(call.value, line)].map(
+						({ name }) => `#${name}`,
+					),
+				]);
+		for (const selector of selectors) {
+			const declared = selectorOwners.get(featureSelectorKey(owner, selector));
+			if (declared?.size === 1 && !declared.has(owner)) {
+				const [foreign] = declared;
+				yield `${file}:${line}: ${selector} belongs to ${foreign}`;
+			}
+		}
 	}
 }
 
 function* readSourceFindings(
 	file,
 	source,
-	{ resolveImportPath, hasScreenStandard },
+	{ resolveImportPath, hasScreenStandard, selectorOwnership },
 ) {
 	const browserEffectLines = new Set();
 	for (const [line, message] of readBoundaryCrossings(
@@ -389,15 +510,22 @@ function* readSourceFindings(
 		{
 			folder: resolveSourceRole(file),
 			resolveImportPath,
+			selectorHomes: selectorOwnership.selectorHomes,
 		},
 	)) {
 		yield `${file}:${line}: ${message}`;
 		if (message.endsWith(" cannot use window"))
 			browserEffectLines.add(`${file}:${line}`);
 	}
-	if (hasScreenStandard && file !== SCREEN_STANDARD.familyAdapter)
-		for (const finding of readScreenReads(source, file))
-			if (!browserEffectLines.has(finding.split(": ", 1)[0])) yield finding;
+	if (hasScreenStandard && file !== SCREEN_STANDARD.familyAdapter) {
+		try {
+			for (const finding of readScreenReads(source, file))
+				if (!browserEffectLines.has(finding.split(": ", 1)[0])) yield finding;
+		} catch (error) {
+			yield `${error.message}; screen-adapter reads unassessed`;
+		}
+	}
+	yield* readForeignSelectorFindings(file, source, selectorOwnership);
 }
 
 export const runLayers = (context) => {
@@ -420,22 +548,24 @@ export const runLayers = (context) => {
 	const hasScreenStandard = selectedProducts.some((product) =>
 		SCREEN_STANDARD.sites.includes(product),
 	);
-	let filesRead = 0;
-	for (const domain of domains) {
-		for (const path of listCheckFiles(domain, (name) => SCRIPT.test(name))) {
-			const file = resolveRelativePath(path);
-			const source = readFileText(path);
-			filesRead++;
-			for (const finding of readSourceFindings(file, source, {
-				resolveImportPath,
-				hasScreenStandard,
-			}))
-				findings.add(finding);
-		}
+	const sources = domains.flatMap((domain) =>
+		listCheckFiles(domain, (name) => SCRIPT.test(name)).map((path) => ({
+			file: resolveRelativePath(path),
+			source: readFileText(path),
+		})),
+	);
+	const selectorOwnership = readFeatureSelectorOwners(sources, findings);
+	for (const { file, source } of sources) {
+		for (const finding of readSourceFindings(file, source, {
+			resolveImportPath,
+			hasScreenStandard,
+			selectorOwnership,
+		}))
+			findings.add(finding);
 	}
 	return buildCheckReport("layers", findings, [
 		[
-			filesRead,
+			sources.length,
 			"source files",
 			"no JavaScript files in the app or shared code folders",
 		],

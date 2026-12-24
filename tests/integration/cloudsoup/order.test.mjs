@@ -1,7 +1,7 @@
 // The adapter, overview and side column preserve the order of the site records.
 import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import {
-	resolveSourcePath,
+	readFixtureProductRecord,
 	resolveSourceUrl,
 } from "../../../scripts/shared/testing/roots.mjs";
 import { describe, it } from "node:test";
@@ -14,27 +14,31 @@ import {
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
 import { areas as AREAS } from "../../../src/cloudsoup/build/content/read-reference.mjs";
+import { readPageInputs } from "../../../src/cloudsoup/build/templates/presentation.mjs";
 
-const DATA = fileURLToPath(
-	new URL("../../../data/cloudsoup/", import.meta.url),
-);
+readPageInputs();
+
 const DIST = fileURLToPath(
 	new URL("../../../dist/cloudsoup/", import.meta.url),
 );
+
 const GROUP_IN_OVERVIEW =
 	/<section class="overview-group" data-group="([^"]+)"/g;
+
 const CARD_IN_OVERVIEW =
 	/<a class="overview-service-link" href="([^"/]+)\/index.html"/g;
+
 const TERMS_PATH = "/cloudsoup/terms/index.html";
 
-const record = (path) =>
-	JSON.parse(readFileSync(resolveSourcePath(`${DATA + path}.json`), "utf8"));
+const record = (path) => readFixtureProductRecord("cloudsoup", `${path}.json`);
+
 const index = record("index");
+
 const { pages } = readPageRegistry(
 	resolveSourceUrl("src/cloudsoup/page-registry.mjs"),
 );
 
-function expectedOrder(id) {
+const expectedOrder = (id) => {
 	const cards = record(`cards/${id}`);
 	return record(`areas/${id}`).groups.map((group) => ({
 		id: group.id,
@@ -43,7 +47,7 @@ function expectedOrder(id) {
 			.sort((a, b) => a.name.text.localeCompare(b.name.text, "en"))
 			.map((card) => card.id),
 	}));
-}
+};
 
 const page = (path) => {
 	assert.ok(

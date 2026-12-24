@@ -1,20 +1,22 @@
 // Script tags deliver parts from a file or a host. Comparing each registered
 // payload with the build's checksum exposes mismatched deliveries before use.
-const PART_STATE = Object.freeze({
-	idle: "idle",
-	loading: "loading",
-	ready: "ready",
-	failed: "failed",
-});
-const PART_LIST_SCRIPT = "parts.js";
 // A script that neither loads nor fails would keep its part loading for ever and leave no retry.
+
+import { PART_STATE } from "../consts/part-state.mjs";
+import { FAMILY_GLOBAL_NAME } from "../consts/family-global.mjs";
+
 const PART_LOAD_LIMIT_MS = 30_000;
+
 const HEXADECIMAL_RADIX = 16;
+
 const HEXADECIMAL_BYTE_WIDTH = 2;
 
 // a part's script and the list's script hand their content over by calling the global, before their tag's load fires
 const partsRegistered = new Map();
+
 let partsDeclared = null;
+
+let partLoader = null;
 
 const calculatePartChecksum = async (content) => {
 	const bytes = new TextEncoder().encode(JSON.stringify(content));
@@ -41,9 +43,7 @@ const loadAndVerifyPart = async (
 
 	if (list.reason) return applyPartFailure(entry, `${name}: ${list.reason}`);
 
-	const item = list.items.find(
-		(candidate) => candidate && candidate.name === name,
-	);
+	const item = list.items.find((candidate) => candidate.name === name);
 
 	if (!item)
 		return applyPartFailure(entry, `${name}: not in the list of parts`);
@@ -226,40 +226,48 @@ const buildPartLoader = ({ base, index, document }) => {
 	};
 };
 
-let partLoader = null;
-export const writePartsLoader = () => {
-	window.CTales ??= {};
-	window.CTales.parts = {
-		register: writeRegisteredPart,
-		declare: writePartList,
-		start: ({ index, base = index?.slice(0, index.lastIndexOf("/") + 1) }) => {
-			if (typeof base !== "string" || (base !== "" && !base.endsWith("/")))
-				throw new Error(
-					'CTales.parts.start: base is the parts folder, ending in "/"',
-				);
-			if (partLoader && partLoader.base !== base)
-				throw new Error(
-					`CTales.parts.start: started at ${partLoader.base}, not ${base}`,
-				);
-			const address = index ?? base + PART_LIST_SCRIPT;
-			if (partLoader && partLoader.index !== address)
-				throw new Error(
-					`CTales.parts.start: started with ${partLoader.index}, not ${address}`,
-				);
-			partLoader =
-				partLoader || buildPartLoader({ base, index: address, document });
-
-			return partLoader;
-		},
-	};
-};
-
 const writeRegisteredPart = (name, content) => {
 	if (typeof name !== "string" || content === undefined)
-		throw new Error("CTales.parts.register: a name and a content are needed");
+		throw new Error(
+			`${FAMILY_GLOBAL_NAME}.parts.register: a name and a content are needed`,
+		);
 	partsRegistered.set(name, content);
 };
 
 const writePartList = (items) => {
 	partsDeclared = items;
+};
+
+export const writePartsLoader = () => {
+	window[FAMILY_GLOBAL_NAME] ??= {};
+	window[FAMILY_GLOBAL_NAME].parts = {
+		register: writeRegisteredPart,
+		declare: writePartList,
+		start: ({
+			index,
+			base = typeof index === "string"
+				? index.slice(0, index.lastIndexOf("/") + 1)
+				: undefined,
+		}) => {
+			if (typeof index !== "string" || !index)
+				throw new Error(
+					`${FAMILY_GLOBAL_NAME}.parts.start: a parts index address is required`,
+				);
+			if (typeof base !== "string" || (base !== "" && !base.endsWith("/")))
+				throw new Error(
+					`${FAMILY_GLOBAL_NAME}.parts.start: base is the parts folder, ending in "/"`,
+				);
+			if (partLoader && partLoader.base !== base)
+				throw new Error(
+					`${FAMILY_GLOBAL_NAME}.parts.start: started at ${partLoader.base}, not ${base}`,
+				);
+			if (partLoader && partLoader.index !== index)
+				throw new Error(
+					`${FAMILY_GLOBAL_NAME}.parts.start: started with ${partLoader.index}, not ${index}`,
+				);
+			partLoader = partLoader || buildPartLoader({ base, index, document });
+
+			return partLoader;
+		},
+	};
 };

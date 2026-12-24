@@ -1,53 +1,48 @@
+import { readRawWord } from "../../../src/cloudsunset/build/content/locales.mjs";
+import { buildLayout } from "../../../src/cloudsunset/features/layout/layout.mjs";
 import {
 	bindRegisterControls,
 	bindRegisterSearch,
 	startRegisterPage,
 } from "../../../src/cloudsunset/features/register/register.mjs";
-import { buildLayout } from "../../../src/cloudsunset/features/layout/layout.mjs";
-import { readRawWord } from "../../../src/cloudsunset/build/content/locales.mjs";
 import { listWebSearchDatedEntryWords } from "../../../src/shared/build/web-search-words.mjs";
-import { builtDocument } from "../shared/built-document.mjs";
 import { installBrowserGlobals } from "../../support/shared/install-browser-globals.mjs";
+import { builtDocument } from "../shared/built-document.mjs";
 
 const groups = [
 	{ id: "ends-january", first: "2027-01-01", last: "2027-01-06" },
 ];
+
 const words = {
 	start: "2027-01-01",
 	span: 8,
 	checkedOn: "2027-01-02",
 	months: ["Jan"],
-	near: 1,
-	mid: 3,
+	nearDays: 1,
+	middleDays: 3,
 	next: 1,
 	nightShare: 0.5,
-	ends_all: ["2027-01-04", "2027-01-06"],
 	groups,
-	keys: {
-		ends: "row.ends",
-		ended: "status.ended",
-		periodEnds: "group.ends",
-		periodEnded: "group.ended",
+	dayLabels: {
+		"row.ends": "ends",
+		"status.ended": "ended",
+		"group.ends": "end in",
+		"group.ended": "ended in",
 	},
 	anchors: { "public-%": "old-service" },
 	day: "{day} {month} {year}",
 	monthYear: "{month} {year}",
 	range: "{first} to {last}",
-	ends: "ends",
-	ended: "ended",
-	periodEnds: "end in",
-	periodEnded: "ended in",
-	inOneDay: "one day",
-	inDays: "{count} days",
+	daysLeft: { one: "one day", many: "{n} days" },
 	goneBy: "{count} ended by {date}",
-	foundOne: "{n} match",
-	foundMany: "{n} matches",
+	found: { one: "{n} match", many: "{n} matches" },
 	none: "No matches for {q}",
 	asOf: "As of {date}",
 	webSearch: Object.fromEntries(
 		listWebSearchDatedEntryWords().map((key) => [key, readRawWord(key)]),
 	),
 };
+
 const row = (
 	id,
 	name,
@@ -57,8 +52,11 @@ const row = (
 	<span class="row-when"><span class="date-label">ends</span> <time>4 Jan 2027</time></span>
 	<span class="days-left"></span><button class="row-knob" aria-expanded="false"></button></div>
 	<div class="card"><a data-web-search="entry" href="https://example.test/">Search the web</a></div></div></li>`;
+
 const empty = '<ol class="rows"></ol>';
+
 const markup = `<html><body>
+	<p id="day-announcement" class="visually-hidden" aria-live="polite"></p>
 	<a class="fam-item" href="../">Family</a><button class="about-open">About</button>
 	<dialog id="about"><h2>About</h2><button data-do="close">Close</button></dialog>
 	<main>
@@ -80,18 +78,18 @@ const markup = `<html><body>
 	<div class="close-heron"></div><script type="application/json" id="sunset-words">${JSON.stringify(words)}</script>
 </body></html>`;
 
-export function registerFixture(
+export const registerFixture = (
 	test,
 	{
 		address = "",
 		animate = false,
 		reducedMotion = false,
-		observes = false,
+		observes = true,
 		loaded = true,
 		globals = false,
 		html = markup,
 	} = {},
-) {
+) => {
 	const document = builtDocument(html);
 	const location = new URL(`https://sunset.example/${address}`);
 	const find = (selector) => document.querySelector(selector);
@@ -135,13 +133,10 @@ export function registerFixture(
 		...(observes ? { IntersectionObserver } : {}),
 	};
 	const browser = {
+		innerHeight: 800,
 		document,
 		location,
 		window,
-		readAddressDay: (key) => location.searchParams.get(key),
-		clearEntryFragment: () => {
-			location.hash = "";
-		},
 		history: {
 			replaceState: (_state, _title, url) => {
 				location.href = new URL(url, location);
@@ -182,10 +177,10 @@ export function registerFixture(
 		familyBindings: [],
 		productBindings: [],
 	};
-	function emit(target, type, fields = {}) {
+	const emit = (target, type, fields = {}) => {
 		const event = { type, target, preventDefault: () => undefined, ...fields };
 		for (const listen of target.listeners.get(type) ?? []) listen(event);
-	}
+	};
 	return {
 		document,
 		browser,
@@ -202,7 +197,10 @@ export function registerFixture(
 		observers,
 		mutationObservers,
 		listeners,
-		bindRegister(showScene, onAddressChange) {
+		bindRegister(
+			showScene = () => undefined,
+			onAddressChange = () => undefined,
+		) {
 			startRegisterPage(settings, showScene, browser);
 			bindRegisterControls(buildLayout(browser), onAddressChange);
 			bindRegisterSearch();
@@ -212,10 +210,10 @@ export function registerFixture(
 			await document.fonts.ready;
 		},
 	};
-}
+};
 
-export function setupRegister(test, options) {
+export const setupRegister = (test, options) => {
 	const page = registerFixture(test, options);
 	page.bindRegister();
 	return page;
-}
+};

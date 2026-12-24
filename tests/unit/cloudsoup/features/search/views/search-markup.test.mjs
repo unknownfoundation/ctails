@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildSearchMarkup } from "../../../../../../src/cloudsoup/features/search/views/search-markup.mjs";
+import { buildUncoveredService } from "../../../../../../src/cloudsoup/features/search/engine/uncovered-service.mjs";
 import {
 	homePage,
 	sunsetPage,
@@ -17,8 +18,11 @@ import {
 } from "../../../../../fixtures/cloudsoup/reference-presentation.mjs";
 
 const MOVE_MADE_SUCCESSOR_PATTERN = /Move to Made successor/;
+
 const MOVE_PATTERN = /Move to/;
+
 const MOVE_REPLACEMENT_PATTERN = /Move to|replacement/;
+
 const EXAMPLE_SERVICE_PATTERN = /Example service/;
 
 const { renderUncoveredService } = buildSearchMarkup({
@@ -30,6 +34,7 @@ const { renderUncoveredService } = buildSearchMarkup({
 	homePage,
 	sunsetPage,
 });
+
 const record = {
 	id: "example",
 	name: "Example service",
@@ -43,8 +48,12 @@ const record = {
 		replacement: "example.replacement",
 	},
 };
+
 const draw = (fields) =>
-	parseHtml(renderUncoveredService({ ...record, ...fields }));
+	parseHtml(
+		renderUncoveredService(buildUncoveredService({ ...record, ...fields })),
+	);
+
 const links = (fragment) =>
 	[...listMarkupNodes(fragment)].filter((node) => node.name === "a");
 

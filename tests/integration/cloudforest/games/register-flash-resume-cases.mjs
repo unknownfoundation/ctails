@@ -1,13 +1,13 @@
-import { startSoloFlashCheckpoint } from "../../../fixtures/cloudforest/flash-table-fixture.mjs";
-import { it } from "node:test";
 import assert from "node:assert/strict";
+import { it } from "node:test";
 import {
 	BOARD_SIZE,
-	START_MS,
 	makeCards,
-	step,
 	makeKeeper,
 	makeTable,
+	START_MS,
+	startSoloFlashCheckpoint,
+	step,
 } from "../../../fixtures/cloudforest/flash-table-fixture.mjs";
 
 export const registerFlashResumeCases = () => {
@@ -18,7 +18,9 @@ export const registerFlashResumeCases = () => {
 		const entries = new Map();
 		const { keeper: firstTab } = makeKeeper(entries);
 		const { keeper: secondTab } = makeKeeper(entries);
-		const { table: initial } = await firstTab.start({ engine, draft, inputs });
+		const { table: initial } = await firstTab.saveOpeningCheckpoint({
+			start: () => engine.start(draft, inputs),
+		});
 		const { table: open } = await firstTab.saveCheckpointTransition(
 			initial,
 			() => step({ engine, table: initial, type: "choose" }),
@@ -67,15 +69,6 @@ export const registerFlashResumeCases = () => {
 	it("one Play on returns to the same board after reopening", async () => {
 		const { engine, entries, table } =
 			await startSoloFlashCheckpoint(BOARD_SIZE);
-		entries.set(
-			"cloudforest.table-checkpoint.flash",
-			JSON.stringify({
-				...table,
-				savedAt: 0,
-				covers: ["leave"],
-				runningSince: null,
-			}),
-		);
 
 		const { table: restored } = await makeKeeper(
 			entries,
@@ -85,7 +78,7 @@ export const registerFlashResumeCases = () => {
 			engine
 				.listLegalActions(restored)
 				.some((action) => action.type === "resume"),
-			"Play on is unavailable directly after reopening from a legacy checkpoint",
+			"Play on is unavailable directly after reopening from a saved checkpoint",
 		);
 		const { table: resumed } = step({
 			engine,

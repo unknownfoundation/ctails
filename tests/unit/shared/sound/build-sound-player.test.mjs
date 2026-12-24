@@ -4,6 +4,7 @@ import { it } from "node:test";
 import { buildSoundPlayer } from "../../../../src/shared/sound/build-sound-player.mjs";
 
 const UNKNOWN_SOUND_CUE_MISSING_PATTERN = /Unknown sound cue "missing"/;
+
 const UNKNOWN_SOUND_LAYER_KIND_PATTERN =
 	/Unknown sound layer kind "whistle" in cue "press"/;
 
@@ -11,6 +12,7 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 	const toneStarts = [];
 	const noiseStarts = [];
 	const connections = [];
+	const gainRamps = [];
 	const audioParameter = () => ({
 		setValueAtTime: () => undefined,
 		exponentialRampToValueAtTime: () => undefined,
@@ -24,7 +26,10 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 		connect: (node) => connections.push(["limiter", node]),
 	};
 	const gain = {
-		gain: audioParameter(),
+		gain: {
+			...audioParameter(),
+			exponentialRampToValueAtTime: (value) => gainRamps.push(value),
+		},
 		connect: (node) => connections.push(["gain", node]),
 		disconnect: () => connections.push(["gain", "disconnected"]),
 	};
@@ -63,7 +68,7 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 		}
 	}
 	const browser = {
-		window: playback.hasAudioContext === false ? {} : { AudioContext },
+		window: { AudioContext },
 		document: { documentElement: {} },
 		getComputedStyle: () => ({
 			getPropertyValue: playback.readVisualToken ?? (() => "10ms"),
@@ -83,7 +88,6 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 			lowpassHz: 400,
 			bar: [{ partialRatio: 1, levelShare: 1, lengthShare: 1 }],
 			tick: [{ partialRatio: 1, levelShare: 1, lengthShare: 1 }],
-			lengths: playback.lengths,
 			sounds: {
 				press: playback.layers ?? [
 					{
@@ -95,6 +99,7 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 					},
 				],
 			},
+			...playback.settings,
 		},
 		() => true,
 		{ drawNoise: () => 0.75, readClock: () => 1000 },
@@ -107,8 +112,23 @@ const openSoundPlayer = (test, resume, playback = {}) => {
 		gain,
 		limiter,
 		connections,
+		gainRamps,
 	};
 };
+
+it("uses the family limiter and silence floor when a product supplies only its own cue settings", (test) => {
+	const { player, limiter, gainRamps } = openSoundPlayer(
+		test,
+		() => Promise.resolve(),
+		{ settings: { limiter: undefined, silenceShare: undefined } },
+	);
+	player.play("press");
+	assert.deepEqual(
+		[limiter.threshold.value, limiter.knee.value, limiter.ratio.value],
+		[-10, 6, 12],
+	);
+	assert.equal(gainRamps.at(-1), 0.0001);
+});
 
 it("consumes an expected autoplay refusal without console output", async (test) => {
 	const refusal = new Error("Audio is blocked");
@@ -132,7 +152,7 @@ it("schedules the cue at the same time when audio can resume", async (test) => {
 	assert.equal(warning.mock.callCount(), 0);
 });
 
-it("overlapping cues use visual timing first and fall back to settings for their staggered layers", (test) => {
+it("overlapping cues use stylesheet timing for their staggered layers", (test) => {
 	const tone = {
 		kind: "tone",
 		fromHz: 220,
@@ -144,15 +164,15 @@ it("overlapping cues use visual timing first and fall back to settings for their
 		test,
 		() => Promise.resolve(),
 		{
-			readVisualToken: (name) => (name === "--sound-tap" ? "125ms" : ""),
 			layers: [tone, { ...tone, after: "--sound-gap" }],
-			lengths: {
-				"--sound-tap": "500ms",
-				"--sound-gap": "0.25s",
-				"--sound-limiter-attack": "5ms",
-				"--sound-limiter-release": "100ms",
-				"--sound-strike": "10ms",
-			},
+			readVisualToken: (name) =>
+				({
+					"--sound-tap": "125ms",
+					"--sound-gap": "0.25s",
+					"--sound-limiter-attack": "5ms",
+					"--sound-limiter-release": "100ms",
+					"--sound-strike": "10ms",
+				})[name],
 		},
 	);
 	player.play("press");
@@ -161,12 +181,14 @@ it("overlapping cues use visual timing first and fall back to settings for their
 });
 
 it("names an unknown cue before opening the audio context", (test) => {
-	const { player } = openSoundPlayer(test, () => Promise.resolve());
+	const { player, connections } = openSoundPlayer(test, () =>
+		Promise.resolve(),
+	);
 	assert.throws(
 		() => player.play("missing"),
 		new RegExp(UNKNOWN_SOUND_CUE_MISSING_PATTERN),
 	);
-	assert.equal(player.isAudioReady(), false);
+	assert.deepEqual(connections, []);
 });
 
 it("names an unknown layer and its cue when it reads settings", (test) => {
@@ -179,18 +201,28 @@ it("names an unknown layer and its cue when it reads settings", (test) => {
 	);
 });
 
-it("reports audio readiness and connects the master gain through the configured limiter", (test) => {
+it("refuses the retired rain layer when it reads settings", (test) => {
+	assert.throws(
+		() =>
+			openSoundPlayer(test, () => Promise.resolve(), {
+				layers: [{ kind: "rain" }],
+			}),
+		{ message: 'Unknown sound layer kind "rain" in cue "press"' },
+	);
+});
+
+it("wakes the same audio context and connects the master gain through the configured limiter", (test) => {
 	const { player, connections, gain, limiter } = openSoundPlayer(test, () =>
 		Promise.resolve(),
 	);
-	assert.equal(player.isAudioReady(), false);
-	assert.doesNotThrow(() => assert.equal(player.isAudioRunning(), false));
+	assert.deepEqual(connections, []);
+	assert.equal(Object.hasOwn(player, "isAudioReady"), false);
+	assert.equal(Object.hasOwn(player, "isAudioRunning"), false);
 	const context = player.wake();
-	assert.equal(player.isAudioReady(), true);
-	assert.equal(player.isAudioRunning(), false);
+	assert.equal(context.state, "suspended");
 	context.state = "running";
-	assert.equal(player.isAudioRunning(), true);
-	assert.equal(player.wake(), context);
+	assert.strictEqual(player.wake(), context);
+	assert.equal(context.state, "running");
 	assert.equal(gain.gain.value, 1);
 	assert.deepEqual(
 		[
@@ -206,19 +238,6 @@ it("reports audio readiness and connects the master gain through the configured 
 		["gain", limiter],
 		["limiter", context.destination],
 	]);
-});
-
-it("leaves a configured cue silent when the browser has no audio context", (test) => {
-	const { player, toneStarts } = openSoundPlayer(
-		test,
-		() => Promise.resolve(),
-		{
-			hasAudioContext: false,
-		},
-	);
-	assert.doesNotThrow(() => player.play("press"));
-	assert.deepEqual(toneStarts, []);
-	assert.equal(player.isAudioReady(), false);
 });
 
 it("dispatches each configured noise and pitched layer of a cue", (test) => {

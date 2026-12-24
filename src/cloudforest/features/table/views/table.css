@@ -4,7 +4,7 @@
 .table:not([data-hand-table]) {
 	row-gap: var(--space-1);
 }
-/* Custom properties supplied by the table layout position every seat, the middle, the board and the creatures.
+/* Custom properties supplied by the table layout position every seat, the middle, the board and the critters.
    The grid holds the head alone; the layers covering the table let a press through between them. */
 @scope (
 	:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])
@@ -29,14 +29,14 @@
 	.heap:not([hidden]) + .game-panel {
 		margin-block-start: 0;
 	}
-	.table[data-engine="collect"] .game-panel-collect:not(:empty) {
+	.table[data-game="collect"] .game-panel-collect:not(:empty) {
 		position: absolute;
 		z-index: 4;
 		inset-block-end: var(--space-5);
 		inset-inline: 0;
 		pointer-events: none;
 	}
-	.table[data-engine="collect"] .game-panel-collect > button {
+	.table[data-game="collect"] .game-panel-collect > button {
 		pointer-events: auto;
 	}
 }
@@ -375,7 +375,7 @@
 		justify-self: start;
 		inline-size: max-content;
 	}
-	.table > .table-owl:has(.creature-owl[data-left-out]) {
+	.table > .table-owl:has(.critter-owl[data-left-out]) {
 		display: none;
 	}
 	.table-speech {
@@ -421,7 +421,9 @@
 .owl-line {
 	position: relative;
 	display: block;
-	text-wrap: pretty;
+	@supports (text-wrap: pretty) {
+		text-wrap: pretty;
+	}
 	inline-size: max-content;
 	max-inline-size: 100%;
 }

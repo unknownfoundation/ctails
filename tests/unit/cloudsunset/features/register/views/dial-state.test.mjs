@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	paintDialHeld,
-	paintPeriodFacts,
-	paintSliderPlacement,
 	paintDialVisible,
-	paintPeriodJump,
+	paintSliderPlacement,
 } from "../../../../../../src/cloudsunset/features/register/views/dial-state.mjs";
+import {
+	paintPeriodFacts,
+	paintPeriodJump,
+} from "../../../../../../src/cloudsunset/features/register/views/selected-day.mjs";
 import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("the held class is removed on release", (t) => {

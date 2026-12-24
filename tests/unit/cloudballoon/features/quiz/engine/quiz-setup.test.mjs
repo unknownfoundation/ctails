@@ -6,6 +6,7 @@ import {
 } from "../../../../../../src/cloudballoon/features/quiz/engine/quiz-setup.mjs";
 
 const UNAVAILABLE_LENGTH_PATTERN = /Unavailable length 45/;
+
 const UNAVAILABLE_LENGTH_EXPRESSION = /Unavailable length 40/;
 
 it("settles an equally near retired length on the earlier offer and applies only an available selection", () => {

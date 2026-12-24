@@ -10,6 +10,7 @@ import {
 
 const INVALID_BROWSER_INVENTORY_PATTERN =
 	/invalid source syntax in scripts\/run\/browser-inventory\.json: Expected ':'/;
+
 const INVALID_ROUND_SOURCE_PATTERN =
 	/^scripts-node: invalid source syntax in scripts\/round\.mjs: /;
 

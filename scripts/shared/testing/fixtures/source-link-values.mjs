@@ -1,30 +1,25 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { formatHtmlText } from "../../../../src/shared/markup/escape.mjs";
-import { renderSectionSources } from "../../../../src/shared/sources/source-links.mjs";
+import { renderNamedSourceLink } from "../../../../src/shared/sources/source-links.mjs";
+import { resolveSourcePageAddress } from "../../../../src/shared/sources/source-addresses.mjs";
 import { BUILT_EVIDENCE } from "../../../check/built-evidence/settings.mjs";
 import { runSourceLinks } from "../../../check/source-links/source-links.mjs";
 import { buildSettingsReader } from "./build-settings-reader.mjs";
 import { buildCheckValues } from "./check-values.mjs";
 
 export const PAGE = "dist/cloudballoon/index.html";
+
 export const SCRIPT = "dist/cloudballoon/page.js";
+
 export const EXCEPTIONS =
 	"scripts/check/source-links/source-link-exceptions.mjs";
+
 export const aws = "https://docs.aws.amazon.com/storage/";
+
 export const away = "../cloudsoup/storage/index.html";
-export const safe = 'target="_blank" rel="noopener"';
-export const buildMarkedLink = (address, name) =>
-	renderSectionSources({
-		pages: [{ address, name }],
-		word: () => "(opens a new tab)",
-		escape: formatHtmlText,
-	});
-export const approved = buildMarkedLink(aws, "Storage guide");
-export const sourceLinkPolicy = {
-	...BUILT_EVIDENCE.sourceLinks,
-	newTab: "(opens a new tab)",
-};
+
+export const safe = 'target="_blank" rel="noopener noreferrer"';
 
 const readExceptions = (files) => {
 	if (!Object.hasOwn(files, EXCEPTIONS))
@@ -38,6 +33,23 @@ const readExceptions = (files) => {
 		value: typeof raw === "string" ? JSON.parse(raw) : raw,
 	};
 };
+
+export const buildMarkedLink = (address, name) =>
+	renderNamedSourceLink({
+		address: resolveSourcePageAddress(address),
+		source: { address, name },
+		word: () => "(opens a new tab)",
+		escape: formatHtmlText,
+	});
+
+export const approved = buildMarkedLink(aws, "Storage guide");
+
+export const sourceLinkPolicy = {
+	...BUILT_EVIDENCE.sourceLinks,
+	newTab: "(opens a new tab)",
+};
+
+const CLEAN_FINDING_COUNT = /0 findings$/;
 
 export const inspectSourceLinks = async (
 	files,
@@ -66,8 +78,6 @@ export const sourceLinkReport = async (files, allowed = []) => {
 	await assert.doesNotReject(report);
 	return report;
 };
-
-const CLEAN_FINDING_COUNT = /0 findings$/;
 
 export const readSourceScript = (script) =>
 	sourceLinkReport({ [PAGE]: approved, [SCRIPT]: script });

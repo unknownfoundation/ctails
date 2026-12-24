@@ -3,10 +3,11 @@ import { it } from "node:test";
 import {
 	findColorSchemeLines,
 	runColorSchemeCheck,
-} from "../../../../check/prefers-color-scheme/prefers-color-scheme.mjs";
+} from "../../../../check/prefers-color-scheme.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
 const TRAILING_2_FILES_READ_FINDINGS_PATTERN = /2 files read, 2 findings$/;
+
 const TRAILING_1_FILES_READ_0_FINDINGS_PATTERN = /1 files read, 0 findings$/;
 
 it("reports each line naming the browser color scheme preference regardless of case", () => {
@@ -23,6 +24,7 @@ it("keeps longer words that merely contain the preference name", () => {
 	const preference = "prefers-color-scheme";
 	assert.deepEqual(findColorSchemeLines(`x${preference}\n${preference}x`), []);
 });
+
 const check = (files) => {
 	const result = runColorSchemeCheck(buildCheckValues(files));
 	return { ...result, last: result.lines.at(-1) };

@@ -10,6 +10,7 @@ import { renderRootPage } from "../../../../build/render-pages/render-root-page.
 import { DELIVERY } from "../../../../build/site/settings.mjs";
 
 const HREF_CLOUD_SOUP_PATTERN = /<a href="([^"]+)">Cloud Soup<\/a>/;
+
 const SOUP_ROOT_REDIRECT_PATTERN =
 	/<meta http-equiv="refresh" content="0;\s*url=cloudsoup\/index\.html">/i;
 

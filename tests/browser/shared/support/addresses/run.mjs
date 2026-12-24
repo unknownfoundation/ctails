@@ -1,11 +1,10 @@
 // Open every registered address at both views and drive the product cases in one tab.
 // Usage: [<product|all>] [--port=9730] [--root=<folder>] [--shard=i/n] [--list-all]
 // The address pilot uses --plan to print the selected visits and actions before launching a browser.
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { buildCheckContext } from "../../../../../scripts/shared/repository/build-check-context.mjs";
 import { CHECK_CONTEXT } from "../../../../../scripts/shared/config/check-context.mjs";
-import "../../../../../scripts/shared/node/require-node-version.mjs";
-import { statSync } from "node:fs";
+import "../../../../../scripts/shared/require-node-version.mjs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import {
@@ -41,7 +40,9 @@ const { readFileText, listGeneratedFiles } = buildCheckContext(
 );
 
 const DEFAULT_PORT = "9730";
+
 const LAST_PORT = 65535;
+
 const selectObservations = (plan, identities) => {
 	if (!identities) return plan;
 	const expected = new Set(identities);
@@ -377,7 +378,3 @@ export const runAddressCases = async (args, identities) => {
 
 	return await (plansOnly ? showPlan() : runAddresses());
 };
-
-if (import.meta.main) {
-	process.exitCode = await runAddressCases(process.argv.slice(2));
-}

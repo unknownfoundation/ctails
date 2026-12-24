@@ -1,32 +1,31 @@
-import { playRightAndAdvance } from "../../../fixtures/cloudforest/game-last-card-fixture.mjs";
 // Last card rules driven through accepted actions. (part 1)
-import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
-import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import assert from "node:assert/strict";
-import { it } from "node:test";
 import { readFileSync } from "node:fs";
-import { tableSceneFor } from "../../../fixtures/cloudforest/scene-fixture.mjs";
-import { countDecksLeft as decksLeft } from "../../../../src/cloudforest/features/table/engine/deck/card-deck.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { it } from "node:test";
+import { calculateTextOrder } from "../../../../scripts/shared/repository/calculate-text-order.mjs";
+import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
+import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { countDecksLeft as decksLeft } from "../../../../src/cloudforest/engine/count-decks-left.mjs";
 import { resolveSelectedOffer } from "../../../../src/cloudforest/engine/offer.mjs";
+import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import {
+	cone,
+	finishRoundWithMisses,
+	id,
+	joker,
+	leaf,
+	playRightAndAdvance,
+	restoreLastCard,
+	special,
+	suits,
+} from "../../../fixtures/cloudforest/game-last-card-fixture.mjs";
+import { tableSceneFor } from "../../../fixtures/cloudforest/scene-fixture.mjs";
+import {
+	lastCardTable as fixture,
 	hand,
 	lastCardQuestions,
-	lastCardTable as fixture,
 	rule,
 } from "../../../fixtures/cloudforest/sheet-table.mjs";
-
-import {
-	id,
-	suits,
-	cone,
-	leaf,
-	joker,
-	special,
-	restoreLastCard,
-	finishRoundWithMisses,
-} from "../../../fixtures/cloudforest/game-last-card-fixture.mjs";
-import { compareAsText } from "../../../support/compare-as-text.mjs";
 
 const drawFromSpentDeck = (lastDeck) => {
 	const game = fixture();
@@ -34,13 +33,13 @@ const drawFromSpentDeck = (lastDeck) => {
 		hands: [[cone, leaf], [leaf]],
 		stock: [leaf],
 	});
-	const { deckRebuildLimit } = game.table.rules.game;
-	game.table.rebuilds = lastDeck ? deckRebuildLimit - 1 : 0;
+	const { deckCount } = game.table.rules.game;
+	game.table.rebuilds = lastDeck ? deckCount - 1 : 0;
 	game.press("play");
 	game.judge("right");
 	game.press("next");
 	game.press("draw");
-	return { game, next, deckRebuildLimit };
+	return { game, next, deckCount };
 };
 
 const DEALS_ROUNDS_PATTERN = /\b(deals?|rounds?)\b/i;
@@ -87,6 +86,46 @@ it("restores a wrong special with a refilled penalty and keeps the original suit
 	assert.equal(game.table.lastCard.pending, null);
 	assert.deepEqual(lastCardGame.keepsOnRebuild(game.table), [pile.at(-1)]);
 	assert.equal(hand(game.table, seat).length, 2);
+});
+
+it("a missed ace owes one draw before the reversed turn reaches the third seat", () => {
+	const game = fixture({ seats: 3 });
+	const [seat, other, next] = game.arrange({
+		hands: [[["ace", "cone"], leaf], [cone], [cone]],
+		stock: [leaf, cone],
+		direction: -1,
+	});
+	const [played, retained] = hand(game.table, seat);
+	const [owedCard, remaining] = game.table.zones.deck;
+	const otherHand = [...hand(game.table, other)];
+	const nextHand = [...hand(game.table, next)];
+	game.press("play", { id: played });
+	game.judge("wrong");
+	game.press("next");
+	const completed = game.table.completedTurns;
+	assert.equal(game.table.phase, "owing");
+	assert.equal(game.table.turnSeat, seat);
+	assert.deepEqual(
+		game.actions("draw").map(({ seat: drawer }) => drawer),
+		[seat],
+	);
+	assert.equal(game.table.owed[seat][0].count, 1);
+	game.press("draw");
+	assert.equal(game.table.turnSeat, next);
+	assert.equal(game.table.completedTurns, completed + 1);
+	assert.deepEqual(game.table.owed[seat], []);
+	assert.deepEqual(hand(game.table, seat), [retained, owedCard]);
+	assert.deepEqual(hand(game.table, other), otherHand);
+	assert.deepEqual(hand(game.table, next), nextHand);
+	assert.deepEqual(game.table.zones.deck, [remaining]);
+	assert.equal(game.table.zones.pile.at(-1), played);
+	assert.deepEqual(
+		game.events
+			.filter(({ type }) => type === "drew")
+			.map(({ seat: drawer, id: cardId }) => [drawer, cardId]),
+		[[seat, owedCard]],
+	);
+	assert.equal(game.table.lastCard.direction, -1);
 });
 
 it("the empty hand wins and equally ranked seats share second before fourth", () => {
@@ -239,8 +278,8 @@ it("a search that still cannot play after the last draw ends the game by right a
 it("a wrong answer that draws the last card of the last deck leaves a valid table that ends as the turn closes", () => {
 	const game = fixture();
 	game.arrange({ hands: [[cone, leaf], [leaf]], stock: [leaf] });
-	const { deckRebuildLimit } = game.table.rules.game;
-	game.table.rebuilds = deckRebuildLimit - 1;
+	const { deckCount } = game.table.rules.game;
+	game.table.rebuilds = deckCount - 1;
 	game.press("play");
 	game.judge("wrong");
 	assert.equal(game.table.phase, "judged");
@@ -252,13 +291,12 @@ it("a wrong answer that draws the last card of the last deck leaves a valid tabl
 });
 
 it("a deck ends after its configured number of cards and the count of decks left falls by one", () => {
-	const { game, next, deckRebuildLimit } = drawFromSpentDeck(false);
+	const { game, next, deckCount } = drawFromSpentDeck(false);
 	assert.equal(game.table.endReason, null);
 	assert.ok(
 		game.events.some(
 			(event) =>
-				event.type === "deckEmptied" &&
-				event.decksLeft === deckRebuildLimit - 1,
+				event.type === "deckEmptied" && event.decksLeft === deckCount - 1,
 		),
 	);
 	assert.equal(hand(game.table, next).length, 2);
@@ -283,7 +321,7 @@ it("the seed chooses the starter over an empty pile, and the starter plays any c
 			.actions("play")
 			.map((action) => action.id)
 			.sort(),
-		[...starterHand].sort(compareAsText),
+		[...starterHand].sort(calculateTextOrder),
 	);
 	const opener = game
 		.actions("play")
@@ -347,6 +385,12 @@ it("Last card has one game and its primary standing counts right answers", () =>
 	const words = readSourceRecord(
 		readFileSync(resolveSourceUrl("src/cloudforest/locales/rules.mjs")),
 	);
-	assert.doesNotMatch(JSON.stringify(words[id]), DEALS_ROUNDS_PATTERN);
+	const { win, ...otherWords } = words[id];
+	assert.ok(
+		win.includes(
+			"Every seat that has not played in the current round plays once, in the current direction.",
+		),
+	);
+	assert.doesNotMatch(JSON.stringify(otherWords), DEALS_ROUNDS_PATTERN);
 	assert.equal(rule(id).length, undefined);
 });

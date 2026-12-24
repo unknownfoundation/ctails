@@ -1,32 +1,25 @@
 // The message reports the judged question even while the next control is available.
 
 import assert from "node:assert/strict";
-import { it, describe } from "node:test";
+import { describe, it } from "node:test";
+import { readPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
-	findOwlPromptKey,
 	calculateOwlPeekDelay,
+	findOwlPromptKey,
 	findOwlPromptKey as tableOwlKey,
 } from "../../../../../../src/cloudforest/features/table/engine/owl.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 
 it("names a missed answer before a lawful Continue action", () => {
 	assert.equal(
 		findOwlPromptKey(
-			{ question: { judged: true }, results: [{ outcome: "missed" }] },
+			{ question: { judged: true }, results: [{ outcome: "wrong" }] },
 			[{ type: "next" }],
 		),
 		"verdict.wrong",
 	);
 });
 
-it("draws the configured midpoint from the supplied random stream", () => {
-	assert.equal(
-		calculateOwlPeekDelay(() => 0.5, 600, 1000),
-		800,
-	);
-});
-
-startPageInputs();
+readPageInputs();
 
 describe("Shared live table", () => {
 	it("gives an unopened Flash board its own owl message", () => {
@@ -45,7 +38,6 @@ describe("Shared live table", () => {
 		for (const [game, move, message] of [
 			["collect", "play", "source"],
 			["last-card", "remove", "remove"],
-			["last-card", "shed", "remove"],
 			["last-card", "nameSuit", "suit"],
 			["ladder", "draw", "draw"],
 			["ladder", "next", "continue"],
@@ -73,7 +65,6 @@ describe("Shared live table", () => {
 			["right", "right"],
 			["wrong", "wrong"],
 			["late", "late"],
-			["missed", "wrong"],
 		]) {
 			assert.equal(
 				tableOwlKey(
@@ -87,5 +78,20 @@ describe("Shared live table", () => {
 				`verdict.${message}`,
 			);
 		}
+	});
+});
+
+describe("The accepted owl presentation", () => {
+	it("schedules the next peek within the full 20 to 40 second interval", () => {
+		assert.equal(typeof calculateOwlPeekDelay, "function");
+		assert.equal(
+			calculateOwlPeekDelay(() => 0.5, 600, 1000),
+			800,
+		);
+		assert.equal(
+			calculateOwlPeekDelay(() => 0, 20000, 40000),
+			20000,
+		);
+		assert.ok(calculateOwlPeekDelay(() => 0.99999, 20000, 40000) >= 39999);
 	});
 });

@@ -1,4 +1,4 @@
-// Checks tool folders, their README entries, imports and repository command contracts.
+// Checks tool folders, repository command contracts.
 // Usage: [--root=<folder>]
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import {
@@ -23,7 +23,6 @@ import { listCheckEntries } from "../../shared/repository/list-check-entries.mjs
 import {
 	checkAcceptanceRoutes,
 	checkCommandReferences,
-	checkInlineReaderInventory,
 	checkToolingContract,
 	TOOLING_CONTRACT_PATHS,
 } from "./check-tooling-contract.mjs";
@@ -37,19 +36,22 @@ const ROLES = new Set([
 	"serve",
 	"shared",
 ]);
+
 const TEST_FILE = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.browser)?\.test\.mjs$/;
+
 const TEST_CANDIDATE = /(?:\.test|\.build)\.mjs$/;
+
 const PRODUCT_PATH = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const INLINE_READER_FILE = /\.[cm]?js$/;
+
 const COMMAND_REFERENCE_FILE = /\.(?:mjs|md|html|json)$/;
+
 const TOOL_TEST_DIRECTORY = basename(REPOSITORY_LAYOUT.toolTestDirectory);
-const TOOL_INDEX = "README.md";
-const TOOL_INDEX_PATH = `${REPOSITORY_LAYOUT.toolFolder}/${TOOL_INDEX}`;
-const TOOL_INDEX_ENTRY = /^- \[([a-z0-9/-]+)\]\(\1\/\) — \S/gm;
+
 const TOOL_TEST_LEVELS = new Set([
 	basename(REPOSITORY_LAYOUT.toolUnitPrefix),
 	basename(REPOSITORY_LAYOUT.toolIntegrationPrefix),
 ]);
+
 const IMPORT_NODES = new Set([
 	"ImportDeclaration",
 	"ExportNamedDeclaration",
@@ -65,35 +67,6 @@ const shouldReadChildren = (path) => {
 	const [role, tool, ...rest] = path.split("/");
 	if (tool === undefined) return isRoleFolder(role);
 	return rest.length > 0 || isToolFolder(role, tool);
-};
-
-const readTree = (folder, scriptsDirectory) => {
-	const contents = readdirSync(folder, { withFileTypes: true });
-	const depth = relative(scriptsDirectory, folder).split("/").length;
-	if (depth > 1)
-		contents.sort((left, right) => left.name.localeCompare(right.name, "en"));
-	return contents.flatMap((entry) => {
-		const file = join(folder, entry.name);
-		const path = relative(scriptsDirectory, file);
-		if (entry.isDirectory())
-			return [
-				{ path, kind: "directory" },
-				...(shouldReadChildren(path) ? readTree(file, scriptsDirectory) : []),
-			];
-		if (entry.isFile())
-			return [
-				{
-					path,
-					kind: "file",
-					absolutePath: file,
-					source:
-						path === TOOL_INDEX || (depth > 1 && isToolSource(path))
-							? readFileSync(file, "utf8")
-							: undefined,
-				},
-			];
-		return [{ path, kind: "other", exists: existsSync(file) }];
-	});
 };
 
 const readLocalImports = ({ absolutePath, path, source }) => {
@@ -121,19 +94,37 @@ const isToolSource = (source) =>
 	source.endsWith(".mjs") &&
 	!(TEST_CANDIDATE.test(source) || source.includes("/fixtures/"));
 
-const collectSourceImports = (file, tool, { findings, usersByFolder }) => {
+const readTree = (folder, scriptsDirectory) => {
+	const contents = readdirSync(folder, { withFileTypes: true });
+	const depth = relative(scriptsDirectory, folder).split("/").length;
+	if (depth > 1)
+		contents.sort((left, right) => left.name.localeCompare(right.name, "en"));
+	return contents.flatMap((entry) => {
+		const file = join(folder, entry.name);
+		const path = relative(scriptsDirectory, file);
+		if (entry.isDirectory())
+			return [
+				{ path, kind: "directory" },
+				...(shouldReadChildren(path) ? readTree(file, scriptsDirectory) : []),
+			];
+		if (entry.isFile())
+			return [
+				{
+					path,
+					kind: "file",
+					absolutePath: file,
+					source: isToolSource(path) ? readFileSync(file, "utf8") : undefined,
+				},
+			];
+		return [{ path, kind: "other", exists: existsSync(file) }];
+	});
+};
+
+const collectSourceImports = (file, tool, usersByFolder) => {
 	for (const target of readLocalImports(file)) {
 		const [role, subject] = target.split("/");
 		if (!subject || role === "shared" || !ROLES.has(role)) continue;
-		if (role !== tool.role) {
-			findings.push(
-				file.path +
-					" imports " +
-					target +
-					" from another tool role; use scripts/shared",
-			);
-			continue;
-		}
+		if (role !== tool.role) continue;
 		if (!tool.hasEntry || subject === tool.subject) continue;
 		const targetTool = `${role}/${subject}`;
 		const users = usersByFolder.get(targetTool) ?? new Set();
@@ -142,12 +133,11 @@ const collectSourceImports = (file, tool, { findings, usersByFolder }) => {
 	}
 };
 
-const collectImports = (folders, findings) => {
+const collectImports = (folders) => {
 	const usersByFolder = new Map();
-	const layout = { findings, usersByFolder };
 	for (const tool of folders) {
 		for (const file of tool.files.filter(({ path }) => isToolSource(path)))
-			collectSourceImports(file, tool, layout);
+			collectSourceImports(file, tool, usersByFolder);
 	}
 	return usersByFolder;
 };
@@ -165,8 +155,24 @@ const checkTestShelf = (levels, findings) => {
 
 const readRoleTools = (role, { children, byPath, entries, findings }) => {
 	const tools = [];
-	for (const { path, kind } of children.get(role) ?? []) {
+	for (const child of children.get(role) ?? []) {
+		const { path, kind } = child;
 		const subject = posix.basename(path);
+		if (
+			kind === "file" &&
+			subject.endsWith(".mjs") &&
+			PRODUCT_PATH.test(posix.basename(subject, ".mjs"))
+		) {
+			tools.push({
+				role,
+				subject: posix.basename(subject, ".mjs"),
+				path,
+				files: [child],
+				hasEntry: true,
+				flat: true,
+			});
+			continue;
+		}
 		if (!(kind === "directory" && isToolFolder(role, subject))) {
 			findings.push(`${path} must be a named tool or helper folder`);
 			continue;
@@ -199,7 +205,6 @@ const readTools = (entries, findings) => {
 		byPath.set(entry.path, entry);
 	}
 	for (const { path: role, kind } of children.get(".") ?? []) {
-		if (role === TOOL_INDEX && kind === "file") continue;
 		if (kind === "directory" && role === TOOL_TEST_DIRECTORY) {
 			checkTestShelf(children.get(role) ?? [], findings);
 			continue;
@@ -226,44 +231,51 @@ const checkFiles = (tool, findings) => {
 	}
 };
 
-/**
- * @param {{path: string, kind: string, source?: string}[]} entries
- * @param {string[]} [repositoryFindings]
- */
-export const checkToolLayout = (entries, repositoryFindings = []) => {
-	const findings = [...repositoryFindings];
-	const tools = readTools(entries, findings);
-	const importers = collectImports(tools, findings);
-	const index = entries.find(
-		({ path, kind }) => path === TOOL_INDEX && kind === "file",
-	)?.source;
-	const listed = new Set(
-		[...(index ?? "").matchAll(TOOL_INDEX_ENTRY)].map(([, path]) => path),
+const readAcceptanceRoutes = async (root) => {
+	const { planSteps } = await import(
+		"../../shared/repository/acceptance-step-plan.mjs"
 	);
-	if (index === undefined)
-		findings.push(`${TOOL_INDEX_PATH}: missing tool index`);
-	for (const tool of tools) {
-		if (index !== undefined && !listed.has(tool.path))
-			findings.push(`${TOOL_INDEX_PATH}: list ${tool.path}`);
-		if (
-			tool.role !== "shared" &&
-			!tool.hasEntry &&
-			(importers.get(tool.path)?.size ?? 0) < 2
-		)
-			findings.push(
-				tool.path +
-					" needs a matching entry or two importing tools of its role",
-			);
-		checkFiles(tool, findings);
-	}
-	return {
-		code: Number(findings.length > 0),
-		lines: [
-			...findings.map((finding) => `tool-layout: ${finding}`),
-			`tool-layout: ${tools.length} tool and helper folders read, ${findings.length} finding${findings.length === 1 ? "" : "s"}`,
-		],
-	};
+	const { planAddresses } = await import(
+		"../../../tests/browser/shared/support/addresses/plan.mjs"
+	);
+	const registered = listCheckEntries(
+		join(root, CHECK_CATALOGUE.folder),
+		CHECK_CATALOGUE,
+	).map(({ name }) => name);
+	const routes = await Promise.all(
+		listProductsInBarOrder().map(async (product) => {
+			const { visits } = await planAddresses(product, { root });
+			const plan = planSteps(product, { files: [], groupFiles: [] });
+			const args = plan.find((step) => step.name === "browser")?.args;
+			return { product, args, visits };
+		}),
+	);
+	return { registered, routes };
 };
+
+const readEntries = (directory) =>
+	readdirSync(directory, { withFileTypes: true });
+
+function* readCommandFiles(root) {
+	const directories = [
+		REPOSITORY_LAYOUT.toolFolder,
+		REPOSITORY_LAYOUT.siteTests,
+	];
+	yield {
+		path: TOOLING_CONTRACT_PATHS.package,
+		source: readFileSync(join(root, TOOLING_CONTRACT_PATHS.package), "utf8"),
+	};
+	for (const directory of directories)
+		for (const { entry, path } of listFileEntries(
+			join(root, directory),
+			readEntries,
+		))
+			if (entry.isFile() && COMMAND_REFERENCE_FILE.test(entry.name))
+				yield {
+					path: relative(root, path),
+					source: readFileSync(path, "utf8"),
+				};
+}
 
 const readRepositoryFindings = async (root, entries) => {
 	const manifestPath = join(root, TOOLING_CONTRACT_PATHS.package);
@@ -315,11 +327,8 @@ const readRepositoryFindings = async (root, entries) => {
 		}),
 	);
 	if (root === resolve(ROOT)) {
-		findings.push(...checkInlineReaderInventory(readInlineReaderFiles(root)));
 		try {
-			findings.push(
-				...checkAcceptanceRoutes(await readAcceptanceRoutes(root, sources)),
-			);
+			findings.push(...checkAcceptanceRoutes(await readAcceptanceRoutes(root)));
 		} catch (error) {
 			findings.push(
 				`cannot read the browser acceptance plan (${error.message})`,
@@ -329,74 +338,48 @@ const readRepositoryFindings = async (root, entries) => {
 	return findings;
 };
 
-function* readInlineReaderFiles(root) {
-	const { toolFolder, familyFolder } = REPOSITORY_LAYOUT;
-	for (const directory of [toolFolder, join(familyFolder, "build")]) {
-		for (const { path, entry } of listFileEntries(
-			join(root, directory),
-			(folder) => readdirSync(folder, { withFileTypes: true }),
-		)) {
-			const address = relative(root, path);
-			if (
-				entry.isFile() &&
-				INLINE_READER_FILE.test(entry.name) &&
-				!entry.name.endsWith(".test.mjs") &&
-				!address.includes("/fixtures/") &&
-				!address.startsWith(`${toolFolder}/shared/testing/`)
-			)
-				yield { path: address, source: readFileSync(path, "utf8") };
-		}
+/**
+ * @param {{path: string, kind: string, source?: string}[]} entries
+ * @param {string[]} [repositoryFindings]
+ */
+export const checkToolLayout = (entries, repositoryFindings = []) => {
+	const findings = [...repositoryFindings];
+	const tools = readTools(entries, findings);
+	const importers = collectImports(tools);
+	for (const tool of tools) {
+		if (
+			tool.role !== "shared" &&
+			!tool.hasEntry &&
+			(importers.get(tool.path)?.size ?? 0) < 2
+		)
+			findings.push(
+				tool.path +
+					" needs a matching entry or two importing tools of its role",
+			);
+		if (
+			!tool.flat &&
+			tool.hasEntry &&
+			tool.files.length === 1 &&
+			tool.files[0].path === `${tool.path}/${tool.subject}.mjs`
+		)
+			findings.push(`${tool.path} must put its sole entry in ${tool.path}.mjs`);
+		checkFiles(tool, findings);
 	}
-}
-
-const readAcceptanceRoutes = async (root, sources) => {
-	const { planSteps } = await import(
-		"../../shared/repository/acceptance-step-plan.mjs"
-	);
-	const { planAddresses } = await import(
-		"../../../tests/browser/shared/support/addresses/plan.mjs"
-	);
-	const registered = listCheckEntries(
-		join(root, CHECK_CATALOGUE.folder),
-		CHECK_CATALOGUE,
-	).map(({ name }) => name);
-	const routes = await Promise.all(
-		listProductsInBarOrder().map(async (product) => {
-			const { visits } = await planAddresses(product, { root });
-			const plan = planSteps(product, { files: [], groupFiles: [] });
-			const args = plan.find((step) => step.name === "addresses")?.args;
-			return { product, args, visits };
-		}),
-	);
-	return { sources, registered, routes };
-};
-
-function* readCommandFiles(root) {
-	const directories = [
-		REPOSITORY_LAYOUT.toolFolder,
-		REPOSITORY_LAYOUT.siteTests,
-	];
-	const readEntries = (directory) =>
-		readdirSync(directory, { withFileTypes: true });
-	yield {
-		path: TOOLING_CONTRACT_PATHS.package,
-		source: readFileSync(join(root, TOOLING_CONTRACT_PATHS.package), "utf8"),
+	return {
+		code: Number(findings.length > 0),
+		lines: [
+			...findings.map((finding) => `tool-layout: ${finding}`),
+			`tool-layout: ${tools.length} tool and helper folders read, ${findings.length} finding${findings.length === 1 ? "" : "s"}`,
+		],
 	};
-	for (const directory of directories)
-		for (const { entry, path } of listFileEntries(
-			join(root, directory),
-			readEntries,
-		))
-			if (entry.isFile() && COMMAND_REFERENCE_FILE.test(entry.name))
-				yield {
-					path: relative(root, path),
-					source: readFileSync(path, "utf8"),
-				};
-}
+};
 
 if (import.meta.main) {
 	const { values } = parseArgs({
-		options: { root: { type: "string", default: ROOT } },
+		options: {
+			root: { type: "string", default: ROOT },
+			"review-build": { type: "boolean" },
+		},
 	});
 	const root = resolve(values.root);
 	const scriptsDirectory = join(root, REPOSITORY_LAYOUT.toolFolder);

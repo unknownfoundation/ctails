@@ -1,17 +1,16 @@
 // The features share the handles of the single loaded page.
-import { SIDE } from "../consts/page-selectors.mjs";
+import { MAIN, BAR, APPLICATION, SIDE } from "../consts/page-selectors.mjs";
+import { applyFocusReturn } from "../../shared/keyboard/focus-ring.mjs";
 import { readScreenCondition } from "../../shared/adapters/screen.mjs";
 import { readFragmentId } from "../../shared/addresses/read-fragment-id.mjs";
 import { readSiteBar } from "../../shared/navigation/bind-site-bar.mjs";
 import { readPageFoot } from "../../shared/navigation/foot-controls.mjs";
-import { readPageNotices } from "../../shared/windows/page-notices.mjs";
 
-const remSuffixPattern = /rem$/;
+import { parseCssTokenPixels } from "../../shared/adapters/style-tokens.mjs";
 
 export const BACK_FORWARD = "back_forward";
 
-export function focusWithoutRing(element) {
-	if (!element) return;
+export const focusWithoutRing = (element) => {
 	if (
 		!(
 			element.hasAttribute("tabindex") ||
@@ -19,42 +18,35 @@ export function focusWithoutRing(element) {
 		)
 	)
 		element.setAttribute("tabindex", "-1");
-	element.setAttribute("data-quiet", "");
-	element.addEventListener("blur", function onBlur() {
-		element.removeAttribute("data-quiet");
-		element.removeEventListener("blur", onBlur);
-	});
-	element.focus({ preventScroll: true });
-}
+	applyFocusReturn(element, { quiet: true });
+};
 
-export function startReferencePage(
-	browser = window,
-	notices = readPageNotices,
+export const buildReferencePageBindings = (
+	browser,
+	notices,
 	connectFeatures,
-) {
+) => {
 	const pageDocument = browser.document;
 	const root = pageDocument.documentElement;
-	const findElement = (selector, element = pageDocument) =>
-		(element || pageDocument).querySelector(selector);
-	const selectElements = (selector, element = pageDocument) =>
-		Array.from((element || pageDocument).querySelectorAll(selector));
-	const main = findElement("#main");
+	const readReferenceElement = (selector, element = pageDocument) =>
+		element.querySelector(selector);
+	const listReferenceElements = (selector, element = pageDocument) =>
+		Array.from(element.querySelectorAll(selector));
+	const main = readReferenceElement(MAIN);
 	if (!main) return null;
 	const readComputedStyle = (element) => browser.getComputedStyle(element);
 	const readStyleToken = (name) =>
 		readComputedStyle(root).getPropertyValue(name).trim();
-	const calculateTokenPixels = (name) => {
-		const tokenValue = readStyleToken(name);
-		const numericValue = parseFloat(tokenValue);
-		return remSuffixPattern.test(tokenValue)
-			? numericValue * parseFloat(readComputedStyle(root).fontSize)
-			: numericValue;
-	};
+	const readTokenPixels = (name) =>
+		parseCssTokenPixels(readStyleToken(name), readComputedStyle(root).fontSize);
 	const navigation = browser.performance.getEntriesByType("navigation")[0];
 	const isReturning =
-		navigation?.type === BACK_FORWARD || navigation?.type === "reload";
-	const readingElement = findElement(".overview, article.soup-service", main);
-	const resolveViewFragment = (hash) => {
+		navigation.type === BACK_FORWARD || navigation.type === "reload";
+	const readingElement = readReferenceElement(
+		".overview, article.soup-service",
+		main,
+	);
+	const readViewFragment = (hash) => {
 		const id = readFragmentId(hash);
 		const element = id ? pageDocument.getElementById(id) : null;
 		return element &&
@@ -64,10 +56,10 @@ export function startReferencePage(
 			: null;
 	};
 	return connectFeatures({
-		findElement,
-		selectElements,
+		readReferenceElement,
+		listReferenceElements,
 		readStyleToken,
-		calculateTokenPixels,
+		readTokenPixels,
 		readComputedStyle,
 		browser,
 		pageDocument,
@@ -76,17 +68,17 @@ export function startReferencePage(
 		isReturning,
 		main,
 		readingElement,
-		resolveViewFragment,
-		hasSelection: () => Boolean(browser.getSelection?.()?.toString()),
+		readViewFragment,
+		hasSelection: () => Boolean(browser.getSelection().toString()),
 		narrowScreenCondition: readScreenCondition(
 			"--condition-under-desktop",
 			browser,
 		),
-		siteBar: readSiteBar(findElement),
-		side: findElement(SIDE),
-		cardNavigationBar: findElement("#bar"),
-		foot: readPageFoot(findElement),
-		app: findElement(".application"),
+		siteBar: readSiteBar(readReferenceElement),
+		side: readReferenceElement(SIDE),
+		cardNavigationBar: readReferenceElement(BAR),
+		foot: readPageFoot(readReferenceElement),
+		app: readReferenceElement(APPLICATION),
 		notices,
 	});
-}
+};

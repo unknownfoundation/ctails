@@ -1,7 +1,7 @@
-import { registerChoiceMarkObservations } from "../support/choice-mark-observations.mjs";
 // The mark of a choice stands on the middle of its row whatever the count of lines in the row, the same on every product:
 // the family's row holds the rule once, and the rows a product draws for itself keep it.
 // Usage:
+import { registerChoiceMarkObservations } from "../support/choice-mark-observations.mjs";
 import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";
 import { browser } from "../support/browser-session.mjs";
@@ -9,6 +9,7 @@ import { PORT, VIEWS, builtAddress } from "../support/look/catalogue-page.mjs";
 import { openPreviewFixture } from "../support/preview-fixture.mjs";
 
 const PRODUCTS = ["cloudballoon", "cloudforest"];
+
 // Soup and Sunset ask nothing with a marked choice: their filters and option lists are chips and tabs, so the family's
 // choice row is not in their stylesheet, and no page of theirs shows a mark to centre
 const PRODUCTS_WITHOUT_MARKED_CHOICES = {
@@ -19,13 +20,20 @@ const PRODUCTS_WITHOUT_MARKED_CHOICES = {
 	],
 	cloudsunset: ["index.html", "index.html?q=glacier"],
 };
+
 const MARK =
 	".choice-mark, input[type=radio], input[type=checkbox], [role=radio], [role=checkbox]";
+
 const MOST_LINES = 4;
+
 const LINES = [1, 2, 3, MOST_LINES];
+
 const MIN_PRODUCT_MARKS = 3;
+
 const MARKED_STATES = ["picked", "right", "wrong", "answer"];
+
 const SHAPES = ["radio", "checkbox"];
+
 // the rows a product draws for itself, at the address that shows them
 const PRODUCT_ROWS = {
 	cloudballoon: [
@@ -35,6 +43,7 @@ const PRODUCT_ROWS = {
 	],
 	cloudforest: ["index.html?state=picked"],
 };
+
 // a mark within half a pixel of the middle is on the middle: the browser lays boxes on a fraction of a pixel
 const HALF_PIXEL = 0.5;
 

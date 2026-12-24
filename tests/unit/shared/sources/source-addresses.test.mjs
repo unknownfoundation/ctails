@@ -40,6 +40,9 @@ it("allows a relative or web address and names input that cannot be a source add
 		"guide\\file",
 		null,
 	]) {
+		assert.throws(() => resolveSourcePageAddress(address), {
+			message: `Invalid source address ${address}`,
+		});
 		assert.throws(() => requireSourceAddress(address), {
 			message: `Invalid source address ${address}`,
 		});

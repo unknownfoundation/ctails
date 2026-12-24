@@ -11,6 +11,7 @@ it("restores quiet focus after a pointer press between two keyboard returns", (t
 	installBrowserGlobals(test, { document });
 	bindFocusRing();
 	const opener = Object.assign(new EventTarget(), {
+		ownerDocument: document,
 		isConnected: true,
 		attributes: new Set(),
 		toggleAttribute(name, on) {
@@ -39,20 +40,23 @@ it("restores quiet focus after a pointer press between two keyboard returns", (t
 	}
 });
 
-it("leaves absent, detached and body targets alone, and skips controls that are not focusable", (test) => {
+it("leaves absent, detached and body targets alone", (test) => {
+	const document = {};
 	const focusable = () =>
 		Object.assign(new EventTarget(), {
+			ownerDocument: document,
 			isConnected: true,
 			focus: test.mock.fn(),
 			toggleAttribute: () => undefined,
 		});
 	const body = focusable();
+	document.body = body;
 	const detached = focusable();
 	detached.isConnected = false;
 	const connected = focusable();
-	installBrowserGlobals(test, { document: { body } });
+	installBrowserGlobals(test, { document });
 
-	for (const target of [undefined, body, detached, { isConnected: true }]) {
+	for (const target of [undefined, body, detached]) {
 		assert.doesNotThrow(() => applyFocusReturn(target));
 	}
 	assert.equal(body.focus.mock.callCount(), 0);

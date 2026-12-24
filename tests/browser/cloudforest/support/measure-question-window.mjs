@@ -166,8 +166,7 @@ export const measureQuestionWindow = ([
 			!actions.some(
 				(button) =>
 					button.dataset.gameGo === action ||
-					(action === "confirm" && button.matches(".confirm")) ||
-					(action === "reveal" && button.dataset.label === "act.showAnswer"),
+					(action === "confirm" && button.matches(".confirm")),
 			)
 		)
 			problems.push(`${action} action is missing from footer`);

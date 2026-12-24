@@ -1,8 +1,8 @@
 // The elapsed clock paints both readings through the table's normal queries.
-import { startBoardPage } from "../../../../src/cloudforest/board-page.mjs";
-import { paintTableClock } from "../../../../src/cloudforest/features/table/managers/clock-display.mjs";
+import { startBoardPage } from "../../../../src/cloudforest/adapters/board-page.mjs";
+import { applyTableClock } from "../../../../src/cloudforest/features/table/managers/clock-display.mjs";
 
-export const ownerClock = () => {
+export const buildTableClockFixture = () => {
 	const title = { textContent: "" };
 	const pause = { textContent: "" };
 	const readings = {
@@ -21,5 +21,5 @@ export const ownerClock = () => {
 		if (previous) Object.defineProperty(globalThis, "document", previous);
 		else Reflect.deleteProperty(globalThis, "document");
 	}
-	return { paint: paintTableClock, title, pause };
+	return { paint: applyTableClock, title, pause };
 };

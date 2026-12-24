@@ -2,7 +2,7 @@
 @import "../../shared/navigation/wordmarks.css";
 @import "../../shared/navigation/site-bar.tokens.mjs";
 @import "../../shared/navigation/site-bar.css";
-@import "../../shared/tokens/palettes.tokens.mjs";
+@import "../../shared/tokens/soup-palette.tokens.mjs";
 @import "../../shared/tokens/balloon-palette.tokens.mjs";
 @import "../../shared/tokens/forest-palette.tokens.mjs";
 @import "../../shared/tokens/sunset-palette.tokens.mjs";
@@ -10,6 +10,7 @@
 @import "../../shared/tokens/components.tokens.mjs";
 @import "../../shared/tokens/navigation.tokens.mjs";
 @import "../../shared/tokens/interaction.tokens.mjs";
+@import "../../shared/tokens/sound.tokens.mjs";
 @import "../../shared/styles/surfaces.css";
 @import "../../shared/controls/verdict-mark.css";
 @import "../../shared/controls/button.css";
@@ -32,17 +33,17 @@
 @import "../../shared/navigation/masthead.css";
 @import "../../shared/navigation/foot.tokens.mjs";
 @import "../../shared/navigation/foot.css";
-@import "../../shared/navigation/skip-link.css";
 @import "../../shared/styles/scrollbars.css";
 @import "../../shared/controls/letter-tile.css";
 @import "./tokens.mjs";
 @import "../features/flight/views/flight.tokens.mjs";
 @import "../features/quiz/views/timing.tokens.mjs";
+@import "./sound.tokens.mjs";
 @import "./wide-screen.tokens.mjs";
 @import "./page.css";
 @import "../features/quiz/views/report-selection.css";
 @import "./page-controls.css";
-@import "../features/quiz/views/dialog-focus.css";
+@import "../../shared/keyboard/quiet-focus.css";
 @import "./page-drawings.css";
 @import "../features/quiz/views/selectable-text.css";
 @import "../features/quiz/views/summit-sizing.css";

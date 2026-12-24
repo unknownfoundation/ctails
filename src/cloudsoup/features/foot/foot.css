@@ -1,15 +1,6 @@
 [data-product="cloudsoup"] .foot {
 	--foot-scene-room: var(--space-1);
 }
-[data-product="cloudsoup"] .foot-in {
-	row-gap: var(--space-1);
-	padding: var(--space-1);
-}
-[data-product="cloudsoup"]
-	.foot-in
-	> :is(.foot-maker-list-item, .foot-link-list-item) {
-	padding-block: 0;
-}
 .foot-maker .out {
 	margin-inline-start: var(--space-2);
 }
@@ -52,11 +43,4 @@
 }
 .foot-scene .foot-bowl-soup {
 	fill: color-mix(in srgb, var(--green) 65%, var(--paper));
-}
-
-.foot-maker,
-.foot-link {
-	display: inline-flex;
-	align-items: center;
-	min-block-size: var(--target);
 }

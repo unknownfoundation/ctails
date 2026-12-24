@@ -18,7 +18,8 @@ export const sampledStates = (registry, sample) => {
 
 	return states;
 };
-export const frameStates = (registry, samplePath) => {
+
+const frameStates = (registry, samplePath) => {
 	return samplePath
 		? sampledStates(registry, JSON.parse(readFileSync(samplePath, "utf8")))
 		: registry.states;

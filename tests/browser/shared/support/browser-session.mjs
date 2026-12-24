@@ -1,25 +1,102 @@
+import { listProductsInBarOrder } from "../../../../src/shared/build/places.mjs";
+import {
+	buildSourceFileReader,
+	ROOT,
+} from "../../../../src/shared/build/source-files.mjs";
+import { createRequire } from "node:module";
 import { setTimeout as wait } from "node:timers/promises";
 import { SCORE, relativeScore } from "./score.mjs";
-import { animationIds } from "./animation-ids.mjs";
-import { PHONE_BELOW, viewsOf as namedViews } from "./viewports.mjs";
+import { observeAnimations } from "./browser-animations.mjs";
+import {
+	DESKTOP_PROJECT,
+	PHONE_BELOW,
+	viewsOf as namedViews,
+} from "./viewports.mjs";
+
+const sources = buildSourceFileReader(ROOT);
+const productSchemes = new Map();
+const COLOR_SCHEME = "prefers-color-scheme";
+
+const readProductScheme = (product) => {
+	if (!productSchemes.has(product)) {
+		const stylesheet = product === "cloudsoup" ? "layout.css" : "page.css";
+		const css = sources.readFile(`src/${product}/styles/${stylesheet}`, "utf8");
+		const declared = [...css.matchAll(/\bcolor-scheme:\s*(light|dark)\s*;/g)];
+		if (declared.length !== 1)
+			throw Error(`${product} must declare one browser color scheme`);
+		productSchemes.set(product, declared[0][1]);
+	}
+
+	return productSchemes.get(product);
+};
+
+const resolveAddressScheme = (url, requested) => {
+	const product = new URL(url).pathname
+		.split("/")
+		.findLast((segment) => listProductsInBarOrder().includes(segment));
+	const declared = product ? readProductScheme(product) : "light";
+
+	if (requested !== undefined && requested !== declared)
+		throw Error(
+			`${product ?? url} does not declare the ${requested} color scheme`,
+		);
+	return declared;
+};
 
 const NET_ERR_PATTERN = /\bnet::ERR_[A-Z_]+\b/;
 
 export { PHONE_BELOW };
 
 let activeSession;
-const comparison = process.env.CTALES_PLAYWRIGHT
-	? undefined
-	: await import(
-			"../../../../scripts/shared/browser-preview/chrome-devtools-session.mjs"
-		);
+
 const EXPECTED_STATE_WAIT_MS = 5000;
+
 const FONTS_SETTLE_MS = 120;
-const ANIMATION_SETTLE_MS = 150;
 
-export const sleep = comparison?.sleep ?? wait;
+export const sleep = wait;
 
-export const viewsOf = comparison?.viewsOf ?? namedViews;
+export const viewsOf = namedViews;
+
+export const settleDocumentAnimations = async ({
+	holdLoops,
+	preservePaused = false,
+}) => {
+	const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+	await frame();
+	for (const animation of document.getAnimations()) {
+		// A specimen can deliberately hold a finite animation at its displayed state.
+		if (preservePaused && animation.playState === "paused") continue;
+		const { endTime } = animation.effect.getComputedTiming();
+		const isClock = animation.effect.target?.matches?.(".bar-fill");
+		if (!isClock && Number.isFinite(endTime)) animation.finish();
+		else if (holdLoops) {
+			animation.pause();
+			animation.currentTime = 0;
+		}
+	}
+	await frame();
+	await frame();
+};
+
+// A still review capture can pin the product's monotonic clock while browser motion settles.
+export const loadFramePage = async ({ page, url, options, pinClock }) => {
+	if (!pinClock) return page.load(url, options);
+	const added = await page.send("Page.addScriptToEvaluateOnNewDocument", {
+		source: "if (location.protocol === 'file:') performance.now = () => 0;",
+	});
+	if (!added.identifier)
+		throw Error(added.message ?? "review clock was not pinned");
+	let loaded, removed;
+	try {
+		loaded = await page.load(url, options);
+	} finally {
+		removed = await page.send("Page.removeScriptToEvaluateOnNewDocument", {
+			identifier: added.identifier,
+		});
+	}
+	if (removed.message) throw Error(removed.message);
+	return loaded;
+};
 
 export const withPlaywrightBrowser = async ({
 	browserDriver,
@@ -56,122 +133,6 @@ const hideScrollbarRoom = () => {
 		});
 		observer.observe(document, { childList: true });
 	}
-};
-
-const observeAnimations = async (session, page) => {
-	const started = new Map();
-	const send = (method, options) => session.send(method, options);
-	session.on("Animation.animationStarted", ({ animation }) => {
-		started.set(animation.id, { animation, active: true });
-	});
-	session.on("Animation.animationCanceled", ({ id }) => {
-		const record = started.get(id);
-		if (record) record.active = false;
-	});
-	await send("Animation.enable");
-	const sendToAnimations = async (method, parameters, ids) => {
-		if (!ids.length) return [];
-		try {
-			await send(method, { ...parameters, animations: ids });
-			return ids;
-		} catch (error) {
-			if (!error.message.includes("Could not find animation with given id"))
-				throw error;
-		}
-		const held = [];
-		for (const id of ids) {
-			try {
-				await send(method, { ...parameters, animations: [id] });
-				held.push(id);
-			} catch (error) {
-				if (!error.message.includes("Could not find animation with given id"))
-					throw error;
-				const record = started.get(id);
-				if (record) record.active = false;
-			}
-		}
-		return held;
-	};
-	const hold = async (at, { loopsOnly = false } = {}) => {
-		const holdPageAnimations = () =>
-			page.evaluate(
-				({ at: heldAt, loopsOnly: holdLoopsOnly }) => {
-					for (const animation of document.getAnimations()) {
-						if (
-							holdLoopsOnly &&
-							animation.effect?.getTiming().iterations !== Infinity
-						)
-							continue;
-						if (!holdLoopsOnly && animation instanceof CSSTransition) {
-							animation.finish();
-							continue;
-						}
-						animation.pause();
-						animation.currentTime = heldAt;
-					}
-				},
-				{ at, loopsOnly },
-			);
-		if (!loopsOnly)
-			await send("Animation.setPlaybackRate", { playbackRate: 0 });
-		await holdPageAnimations();
-		await sleep(ANIMATION_SETTLE_MS);
-		const ids = animationIds(started, loopsOnly);
-		if (loopsOnly) {
-			const paused = await sendToAnimations(
-				"Animation.setPaused",
-				{ paused: true },
-				ids,
-			);
-			await holdPageAnimations();
-			await page.evaluate(
-				() =>
-					new Promise((resolve) =>
-						requestAnimationFrame(() => requestAnimationFrame(resolve)),
-					),
-			);
-			return (
-				await sendToAnimations(
-					"Animation.seekAnimations",
-					{ currentTime: at },
-					paused,
-				)
-			).length;
-		}
-		const paused = await sendToAnimations(
-			"Animation.setPaused",
-			{ paused: true },
-			ids,
-		);
-		const held = await sendToAnimations(
-			"Animation.seekAnimations",
-			{ currentTime: at },
-			paused,
-		);
-		await holdPageAnimations();
-		return held.length;
-	};
-	return {
-		hold,
-		restartAnimations: async () => {
-			started.clear();
-			await send("Animation.setPlaybackRate", { playbackRate: 1 });
-		},
-		animations: ({ activeOnly = false } = {}) =>
-			animationIds(started, false, { activeOnly })
-				.map((id) => started.get(id).animation)
-				.map(
-					({ name, type, source = {} }) =>
-						`${name || type} (${type}) delay ${source.delay} ms, ${source.duration} ms × ${source.iterations ?? "infinite"}, ${source.direction}, ${source.easing}`,
-				)
-				.sort((first, second) => {
-					const firstText = String(first);
-					const secondText = String(second);
-					return (
-						Number(firstText > secondText) - Number(firstText < secondText)
-					);
-				}),
-	};
 };
 
 const setBrowserMetrics = async ({ page, session, method, viewport }) => {
@@ -294,6 +255,37 @@ const buildSessionSender = (page, session, { steady, timezoneId }) => {
 	};
 };
 
+// A standalone review retains the product-declared scheme together with the other requested media features.
+export const standaloneMedia = (send) => {
+	let scheme = "light";
+	let media = { features: [] };
+	const apply = async () => {
+		const result = await send("Emulation.setEmulatedMedia", {
+			...media,
+			features: [...media.features, { name: COLOR_SCHEME, value: scheme }],
+		});
+		if (result?.message)
+			throw Error(`Emulation.setEmulatedMedia: ${result.message}`);
+		return result;
+	};
+	return {
+		send: async (method, options = {}) => {
+			if (method !== "Emulation.setEmulatedMedia") return send(method, options);
+			media = {
+				...options,
+				features: (options.features ?? []).filter(
+					({ name }) => name !== COLOR_SCHEME,
+				),
+			};
+			return apply();
+		},
+		select: async (url, requested) => {
+			scheme = resolveAddressScheme(url, requested);
+			await apply();
+		},
+	};
+};
+
 const openSession = async (browserDriver, use, options) => {
 	const {
 		steady,
@@ -303,6 +295,7 @@ const openSession = async (browserDriver, use, options) => {
 		settled,
 		hideScrollbars = true,
 		timezoneId = "UTC",
+		ownsBrowser = false,
 	} = options;
 	const context = await browserDriver.newContext({
 		viewport: use.viewport,
@@ -314,9 +307,7 @@ const openSession = async (browserDriver, use, options) => {
 	try {
 		if (hideScrollbars) await context.addInitScript(hideScrollbarRoom);
 		if (steady) {
-			const { steadySource } = await import(
-				"../../../../scripts/shared/browser-preview/chrome-devtools-session.mjs"
-			);
+			const { steadySource } = await import("./steady-source.mjs");
 			await context.addInitScript(steadySource(fixedClock));
 		}
 		if (score) await context.addInitScript(SCORE);
@@ -325,7 +316,12 @@ const openSession = async (browserDriver, use, options) => {
 		await session.send("Page.enable");
 		await session.send("Runtime.enable");
 		await session.send("Emulation.setFocusEmulationEnabled", { enabled: true });
-		const send = buildSessionSender(page, session, { steady, timezoneId });
+		const sendToPage = buildSessionSender(page, session, {
+			steady,
+			timezoneId,
+		});
+		const media = ownsBrowser ? standaloneMedia(sendToPage) : null;
+		const send = media?.send ?? sendToPage;
 		const motion = await observeAnimations(session, page);
 		let errors = [];
 		page.on("pageerror", (error) => errors.push(error.message));
@@ -369,22 +365,7 @@ const openSession = async (browserDriver, use, options) => {
 			return true;
 		};
 		const settle = ({ holdLoops = false } = {}) =>
-			page.evaluate(async (shouldHoldLoops) => {
-				const frame = () =>
-					new Promise((resolve) => requestAnimationFrame(resolve));
-				await frame();
-				for (const animation of document.getAnimations()) {
-					const { endTime } = animation.effect.getComputedTiming();
-					const isClock = animation.effect.target?.matches?.(".bar-fill");
-					if (!isClock && Number.isFinite(endTime)) animation.finish();
-					else if (shouldHoldLoops) {
-						animation.pause();
-						animation.currentTime = 0;
-					}
-				}
-				await frame();
-				await frame();
-			}, holdLoops);
+			page.evaluate(settleDocumentAnimations, { holdLoops });
 		const load = async (
 			url,
 			{
@@ -392,7 +373,10 @@ const openSession = async (browserDriver, use, options) => {
 				height,
 				wait: waitMs,
 				touch = width < PHONE_BELOW,
-				origin = "file://",
+				scheme,
+				origin = new URL(url).origin === "null"
+					? "file://"
+					: new URL(url).origin,
 			},
 		) => {
 			errors = [];
@@ -416,6 +400,7 @@ const openSession = async (browserDriver, use, options) => {
 				enabled: touch,
 			});
 			await page.goto("about:blank");
+			if (media && url !== "about:blank") await media.select(url, scheme);
 			if (!(await loadPage(page, url))) return false;
 			await sleep(waitMs);
 			await js("document.fonts.ready.then(() => true)");
@@ -453,7 +438,13 @@ const openSession = async (browserDriver, use, options) => {
 			clearErrors: () => {
 				errors = [];
 			},
-			close: () => context.close(),
+			close: async () => {
+				try {
+					await context.close();
+				} finally {
+					if (ownsBrowser) await browserDriver.close();
+				}
+			},
 		};
 	} catch (error) {
 		await context.close();
@@ -461,14 +452,28 @@ const openSession = async (browserDriver, use, options) => {
 	}
 };
 
-export const browser = async (port, options = {}) => {
+export const browser = async (_port, options = {}) => {
 	if (activeSession)
 		return openSession(
 			await activeSession.selectBrowser(options.softwareRaster),
 			activeSession.settings,
 			options,
 		);
-	if (!comparison)
-		throw new Error("open a browser session inside a Playwright fixture");
-	return comparison.browser(port, options);
+	// Standalone review commands use the same installed browser as the Playwright fixtures.
+	const { chromium } = createRequire(import.meta.url)("@playwright/test");
+	if (typeof chromium?.launch !== "function")
+		throw new Error("Playwright Chromium launcher is unavailable");
+	const driver = await chromium.launch({
+		ignoreDefaultArgs: ["--hide-scrollbars"],
+		args: options.softwareRaster ? ["--disable-gpu"] : [],
+	});
+	try {
+		return await openSession(driver, DESKTOP_PROJECT, {
+			...options,
+			ownsBrowser: true,
+		});
+	} catch (error) {
+		await driver.close();
+		throw error;
+	}
 };

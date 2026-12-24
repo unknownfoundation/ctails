@@ -22,11 +22,11 @@
 }
 /* Locking a page that scrolls keeps its scrollbar's room (as marked by page scrolling); a page that fits has none. */
 :root[data-page-scrolls] {
-	/* biome-ignore lint/suspicious/useBaseline: The reading sheet reserves room for a classic scrollbar to prevent a layout shift. */
 	scrollbar-gutter: stable;
 }
 /* A native dialog and its backdrop paint outside the document's stacking order.
-   End both below the bar. A short dialog still centres on its old desktop line. */
+   End both below the bar. A short dialog still centres on its old desktop line.
+   Custom sheets use the same family window-open marker as the navigation binding. */
 :root:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
 	overflow: hidden;
 }
@@ -43,8 +43,10 @@
 		calc(100dvh - var(--notice-room) - var(--bar-end) - var(--panel-padding))
 	);
 	overflow: auto;
-	/* biome-ignore lint/suspicious/useBaseline: Keep scrolling inside the active sheet on browsers with scroll chaining control. */
-	overscroll-behavior: contain;
+
+	@supports (overscroll-behavior: contain) {
+		overscroll-behavior: contain;
+	}
 }
 .dialog-sheet::backdrop {
 	inset-block-start: var(--bar-end);
@@ -131,7 +133,7 @@
 	}
 }
 .dialog-sheet-foot,
-.question .question-actions:has(> .next:not([hidden])) {
+.question-actions {
 	padding-block-start: var(--window-row-gap);
 	border-block-start: var(--line) solid var(--local-well);
 }
@@ -162,8 +164,10 @@
 }
 .dialog-sheet-reading:modal > .dialog-sheet-body {
 	overflow: auto;
-	/* biome-ignore lint/suspicious/useBaseline: Keep scrolling inside the active sheet on browsers with scroll chaining control. */
-	overscroll-behavior: contain;
+
+	@supports (overscroll-behavior: contain) {
+		overscroll-behavior: contain;
+	}
 }
 @media (--condition-phone) {
 	/* A retry inside a window remains reachable alongside that window's own actions. */
@@ -180,13 +184,15 @@
 		max-block-size: none;
 		border-radius: 0;
 		translate: none;
-		/* biome-ignore lint/suspicious/useBaseline: Keep scrolling inside the active sheet on browsers with scroll chaining control. */
-		overscroll-behavior: contain;
+
+		@supports (overscroll-behavior: contain) {
+			overscroll-behavior: contain;
+		}
 	}
 	.dialog-sheet-confirmation:modal {
 		align-content: start;
 	}
-	/* biome-ignore lint/suspicious/useBaseline: The active modal reserves room for its open notice. */
+
 	.dialog-sheet:modal:has(:popover-open) {
 		padding-block-end: calc(
 			var(--dialog-sheet-inset, var(--panel-padding)) +
@@ -216,14 +222,18 @@
 	font: inherit;
 	line-height: var(--line-height-inline-link);
 	text-decoration: underline;
-	/* biome-ignore lint/suspicious/useBaseline: Carry the existing decoration across every fragment of a wrapped label. */
-	box-decoration-break: clone;
+
+	@supports (box-decoration-break: clone) {
+		box-decoration-break: clone;
+	}
 	text-underline-offset: var(--surface-hair);
 }
 .dialog-sheet-body p > a:not(.source-link) {
 	line-height: inherit;
-	/* biome-ignore lint/suspicious/useBaseline: Carry the existing decoration across every fragment of a wrapped label. */
-	box-decoration-break: clone;
+
+	@supports (box-decoration-break: clone) {
+		box-decoration-break: clone;
+	}
 }
 
 .about-sheet-body > .about-tagline {
@@ -237,6 +247,6 @@
 	display: none;
 }
 
-.about-sheet-body :is(.source-link, .section-source)::after {
+.about-sheet-body .source-link::after {
 	content: none;
 }

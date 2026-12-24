@@ -18,7 +18,9 @@
 
 @media (--condition-desktop) {
 	.drawer {
-		display: contents;
+		@supports (display: contents) {
+			display: contents;
+		}
 	}
 }
 
@@ -31,7 +33,9 @@
 		bottom: 0;
 		z-index: 30;
 		overflow-y: auto;
-		overscroll-behavior: contain;
+		@supports (overscroll-behavior: contain) {
+			overscroll-behavior: contain;
+		}
 		transform: translateX(-100%);
 	}
 	.drawer-open .side {

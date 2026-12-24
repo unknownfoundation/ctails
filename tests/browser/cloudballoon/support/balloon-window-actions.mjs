@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const SHADOW_12PX_0PX_PATTERN = /12px 12px 0px 0px$/;
+const SHADOW_8PX_0PX_PATTERN = /8px 8px 0px 0px$/;
 
 export const balloonWindowActions = (close) => [
 	[
@@ -16,7 +16,7 @@ export const balloonWindowActions = (close) => [
 							),
 						).boxShadow,
 				);
-				assert.match(shadow, SHADOW_12PX_0PX_PATTERN, state);
+				assert.match(shadow, SHADOW_8PX_0PX_PATTERN, state);
 			}
 		},
 	],

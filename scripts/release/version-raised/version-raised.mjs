@@ -3,7 +3,7 @@
 import { writeProblemLine } from "../../shared/repository/output-lines.mjs";
 import { isVersionRaised } from "./check-version-change.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
-import "../../shared/node/require-node-version.mjs";
+import "../../shared/require-node-version.mjs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {

@@ -61,17 +61,21 @@ test("a future quarter starts on its first day instead of repeating the selected
 			quarter.id,
 			quarter.first,
 			quarter.shownFirst,
+			quarter.reachesBack,
 			later.id,
 			later.first,
 			later.shownFirst,
+			later.reachesBack,
 		],
 		[
 			"ends-2026-11",
 			"2026-10-01",
 			"2026-11-16",
+			true,
 			"ends-2027-01",
 			"2027-01-01",
 			"2027-01-01",
+			false,
 		],
 	);
 });

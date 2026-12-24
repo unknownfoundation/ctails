@@ -1,5 +1,12 @@
 // Measure with the same face, wrapping and numeric features as the cell that will show the text.
-function measureComparisonText(layout, element, lines) {
+import {
+	HEADING_LINES,
+	TEXT_LINES,
+	NUMBER_LINES,
+	CONDITION_LINES,
+} from "../consts/comparison-layout.mjs";
+
+const measureComparisonText = (layout, element, lines) => {
 	const probe = layout.buildTextProbe(element);
 	let widest = Math.ceil(probe.readWidth());
 	if (lines === 1) {
@@ -18,11 +25,11 @@ function measureComparisonText(layout, element, lines) {
 	}
 	probe.remove();
 	return { minimum, preferred: widest };
-}
+};
 
-export function measureComparisonColumn(layout, head, cells) {
+export const measureComparisonColumn = (layout, head, cells) => {
 	// Give headings two lines when there is room. Their words may wrap further to keep the table in its frame.
-	const heading = measureComparisonText(layout, head, 2);
+	const heading = measureComparisonText(layout, head, HEADING_LINES);
 	const headingPadding = layout.readPadding(head);
 	let minimum = heading.minimum + headingPadding;
 	let preferred = heading.preferred + headingPadding;
@@ -30,9 +37,13 @@ export function measureComparisonColumn(layout, head, cells) {
 		const content = layout.readCell(cell);
 		if (!content) continue;
 		const { text, isNumber, condition, flag } = content;
-		const widths = measureComparisonText(layout, text, isNumber ? 1 : 2);
+		const widths = measureComparisonText(
+			layout,
+			text,
+			isNumber ? NUMBER_LINES : TEXT_LINES,
+		);
 		const conditionWidth = condition
-			? measureComparisonText(layout, condition, 2).minimum
+			? measureComparisonText(layout, condition, CONDITION_LINES).minimum
 			: 0;
 		const markerWidth = flag ? layout.readMarkerWidth(flag) : 0;
 		const padding = layout.readPadding(cell) + layout.readPadding(text);
@@ -47,4 +58,4 @@ export function measureComparisonColumn(layout, head, cells) {
 		);
 	}
 	return { minimum, preferred };
-}
+};

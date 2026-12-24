@@ -1,6 +1,5 @@
 // The comparison tables of the built reference: figures stand as figures without a bar, a group's rows are plain, and its
 // row names remain readable without navigation.
-import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
@@ -16,34 +15,49 @@ import {
 	cardArticle,
 	DIST,
 } from "../../support/cloudsoup/page-records.mjs";
+import { readPageInputs } from "../../../src/cloudsoup/build/templates/presentation.mjs";
+
+readPageInputs();
 
 const COMPARISON_CELL_FIGURE_TABULAR_PATTERN =
 	/\.comparison \.cell-figure\s*\{[^}]*tabular-nums/;
+
 const TYPE_ROW_MORE_SINGLE_PATTERN =
 	/\.type-(?:row|more|single)|\.comparison (?:tbody|tr|th|td)|\.comparison tr/;
+
 const TABLE_FRAME_SCROLLS_DATA_PATTERN =
 	/\.table-frame\.scrolls|data-scroll-cue/;
-const CLASS_LIST_ADD_REMOVE_SCROLLS_PATTERN =
-	/classList\.(?:add|remove)\(['"]scrolls/;
+
 const TABLE_FRAME_DATA_OVERFLOWS_PATTERN =
 	/\.table-frame\[data-overflows\]\s*\{[^}]*overflow-x:\s*scroll/;
+
 const TABLE_FRAME_WEBKIT_SCROLLBAR_PATTERN =
 	/\.table-frame::-webkit-scrollbar\s*\{[^}]*height:\s*var\(--comparison-scrollbar\)/;
+
 const LO_HI_PATTERN = /--(?:lo|hi)\b/;
+
 const TRACK_FILL_SOUP_MIN_PATTERN =
 	/\.track\b|\.fill\b|--soup-track|--fill-min/;
+
 const COMPARISON_TD_NUMERIC_WHITE_PATTERN =
 	/\.comparison td\.numeric\s*\{[^}]*white-space:\s*nowrap/;
 
 const readStyleToken = readFileSync(`${DIST}cloudsoup/cloudsoup.css`, "utf8");
+
 const hasClass = (node, name) =>
 	node?.attributes?.class?.split(" ").includes(name);
+
 const storage = AREAS.find((area) => area.id === "storage");
+
 const ebs = storage.services.find((card) => card.id === "amazon-ebs");
+
 const measured = ["number", "range"];
+
 const CURRENT_PAGE = "page";
+
 // the page's own ground, the one a row may take where a column that stays must hide what scrolls under it
 const PAGE_GROUND = "var(--paper)";
+
 // the rules of the stylesheet whose selectors name a row or a cell of a comparison, with their declarations
 const tableRules = () =>
 	readStyleToken
@@ -56,10 +70,6 @@ const tableRules = () =>
 		.map(([selector, body]) => ({ selector: selector.trim(), body }));
 
 it("retain the named scroll region with no accent edge or arrow", () => {
-	const source = readFileSync(
-		findScriptAddress(`${DIST}cloudsoup/app.js`),
-		"utf8",
-	);
 	const article = cardArticle(built(cardPage(storage.id, ebs.id)), ebs);
 	const frames = [...readNodes(article)].filter((node) =>
 		hasClass(node, "table-frame"),
@@ -71,7 +81,6 @@ it("retain the named scroll region with no accent edge or arrow", () => {
 		assert.equal(attributes["data-scroll-cue"], undefined);
 	}
 	assert.doesNotMatch(readStyleToken, TABLE_FRAME_SCROLLS_DATA_PATTERN);
-	assert.doesNotMatch(source, CLASS_LIST_ADD_REMOVE_SCROLLS_PATTERN);
 });
 
 it("reserve a thin native scrollbar rail for an overflowing comparison", () => {

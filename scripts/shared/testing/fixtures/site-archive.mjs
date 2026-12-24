@@ -9,16 +9,19 @@ import { ROOT, copySourceTree } from "../roots.mjs";
 
 const PRODUCTS = listProductsByName();
 
+const shouldCopy = (path) => basename(path) !== "dist";
+
 export { PRODUCTS };
+
 // Allow time for a complete deck build while bounding a hung archive command.
 const SITE_RUN_LIMIT_MS = 120_000;
+
 export const buildSiteArchive = (testContext) => {
 	const base = buildTestScratch("site-archive-");
 
 	testContext.after(() => rmSync(base, { recursive: true, force: true }));
 
 	const root = join(base, "site");
-	const shouldCopy = (path) => basename(path) !== "dist";
 
 	for (const name of [
 		"scripts",

@@ -1,31 +1,29 @@
 // Compose the review cases page from its registered cases and ending addresses.
-import { NEW_TAB_ATTRIBUTES } from "../../../shared/markup/link-target.mjs";
+
 import { formatHtmlText } from "../../../shared/markup/escape.mjs";
-import { endReviews } from "./end-reviews.mjs";
+import { NEW_TAB_ATTRIBUTES } from "../../../shared/markup/link-target.mjs";
 import { readReviewCases } from "../content/content.mjs";
 import { DECK_BODY, renderBodyOpening } from "../templates/body-opening.mjs";
 import { DOCUMENT_CLOSE } from "../templates/document-close.mjs";
-import { renderPageFoot } from "../templates/foot-content.mjs";
 import { renderDocumentHead } from "../templates/document-head.mjs";
+import { renderPageFoot } from "../templates/foot-content.mjs";
+import { buildEndingReviewRows } from "./end-reviews.mjs";
 
-export function renderReviewCases(buildStamp, pageAssets) {
-	const { title, cases, ends } = readReviewCases();
-	const sections = [...new Set(cases.map((row) => row.group))].map(
-		(group) =>
+export const renderReviewCases = (buildStamp, pageAssets) => {
+	const { title, sections: groups, ends } = readReviewCases();
+	const sections = groups.map(
+		({ title: group, cases }) =>
 			'<section class="plank"><h2>' +
 			formatHtmlText(group) +
 			"</h2>" +
 			cases
-				.filter((row) => row.group === group)
 				.map(
 					(row) =>
 						// a case of another product opens in a new tab, as every link that leaves its product does
 						'<article><h3><a href="' +
-						formatHtmlText(
-							row.state.startsWith("?") ? `index.html${row.state}` : row.state,
-						) +
+						formatHtmlText(row.address) +
 						'"' +
-						(row.state.startsWith("?") ? "" : NEW_TAB_ATTRIBUTES) +
+						(row.isOutside ? NEW_TAB_ATTRIBUTES : "") +
 						">" +
 						formatHtmlText(row.id) +
 						" · " +
@@ -45,46 +43,40 @@ export function renderReviewCases(buildStamp, pageAssets) {
 				.join("") +
 			"</section>",
 	);
-	const rows = endReviews
-		.filter((row) => row.outcome === "one" || row.outcome === "one-seat")
-		.map(
-			({ game, seats, end }) =>
-				'<tr><th scope="row">' +
-				formatHtmlText(game) +
-				"</th><td>" +
-				seats +
-				"</td><td>" +
-				formatHtmlText(end) +
-				"</td><td>" +
-				endReviews
-					.filter(
-						(row) =>
-							row.game === game && row.seats === seats && row.end === end,
-					)
-					.map(
-						(row) =>
-							'<a href="index.html' +
-							formatHtmlText(row.state) +
-							'">' +
-							formatHtmlText(row.outcome) +
-							"</a>",
-					)
-					.join(" · ") +
-				"</td></tr>",
-		);
+	const rows = buildEndingReviewRows().map(
+		({ game, seats, end, outcomes }) =>
+			'<tr><th scope="row">' +
+			formatHtmlText(game) +
+			"</th><td>" +
+			seats +
+			"</td><td>" +
+			formatHtmlText(end) +
+			"</td><td>" +
+			outcomes
+				.map(
+					(row) =>
+						'<a href="' +
+						formatHtmlText(row.address) +
+						'">' +
+						formatHtmlText(row.outcome) +
+						"</a>",
+				)
+				.join(" · ") +
+			"</td></tr>",
+	);
 	return [
 		renderDocumentHead({
 			title: formatHtmlText(title),
 			description: formatHtmlText(title),
 		}),
-		renderBodyOpening(DECK_BODY, "common.skip", pageAssets.bar),
+		renderBodyOpening(DECK_BODY, pageAssets.bar),
 		'<main id="main" class="sheet"><header class="sheet-head"><h1>' +
 			formatHtmlText(title) +
 			"</h1></header>",
 		...sections,
-		'<section class="plank"><h2>' +
+		'<section class="plank"><h2 id="ending-matrix-title">' +
 			formatHtmlText(ends.title) +
-			"</h2><table><thead><tr>" +
+			'</h2><table aria-labelledby="ending-matrix-title"><thead><tr>' +
 			ends.columns
 				.map((label) => `<th scope="col">${formatHtmlText(label)}</th>`)
 				.join("") +
@@ -98,4 +90,4 @@ export function renderReviewCases(buildStamp, pageAssets) {
 		}),
 		DOCUMENT_CLOSE,
 	].join("");
-}
+};

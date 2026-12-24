@@ -1,56 +1,154 @@
-import { compareText } from "../../shared/compare-text.mjs";
-import { writeLeftOutReport } from "../../shared/build/select-held-records.mjs";
 // Forest renders its pages from the locale words, review records and gameplay settings. The build uses no clock.
-import {
-	buildSourceFileReader,
-	ROOT,
-} from "../../shared/build/source-files.mjs";
-import { renderPageWithContentPolicy } from "../../shared/build/content-policy.mjs";
-import { readPageRegistry } from "../../shared/build/read-page-registry.mjs";
-import { requireWebSearchRules } from "../../shared/build/web-search-words.mjs";
-import {
-	formatPackedJson,
-	formatPartRegistration,
-} from "../../shared/build/packed-parts.mjs";
-import { writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { ICON_DIRECTORY } from "../../shared/consts/icon-paths.mjs";
+import { FAMILY_OUTPUT_FOLDER } from "../../shared/build/places.mjs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { ownWords, used } from "./content/locales.mjs";
+import { renderPageWithContentPolicy } from "../../shared/build/content-policy.mjs";
+import { formatPartRegistration } from "../../shared/build/packed-parts.mjs";
 import {
-	writeBuildProblem,
-	readBuildProblemCount,
-} from "../../shared/build/problems.mjs";
-import { PARTS_DIRECTORY } from "../consts/resource-addresses.mjs";
-import { SOUND_FILE } from "./config.mjs";
-import { siteSourceFolder, PAGE_DIR, REPOSITORY_ROOT } from "./paths.mjs";
-import { renderServiceLetterTile } from "./content/drawings.mjs";
-import { services } from "./content/content.mjs";
-import { config, sounds } from "./content/page-settings.mjs";
-import { startPageInputs } from "./page-inputs.mjs";
-import { buildPages, buildParts } from "./templates/compose-pages.mjs";
-import { endReviews } from "./review-states/end-reviews.mjs";
-import { buildReviewTables } from "./review-states/table-reviews.mjs";
-import { buildBoardReviewParts } from "./review-states/board-review-parts.mjs";
-import { GAME } from "../consts/game-vocabulary.mjs";
-import {
-	listPageLabels,
 	checkFiguresInWords,
 	checkShownWords,
+	listPageLabels,
 } from "../../shared/build/page-checks.mjs";
-import { requireServiceIconAsset } from "../../shared/build/service-icon.mjs";
-import { resolveParts } from "../../shared/build/resolve-parts.mjs";
-
 import {
-	renderPageWithRobotsMetadata,
-	readRobotsAgents,
-} from "../../shared/build/robots.mjs";
-
+	readBuildProblemCount,
+	writeBuildProblem,
+} from "../../shared/build/problems.mjs";
+import { resolveParts } from "../../shared/build/resolve-parts.mjs";
 import {
 	isReviewAddressMode,
 	REVIEW_CASES_FILE,
 } from "../../shared/build/review-addresses.mjs";
+import {
+	readRobotsAgents,
+	renderPageWithRobotsMetadata,
+} from "../../shared/build/robots.mjs";
+import { writeLeftOutReport } from "../../shared/build/left-out-report.mjs";
+import { requireServiceIconAsset } from "../../shared/build/service-icon.mjs";
+import { ROOT } from "../../shared/build/source-files.mjs";
+import { requireWebSearchRules } from "../../shared/build/web-search-words.mjs";
+import { compareText } from "../../shared/compare-text.mjs";
+import {
+	END_PART,
+	HOME_PAGE,
+	PARTS_DIRECTORY,
+	QUESTION_PART,
+	TABLE_PART,
+} from "../consts/resource-addresses.mjs";
+import { SOUND_FILE } from "./config.mjs";
+import { services } from "./content/content.mjs";
+import { renderServiceLetterTile } from "./content/drawings.mjs";
+import { ownWords, used } from "./content/locales.mjs";
+import { readForestPageRegistry } from "./content/page-addresses.mjs";
+import { config, sounds } from "./content/page-settings.mjs";
+import { readPageInputs } from "./page-inputs.mjs";
+import {
+	HOME_ADDRESS,
+	PAGE_DIR,
+	PRODUCT_ID,
+	REPOSITORY_ROOT,
+	siteSourceFolder,
+} from "./paths.mjs";
+import { endReviews } from "./review-states/end-reviews.mjs";
+import { buildReviewTables } from "./review-states/table-reviews.mjs";
+import { buildPages, buildParts } from "./templates/compose-pages.mjs";
 
 // The system’s choice specimen reads these words from Forest’s locale.
 const notInSight = ["hint.none", "question.owner"];
+
+const buildPageParts = (pageAssets, reviewAddresses) => {
+	const contents = buildParts(pageAssets);
+	const reviewStates = readForestPageRegistry().states;
+	const addresses = [
+		...reviewStates,
+		...(reviewAddresses
+			? endReviews.map(({ state }) => ({
+					page: HOME_ADDRESS,
+					state,
+				}))
+			: []),
+	];
+	Object.assign(contents, buildReviewTables(addresses));
+	return contents;
+};
+
+const writeDeferredIcons = (contents, manifest, iconFolder) => {
+	const deferredIcons = new Set();
+	const listDeferredIcons = (value) => {
+		if (typeof value === "string") {
+			for (const [, path] of value.matchAll(
+				new RegExp(
+					String.raw`<img\b[^>]*\ssrc="\.\.\/(${FAMILY_OUTPUT_FOLDER}/${ICON_DIRECTORY}/[^"#?]+\.svg)"`,
+					"g",
+				),
+			))
+				deferredIcons.add(path);
+		} else if (value && typeof value === "object")
+			Object.values(value).forEach(listDeferredIcons);
+	};
+	listDeferredIcons(contents);
+	for (const { id, icon, iconFile, iconLetter } of services) {
+		const path = `${FAMILY_OUTPUT_FOLDER}/${ICON_DIRECTORY}/${icon}.svg`;
+		if (!deferredIcons.has(path)) continue;
+		if (iconFile !== null)
+			requireServiceIconAsset(
+				REPOSITORY_ROOT,
+				{ file: iconFile, id },
+				iconFolder,
+			);
+		if (iconLetter !== null) {
+			const file = join(PAGE_DIR, "..", path);
+			mkdirSync(dirname(file), { recursive: true });
+			writeFileSync(file, renderServiceLetterTile(iconLetter));
+		}
+	}
+	writeFileSync(
+		join(PAGE_DIR, manifest.dist.deferredFiles),
+		`${JSON.stringify([...deferredIcons].sort(compareText))}\n`,
+	);
+};
+
+const writePageParts = (contents) => {
+	const folder = join(PAGE_DIR, PARTS_DIRECTORY);
+	mkdirSync(folder, { recursive: true });
+	for (const [name, content] of Object.entries(contents)) {
+		const registration = formatPartRegistration(name, content);
+		writeFileSync(join(folder, `${name}.js`), registration);
+	}
+};
+
+const checkRenderedWords = (built, contents) => {
+	const labels = new Set();
+	const checkPageMarkup = (name, html) => {
+		for (const key of listPageLabels(html, {
+			used,
+			warn: writeBuildProblem,
+			name,
+		}))
+			labels.add(key);
+	};
+	for (const [name, html] of Object.entries(built)) checkPageMarkup(name, html);
+	const shell = built[HOME_PAGE];
+	checkPageMarkup(
+		"table",
+		shell +
+			contents[TABLE_PART].art +
+			contents[TABLE_PART].board +
+			contents[TABLE_PART].cover,
+	);
+	checkPageMarkup(
+		"question",
+		contents[QUESTION_PART].markup + contents[QUESTION_PART].pieces.timer,
+	);
+	checkPageMarkup("end", shell + contents[END_PART].markup);
+	checkShownWords(ownWords(), used, {
+		warn: writeBuildProblem,
+		apart: notInSight,
+	});
+	return labels;
+};
+
+const formatKibibytes = (html) => (Buffer.byteLength(html) / 1024).toFixed(1);
 
 export function* renderPages({
 	settings: manifest,
@@ -60,7 +158,7 @@ export function* renderPages({
 }) {
 	const buildStamp = readStamp();
 	const reviewAddresses = isReviewAddressMode(process.env);
-	startPageInputs();
+	readPageInputs();
 	requireWebSearchRules();
 	const robotsAgents = readRobotsAgents();
 	checkFiguresInWords(ownWords(), config.namesWithFigures, writeBuildProblem);
@@ -77,7 +175,7 @@ export function* renderPages({
 	);
 	const contents = buildPageParts(pageAssets, reviewAddresses);
 	// The stages that follow read the report, and so does the declaration of the parts below.
-	writeLeftOutReport("cloudforest");
+	writeLeftOutReport(PRODUCT_ID);
 	const partFiles = resolveParts(
 		ROOT,
 		manifest.parts,
@@ -130,114 +228,12 @@ export function* renderPages({
 			writeFileSync(join(PAGE_DIR, page), html);
 		writeFileSync(join(PAGE_DIR, SOUND_FILE), sound);
 	}
-	const formatKibibytes = (html) => (Buffer.byteLength(html) / 1024).toFixed(1);
 	process.stdout.write(
-		`cloudforest: ${Object.entries(built)
+		`${PRODUCT_ID}: ${Object.entries(built)
 			.map(([pageName, html]) => `${pageName} ${formatKibibytes(html)} KB`)
 			.join(
 				", ",
 			)} written, ${labels.size} words in sight, ${readBuildProblemCount()} problems\n`,
 	);
 	return Number(readBuildProblemCount() > 0);
-}
-
-function buildPageParts(pageAssets, reviewAddresses) {
-	const contents = buildParts(pageAssets);
-	const reviewStates = readPageRegistry(
-		join(siteSourceFolder, "page-registry.mjs"),
-		buildSourceFileReader(REPOSITORY_ROOT).read,
-	).states;
-	const addresses = [
-		...reviewStates,
-		...(reviewAddresses
-			? endReviews.map(({ state }) => ({
-					page: "cloudforest/index.html",
-					state,
-				}))
-			: []),
-	];
-	Object.assign(contents, buildReviewTables(addresses));
-	const flashPositions = buildBoardReviewParts(
-		addresses.filter(
-			(row) => new URLSearchParams(row.state).get("game") === GAME.flash,
-		),
-	)["review-flash"];
-	contents["review-flash"] = formatPackedJson(flashPositions);
-	return contents;
-}
-
-function writeDeferredIcons(contents, manifest, iconFolder) {
-	const deferredIcons = new Set();
-	function listDeferredIcons(value) {
-		if (typeof value === "string") {
-			for (const [, path] of value.matchAll(
-				/<img\b[^>]*\ssrc="\.\.\/(shared\/icons\/[^"#?]+\.svg)"/g,
-			))
-				deferredIcons.add(path);
-		} else if (value && typeof value === "object")
-			Object.values(value).forEach(listDeferredIcons);
-	}
-	listDeferredIcons(contents);
-	for (const { id, icon, iconFile, iconLetter } of services) {
-		const path = `shared/icons/${icon}.svg`;
-		if (!deferredIcons.has(path)) continue;
-		if (iconFile !== null)
-			requireServiceIconAsset(
-				REPOSITORY_ROOT,
-				{ file: iconFile, id },
-				iconFolder,
-			);
-		if (iconLetter !== null) {
-			const file = join(PAGE_DIR, "..", path);
-			mkdirSync(dirname(file), { recursive: true });
-			writeFileSync(file, renderServiceLetterTile(iconLetter));
-		}
-	}
-	writeFileSync(
-		join(PAGE_DIR, manifest.dist.deferredFiles),
-		`${JSON.stringify([...deferredIcons].sort(compareText))}\n`,
-	);
-}
-
-function writePageParts(contents) {
-	const folder = join(PAGE_DIR, PARTS_DIRECTORY);
-	mkdirSync(folder, { recursive: true });
-	for (const [name, content] of Object.entries(contents)) {
-		const registration = formatPartRegistration(name, content);
-		writeFileSync(join(folder, `${name}.js`), registration);
-	}
-}
-
-function checkRenderedWords(built, contents) {
-	const labels = new Set();
-	function checkPageMarkup(name, html) {
-		for (const key of listPageLabels(html, {
-			used,
-			warn: writeBuildProblem,
-			name,
-		}))
-			labels.add(key);
-	}
-	for (const [name, html] of Object.entries(built)) checkPageMarkup(name, html);
-	const shell = built["index.html"];
-	for (const game of config.games) {
-		checkPageMarkup(
-			game,
-			shell +
-				contents.table.art +
-				contents.table.board +
-				contents.table.cover +
-				contents[`rules-${game}`],
-		);
-	}
-	checkPageMarkup(
-		"question",
-		contents["game-last-card"].markup + contents["game-last-card"].pieces.timer,
-	);
-	checkPageMarkup("end", shell + contents.end.markup);
-	checkShownWords(ownWords(), used, {
-		warn: writeBuildProblem,
-		apart: notInSight,
-	});
-	return labels;
 }

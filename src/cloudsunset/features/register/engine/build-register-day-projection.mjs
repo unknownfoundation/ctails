@@ -1,9 +1,9 @@
 // Derive the register and scene values for the same selected day.
-import { GROUP_GONE } from "../../../consts/register-vocabulary.mjs";
-import { resolveDatedEntryGroup } from "./entry-status.mjs";
+import { DAY_END } from "../../../consts/register-vocabulary.mjs";
+import { resolveDatedEntryGroup, resolveDateWordKey } from "./entry-status.mjs";
 import { resolveRegisterOnDay } from "./register-day.mjs";
 
-export function buildRegisterDayProjection(
+export const buildRegisterDayProjection = (
 	index,
 	{
 		entryRecords,
@@ -13,35 +13,37 @@ export function buildRegisterDayProjection(
 		registerPayload,
 		dated,
 		cells,
-		ends,
 		periodPlates,
 		resolveDayUrgency,
 		formatDaysLeft,
 		resolvePeriodUrgency,
 	},
-) {
-	const { nextIds, periodCounts } = resolveRegisterOnDay({
-		entries: entryRecords,
-		versions: versionRecords,
-		periods: groups,
-		checkedDay: checkedDayIndex,
-		day: index,
-		nextLimit: registerPayload.next,
-	});
+) => {
+	const { nextIds, periodCounts, aheadCount, datedIds, goneCount } =
+		resolveRegisterOnDay({
+			entries: entryRecords,
+			versions: versionRecords,
+			periods: groups,
+			checkedDay: checkedDayIndex,
+			day: index,
+			nextLimit: registerPayload.next,
+		});
 	const nextRows = new Set(nextIds);
 	const annotations = dated.map((binding) => {
 		const left = binding.end - index;
 		const urgency = resolveDayUrgency(index, binding.end);
-		const isEnded = resolveDatedEntryGroup(binding.end, index) === GROUP_GONE;
-		const isVisible = binding.isNext && nextRows.has(binding.id);
+		const labelKey = resolveDateWordKey(
+			DAY_END,
+			resolveDatedEntryGroup(binding.end, index),
+		);
+		const isVisible = binding.isInNextList && nextRows.has(binding.id);
 		return {
 			binding,
 			daysText: formatDaysLeft(left),
+			daysLeft: left,
 			urgency,
-			labelText: isEnded ? registerPayload.ended : registerPayload.ends,
-			labelKey: isEnded
-				? registerPayload.keys.ended
-				: registerPayload.keys.ends,
+			labelText: registerPayload.dayLabels[labelKey],
+			labelKey,
 			isVisible,
 		};
 	});
@@ -54,17 +56,16 @@ export function buildRegisterDayProjection(
 			urgency: resolvePeriodUrgency(binding.group, index),
 		};
 	});
-	const ahead = ends.filter((end) => end > index).length;
 	return {
 		annotations,
 		tiles,
 		nextCount: nextRows.size,
-		ahead,
-		gone: ends.length - ahead,
-		total: ends.length,
+		ahead: aheadCount,
+		gone: goneCount,
+		total: datedIds.length,
 		plateUrgencies: periodPlates.map((binding) => ({
 			binding,
 			urgency: resolvePeriodUrgency(binding.group, index),
 		})),
 	};
-}
+};

@@ -34,9 +34,13 @@ import {
 import { checkVerdictSources } from "../../../cloudballoon/support/source-control-measure.mjs";
 
 const VIEWS = "360,768,1440";
+
 const REVIEW_WIDTHS = new Set([360, 1440]);
+
 const SUNSET_SPACING = new Set(["", "#qldb", "#snowball-edge"]);
+
 const STATIC_BALLOON = "?state=noscript";
+
 const BALLOON_SOURCES = new Set([
 	"right",
 	"wrong",
@@ -48,12 +52,16 @@ const BALLOON_SOURCES = new Set([
 	"sources",
 	"noscript",
 ]);
+
 const MEASURE = `(${measurePage.toString()})()`; // the browser evaluates the function's own text
+
 const DEFAULT_PORT = 9800;
+
 const DEFAULT_WAIT = 900; // ms a state is given to come to rest, where its registry names none
+
 const WRONG_CALL = 2;
-const USAGE =
-	"usage: node tests/browser/shared/support/geometry/run.mjs <site> [--only=<list>] [--shard=i/n] [--port=9800] [--root=<folder>] [--views=<widths>]";
+
+const USAGE = "geometry requires one site";
 
 const measureSupplement = async ({
 	page,
@@ -290,7 +298,3 @@ export const measureGeometry = async (args, givenStates, givenViews) => {
 	// the browser helper leaves a timer for each answer it waited on, so the run ends by exit, not by an empty loop
 	return findingCount ? 1 : 0;
 };
-
-if (import.meta.main) {
-	process.exitCode = await measureGeometry(process.argv.slice(2));
-}

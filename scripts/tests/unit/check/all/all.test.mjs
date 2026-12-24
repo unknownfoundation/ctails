@@ -4,8 +4,8 @@ import {
 	readRequestedChecks,
 	runCheckLeaf,
 	runCheckSelection,
-} from "../../../../check/all/all.mjs";
-import { runLinkFragments } from "../../../../check/link-fragments/link-fragments.mjs";
+} from "../../../../check/all.mjs";
+import { runLinkFragments } from "../../../../check/link-fragments.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 import { AREA_ROLES } from "../../../../check/areas/settings.mjs";
 import { readAreaPolicy } from "../../../../check/check-policies/read-check-policy.mjs";
@@ -14,49 +14,77 @@ import { collectCheckEntries } from "../../../../shared/repository/list-check-en
 
 const EXACT_ALL_2_CHECKS_RUN_1_FAILED_LINES_PATTERN =
 	/^all: 2 checks run, 1 failed$/m;
+
 const OUT_OF_SCOPE_CHECK_PATTERN = /^sample\.mjs\tout of scope$/m;
+
 const NO_CHECKS_SELECTED_SUMMARY_PATTERN = /all: 0 checks run, 0 failed\n$/;
+
 const FOUR_CHECKS_PASSED_PATTERN = /all: 4 checks run, 0 failed\n$/;
+
 const ONE_CHECK_PASSED_PATTERN = /all: 1 checks run, 0 failed\n$/;
+
 const MJS_TAB_7_1_PAGE_READ_FINDING_PATTERN =
 	/a\.mjs\t7\ta: 1 page read, 1 finding/;
+
 const ROOT_SCOPED_CHECK_RECEIPT_PATTERN =
 	/b\.mjs\t0\tb: 2 pages read, 0 findings in soup --root=/;
+
 const ONE_OF_TWO_CHECKS_FAILED_PATTERN = /all: 2 checks run, 1 failed\n$/;
+
 const CHECK_EXIT_WITH_CLEAN_COUNT_PATTERN =
 	/^x\.mjs\t3\tx: 1 page read, 0 findings$/m;
+
 const SECOND_CHECK_RECEIPT_PATTERN = /^y\.mjs\t0\ty: 1 page read, 0 findings$/m;
+
 const ALL_1_CHECKS_RUN_0_FAILED_PATTERN = /all: 1 checks run, 0 failed/;
+
 const PUBLICATION_MJS_TAB_OUT_OF_SCOPE_PATTERN =
 	/publication\.mjs\tout of scope/;
+
 const PUBLICATION_CHECK_FAILURE_PATTERN =
 	/publication\.mjs\t1\tpublication: 1 page read, 1 finding/;
+
 const AREAS_MJS_TAB_OUT_OF_SCOPE_PATTERN = /areas[.]mjs\tout of scope/;
+
 const EXACT_ALL_1_CHECKS_RUN_FAILED_LINES_PATTERN =
 	/^all: 1 checks run, 1 failed$/m;
+
 const EXACT_COMMON_MJS_TAB_OUT_OF_SCOPE_LINES_PATTERN =
 	/^common[.]mjs\tout of scope$/m;
+
 const SOUP_AUDIT_RECEIPT_PATTERN =
 	/^audit[.]mjs\t0\taudit: 1 page read, 0 findings soup /m;
+
 const EXACT_AUDIT_MJS_TAB_OUT_OF_SCOPE_LINES_PATTERN =
 	/^audit[.]mjs\tout of scope$/m;
+
 const DRY_AUDIT_RECEIPT_PATTERN =
 	/^audit[.]mjs\t0\taudit: 1 page read, 0 findings .* --dry$/m;
+
 const ALL_2_CHECKS_RUN_FAILED_PATTERN = /all: 2 checks run, 2 failed/;
+
 const UNKNOWN_PRODUCT_PATTERN = /cloudsop/;
+
 const UNKNOWN_ROOT_OPTION_PATTERN = /unknown option --rooot/;
+
 const SCOPED_OPTION_VALUE_PATTERN = /[=].+/;
+
 const PUBLIC_CHECK_RECEIPT_PATTERN =
 	/^public-check[.]mjs\t0\t.*\b0 findings\b/m;
+
 const EXACT_PRODUCT_RECORDS_MJS_TAB_OUT_OF_SCOPE_LINES_PATTERN =
 	/^product-records\.mjs\tout of scope$/m;
+
 const RECORD_CHECK_FAILURE_PATTERN = /^product-records\.mjs\t1\t.*finding/m;
+
 const FIRST_CHECK_FINDING_RECEIPT_PATTERN =
 	/^a\.mjs\t0\ta: 1 page read, 1 finding$/m;
+
 const COMMON_CHECK_RECEIPT_PATTERN =
 	/^common[.]mjs\t0\tcommon: 1 page read, 0 findings$/m;
 
 const root = "/check-values";
+
 const buildCheck = (
 	name,
 	{ products, usage = "[<site>]", published } = {},
@@ -77,6 +105,7 @@ const reply = (name, count = "1 page read, 0 findings", status = 0) => ({
 	status,
 	stdout: `${name}: ${count}\n`,
 });
+
 const notStarted = (name) => assert.fail(`${name} ran out of scope`);
 
 const inspectAll = ({
@@ -586,10 +615,15 @@ const inspectScopedLinks = (files) => {
 };
 
 const soup = "dist/cloudsoup/index.html";
+
 const sunset = "dist/cloudsunset/index.html";
+
 const family = "dist/index.html";
+
 const aws = "https://docs.aws.amazon.com/example.html?x=%23";
+
 const guide = `<a href="${aws}">Guide</a>`;
+
 const section = `<a href="${aws}#section">Section</a>`;
 
 for (const [markup, finding] of [

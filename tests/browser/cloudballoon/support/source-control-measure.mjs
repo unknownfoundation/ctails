@@ -1,7 +1,10 @@
 // Measure painted source controls at rest, under the pointer and under keyboard focus.
 const STATIC_SAMPLE_COUNT = 8;
+
 const LIVE_ANSWERS = ".question.is-current.has-verdict";
+
 const STATIC_ANSWERS = ".question";
+
 const controlSelector = (answers) => `${answers} .source-link`;
 
 const measureSources = (selector, active) => {

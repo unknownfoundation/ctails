@@ -1,5 +1,5 @@
 /* How soon, one scale for the rows, Next to go, the tiles and the plates: near, mid, far (the settings nearDays and
-   midDays), each told in words by the key under the tiles. A row and its card in Next to go carry the same step. */
+   middleDays), each told in words by the key under the tiles. A row and its card in Next to go carry the same step. */
 [data-soon="near"] {
 	--soon: var(--near);
 	--soon-text: var(--near-text);
@@ -85,8 +85,6 @@
 .section-lists li {
 	display: grid;
 	max-inline-size: 100%;
-}
-.section-lists .source-link {
 	white-space: nowrap;
 }
 @media (--condition-desktop) {

@@ -1,4 +1,5 @@
 // The loader and build share exact part identities and byte limits so the page can trust content loaded on demand.
+import { FAMILY_GLOBAL_NAME } from "../../../src/shared/consts/family-global.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -8,53 +9,6 @@ import { buildScriptAddress, findScriptAddress } from "./script-addresses.mjs";
 
 const calculatePartChecksum = (content) =>
 	createHash("sha256").update(JSON.stringify(content), "utf8").digest("hex");
-
-// Evaluate the part with only its registration entry available.
-export const readPart = ({ name, text }, { evaluateTimeout }) => {
-	const registeredParts = [];
-	const writePart = (registeredPart, partContent) =>
-		registeredParts.push({
-			registeredName: registeredPart,
-			content: partContent,
-		});
-	const sandbox = {
-		window: {
-			CTales: {
-				parts: {
-					register: writePart,
-				},
-			},
-		},
-	};
-
-	try {
-		vm.runInNewContext(text, sandbox, { timeout: evaluateTimeout });
-	} catch (err) {
-		return { problem: `part ${name}: its script throws: ${err.message}` };
-	}
-	if (registeredParts.length === 0)
-		return { problem: `part ${name}: its script registers nothing` };
-	if (registeredParts.length > 1)
-		return {
-			problem: `part ${name}: its script registers ${registeredParts.length} contents, not one`,
-		};
-
-	const [{ registeredName, content }] = registeredParts;
-
-	if (registeredName !== name)
-		return {
-			problem: `part ${name}: its script registers the name ${registeredName}`,
-		};
-
-	const json = JSON.stringify(content);
-
-	// biome-ignore lint/suspicious/noUnnecessaryConditions: A registered function or undefined value has no JSON form.
-	if (json === undefined)
-		return { problem: `part ${name}: its content has no JSON form` };
-
-	// Copy the registered value into this realm to keep its prototypes local.
-	return { content: JSON.parse(json) };
-};
 
 const checkConfig = (parts) => {
 	if (!parts || typeof parts !== "object" || Array.isArray(parts))
@@ -97,6 +51,89 @@ const readPartDeclaration = (entry, names, { sources, namePattern }) => {
 	sources.add(source);
 
 	return { name, source };
+};
+
+// Evaluate the part with only its registration entry available.
+export const readPart = ({ name, text }, { evaluateTimeout }) => {
+	const registeredParts = [];
+	const writePart = (registeredPart, partContent) =>
+		registeredParts.push({
+			registeredName: registeredPart,
+			content: partContent,
+		});
+	const sandbox = {
+		window: {
+			[FAMILY_GLOBAL_NAME]: {
+				parts: {
+					register: writePart,
+				},
+			},
+		},
+	};
+
+	try {
+		vm.runInNewContext(text, sandbox, { timeout: evaluateTimeout });
+	} catch (err) {
+		return { problem: `part ${name}: its script throws: ${err.message}` };
+	}
+	if (registeredParts.length === 0)
+		return { problem: `part ${name}: its script registers nothing` };
+	if (registeredParts.length > 1)
+		return {
+			problem: `part ${name}: its script registers ${registeredParts.length} contents, not one`,
+		};
+
+	const [{ registeredName, content }] = registeredParts;
+
+	if (registeredName !== name)
+		return {
+			problem: `part ${name}: its script registers the name ${registeredName}`,
+		};
+
+	const json = JSON.stringify(content);
+
+	// biome-ignore lint/suspicious/noUnnecessaryConditions: A registered function or undefined value has no JSON form.
+	if (json === undefined)
+		return { problem: `part ${name}: its content has no JSON form` };
+
+	// Copy the registered value into this realm to keep its prototypes local.
+	return { content: JSON.parse(json) };
+};
+
+export const requireWeightBudgets = (policy, label) => {
+	const { default: bytes, sites: budgetsByProduct } = policy;
+
+	if (
+		!Number.isSafeInteger(bytes) ||
+		bytes <= 0 ||
+		!budgetsByProduct ||
+		typeof budgetsByProduct !== "object" ||
+		Array.isArray(budgetsByProduct)
+	) {
+		throw new Error(
+			`${label} needs a positive default byte limit and a sites object`,
+		);
+	}
+	for (const [product, row] of Object.entries(budgetsByProduct)) {
+		if (
+			!Number.isSafeInteger(row?.bytes) ||
+			row.bytes <= 0 ||
+			typeof row.reason !== "string" ||
+			!row.reason.trim()
+		) {
+			throw new Error(
+				`${label}: ${product} needs a positive byte limit and a reason`,
+			);
+		}
+	}
+
+	return { default: bytes, sites: budgetsByProduct };
+};
+
+export const checkPartWeight = (label, bytes, budgets) => {
+	return bytes > budgets.default
+		? [`${label}: ${bytes} bytes, over the budget of ${budgets.default} a part`]
+		: [];
 };
 
 export const listParts = ({ parts, read, budgets, delivery }) => {
@@ -147,42 +184,6 @@ export const listParts = ({ parts, read, budgets, delivery }) => {
 	return { list, texts, problems };
 };
 
-export const requireWeightBudgets = (policy, label) => {
-	const { default: bytes, sites: budgetsByProduct } = policy;
-
-	if (
-		!Number.isSafeInteger(bytes) ||
-		bytes <= 0 ||
-		!budgetsByProduct ||
-		typeof budgetsByProduct !== "object" ||
-		Array.isArray(budgetsByProduct)
-	) {
-		throw new Error(
-			`${label} needs a positive default byte limit and a sites object`,
-		);
-	}
-	for (const [product, row] of Object.entries(budgetsByProduct)) {
-		if (
-			!Number.isSafeInteger(row?.bytes) ||
-			row.bytes <= 0 ||
-			typeof row.reason !== "string" ||
-			!row.reason.trim()
-		) {
-			throw new Error(
-				`${label}: ${product} needs a positive byte limit and a reason`,
-			);
-		}
-	}
-
-	return { default: bytes, sites: budgetsByProduct };
-};
-
-export const checkPartWeight = (label, bytes, budgets) => {
-	return bytes > budgets.default
-		? [`${label}: ${bytes} bytes, over the budget of ${budgets.default} a part`]
-		: [];
-};
-
 export const checkFirstLoadWeights = (pages, product, budgets) => {
 	const row = Object.hasOwn(budgets.sites, product)
 		? budgets.sites[product]
@@ -201,7 +202,7 @@ export const checkFirstLoadWeights = (pages, product, budgets) => {
 };
 
 export const renderListScript = (list) =>
-	`window.CTales.parts.declare(${JSON.stringify(list)});\n`;
+	`window.${FAMILY_GLOBAL_NAME}.parts.declare(${JSON.stringify(list)});\n`;
 
 // Write output only from a fully valid part set.
 export const writeParts = (

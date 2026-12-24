@@ -2,12 +2,21 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { WEB_SEARCH_URL_PREFIX } from "../../../../../src/shared/sources/web-search-config.mjs";
 import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-selection-values.mjs";
-import { BUILT_EVIDENCE } from "../../../../check/built-evidence/settings.mjs";
+import {
+	BUILT_CHECK_CONTEXT,
+	BUILT_EVIDENCE,
+} from "../../../../check/built-evidence/settings.mjs";
 import { WEB_SEARCH_CONFIG_PATH } from "../../../../check/web-search-links/settings.mjs";
 import { runWebSearchLinks } from "../../../../check/web-search-links/web-search-links.mjs";
 import { parseScript } from "../../../../shared/syntax/read-program.mjs";
 import { buildSettingsReader } from "../../../../shared/testing/fixtures/build-settings-reader.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
+import { buildCheckContext } from "../../../../shared/repository/build-check-context.mjs";
+import {
+	buildCheckFixtureTree,
+	stopFixtureTrees,
+} from "../../../../shared/testing/fixtures/check-tree.mjs";
+import { writeFixtureSiteRegistry } from "../../../../shared/testing/site-registry.mjs";
 import {
 	answerLink,
 	buildForestQuestion,
@@ -21,15 +30,20 @@ import {
 
 const UNREGISTERED_WEB_SEARCH_LINK_PATTERN =
 	/index.html:.*Search the web has no listed place here/;
+
 const SUNSET_SEARCH_FINDING_SUMMARY_PATTERN =
-	/1 pages read, 0 interactive loader fragments read, 1 finding in cloudsunset$/;
+	/^web-search-links: 5 source files read, 1 pages read, 0 interactive loader fragments read, 1 finding in cloudsunset, 5 source files$/;
+
 const TRAILING_1_FINDING_IN_CLOUDSUNSET_PATTERN = /1 finding in cloudsunset$/;
+
 const FOREST_SEARCH_FINDING_SUMMARY_PATTERN =
 	/1 pages read, 0 interactive loader fragments read, 1 finding in cloudforest$/;
+
 const SEARCH_FINDING_SUMMARY_PATTERN =
 	/1 pages read, 0 interactive loader fragments read, 1 finding/;
+
 const SUNSET_CLEAN_SEARCH_SUMMARY_PATTERN =
-	/1 pages read, 0 interactive loader fragments read, 0 findings in cloudsunset$/;
+	/^web-search-links: 5 source files read, 1 pages read, 0 interactive loader fragments read, 0 findings in cloudsunset, 5 source files$/;
 
 const readConfigValues = (source) =>
 	Object.fromEntries(
@@ -80,10 +94,14 @@ const inspectAggregate = async (files, options) => {
 };
 
 const balloon = "src/cloudballoon";
+
 const balloonPart = "dist/cloudballoon/later/question.js";
+
 const buildSourceMarkup = (body) => `<div class="choice-sources">${body}</div>`;
+
 const buildVerdictMarkup = (body, state = "is-right") =>
 	`<article class="question has-verdict ${state}">${body}</article>`;
+
 const preAnswer = "Search the web appears before an answer";
 
 for (const [claim, markup, fault] of [
@@ -134,7 +152,7 @@ for (const [claim, markup, fault] of [
 						},
 					},
 				},
-				"data/cloudballoon/catalogue.json": { quizzes: [] },
+				"src/cloudballoon/config/records/catalogue.mjs": { quizzes: [] },
 				"dist/cloudballoon/index.html": buildVerdictMarkup(
 					buildSourceMarkup(answerLink),
 				),
@@ -184,7 +202,9 @@ it("reads source beside an assembled build without counting generated search lin
 });
 
 const forestWhy = `<div class="why">${answerLink}</div>`;
+
 const forestPage = "dist/cloudforest/index.html";
+
 const forestPart = "dist/cloudforest/games/question.js";
 
 for (const [surface, path] of [
@@ -227,7 +247,7 @@ for (const [surface, path] of [
 						},
 					},
 				},
-				"data/cloudforest/deck/areas.json": [],
+				"src/cloudforest/config/records/deck/areas.mjs": [],
 				[forestPage]: isFragment ? buildForestQuestion("") : markup,
 				[forestPart]: `window.CTales.parts.register("question", ${JSON.stringify(isFragment ? markup : buildForestQuestion(""))});`,
 			};
@@ -318,49 +338,64 @@ it("judges an interactive fragment using the settings it already read", async ()
 	assert.match(result.last, SEARCH_FINDING_SUMMARY_PATTERN);
 });
 
-it("reads the search address cap and both interface words from the selected root", async () => {
+it("reads the search address cap and both interface words from the selected root", async (t) => {
+	t.after(stopFixtureTrees);
 	const label = "Find on the web";
 	const newTab = "(opens another tab)";
 	const address = WEB_SEARCH_URL_PREFIX + "question".repeat(10);
 	const buildSearchLink = async (
 		maximumLength,
-		visible = label,
-		announcement = newTab,
-	) =>
-		await inspectSearchLinks(
-			{
-				"src/cloudsunset/build/config.mjs": {},
-				"src/shared/sources/web-search-config.mjs":
-					"export const WEB_SEARCH_ENABLED = true;\n" +
-					"export const WEB_SEARCH_URL_PREFIX = " +
-					JSON.stringify(WEB_SEARCH_URL_PREFIX) +
-					";\n" +
-					"export const WEB_SEARCH_MAX_LENGTH = " +
-					maximumLength +
-					";\n",
-				"src/shared/locales/search.mjs": { webSearch: { label } },
-				"src/shared/locales/control.mjs": { newTab },
-				"dist/cloudsunset/index.html": buildSunsetMarkup(
-					`<li><a href="${address}" data-web-search="entry" rel="noopener noreferrer" target="_blank" aria-label="${label} ${announcement}">${visible}</a></li>`,
-				),
-			},
-			{ args: ["cloudsunset"] },
+		{ visible = label, announcement = newTab, words = { label, newTab } } = {},
+	) => {
+		const root = buildCheckFixtureTree({
+			"src/cloudsunset/build/config.mjs": {},
+			"src/shared/sources/web-search-config.mjs":
+				"export const WEB_SEARCH_ENABLED = true;\n" +
+				"export const WEB_SEARCH_URL_PREFIX = " +
+				JSON.stringify(WEB_SEARCH_URL_PREFIX) +
+				";\n" +
+				"export const WEB_SEARCH_MAX_LENGTH = " +
+				maximumLength +
+				";\n",
+			"src/shared/locales/search.mjs": { webSearch: { label: words.label } },
+			"src/shared/locales/control.mjs": { newTab: words.newTab },
+			"dist/cloudsunset/index.html": buildSunsetMarkup(
+				`<li><a href="${address}" data-web-search="entry" rel="noopener noreferrer" target="_blank" aria-label="${words.label} ${announcement}">${visible}</a></li>`,
+			),
+		});
+		writeFixtureSiteRegistry(root);
+		const context = buildCheckContext(
+			[`--root=${root}`, "cloudsunset"],
+			BUILT_CHECK_CONTEXT,
 		);
+		const report = await runWebSearchLinks(context);
+		return { ...report, last: report.lines.at(-1) };
+	};
 	const control = await buildSearchLink(address.length + 1);
 
 	assert.equal(control.code, 0, control.lines.join("\n"));
 	assert.match(control.last, SUNSET_CLEAN_SEARCH_SUMMARY_PATTERN);
+	const otherWords = { label: "Look it up", newTab: "(opens a separate tab)" };
+	const otherRoot = await buildSearchLink(address.length + 1, {
+		visible: otherWords.label,
+		announcement: otherWords.newTab,
+		words: otherWords,
+	});
+	assert.equal(otherRoot.code, 0, otherRoot.lines.join("\n"));
+	assert.match(otherRoot.last, SUNSET_CLEAN_SEARCH_SUMMARY_PATTERN);
 	for (const [result, fault] of [
 		[
 			await buildSearchLink(address.length - 1),
 			"exceeds the address length cap",
 		],
 		[
-			await buildSearchLink(address.length + 1, "Search the web"),
+			await buildSearchLink(address.length + 1, { visible: "Search the web" }),
 			"must be a marked family search link",
 		],
 		[
-			await buildSearchLink(address.length + 1, label, "(opens a new tab)"),
+			await buildSearchLink(address.length + 1, {
+				announcement: "(opens a new tab)",
+			}),
 			"needs a named, safe new tab",
 		],
 	]) {

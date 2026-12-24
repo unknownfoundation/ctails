@@ -9,15 +9,16 @@ import {
 } from "../../../src/shared/build/places.mjs";
 
 const CLOSED_SET_MARK = /\bdata-closed-set\b/;
+
 const MARKUP_SOURCE = /\.(?:m?js|html)$/;
 
 /**
  * @param {string} root
- * @param {{ layout: {sourceFolder: string, dataFolder: string, distributionFolder: string, pageRegistry: string}, sourceFiles: Readonly<Record<string, string>>, dataFiles: Readonly<Record<string, string>>, anyFeature: Readonly<Record<string, readonly string[]>> }} settings
+ * @param {{ layout: {sourceFolder: string, distributionFolder: string, pageRegistry: string}, sourceFiles: Readonly<Record<string, string>>, anyFeature: Readonly<Record<string, readonly string[]>> }} settings
  * @param {{readProductCodePaths(folder: string, pick: (file: string) => boolean): string[], readFileText(file: string): string, sources?: Pick<ReturnType<typeof buildSourceFileReader>, "exists" | "hasPath" | "read">}} [checkContext]
  */
 export const buildProductFeatureReader = (root, settings, checkContext) => {
-	const { layout, sourceFiles, dataFiles, anyFeature } = settings;
+	const { layout, sourceFiles, anyFeature } = settings;
 	const sources = checkContext?.sources ?? buildSourceFileReader(root);
 	const cache = new Map();
 	const hasRegistry = sources.hasPath(SITE_REGISTRY_PATH);
@@ -57,10 +58,6 @@ export const buildProductFeatureReader = (root, settings, checkContext) => {
 					join(layout.sourceFolder, product, sourceFiles[feature]),
 					sources.hasPath,
 				),
-			);
-		if (Object.hasOwn(dataFiles, feature))
-			return sources.hasPath(
-				join(layout.dataFolder, product, dataFiles[feature]),
 			);
 		if (Object.hasOwn(anyFeature, feature))
 			return anyFeature[feature].some((name) => hasFeature(product, name));

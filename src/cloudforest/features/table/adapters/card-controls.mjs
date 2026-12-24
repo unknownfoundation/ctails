@@ -6,14 +6,15 @@ import {
 	GAME_PANEL_SELECTOR_PREFIX,
 	QUESTION_MAIN_ACTIONS,
 } from "../consts/table-markup.mjs";
+
 export const hasLiftedCard = (table, findElement) =>
 	Boolean(findElement(LIFTED_CARDS, table));
 
-export function bindOutsideCardPressListener(page, onPress) {
+export const bindOutsideCardPressListener = (page, onPress) => {
 	page.addEventListener("click", (event) => {
 		if (!event.target.closest(PICK)) onPress();
 	});
-}
+};
 
 export const readQuestionMainAction = (dialog, selectElements, visible) =>
 	selectElements(QUESTION_MAIN_ACTIONS, dialog).find(visible);

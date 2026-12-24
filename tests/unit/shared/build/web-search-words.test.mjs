@@ -10,6 +10,7 @@ import {
 
 const INVALID_FAMILY_SEARCH_WEB_PATTERN =
 	/^Invalid family Search the web catalogue:/;
+
 const UNKNOWN_SEARCH_WEB_RULE_PATTERN =
 	/^Unknown Search the web rule answer\._rules$/m;
 

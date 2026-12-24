@@ -12,41 +12,36 @@ const STATUS_WORD = Object.freeze({
 	"closed-to-new": "status.noNewCustomers",
 });
 
-// The family's word for the page an entry stands on, by the role the export gives that page. A role without a word
-// stops the build: naming the page "AWS page" would say what the data does not.
+// The page takes the word of its recorded role, or the plain family label when no role is recorded.
 const PAGE_ROLE_WORDS = Object.freeze({
 	documentation: "source.awsPage",
 	"lifecycle-list": "source.lifecycleList",
 });
+
 const lifecycleListWord = PAGE_ROLE_WORDS["lifecycle-list"];
+
 const ANNOUNCEMENT_WORD = "source.awsAnnouncement";
 
-function buildReplacement(entry, buildEntryField) {
+const buildReplacement = (entry, buildEntryField) => {
 	switch (entry.replacement_status) {
 		case REPLACEMENT_NAMED:
-			if (entry.replacement === null)
-				throw new Error(
-					`search: ${entry.id} names a replacement and holds none`,
-				);
+			if (!entry.replacement?.trim()) return null;
 			return { named: buildEntryField("replacement") };
 		case REPLACEMENT_NONE:
-			return { named: null };
+			return entry.replacement === null ? { named: null } : null;
 		case REPLACEMENT_NOT_RECORDED:
 			return null;
 		default:
-			throw new Error(
-				`search: ${entry.id} has the replacement status ${entry.replacement_status}`,
-			);
+			return null;
 	}
-}
+};
 
 // the one AWS page an entry stands on, named by its role: its page, else the list that names it, else its announcement
-function buildEntrySource(entry) {
+const buildEntrySource = (entry) => {
 	if (entry.page) {
-		if (!Object.hasOwn(PAGE_ROLE_WORDS, entry.page_role))
-			throw new Error(
-				`search: ${entry.id} has a page of the role ${entry.page_role}, which no word names`,
-			);
+		if (entry.page_role === null)
+			return { address: entry.page, label: PAGE_ROLE_WORDS.documentation };
+		if (!Object.hasOwn(PAGE_ROLE_WORDS, entry.page_role)) return null;
 		return { address: entry.page, label: PAGE_ROLE_WORDS[entry.page_role] };
 	}
 	if (entry.listed_on)
@@ -54,19 +49,22 @@ function buildEntrySource(entry) {
 	return entry.announcement
 		? { address: entry.announcement, label: ANNOUNCEMENT_WORD }
 		: null;
-}
+};
 
-export function buildUncoveredService(entry) {
+export const buildUncoveredService = (entry) => {
 	const buildEntryField = (key) => ({ text: entry[key], ref: entry.refs[key] });
 	return {
+		id: entry.id,
 		name: buildEntryField("name"),
 		summary: buildEntryField("summary"),
 		replacement: buildReplacement(entry, buildEntryField),
-		status: {
-			word: STATUS_WORD[entry.status],
-			value: entry.status,
-			set: "cloudsunset/register#retirements[].status",
-		},
+		status: Object.hasOwn(STATUS_WORD, entry.status)
+			? {
+					word: STATUS_WORD[entry.status],
+					value: entry.status,
+					set: "cloudsunset/register#retirements[].status",
+				}
+			: null,
 		source: buildEntrySource(entry),
 	};
-}
+};

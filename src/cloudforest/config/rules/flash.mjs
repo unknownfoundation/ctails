@@ -1,6 +1,7 @@
-// Each value is a rule a player reads on docs/cloudforest/rules/flash.md.
+// The game and its published rules read the same settings.
 export default {
 	caption: "area",
+	// One to four players; the game can be played alone.
 	seats: ["1", "2", "3", "4"],
 	ways: ["pick", "aloud"],
 	answerBandsByType: {
@@ -8,7 +9,7 @@ export default {
 		middle: ["court"],
 		hard: ["ace"],
 	},
-	// Every board size divides evenly among its occupied seats.
+	// One or two seats play a board of 20, three a board of 30, four two boards of 20; each board divides evenly among the seats.
 	boardSizeBySeats: {
 		forSeats1: 20,
 		forSeats2: 20,
@@ -16,14 +17,16 @@ export default {
 		forSeats4: 20,
 	},
 	captionShown: true,
-	// Scores increase from low through court; the ace and court both award the highest score.
+	// A right answer adds and a miss subtracts the card's printed points: 100 low, 200 middle, 300 court and ace.
 	pointsByPrintedBand: {
 		low: 100,
 		middle: 200,
 		court: 300,
 		ace: 300,
 	},
+	// Each seat starts at zero.
 	initialScore: 0,
+	// Every board deals one ace place first.
 	hardPlacesPerBoard: 1,
 	boardCountBySeats: {
 		forSeats1: 1,

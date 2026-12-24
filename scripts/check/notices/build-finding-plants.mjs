@@ -5,7 +5,9 @@ const AWS = {
 	documentation_licence: "https://licence.example/by-sa",
 	architecture_icons: "https://aws.example/icons",
 };
+
 const CREDIT = "Icons by AWS, under its terms";
+
 const WORDS = {
 	"about.parts.unofficial.text": "An unofficial site, not affiliated with AWS.",
 	"credits.awsMarks": "AWS's names and marks are AWS's:",
@@ -16,6 +18,7 @@ const WORDS = {
 	"credits.codeLicence": "The code is under MIT.",
 	"credits.iconsUse": "Icons: AWS Architecture Icons,",
 };
+
 const context = { readAwsCredits: () => AWS, readWord: (key) => WORDS[key] };
 
 const NOTICES = {
@@ -26,17 +29,20 @@ const NOTICES = {
 	codeLicence: '<p data-notice="code-licence">The code is under MIT.</p>',
 	icons: `<p data-notice="icons">Icons: AWS Architecture Icons, <a href="${AWS.architecture_icons}">source</a>. ${CREDIT}.</p>`,
 };
+
 const ALL_NOTICES = [
 	NOTICES.unofficial,
 	NOTICES.marks,
 	NOTICES.textLicence,
 	NOTICES.codeLicence,
 ];
+
 const selectOtherNotices = (kind) =>
 	ALL_NOTICES.filter((notice) => notice !== NOTICES[kind]);
 
 const buildPageMarkup = (body) =>
 	`<!doctype html>\n<html lang="en">\n<head>\n<title>A title</title>\n</head>\n<body>\n<main>Some content</main>\n<footer>\n${body.join("\n")}\n</footer>\n</body>\n</html>`;
+
 const buildPlant = (name, body, expect = []) => ({
 	name,
 	pages: { "index.html": buildPageMarkup(body) },
@@ -75,7 +81,6 @@ export const PLANTS = [
 		['holds no element marked data-notice="unofficial"'],
 	),
 	buildPlant("no notice of AWS’s marks", selectOtherNotices("marks"), [
-		// biome-ignore lint/security/noSecrets: Expected check plant diagnostic for a missing notice.
 		'holds no element marked data-notice="marks"',
 	]),
 	buildPlant(

@@ -4,22 +4,21 @@
 	gap: var(--space-2);
 	font-weight: var(--label-weight);
 }
-.service-icon {
+:is(.service-icon, .well) {
 	display: inline-grid;
 	place-items: center;
 	flex: none;
 	padding: var(--space-1);
-	border-radius: var(--radius-1);
+	border-radius: var(--service-frame-corner, var(--radius-1));
 	background: var(--local-backing);
 }
-.service-icon img {
+:is(.service-icon, .well) :is(img, svg) {
 	display: block;
-	inline-size: var(--service-icon-base);
-	block-size: var(--service-icon-base);
+	inline-size: var(--service-mark-size, var(--service-icon-base));
+	block-size: var(--service-mark-size, var(--service-icon-base));
 }
-.named-service.small .service-icon img {
-	inline-size: var(--icon-small);
-	block-size: var(--icon-small);
+.named-service.small .service-icon {
+	--service-mark-size: var(--icon-small);
 }
 .signs {
 	display: grid;

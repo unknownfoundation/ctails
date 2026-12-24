@@ -2,7 +2,6 @@
 import { isAwsHost } from "../../../src/shared/sources/source-addresses.mjs";
 import {
 	readAncestors,
-	readTextContent,
 	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
 import { hasClass } from "../../shared/delivery/markup-evidence.mjs";
@@ -52,31 +51,6 @@ const isCardSource = (anchor) => {
 	return URL.canParse(href) && isAwsHost(new URL(href).hostname);
 };
 
-const isHeadingMark = (anchor) => {
-	const parent = anchor.parent;
-
-	if (
-		hasClass(parent, "title-source") &&
-		hasClass(parent.parent, "title-row")
-	) {
-		return (
-			hasClass(anchor, "section-source") &&
-			!readTextContent(anchor).trim() &&
-			anchor.attributes["data-label-aria"] === "source.awsPage"
-		);
-	}
-
-	const row = hasClass(parent, "section-source-links") ? parent.parent : parent;
-
-	return (
-		hasClass(anchor, "section-source") &&
-		!readTextContent(anchor).trim() &&
-		!Object.hasOwn(anchor.attributes, "data-label-aria") &&
-		hasClass(row, "kind-head") &&
-		row.parent.attributes?.["data-kind"] === "cost"
-	);
-};
-
 export const checkSoupReference = ({ path, tree }, findings, products) => {
 	const nodes = [...listMarkupNodes(tree)];
 
@@ -104,11 +78,10 @@ export const checkSoupReference = ({ path, tree }, findings, products) => {
 		if (
 			node.name === "a" &&
 			isCardSource(node) &&
-			!hasClass(node, "source-list-link") &&
-			!isHeadingMark(node)
+			!hasClass(node, "source-list-link")
 		) {
 			writeCheckReport(
-				"a card source must be the AWS page mark beside its title, the icon-only mark beside Cost, or a row in its source list",
+				"a card source must be a row in its source list; no heading carries a source mark",
 			);
 		}
 		if (node.name === "table" && !hasClass(node, "comparison"))

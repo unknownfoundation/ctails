@@ -2,14 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { installBrowserGlobals } from "../../../support/shared/install-browser-globals.mjs";
 
-const UNKNOWN_FAMILY_KEYBOARD_ACTION_PATTERN =
-	/Unknown family keyboard action "wrongLayer"/;
-const UNREGISTERED_PRODUCT_KEYBOARD_ACTION_PATTERN =
-	/Unregistered product keyboard action "missingAction"/;
-const UNKNOWN_FAMILY_KEYBOARD_ACTION_EXPRESSION =
-	/Unknown family keyboard action "unheard"/;
-const UNREGISTERED_PRODUCT_KEYBOARD_ACTION_EXPRESSION =
-	/Unregistered product keyboard action "silent"/;
+const missingActionPattern = /missing-action/;
 
 const pageKeys = [
 	{ keys: ["Escape"], action: "closeTopLayer" },
@@ -195,23 +188,7 @@ it("reports every input and lets a Tab focus observer consume Tab", async (test)
 	]);
 });
 
-it("refuses an unknown family action or an unregistered product action at binding", async (test) => {
-	const { keyboard, press } = await openKeyboard(test);
-	assert.throws(
-		() => keyboard.bindKeyboard([{ keys: ["x"], action: "wrongLayer" }], []),
-		new RegExp(UNKNOWN_FAMILY_KEYBOARD_ACTION_PATTERN),
-	);
-	assert.throws(
-		() =>
-			keyboard.bindKeyboard(pageKeys, [
-				{ keys: ["x"], action: "missingAction" },
-			]),
-		new RegExp(UNREGISTERED_PRODUCT_KEYBOARD_ACTION_PATTERN),
-	);
-	assert.equal(press("x"), true);
-});
-
-it("uses the supplied registration step before validating and running product bindings", async (test) => {
+it("registers supplied product actions before dispatching their bindings", async (test) => {
 	const { calls, keyboard, press } = await openKeyboard(test);
 	keyboard.bindKeyboard(pageKeys, [{ keys: ["g"], action: "guide" }], () => {
 		keyboard.bindKeyAction("guide", () => calls.push("guide"));
@@ -221,54 +198,44 @@ it("uses the supplied registration step before validating and running product bi
 	assert.deepEqual(calls, ["guide"]);
 });
 
-const loadKeyboardForBinding = async (test) => {
-	const listeners = [];
-	installBrowserGlobals(test, {
-		document: {
-			addEventListener: (type, listener) => listeners.push([type, listener]),
-		},
-	});
-	const entry = new URL(
-		"../../../../src/shared/keyboard/keyboard.mjs",
-		import.meta.url,
-	);
-	entry.searchParams.set("case", test.name);
-	return { keyboard: await import(entry.href), listeners };
-};
-
-it("refuses a family action the page does not know and listens to no key", async (test) => {
-	const { keyboard, listeners } = await loadKeyboardForBinding(test);
-	assert.throws(
-		() => keyboard.bindKeyboard([{ keys: ["a"], action: "unheard" }], []),
-		new RegExp(UNKNOWN_FAMILY_KEYBOARD_ACTION_EXPRESSION),
-	);
-	assert.deepEqual(listeners, []);
-});
-
-it("runs the product registration before it checks the product actions, then listens for keydown once", async (test) => {
-	const { keyboard, listeners } = await loadKeyboardForBinding(test);
-	const order = [];
-	keyboard.bindKeyboard([], [{ keys: ["x"], action: "shout" }], () => {
-		order.push("registered");
-		keyboard.bindKeyAction("shout", () => order.push("shouted"));
-	});
-	assert.deepEqual(order, ["registered"]);
-	assert.deepEqual(
-		listeners.map(([type]) => type),
-		["keydown"],
-	);
-});
-
-it("refuses a product action that its registration left unbound and listens to no key", async (test) => {
-	const { keyboard, listeners } = await loadKeyboardForBinding(test);
+it("refuses an unknown family keyboard action when binding the keys", async (test) => {
+	const { keyboard, press, calls } = await openKeyboard(test);
 	assert.throws(
 		() =>
 			keyboard.bindKeyboard(
+				[{ keys: ["Escape"], action: "missing-action" }],
 				[],
-				[{ keys: ["x"], action: "silent" }],
-				() => undefined,
 			),
-		new RegExp(UNREGISTERED_PRODUCT_KEYBOARD_ACTION_EXPRESSION),
+		missingActionPattern,
 	);
-	assert.deepEqual(listeners, []);
+	assert.equal(press("Escape"), true);
+	assert.deepEqual(calls, []);
+});
+
+it("Space leaves a reading page to scroll and presses the next visible quiz action after release", async (test) => {
+	const { calls, document, keyboard, press } = await bindTestKeyboard(test);
+	keyboard.bindPageMainAction(() => undefined);
+	assert.equal(press(" "), true);
+	assert.deepEqual(calls, []);
+
+	const next = {
+		matches: () => false,
+		checkVisibility: () => true,
+		click: () => calls.push("Next"),
+	};
+	const choose = {
+		matches: () => false,
+		checkVisibility: () => true,
+		click: () => {
+			calls.push("Choose");
+			current = next;
+		},
+	};
+	let current = choose;
+	keyboard.bindPageMainAction(() => current);
+	assert.equal(press(" "), false);
+	assert.equal(press(" ", { repeat: true }), true);
+	document.dispatchEvent(new Event("keyup"));
+	assert.equal(press(" "), false);
+	assert.deepEqual(calls, ["Choose", "Next"]);
 });

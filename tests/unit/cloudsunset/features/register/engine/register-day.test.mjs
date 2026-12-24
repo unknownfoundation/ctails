@@ -11,6 +11,7 @@ const periods = [
 	{ id: "ends-second", first: 21, last: 30 },
 	{ id: "ends-third", first: 31, last: 40 },
 ];
+
 const entries = [
 	{ id: "zulu", name: "zulu", end: 15, endYear: 2026 },
 	{ id: "alpha", name: "alpha", end: 15, endYear: 2026 },
@@ -26,17 +27,19 @@ const entries = [
 	},
 	{ id: "closed", name: "closed", end: null, closedYear: 2025, sortDay: 4 },
 ];
+
 const versions = [
 	{ id: "later-version", name: "later", end: 15, endYear: 2026 },
 	{ id: "first-version", name: "first", end: 15, endYear: 2026 },
 	{ id: "early-version", name: "early", end: 4, endYear: 2025 },
 	{ id: "undated-version", name: "undated", end: null, sortDay: null },
 ];
-function registeredOn({
+
+const registeredOn = ({
 	day,
 	selectedEntries = entries,
 	selectedVersions = versions,
-}) {
+}) => {
 	let result;
 	assert.doesNotThrow(() => {
 		result = registerOnDay({
@@ -53,7 +56,7 @@ function registeredOn({
 		"The selected day should have period counts",
 	);
 	return result;
-}
+};
 
 const on = (day) => registeredOn({ day });
 

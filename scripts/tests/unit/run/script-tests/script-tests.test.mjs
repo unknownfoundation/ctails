@@ -7,20 +7,26 @@ import {
 } from "../../../../run/script-tests/script-tests.mjs";
 
 const NO_TEST_MJS_FILES_SELECTED_PATTERN = /no .test.mjs files selected/;
+
 const BROWSER_TEST_SELECTION_REFUSAL_PATTERN =
 	/capture-frames\.browser\.test\.mjs: not an eligible test file/;
+
 const RETIRED_TEST_MJS_NOT_AN_ELIGIBLE_FILE_PATTERN =
 	/retired\.test\.mjs: not an eligible test file/;
+
 const REPEATED_TEST_FILE_PATTERN = /repeated test file/;
+
 const UNIT_INTEGRATION_PATTERN = /\[unit\|integration\]/;
 
 const ROOT = "/script-selection";
+
 const unit = "scripts/tests/unit/run/ordinary.test.mjs";
+
 const integration = "scripts/tests/integration/publish.test.mjs";
+
 const capture =
 	"scripts/tests/integration/report/capture-frames/capture-frames.browser.test.mjs";
-const dump =
-	"scripts/tests/integration/report/dump-pages/dump-pages.browser.test.mjs";
+
 const { toolUnitPrefix, toolIntegrationPrefix } = REPOSITORY_LAYOUT;
 
 const prepareRun = (inventories, exits = []) => {
@@ -90,11 +96,11 @@ it("refuses a required tool level when removing its only test leaves the folder 
 	]);
 });
 
-it("runs capture and dump only through the explicit browser-tool group", async () => {
+it("runs capture only through the explicit browser-tool group", async () => {
 	const { commands, requests, problems, effects } = prepareRun(
 		new Map([
-			[toolUnitPrefix, [capture, unit, dump]],
-			[toolIntegrationPrefix, [capture, integration, dump]],
+			[toolUnitPrefix, [capture, unit]],
+			[toolIntegrationPrefix, [capture, integration]],
 		]),
 	);
 	await expectBothLevelsToRun(effects);

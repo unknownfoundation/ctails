@@ -4,10 +4,13 @@ import { buildInstalledRecordValues } from "../../../../shared/testing/fixtures/
 
 const LAMBDA_ARTWORK_MISMATCH_PATTERN =
 	/\$\[1\]\.icon: artwork must belong to the service of lambda-java11/;
+
 const UNEXPECTED_LAMBDA_ARTWORK_PATTERN =
 	/\$\[1\]\.icon: artwork must belong to the service of lambda-java11 \(expected null\)$/;
+
 const LAMBDA_VERSION_ICON_FINDING_PATTERN =
 	/register\/versions\.json: \$\[1\]\.icon\.file: .*Arch_AWS-Lambda_64\.svg/;
+
 const UNKNOWN_RETIRING_SERVICE_PATTERN =
 	/\$\[1\]\.record\.version_service: no Soup service for nonexistent-review-service$/;
 

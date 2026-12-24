@@ -1,20 +1,20 @@
 // The home panel can cover the sky with its empty space. Use the drawings' bounds there while leaving controls
 // and the masthead to their own listeners. The score aerostat is drawn over the sun where they meet.
-import {
-	readQuizElement,
-	css,
-	readDurationMilliseconds,
-	sound,
-	world,
-} from "../../../adapters/core.mjs";
+import { readQuizElement, world } from "../../../adapters/page-elements.mjs";
+import { sound } from "../../../adapters/sound-cues.mjs";
 import { buildBurner } from "./burner.mjs";
-import { isSunMoving, rays, showSunRays } from "./score-flight.mjs";
+import { isSunMoving, replaySummitRays, showSunRays } from "./score-flight.mjs";
+
 let skyAerostat;
+
 let skySun;
+
 let startBurn;
+
 const SKY_PRESS_EXCLUSIONS =
 	'a, button, input, select, textarea, label, summary, [role="button"], dialog, .masthead-large .masthead-logo';
-function findSkyPress(event) {
+
+const findSkyPress = (event) => {
 	if (event.target.closest(SKY_PRESS_EXCLUSIONS)) return null;
 	const { clientX, clientY } = event;
 	const aerostat = skyAerostat.getBoundingClientRect();
@@ -32,14 +32,12 @@ function findSkyPress(event) {
 		radius
 		? skySun
 		: null;
-}
+};
 
-export function bindSkyPress(resolveReportFlightScreen) {
+export const bindSkyPress = (resolveReportFlightScreen) => {
 	skyAerostat = readQuizElement(".flyer .aerostat");
 	skySun = readQuizElement(".sun");
 	startBurn = buildBurner(skyAerostat, {
-		css,
-		readDurationMilliseconds,
 		sound,
 	});
 	world.addEventListener("pointermove", (event) =>
@@ -58,12 +56,9 @@ export function bindSkyPress(resolveReportFlightScreen) {
 		if (isSunMoving()) return;
 		const screen = resolveReportFlightScreen();
 		if (screen === "summit") {
-			const turns = rays
-				.getAnimations()
-				.find((animation) => animation.animationName === "rays-round");
-			if (turns?.playState === "finished") turns.play();
+			replaySummitRays();
 		} else if (screen !== "end") {
 			showSunRays();
 		}
 	});
-}
+};

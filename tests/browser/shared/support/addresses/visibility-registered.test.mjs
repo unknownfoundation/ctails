@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { reachedState, registeredAddresses } from "./registered.mjs";
-
+import { reachedState } from "./registered.mjs";
+import { registeredAddresses } from "./registered-addresses.mjs";
 import {
 	PRODUCT,
 	STORAGE,
@@ -15,6 +15,7 @@ import {
 
 const CLOUDSOUP_STORAGE_INDEX_S3_PATTERN =
 	/cloudsoup\/storage\/index\.html\?q=s3.*states\[1\].*states\[3\]/;
+
 const CLOUDSOUP_EMPTY_PAGE_REGISTRY_PATTERN = /cloudsoup: empty page registry/;
 
 const SUNSET_DATE = "cloudsunset/index.html?at=2026-12";

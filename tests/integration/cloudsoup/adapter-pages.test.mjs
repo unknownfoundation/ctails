@@ -8,7 +8,6 @@ import { readPart } from "../../../scripts/shared/delivery/write-parts.mjs";
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
 import {
 	areas as AREAS,
-	cardById as byId,
 	siteIdentity as SITE,
 } from "../../../src/cloudsoup/build/content/read-reference.mjs";
 import {
@@ -33,7 +32,10 @@ import {
 	cardPath,
 	HOME,
 } from "../../fixtures/cloudsoup/built-pages-fixture.mjs";
-import { compareAsText } from "../../support/compare-as-text.mjs";
+import { calculateTextOrder } from "../../../scripts/shared/repository/calculate-text-order.mjs";
+import { readPageInputs } from "../../../src/cloudsoup/build/templates/presentation.mjs";
+
+readPageInputs();
 
 const checkCardAreaServicesNodesListMarkupNodes = ({
 	area,
@@ -57,7 +59,7 @@ const checkCardAreaServicesNodesListMarkupNodes = ({
 	}
 };
 
-function missingOf(area, readPage = built) {
+const missingOf = (area, readPage = built) => {
 	const missing = [];
 	const overview = readPage(areaPath(area.id));
 	const areaTexts = texts(
@@ -86,7 +88,7 @@ function missingOf(area, readPage = built) {
 				missing.push({ ...value, form: area.form, card });
 	}
 	return missing;
-}
+};
 
 describe("the built pages against their adapter", () => {
 	it("ships no Terms page or local link to that address", () => {
@@ -135,8 +137,8 @@ describe("the built pages against their adapter", () => {
 			]),
 		];
 		assert.deepEqual(
-			[...paths].sort(compareAsText),
-			Object.keys(registry.pages).sort(compareAsText),
+			[...paths].sort(calculateTextOrder),
+			Object.keys(registry.pages).sort(calculateTextOrder),
 		);
 		assert.deepEqual(
 			paths.filter((path) => !existsSync(`${DIST}${path}`)),
@@ -160,12 +162,12 @@ describe("the built pages against their adapter", () => {
 		const card = area.services[0],
 			other = area.services[1];
 		const ref = card.definitions[0].claim.ref;
-		function planted(path) {
+		const planted = (path) => {
 			const html = built(path);
 			if (path === cardPath(area.id, card.id))
 				return html.replaceAll(FIELD(ref), "");
 			return path === cardPath(area.id, other.id) ? html + FIELD(ref) : html;
-		}
+		};
 		assert.ok(
 			missingOf(area, planted).some(
 				(value) => value.ref === ref && !excuse(value),
@@ -175,7 +177,9 @@ describe("the built pages against their adapter", () => {
 
 	it("reports the card’s missing short name when only the side column carries it", () => {
 		const area = AREAS.find((selectedArea) => selectedArea.id === "storage");
-		const card = byId.get("amazon-ebs");
+		const card = AREAS.flatMap((candidateArea) => candidateArea.services).find(
+			(candidateCard) => candidateCard.id === "amazon-ebs",
+		);
 		const ref = card.shortName.ref;
 		const planted = (path) => {
 			const html = built(path);
@@ -261,7 +265,7 @@ it("ships the search as a registered part and offers it from every page", () => 
 				hit.definition,
 				(card.definitions[0]?.claim.text ?? "").toLowerCase(),
 			);
-			assert.equal(hit.status, card.notes[0]?.status.value ?? null);
+			assert.equal(Object.hasOwn(hit, "status"), false);
 			assert.ok(hit.html.includes(`${area.id}/${card.id}/index.html`));
 		}
 	}

@@ -1,8 +1,4 @@
-export function bindGroupEntrance(groups, onEntrance, view = window) {
-	if (!("IntersectionObserver" in view)) {
-		groups.forEach(onEntrance);
-		return;
-	}
+export const bindGroupEntrance = (groups, onEntrance, view = window) => {
 	const seen = new view.IntersectionObserver((entries) => {
 		for (const entry of entries) {
 			if (entry.isIntersecting) {
@@ -12,4 +8,4 @@ export function bindGroupEntrance(groups, onEntrance, view = window) {
 		}
 	});
 	for (const group of groups) seen.observe(group);
-}
+};

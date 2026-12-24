@@ -1,21 +1,23 @@
 // Reuse a checked part across setup requests, not an unchecked response.
-import { readGzipJson } from "../../../adapters/core.mjs";
-import { requireQuizArea } from "./question-parts.mjs";
+import { PART_STATE } from "../../../../shared/consts/part-state.mjs";
+import { FAMILY_GLOBAL_NAME } from "../../../../shared/consts/family-global.mjs";
+import { readGzipJson } from "./gzip-json.mjs";
+
 let loader;
+
 const decodedAreas = new Map();
-export async function readArea(id, retry) {
+
+export const readArea = async (id, retry) => {
 	if (decodedAreas.has(id)) return decodedAreas.get(id);
 	const result = await (retry ? loader.retry(id) : loader.load(id));
-	if (result.state !== "ready") throw new Error(result.reason);
+	if (result.state !== PART_STATE.ready) throw new Error(result.reason);
 	const part = await readGzipJson(result.content);
-	requireQuizArea(part, id);
 	decodedAreas.set(id, part);
 	return part;
-}
+};
 
-export function startQuestionPartLoader() {
-	loader = window.CTales.parts.start({
-		base: "parts/",
-		index: document.documentElement.dataset?.partList || undefined,
+export const bindQuestionPartLoader = () => {
+	loader = window[FAMILY_GLOBAL_NAME].parts.start({
+		index: document.documentElement.dataset.partList || undefined,
 	});
-}
+};

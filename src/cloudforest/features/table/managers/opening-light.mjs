@@ -1,24 +1,24 @@
+import { writeSoundCue } from "../../../adapters/sound-cues.mjs";
 import { readMilliseconds } from "../../../adapters/token-reads.mjs";
-import { play, soundOn } from "../../../adapters/sound-cues.mjs";
+import { readOpeningLightAnimations } from "../adapters/light-boxes.mjs";
 import {
 	paintOpeningLightEnd,
-	readOpeningLightAnimations,
 	paintOpeningLightStart,
 	paintTableLit,
 } from "../views/opening-light.mjs";
 
-export async function startOpeningLight(
+export const startOpeningLight = async (
 	table,
 	startTrackedMotion,
 	bindTableAnimation,
-) {
+) => {
 	paintOpeningLightStart(table);
 	try {
 		await startTrackedMotion(table, [], {
 			duration: readMilliseconds("--lit-at"),
 		}).finished;
 		paintTableLit(table);
-		if (soundOn) play("lantern");
+		writeSoundCue("lantern");
 		await Promise.all(
 			readOpeningLightAnimations(table).map(
 				(animation) => bindTableAnimation(animation).finished,
@@ -27,4 +27,4 @@ export async function startOpeningLight(
 	} finally {
 		paintOpeningLightEnd(table);
 	}
-}
+};

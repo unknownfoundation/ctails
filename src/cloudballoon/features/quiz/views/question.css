@@ -17,7 +17,9 @@
 	margin: 0 0 var(--heading-gap);
 	font-size: var(--font-size-stem);
 	line-height: var(--line-height-tight);
-	text-wrap: pretty;
+	@supports (text-wrap: pretty) {
+		text-wrap: pretty;
+	}
 }
 /* The sticky row stays inside the card and ends at the card's own foot. */
 .question .card.card-surface {
@@ -32,12 +34,8 @@
 	margin-block-start: var(--section-gap);
 	background: var(--local-background);
 }
-.question-actions:where(:not(.dialog-sheet-foot)) {
-	border-block-start: var(--hair) solid var(--local-edge);
-}
 .question .question-actions {
 	max-inline-size: none;
-	padding-block-start: var(--space-3);
 }
 /* The answer scrolls with the page, whose scroll every visitor knows, while its action row stays at the foot of the screen. */
 .is-current .question-actions {
@@ -51,9 +49,6 @@
 .question-actions .action-button.quiet-button {
 	--button-min-block: var(--target-large);
 }
-.question-actions .action-button:not(.quiet-button) {
-	--button-padding: var(--space-3) var(--space-6);
-}
 .question-actions .action-button > span {
 	justify-content: center;
 	text-align: center;
@@ -62,16 +57,6 @@
 html:has(.is-current .question-actions > .action-button:not([hidden])) {
 	scroll-padding-block-end: calc(
 		var(--question-actions-height) +
-		var(--notice-room)
-	);
-}
-html:has(.is-current .question-actions > .next:not([hidden])) {
-	scroll-padding-block-end: calc(
-		var(--target-large) +
-		var(--control-press-depth) +
-		var(--window-row-gap) +
-		var(--line) +
-		var(--space-3) +
 		var(--notice-room)
 	);
 }
@@ -84,12 +69,6 @@ html:has(.is-current .question-actions > .next:not([hidden])) {
 		display: grid;
 	}
 }
-.pick-count {
-	margin: 0 0 var(--heading-gap);
-	color: var(--local-soft);
-	font: var(--type-secondary);
-}
-
 .script-ready .question:not(.has-verdict) .choice-explanation,
 .script-ready .static-answer,
 .question [hidden] {

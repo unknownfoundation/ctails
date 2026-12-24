@@ -1,7 +1,6 @@
 // Settings refusals cross the real gate entry before delivery reads the built page.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { resolveSiteBuildSettings } from "../../../../src/shared/build/places.mjs";
 import { BUILT_EVIDENCE } from "../../../../scripts/check/built-evidence/settings.mjs";
 import {
 	buildSettingsFailureReport,
@@ -15,7 +14,7 @@ import {
 	writeField,
 } from "../../../../scripts/shared/testing/fixtures/build-settings-values.mjs";
 import {
-	asRegistry,
+	readSettings as readFixtureSettings,
 	checkContext,
 	checkFinding,
 	consumer,
@@ -26,18 +25,8 @@ const ROOT_PATH_PATTERN = /root path/;
 
 const readLawsSettings = (inputs) =>
 	readCheckBuildSettings(checkContext, {
-		readSettings: ({
-			product,
-			root: rootPath,
-			distributionFolder,
-			requirements,
-		}) =>
-			resolveSiteBuildSettings(asRegistry(inputs), {
-				product,
-				root: rootPath,
-				distributionFolder,
-				requirements,
-			}),
+		readSettings: ({ distributionFolder, requirements }) =>
+			readFixtureSettings(inputs, distributionFolder, requirements),
 	});
 
 it("the actual delivery command stops before checking a wrong address", () => {
@@ -45,18 +34,8 @@ it("the actual delivery command stops before checking a wrong address", () => {
 	const inspectDelivery = (inputs) =>
 		runLaws([PRODUCT], {
 			readContext: () => checkContext,
-			readSettings: ({
-				product,
-				root: rootPath,
-				distributionFolder,
-				requirements,
-			}) =>
-				resolveSiteBuildSettings(asRegistry(inputs), {
-					product,
-					root: rootPath,
-					distributionFolder,
-					requirements,
-				}),
+			readSettings: ({ distributionFolder, requirements }) =>
+				readFixtureSettings(inputs, distributionFolder, requirements),
 			judgeLaws: (_args, _context, settings) => {
 				deliveries++;
 				const { findings } = checkDelivered(

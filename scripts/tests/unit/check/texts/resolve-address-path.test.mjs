@@ -11,11 +11,14 @@ import {
 
 const ADDRESS_PATH_WITHOUT_HREF_PATTERN =
 	/carries data-address-path on an element with no href/;
+
 const HREF_TERMS_INDEX_HTML_IS_NO_WEB_ADDRESS_PATTERN =
 	/href "\.\.\/terms\/index\.html" is no web address/;
 
 const ADDRESS = "https://docs.aws.amazon.com/efs/latest/ug/features.html";
-const PATH = "docs.aws.amazon.com/…/features.html";
+
+const PATH = ADDRESS;
+
 const buildLink = (attributes) => ({
 	type: "element",
 	name: "a",
@@ -27,32 +30,35 @@ it("uses the original href for a full marked address", () => {
 	const node = buildLink({ href: ADDRESS, [ADDRESS_PATH_MARK]: "full" });
 	assert.equal(findAddressPathProblem(node, ADDRESS), null);
 	assert.equal(
-		findAddressPathProblem(node, PATH),
+		findAddressPathProblem(node, "docs.aws.amazon.com/…/features.html"),
 		'shows "' +
-			PATH +
+			"docs.aws.amazon.com/…/features.html" +
 			'" for the full address of its href, which is "' +
 			ADDRESS +
 			'"',
 	);
 });
 
-it("uses the marked peers in a numbered list to disambiguate equal file names", () => {
+it("keeps each full marked address, including its query, in a numbered list", () => {
 	const tree = parseHtml(
 		[
-			'<ol><li><a href="https://docs.example.test/area/guide.html?step=1" data-address-path>First</a></li>',
-			'<li><a href="https://docs.example.test/area/guide.html?step=2" data-address-path>Second</a></li></ol>',
+			'<ol><li><a href="https://docs.example.test/area/guide.html?step=1" data-address-path="full">First</a></li>',
+			'<li><a href="https://docs.example.test/area/guide.html?step=2" data-address-path="full">Second</a></li></ol>',
 		].join(""),
 	);
 	const [first] = [...listMarkupNodes(tree)].filter(
 		(node) => node.name === "a",
 	);
 	assert.equal(
-		findAddressPathProblem(first, "docs.example.test/…/guide.html?step=1"),
+		findAddressPathProblem(
+			first,
+			"https://docs.example.test/area/guide.html?step=1",
+		),
 		null,
 	);
 	assert.equal(
 		findAddressPathProblem(first, "docs.example.test/…/guide.html"),
-		'shows "docs.example.test/…/guide.html" for the abbreviated address of its href, which is "docs.example.test/…/guide.html?step=1"',
+		'shows "docs.example.test/…/guide.html" for the full address of its href, which is "https://docs.example.test/area/guide.html?step=1"',
 	);
 });
 
@@ -78,7 +84,7 @@ describe("address path", () => {
 		]) {
 			assert.equal(
 				findAddressPathProblem(buildLink({ href: ADDRESS }), seen),
-				`shows "${seen}" for the abbreviated address of its href, which is "${PATH}"`,
+				`shows "${seen}" for the full address of its href, which is "${PATH}"`,
 				seen,
 			);
 		}

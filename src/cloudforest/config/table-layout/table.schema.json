@@ -24,20 +24,6 @@
 			"required": ["width", "height"],
 			"additionalProperties": false
 		},
-		"proofBoxes": {
-			"unit": "Px",
-			"type": "array",
-			"items": {
-				"type": "object",
-				"properties": {
-					"width": { "type": "integer" },
-					"height": { "type": "integer" }
-				},
-				"required": ["width", "height"],
-				"additionalProperties": false
-			},
-			"minItems": 1
-		},
 		"plate": {
 			"unit": "Px",
 			"type": "object",
@@ -132,7 +118,7 @@
 			],
 			"additionalProperties": false
 		},
-		"creatures": {
+		"critters": {
 			"unit": "Px",
 			"type": "object",
 			"properties": {
@@ -380,40 +366,17 @@
 				"seatPlaces": {
 					"type": "object",
 					"properties": {
-						"forSeats1": {
-							"type": "array",
-							"items": {
-								"type": "string",
-								"enum": ["foot", "top", "left", "right"]
-							},
-							"minItems": 1
-						},
-						"forSeats2": {
-							"type": "array",
-							"items": {
-								"type": "string",
-								"enum": ["foot", "top", "left", "right"]
-							},
-							"minItems": 1
-						},
-						"forSeats3": {
-							"type": "array",
-							"items": {
-								"type": "string",
-								"enum": ["foot", "top", "left", "right"]
-							},
-							"minItems": 1
-						},
 						"forSeats4": {
 							"type": "array",
 							"items": {
 								"type": "string",
 								"enum": ["foot", "top", "left", "right"]
 							},
-							"minItems": 1
+							"minItems": 4,
+							"maxItems": 4
 						}
 					},
-					"required": ["forSeats1", "forSeats2", "forSeats3", "forSeats4"],
+					"required": ["forSeats4"],
 					"additionalProperties": false
 				},
 				"ring": {
@@ -422,7 +385,6 @@
 						"inset": { "unit": "Px", "type": "integer" },
 						"longestInTurn": { "unit": "Count", "type": "integer" },
 						"longestWaiting": { "unit": "Count", "type": "integer" },
-						"dealtHand": { "unit": "Count", "type": "integer" },
 						"topRise": {
 							"unit": "Px",
 							"type": "integer",
@@ -434,7 +396,6 @@
 						"inset",
 						"longestInTurn",
 						"longestWaiting",
-						"dealtHand",
 						"topRise",
 						"sideApproach"
 					],
@@ -456,12 +417,11 @@
 		"waitingStepShare",
 		"turnCardShare",
 		"leastBox",
-		"proofBoxes",
 		"plate",
 		"turnLight",
 		"head",
 		"centre",
-		"creatures",
+		"critters",
 		"air",
 		"cardTilt",
 		"airToMiddle",

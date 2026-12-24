@@ -1,3 +1,4 @@
+import { buildOverviewGroups } from "../../../../../../src/cloudsoup/features/reference/engine/area-reference-services.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildOverview } from "../../../../../../src/cloudsoup/features/reference/views/overview.mjs";
@@ -11,6 +12,7 @@ import {
 } from "../../../../../fixtures/cloudsoup/reference-presentation.mjs";
 
 const CLASS_OVERVIEW_SERVICE_LINK_PATTERN = /class="overview-service-link"/;
+
 const NOCARD_PATTERN = /nocard/;
 
 const { renderOverview: overview, renderServiceRow } = buildOverview({
@@ -21,7 +23,7 @@ const { renderOverview: overview, renderServiceRow } = buildOverview({
 const group = (id, services = []) => ({
 	id,
 	name: { text: id, ref: `made#${id}.name` },
-	question: null,
+	statement: null,
 	services,
 });
 
@@ -51,6 +53,7 @@ it("draws no section for a group that was set aside", () => {
 						groups: shown,
 					},
 					AT,
+					buildOverviewGroups({ groups: shown }),
 				),
 			),
 		),
@@ -70,6 +73,7 @@ it("draws a matching live service with the search card's result row", () => {
 			notes: [],
 			name: { text: "One", ref: "made#one.name" },
 		},
+		status: null,
 		area: { id: "storage" },
 		pagePath: AT,
 		options: { isSearchResult: true, definition: null },

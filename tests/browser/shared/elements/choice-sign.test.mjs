@@ -12,6 +12,7 @@ import { openPreviewFixture } from "../support/preview-fixture.mjs";
 // the states that show a row that was right, one that was wrong and the right answer not picked
 const WRONG_STATE = "index.html?state=wrong",
 	RIGHT_STATE = "index.html?state=right";
+
 // one ground for both verdicts, so that the only thing left to tell them apart is the sign itself
 const ONE_GROUND = {
 	"--right": "#808080",
@@ -19,8 +20,10 @@ const ONE_GROUND = {
 	"--wrong": "#808080",
 	"--wrong-ink": "#ffffff",
 };
+
 // a sign is a few strokes in a mark of 24 px: fewer pixels than this is a mark with nothing in it
 const LEAST_SIGN_PIXELS = 20;
+
 const CENTRE_TOLERANCE = 0.5;
 
 const markOf = (state) => {
@@ -49,6 +52,7 @@ const markOf = (state) => {
 };
 
 let tab;
+
 openPreviewFixture(
 	() => browser(PORT, { settled: true, steady: true }),
 	(preview) => {

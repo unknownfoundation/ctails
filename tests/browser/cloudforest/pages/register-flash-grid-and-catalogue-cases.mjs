@@ -1,19 +1,20 @@
-import { test } from "../../shared/support/register-case.mjs";
 import assert from "node:assert/strict";
+import { tableLayoutSettings as tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
+import { test } from "../../shared/support/register-case.mjs";
 import {
 	openTable,
 	setHandCount,
 	tableWithSeats,
 } from "../support/table-page.mjs";
-import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
 
 const registerUsesPhoneFlashGridUpCases = ({ liveBindings, read }) => {
-	test("uses the phone Flash grid up to 767 and the five-column tablet grid through 999", async () => {
+	test("uses the phone Flash grid up to 767 and the five-column tablet grid through 1023", async () => {
 		for (const [width, columns, gap] of [
 			[767, 4, 6],
 			[768, 5, 8],
 			[900, 5, 8],
 			[999, 5, 8],
+			[1023, 5, 8],
 		]) {
 			await openTable({
 				page: liveBindings.page,

@@ -12,23 +12,22 @@ import {
 } from "../../shared/support/look/catalogue-page.mjs";
 import { openPreviewSession } from "../../shared/support/preview-fixture.mjs";
 import { test } from "../../shared/support/register-case.mjs";
-
 import {
-	checkFollowup,
+	checkServiceRowAndTilePaint,
 	checkReadTitle,
-	checkFollowup2,
+	checkCardSourcesAndNavigation,
 	AURORA,
 	frames,
 	TOLERANCE,
-} from "./service-follow-up-checks.mjs";
+} from "./service-card-layout-checks.mjs";
 
 const registerBackReturnsReadingPositionCases = ({
-	followUp,
+	registerCardCase,
 	read,
 	stepState,
 }) => {
-	followUp({
-		id: "SF.06",
+	registerCardCase({
+		id: "even-section-spacing",
 		title:
 			"the steps have the same space above and below as adjacent card sections",
 		path: AURORA,
@@ -113,16 +112,19 @@ const HISTORY_ROOT = new URL(
 	process.env.SOUP_HISTORY_ROOT ?? "../../../../dist/",
 	import.meta.url,
 );
+
 const HISTORY_CARD = "cloudsoup/storage/amazon-s3/index.html";
+
 const SIBLING_PRODUCT = "cloudballoon/index.html";
-const root = process.env.SOUP_FOLLOW_UP_URL
-	? new URL(process.env.SOUP_FOLLOW_UP_URL)
+
+const root = process.env.SOUP_CARD_LAYOUT_URL
+	? new URL(process.env.SOUP_CARD_LAYOUT_URL)
 	: null;
 
 const address = (path) =>
 	root ? new URL(path, root).href : builtAddress("cloudsoup", path);
 
-test.describe("Cloud Soup follow-ups", () => {
+test.describe("Cloud Soup service card layout", () => {
 	const browserSession = openPreviewSession(() =>
 		browser(PORT, { settled: true, steady: true }),
 	);
@@ -170,7 +172,7 @@ test.describe("Cloud Soup follow-ups", () => {
 		);
 	};
 
-	const followUp = ({ id, title, path, selector, check }) => {
+	const registerCardCase = ({ id, title, path, selector, check }) => {
 		const createPxCase =
 			({ view, name }) =>
 			async () => {
@@ -194,28 +196,28 @@ test.describe("Cloud Soup follow-ups", () => {
 		}
 	};
 
-	checkFollowup({
-		followUp,
+	checkServiceRowAndTilePaint({
+		registerCardCase,
 		read,
 		stepState: browserSession,
 	});
 
-	checkReadTitle({ followUp, read });
+	checkReadTitle({ registerCardCase, read });
 
-	checkFollowup2({
-		followUp,
+	checkCardSourcesAndNavigation({
+		registerCardCase,
 		read,
 		stepState: browserSession,
 	});
 
 	registerBackReturnsReadingPositionCases({
-		followUp,
+		registerCardCase,
 		read,
 		stepState: browserSession,
 	});
 
-	followUp({
-		id: "SF.07",
+	registerCardCase({
+		id: "cost-icon-outline",
 		title: "the Cost menu icon has no black outline",
 		path: AURORA,
 		selector: ".marks",

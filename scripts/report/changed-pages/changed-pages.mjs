@@ -24,68 +24,10 @@ import {
 	referenceSourceFile,
 	requireBuiltHtml,
 	sitesIn,
-} from "../../shared/testing/build-reference.mjs";
+} from "../../shared/build-comparison/build-reference.mjs";
 import { calculateTextOrder } from "../../shared/repository/calculate-text-order.mjs";
 
 const PRODUCT_IDENTIFIER = /^[a-z][a-z0-9-]*$/;
-
-const readBuild = (root, product, { isKnown, options, historical = false }) => {
-	if (!isKnown) return { pages: [] };
-
-	const sourceFolder = join(root, REPOSITORY_LAYOUT.sourceFolder, product);
-	const dist = historical
-		? referenceBuildRoot(root, product)
-		: join(root, REPOSITORY_LAYOUT.distributionFolder);
-	const pages = productPages(root, product, historical);
-
-	requireBuiltHtml(dist, pages);
-
-	const config = historical
-		? (referenceSourceFile(root, product, REPOSITORY_LAYOUT.pageSettings) ??
-			referenceSourceFile(root, product, LEGACY_BUILD_FILE))
-		: join(sourceFolder, REPOSITORY_LAYOUT.pageSettings);
-	const sources = buildSourceFileReader(root);
-	const resolvePageSettings = () => {
-		if (config && sources.exists(config)) {
-			if (config.endsWith(".mjs")) {
-				return readPageSettings(
-					config,
-					root,
-					REPOSITORY_LAYOUT.distributionFolder,
-				);
-			}
-			return JSON.parse(sources.read(config, "utf8"));
-		}
-		return {};
-	};
-	const resourcesOf = buildPageResourceGraph(
-		dist,
-		resolvePageSettings(),
-		options,
-	);
-
-	return describePageBuild(dist, pages, resourcesOf);
-};
-
-export const describePageBuild = (dist, pages, resourcesOf) => ({
-	pages,
-	resolveBuiltFile: (path) => join(dist, path),
-	listPageResources: (page) => {
-		const graph = resourcesOf(join(dist, page));
-		const missingPaths = graph.missing
-			.map((file) => relative(dist, file))
-			.filter(
-				(path) =>
-					!isAbsolute(path) && path !== ".." && !path.startsWith(`..${sep}`),
-			);
-		const paths = new Set([
-			...[...graph.sizes.keys()].map((file) => relative(dist, file)),
-			...missingPaths,
-		]);
-
-		return { missing: missingPaths, paths };
-	},
-});
 
 const checkBuilds = (before, after, { isFile, readBytes }) => {
 	const changedFiles = new Map();
@@ -141,21 +83,6 @@ const checkBuilds = (before, after, { isFile, readBytes }) => {
 	};
 };
 
-const physicalComparison = {
-	openReference: openBuildReference,
-	readSites: sitesIn,
-	listPages: productPages,
-	readBuild,
-	readReportPath: resolveReportPath,
-	writeList: writeReport,
-	writeChanges: (output) => process.stdout.write(output),
-	writeProblem: writeProblemLine,
-	files: {
-		isFile: (path) => statSync(path, { throwIfNoEntry: false })?.isFile(),
-		readBytes: readFileSync,
-	},
-};
-
 const comparePages = (
 	args,
 	{
@@ -188,7 +115,6 @@ const comparePages = (
 	});
 
 	if (!which || extra || !values.against || !PRODUCT_IDENTIFIER.test(which)) {
-		// biome-ignore lint/security/noSecrets: Public diagnostic for an invalid comparison target.
 		throw new Error("Give a site or all and --against=<folder|revision>");
 	}
 
@@ -272,6 +198,79 @@ const comparePages = (
 	} finally {
 		reference.close();
 	}
+};
+
+export const describePageBuild = (dist, pages, resourcesOf) => ({
+	pages,
+	resolveBuiltFile: (path) => join(dist, path),
+	listPageResources: (page) => {
+		const graph = resourcesOf(join(dist, page));
+		const missingPaths = graph.missing
+			.map((file) => relative(dist, file))
+			.filter(
+				(path) =>
+					!isAbsolute(path) && path !== ".." && !path.startsWith(`..${sep}`),
+			);
+		const paths = new Set([
+			...[...graph.sizes.keys()].map((file) => relative(dist, file)),
+			...missingPaths,
+		]);
+
+		return { missing: missingPaths, paths };
+	},
+});
+
+const readBuild = (root, product, { isKnown, options, historical = false }) => {
+	if (!isKnown) return { pages: [] };
+
+	const sourceFolder = join(root, REPOSITORY_LAYOUT.sourceFolder, product);
+	const dist = historical
+		? referenceBuildRoot(root, product)
+		: join(root, REPOSITORY_LAYOUT.distributionFolder);
+	const pages = productPages(root, product, historical);
+
+	requireBuiltHtml(dist, pages);
+
+	const config = historical
+		? (referenceSourceFile(root, product, REPOSITORY_LAYOUT.pageSettings) ??
+			referenceSourceFile(root, product, LEGACY_BUILD_FILE))
+		: join(sourceFolder, REPOSITORY_LAYOUT.pageSettings);
+	const sources = buildSourceFileReader(root);
+	const resolvePageSettings = () => {
+		if (config && sources.exists(config)) {
+			if (config.endsWith(".mjs")) {
+				return readPageSettings(
+					config,
+					root,
+					REPOSITORY_LAYOUT.distributionFolder,
+				);
+			}
+			return JSON.parse(sources.read(config, "utf8"));
+		}
+		return {};
+	};
+	const resourcesOf = buildPageResourceGraph(
+		dist,
+		resolvePageSettings(),
+		options,
+	);
+
+	return describePageBuild(dist, pages, resourcesOf);
+};
+
+const physicalComparison = {
+	openReference: openBuildReference,
+	readSites: sitesIn,
+	listPages: productPages,
+	readBuild,
+	readReportPath: resolveReportPath,
+	writeList: writeReport,
+	writeChanges: (output) => process.stdout.write(output),
+	writeProblem: writeProblemLine,
+	files: {
+		isFile: (path) => statSync(path, { throwIfNoEntry: false })?.isFile(),
+		readBytes: readFileSync,
+	},
 };
 
 export const runChangedPages = (args, effects = physicalComparison) => {

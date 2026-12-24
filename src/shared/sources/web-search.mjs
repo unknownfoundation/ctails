@@ -1,12 +1,20 @@
 // One encoded web search from the visible facts of an answer, section or entry.
+
+import {
+	WEB_SEARCH_WORD_PREFIX,
+	WEB_SEARCH_OMIT_LINK,
+	ANSWER_COUNTS,
+} from "../consts/web-search-routes.mjs";
 import { REPLACEMENT_NOT_RECORDED } from "../consts/replacement-status.mjs";
 import {
 	WEB_SEARCH_ENABLED,
+	WEB_SEARCH_LABEL,
 	WEB_SEARCH_MAX_LENGTH,
 	WEB_SEARCH_URL_PREFIX,
 } from "./web-search-config.mjs";
 
 const choiceFullStop = /\.$/;
+
 const webSearchSentenceSegmenter = new Intl.Segmenter("en", {
 	granularity: "sentence",
 });
@@ -16,7 +24,7 @@ const formatWebSearchSpacing = (text) => {
 };
 
 const readWebSearchWord = (word, key) => {
-	const text = word(`search.webSearch.${key}`);
+	const text = word(`${WEB_SEARCH_WORD_PREFIX}.${key}`);
 
 	if (typeof text !== "string" || !text.trim())
 		throw new Error(`Missing Search the web word or rule ${key}`);
@@ -41,79 +49,6 @@ const formatWebSearchTemplate = (template, slots) => {
 			return slots[key];
 		}),
 	);
-};
-
-// A right pick is the answer itself, so the ask names a pick only when it missed.
-const buildAnswerSlots = (subject, word) => {
-	const { mode, moment, answer, pick = [] } = subject;
-	const count = ["empty", "single", "pair"][answer.length];
-	const rule = readWebSearchWord(
-		word,
-		`answer._rules.${mode}.${count}.${moment}`,
-	);
-
-	if (rule === "omitLink") return null;
-
-	const hasPick = mode === "pick" && moment !== "late";
-
-	if (pick.length !== (hasPick ? answer.length : 0))
-		throw new Error("Search the web pick count does not match the verdict");
-
-	const hasWrongPick = hasPick && moment === "wrong";
-	const formatChoiceNames = (choices, name) =>
-		choices
-			.map((choice) =>
-				readWebSearchField(
-					formatWebSearchSpacing(choice).replace(choiceFullStop, ""),
-					name,
-				),
-			)
-			.join(" and ");
-	const ask = readWebSearchField(subject.ask, "ask");
-	const situation = formatWebSearchSpacing(subject.situation);
-	const service = formatWebSearchSpacing(subject.service);
-	const prefix =
-		service &&
-		!`${situation} ${ask}`.toLowerCase().includes(service.toLowerCase())
-			? `${service}.`
-			: "";
-
-	return {
-		rule,
-		prefix,
-		situation,
-		ask,
-		answer: formatChoiceNames(answer, "answer"),
-		picked: hasWrongPick
-			? " " +
-				formatWebSearchTemplate(readWebSearchWord(word, "answer.picked"), {
-					pick: formatChoiceNames(pick, "pick"),
-				})
-			: "",
-	};
-};
-
-const buildSectionSlots = (subject, word) => {
-	const rule = readWebSearchWord(word, `section._rules.${subject.kind}`);
-
-	if (rule === "omitLink") return null;
-
-	const subheading = readWebSearchField(subject.subHeading, "subHeading");
-	const parent = formatWebSearchSpacing(subject.parent);
-	const sectionItems = [
-		...new Set((subject.items ?? []).map(formatWebSearchSpacing)),
-	].filter(
-		(sectionItem) =>
-			sectionItem && sectionItem !== subheading && sectionItem !== parent,
-	);
-
-	return {
-		rule,
-		service: readWebSearchField(subject.service, "service"),
-		subHeading: subheading,
-		parent: parent ? ` (${parent})` : "",
-		items: sectionItems.length ? ` (${sectionItems.join(", ")})` : "",
-	};
 };
 
 const buildEntrySlots = (subject, word) => {
@@ -177,6 +112,96 @@ const resolveWebSearchLength = ({ slots, render, cap, type }) => {
 	);
 };
 
+const buildWebSearchName = (type, subject, word) => {
+	const key = {
+		answer: "questionName",
+		section: "sectionName",
+		entry: "retirementName",
+	}[type];
+
+	return (
+		formatWebSearchTemplate(readWebSearchWord(word, key), subject) +
+		" " +
+		word("common.newTab")
+	);
+};
+
+const formatChoiceNames = (choices, name) =>
+	choices
+		.map((choice) =>
+			readWebSearchField(
+				formatWebSearchSpacing(choice).replace(choiceFullStop, ""),
+				name,
+			),
+		)
+		.join(" and ");
+
+export const buildSectionRuleKey = (kind) => `section._rules.${kind}`;
+
+const buildSectionSlots = (subject, word) => {
+	const rule = readWebSearchWord(word, buildSectionRuleKey(subject.kind));
+
+	if (rule === WEB_SEARCH_OMIT_LINK) return null;
+
+	const subheading = readWebSearchField(subject.subHeading, "subHeading");
+	const parent = formatWebSearchSpacing(subject.parent);
+	const sectionItems = [
+		...new Set((subject.items ?? []).map(formatWebSearchSpacing)),
+	].filter(
+		(sectionItem) =>
+			sectionItem && sectionItem !== subheading && sectionItem !== parent,
+	);
+
+	return {
+		rule,
+		service: readWebSearchField(subject.service, "service"),
+		subHeading: subheading,
+		parent: parent ? ` (${parent})` : "",
+		items: sectionItems.length ? ` (${sectionItems.join(", ")})` : "",
+	};
+};
+
+export const hasSearchPick = (mode, moment) =>
+	mode === "pick" && moment !== "late";
+
+// A right pick is the answer itself, so the ask names a pick only when it missed.
+const buildAnswerSlots = (subject, word) => {
+	const { mode, moment, answer, pick = [] } = subject;
+	const count = ANSWER_COUNTS[answer.length];
+	const rule = readWebSearchWord(
+		word,
+		`answer._rules.${mode}.${count}.${moment}`,
+	);
+
+	if (rule === WEB_SEARCH_OMIT_LINK) return null;
+
+	const hasPick = hasSearchPick(mode, moment);
+
+	const hasWrongPick = hasPick && moment === "wrong";
+	const ask = readWebSearchField(subject.ask, "ask");
+	const situation = formatWebSearchSpacing(subject.situation);
+	const service = formatWebSearchSpacing(subject.service);
+	const prefix =
+		service &&
+		!`${situation} ${ask}`.toLowerCase().includes(service.toLowerCase())
+			? `${service}.`
+			: "";
+
+	return {
+		rule,
+		prefix,
+		situation,
+		ask,
+		answer: formatChoiceNames(answer, "answer"),
+		picked: hasWrongPick
+			? " " +
+				formatWebSearchTemplate(readWebSearchWord(word, "answer.picked"), {
+					pick: formatChoiceNames(pick, "pick"),
+				})
+			: "",
+	};
+};
+
 export const buildWebSearch = (subject, word, cap = WEB_SEARCH_MAX_LENGTH) => {
 	// biome-ignore lint/suspicious/noUnnecessaryConditions: Removing this guard would make the family switch unable to disable search links.
 	if (!WEB_SEARCH_ENABLED) return null;
@@ -216,20 +241,6 @@ export const buildWebSearch = (subject, word, cap = WEB_SEARCH_MAX_LENGTH) => {
 	return resolveWebSearchLength({ slots, render, cap, type });
 };
 
-const buildWebSearchName = (type, subject, word) => {
-	const key = {
-		answer: "questionName",
-		section: "sectionName",
-		entry: "retirementName",
-	}[type];
-
-	return (
-		formatWebSearchTemplate(readWebSearchWord(word, key), subject) +
-		" " +
-		word("common.newTab")
-	);
-};
-
 export const buildWebSearchLink = (subject, nameSubject, word) => {
 	const link = buildWebSearch(subject, word);
 
@@ -238,6 +249,6 @@ export const buildWebSearchLink = (subject, nameSubject, word) => {
 	return {
 		...link,
 		label: buildWebSearchName(link.type, nameSubject, word),
-		visible: word("search.webSearch.label"),
+		visible: word(WEB_SEARCH_LABEL),
 	};
 };

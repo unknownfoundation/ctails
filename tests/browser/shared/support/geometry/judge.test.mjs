@@ -19,20 +19,33 @@ import { judgeMeasure } from "./judge.mjs";
 
 const TALLER_THAN_BOX_CONTENT_PATTERN =
 	/taller than its box: its content is 120 px in a box of 0 px/;
+
 const CUT_PATTERN = /cut/;
+
 const SIDEWAYS_SCROLL_PATTERN = /sideways scroll/;
+
 const MATCH_TEXT_PATTERN = /361/;
+
 const MATCH_TEXT_EXPRESSION = /360/;
+
 const MATCH_TEXT_TEXT_PATTERN = /320/;
+
 const MATCH_TEXT_MATCH = /200/;
+
 const WIDER_PATTERN = /wider/;
+
 const TALLER_PATTERN = /taller/;
+
 const MATCH_TEXT_MARKUP_PATTERN = /120/;
+
 const MATCH_TEXT_PATTERN_2 = /40/;
+
 const MATCH_TEXT_PATTERN_3 = /30/;
 
 const VIEW = 360;
+
 const FROM = "areas/storage.json#services[0].name";
+
 const WHERE = "p.name";
 
 const box = (overrides = {}) => ({
@@ -44,6 +57,7 @@ const box = (overrides = {}) => ({
 	scrollsY: false,
 	...overrides,
 });
+
 const element = (overrides = {}) => ({
 	from: FROM,
 	where: WHERE,
@@ -52,11 +66,13 @@ const element = (overrides = {}) => ({
 	clip: null,
 	...overrides,
 });
+
 const measure = (overrides = {}) => ({
 	scrollWidth: VIEW,
 	elements: [element()],
 	...overrides,
 });
+
 const judge = (overrides = {}, width = VIEW) =>
 	judgeMeasure({ width, measure: measure(overrides) });
 

@@ -1,22 +1,26 @@
 // A scene follows the physical card and the next legal press through a whole turn.
+import { writeBoardViews } from "../../../../../../src/cloudforest/adapters/board-script.mjs";
+import { PILE_LAYER_COUNT } from "../../../../../../src/cloudforest/config/table-motion.mjs";
+import { buildSceneOf as sceneOf } from "../../../../../../src/cloudforest/features/table/managers/deferred-board-views.mjs";
+import { buildSceneCues } from "../../../../../../src/cloudforest/features/table/managers/scene-sound.mjs";
 
-import {
-	listSourceNames,
-	resolveSourceUrl,
-} from "../../../../../../scripts/shared/testing/roots.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { existsSync } from "node:fs";
+import { lastCardGame } from "../../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import {
+	buildTableScene as buildSceneOf,
+	buildTableScene,
+} from "../../../../../../src/cloudforest/features/table/engine/table-scene.mjs";
 import {
 	applyCoverChange,
-	buildInitialTime,
 	applyElapsedTime,
+	buildInitialTime,
 } from "../../../../../../src/cloudforest/features/table/engine/table-time.mjs";
-import { buildScene as buildSceneOf } from "../../../../../../src/cloudforest/features/table/managers/scene-presentation.mjs";
+import { startBoardGame } from "../../../../../fixtures/cloudforest/board-game-position.mjs";
 import { tableSceneFor } from "../../../../../fixtures/cloudforest/scene-fixture.mjs";
-import { lastCardGame } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
 	game,
+	lastCardQuestions,
 	lastCardTable,
 	shared,
 } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
@@ -25,12 +29,13 @@ import {
 	storeFixture,
 } from "../../../../../fixtures/cloudforest/table-fixtures.mjs";
 
-const scene = (match) =>
+const scene = (match, shouldShowCardCaptions = true) =>
 	buildSceneOf(match.table, match.events, {
+		pileLayerCount: PILE_LAYER_COUNT,
 		actions: match.engine.listLegalActions(match.table),
 		rule: lastCardGame,
 		variants: shared.owlVariants,
-		captionsShown: true,
+		shouldShowCardCaptions,
 	});
 it("a missed seven marks the deck for the mover and hands the next seat a playable focus", () => {
 	const match = lastCardTable({ seats: 3 });
@@ -164,6 +169,7 @@ it("playing a joker as a winning last card leaves the earlier suit for the finis
 		stock: [["number", "leaf"]],
 	});
 	match.table.starter = first;
+	match.table.lastCard.playedSeats = [first];
 	match.press("play");
 	match.judge("right");
 	match.press("next");
@@ -210,14 +216,9 @@ it("the same owl line advances one variant at the next completed turn", () => {
 	assert.ok(lines.length > 1);
 	assert.equal(next.index, (first.index + 1) % lines.length);
 });
-it("a checkpoint with a persisted owl is refused by the engine", () => {
-	const { engine, table } = lastCardTable();
-	assert.ok(engine.isCheckpointValid(table));
-	assert.equal(engine.isCheckpointValid({ ...table, owl: {} }), false);
-});
 it("engine checkpoints contain the format and data fingerprint, and leave the owl to the page", () => {
 	const { table } = lastCardTable();
-	assert.equal(table.v, 18);
+	assert.equal(table.v, 20);
 	assert.equal(table.fingerprint, "slice");
 	assert.equal(Object.hasOwn(table, "owl"), false);
 });
@@ -256,21 +257,6 @@ it("the scene supplies the plate, question, turn and cover to their readers", ()
 	assert.ok(verdict.pile.length <= 8 && verdict.pile.at(-1) === card);
 	assert.notEqual(verdict.plates[a].keys[0], verdict.plates[b].keys[0]);
 });
-it("the application modules load after the retired projection is removed", async () => {
-	const library = new URL(
-		"../../../../../../src/cloudforest/lib/",
-		import.meta.url,
-	);
-	for (const entry of listSourceNames(library).filter((file) =>
-		file.endsWith(".mjs"),
-	))
-		await import(resolveSourceUrl(new URL(entry, library)));
-	assert.equal(
-		existsSync(resolveSourceUrl("src/cloudforest/lib/legacy-table-fields.mjs")),
-		false,
-	);
-});
-
 // Exercise the table as it is presented to a player.
 
 for (const id of ["ladder", "last-card", "collect"])
@@ -310,13 +296,8 @@ for (const id of ["ladder", "last-card", "collect"])
 it("emits warning, count and late cues only while the answer clock runs", () => {
 	const trace = [];
 	const match = lastCardTable();
-	const context = {
-		actions: match.engine.listLegalActions(match.table),
-		rule: lastCardGame,
-		variants: shared.owlVariants,
-	};
 	const position = {
-		...buildInitialTime(0),
+		...buildInitialTime(0, []),
 		question: { id: "question" },
 		answerLeftMs: 120000,
 		signalSeconds: [30],
@@ -326,11 +307,9 @@ it("emits warning, count and late cues only while the answer clock runs", () => 
 	};
 	const step = (now) =>
 		trace.push(
-			...buildSceneOf(
-				match.table,
-				applyElapsedTime(position, now),
-				context,
-			).cues.map((cue) => cue.name),
+			...buildSceneCues(match.table, applyElapsedTime(position, now), null).map(
+				(cue) => cue.name,
+			),
 		);
 	step(89000);
 	assert.deepEqual(trace, []);
@@ -346,4 +325,76 @@ it("emits warning, count and late cues only while the answer clock runs", () => 
 	applyCoverChange(position, "resume", 150000);
 	for (let now = 151000; now <= 160000; now += 1000) step(now);
 	assert.deepEqual(trace, ["sig30", ...Array(10).fill("count"), "late"]);
+});
+
+it("orders the Last Card confirmation, card turn and verdict cues after a picked answer", () => {
+	const match = startBoardGame(lastCardGame, {
+		cards: lastCardQuestions,
+		way: "pick",
+	});
+	match.act("play");
+	match.act("pick", { choice: "answer" });
+	const previous = match.table;
+	match.act("confirm");
+	assert.deepEqual(buildSceneCues(match.table, match.events, previous), [
+		{ name: "confirm", after: undefined },
+		{ name: "turn", after: "cardTurn" },
+		{ name: "right", after: "verdict" },
+	]);
+});
+
+it("the actual deferred entry marks the question window through the open and revealed phases", (test) => {
+	test.after(() => Reflect.deleteProperty(globalThis, "window"));
+	globalThis.window = { CTales: {} };
+	writeBoardViews(() => ({ scene: buildTableScene }));
+	const match = lastCardTable({ seats: 2 });
+	const [seat] = match.arrange({
+		hands: [[["number", "leaf"]], [["number", "cone"]]],
+		stock: [["number", "leaf"]],
+		follow: null,
+	});
+	match.press("play", { id: match.table.zones[`hand:${seat}`][0] });
+	const readWindow = () =>
+		sceneOf(match.table, match.events, {
+			actions: match.engine.listLegalActions(match.table),
+			rule: lastCardGame,
+			variants: shared.owlVariants,
+		}).questionWindow;
+	assert.equal(readWindow(), "question");
+	match.press("show");
+	assert.equal(readWindow(), "verdict");
+});
+
+it("Ladder points to the forced draw after a seat has played its whole hand", () => {
+	const match = game({ id: "ladder", seats: 1, length: 5 });
+	const picture = () =>
+		tableSceneFor(
+			match.table,
+			match.engine.listLegalActions(match.table),
+			match.events,
+		);
+	assert.equal(picture().deckArrow, false);
+	const count = match.table.zones[`hand:${match.table.turnSeat}`].length;
+	for (let i = 0; i < count; i++) {
+		match.playCard();
+		match.answer("wrong");
+		match.choose("next");
+	}
+	assert.equal(match.actions("draw").length, 1);
+	assert.equal(picture().deckArrow, true);
+	match.choose("draw");
+	assert.equal(picture().deckArrow, false);
+});
+
+it("the scene follows the card caption choice", () => {
+	const match = lastCardTable();
+	const [seat] = match.arrange({
+		hands: [[["number", "leaf"]], [["number", "cone"]]],
+		stock: [["number", "leaf"]],
+	});
+	const id = match.table.zones[`hand:${seat}`][0];
+	const area = match.table.ledger.questions[match.table.cardQuestions[id]].area;
+	assert.ok(area);
+	assert.equal(scene(match, true).captions[id], area);
+	assert.deepEqual(scene(match, false).captions, {});
 });

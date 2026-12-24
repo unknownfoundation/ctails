@@ -7,6 +7,7 @@ import { renderPause } from "../../../../../../src/cloudforest/features/table/vi
 
 const CLASS_PAUSE_ACTIONS_TOOL_PATTERN =
 	/class="pause-actions".*tool.end.*tool.rules.*act.resume/s;
+
 const TABLE_DATA_PAUSE_WINDOW_PATTERN =
 	/\.table\[data-pause-window\] > \.tools\s*\{\s*visibility:\s*hidden/;
 
@@ -14,7 +15,7 @@ it("writes the supplied Rules URL to the real cover link", () => {
 	const html = renderPause({
 		renderWord: String,
 		renderWordSpan: String,
-		drawing: () => "",
+		renderDrawing: () => "",
 		use: () => "",
 		rulesAddress: "rules-ladder.html",
 	});

@@ -11,18 +11,21 @@ const inspectKeys = (files) => {
 	const report = runKeys(buildCheckValues(files));
 	return { ...report, last: report.lines.at(-1) };
 };
+
 const inspectAggregate = (files) =>
 	collectSingleCheck("keys", inspectKeys(files));
 
 const MANAGER_FILE = "src/shared/features/memory.js";
+
 const REGISTRY = {
 	managers: [{ manager: "memory", file: MANAGER_FILE }],
 	keys: [{ key: "volume", manager: "memory" }],
 };
+
 const buildTree = (changes = {}) => ({
 	"src/shared/config/storage-keys.json": REGISTRY,
 	[MANAGER_FILE]: "// memory\nlocalStorage.getItem('volume');\n",
-	"data/cloudsoup/index.json": { areas: ["storage"] },
+	"src/cloudsoup/config/records/index.mjs": { areas: ["storage"] },
 	"src/cloudsoup/reference-page.js": "// core\nconst a = 1;\n",
 	...changes,
 });
@@ -160,7 +163,7 @@ describe("keys check", () => {
 				{ key: "cloudforest.answered.<area>", manager: "Forest history" },
 			],
 		},
-		"data/cloudsoup/index.json": { areas: ["storage"] },
+		"src/cloudsoup/config/records/index.mjs": { areas: ["storage"] },
 		[balloonFile]:
 			balloonStore +
 			"localStorage.setItem('cloudballoon.answered.storage', value);\n",
@@ -262,7 +265,7 @@ describe("keys check", () => {
 
 	it("refuses the retired Forest game key even in the saved-game key module", () => {
 		const file = "src/cloudforest/adapters/checkpoint-store.mjs";
-		const keyFile = "src/cloudforest/engine/checkpoint-keys.mjs";
+		const keyFile = "src/cloudforest/adapters/checkpoint-keys.mjs";
 		const manager = "Forest saved-game";
 		const duplicateFiles = {
 			"src/shared/config/storage-keys.json": {
@@ -316,15 +319,39 @@ it("names an invalid key, its missing owner and a quiz outside the reference are
 				managers: REGISTRY.managers,
 				keys: [...REGISTRY.keys, { key: "Odd Name", manager: "absent" }],
 			},
-			"data/cloudballoon/catalogue.json": { areas: ["compute", "all"] },
+			"src/cloudballoon/config/records/catalogue.mjs": {
+				areas: ["compute", "all"],
+			},
 		}),
 	);
 	assert.deepEqual(result.lines, [
-		'keys: data/cloudballoon/catalogue.json: the quiz area "compute" is no area of Cloud Soup\'s',
+		'keys: src/cloudballoon/config/records/catalogue.mjs: the quiz area "compute" is no area of Cloud Soup\'s',
 		'keys: src/shared/config/storage-keys.json: the key "Odd Name" does not match a product, Forest or shared key',
 		'keys: src/shared/config/storage-keys.json: the key "Odd Name" names the manager "absent", which the registry does not hold',
 		"keys: 2 registry keys read, 2 script files read, 1 areas read, 3 findings",
 	]);
+});
+
+it("names the missing relocated reference index", () => {
+	const files = buildTree({
+		"src/cloudsoup/config/records/index.schema.json": {},
+		"src/cloudballoon/config/records/catalogue.mjs": { areas: ["storage"] },
+	});
+	assert.equal(inspectKeys(files).code, 0);
+	const { "src/cloudsoup/config/records/index.mjs": _index, ...missing } =
+		files;
+	const result = inspectKeys(missing);
+	assert.equal(result.code, 1);
+	assert.ok(
+		result.lines.includes(
+			"keys: read no areas: src/cloudsoup/config/records/index.mjs holds none",
+		),
+	);
+	assert.ok(
+		result.lines.includes(
+			'keys: src/cloudballoon/config/records/catalogue.mjs: the quiz area "storage" is no area of Cloud Soup\'s',
+		),
+	);
 });
 
 it("permits references to the sound key while ignoring storage calls in comments", () => {
@@ -358,7 +385,7 @@ it("the key check refuses an additional reader or writer, including a module or 
 			managers: declarations.map(([manager, file]) => ({ manager, file })),
 			keys: declarations.map(([manager, , key]) => ({ manager, key })),
 		},
-		"data/cloudsoup/index.json": { areas: ["storage"] },
+		"src/cloudsoup/config/records/index.mjs": { areas: ["storage"] },
 		...Object.fromEntries(
 			declarations.map(([, file, key]) => [
 				file,

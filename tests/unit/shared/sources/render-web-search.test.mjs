@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderWebSearch } from "../../../../src/shared/sources/render-web-search.mjs";
+import { buildWebSearchLink } from "../../../../src/shared/sources/web-search.mjs";
 import { readFamilyWord as word } from "../../../../src/shared/build/words.mjs";
 import {
 	formatHtmlText,
@@ -21,7 +22,10 @@ it("names the displayed subject and new tab on a native link", () => {
 		[section, "Search the web about Storage"],
 		[entry, "Search the web about Old name"],
 	]) {
-		const html = renderWebSearch({ subject, word, escape: formatHtmlText });
+		const html = renderWebSearch({
+			link: buildWebSearchLink(subject, subject, word),
+			escape: formatHtmlText,
+		});
 		const link = listElements(html, "a")[0];
 		assert.equal(link.attributes.target, "_blank");
 		assert.equal(link.attributes.rel, "noopener noreferrer");

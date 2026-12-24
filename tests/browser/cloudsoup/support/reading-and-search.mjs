@@ -1,6 +1,5 @@
 // Work the reference's windows, sources and controls in the registered-address browser.
 import assert from "node:assert/strict";
-
 import { viewsOf } from "../../shared/support/browser-session.mjs";
 import { soupControlCases } from "./controls.mjs";
 import { soupLayoutCases } from "./card-layout.mjs";
@@ -127,7 +126,9 @@ const prepareCases = ({
 };
 
 const S3 = "storage/amazon-s3/index.html";
+
 const EBS = "storage/amazon-ebs/index.html";
+
 const EFS = "storage/amazon-efs/index.html";
 
 const [
@@ -136,30 +137,44 @@ const [
 	[, COMPACT_DESKTOP_WIDTH],
 	[, DESKTOP_VIEW_WIDTH, DESKTOP_VIEW_HEIGHT],
 ] = viewsOf("360,768,1024,1440");
+
 const PHONE_VIEW = [PHONE_VIEW_WIDTH, PHONE_VIEW_HEIGHT, true];
+
 const NARROW_VIEW = [320, 740, true];
+
 const DESKTOP_VIEW = [DESKTOP_VIEW_WIDTH, DESKTOP_VIEW_HEIGHT, false];
+
 const WIDE_DESKTOP_WIDTH = 1920;
+
 const CARD_GRID_COLUMNS = [
 	[DESKTOP_VIEW_WIDTH, 2],
 	[COMPACT_DESKTOP_WIDTH, 1],
 	[PHONE_VIEW_WIDTH, 1],
 ];
+
 const MENU_WIDTHS = [
 	TABLET_VIEW_WIDTH,
 	COMPACT_DESKTOP_WIDTH,
 	WIDE_DESKTOP_WIDTH,
 ];
+
 const MIN_MENU_TARGET_HEIGHT = 44;
+
 const MENU_WELL_SIZE = 26;
+
 const DATABASE_LAYOUTS = [
 	[1024, "2", "none"],
 	[1280, "3", "all"],
 ];
+
 const DATABASE_GROUP_COUNT = 4;
+
 const KEY_CODES = { Tab: 9, Escape: 27, ArrowRight: 39 };
+
 const SHIFT_MODIFIER = 8;
+
 const MIN_ACTION_HEIGHT = 44;
+
 const MAX_SECTION_TABS = 40;
 
 const PHONE_SWIPE = { y: 260, start: 280, end: 60 };
@@ -316,54 +331,39 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 		assert.equal(
 			await page.read(() => document.querySelector("#next")?.href),
 			next,
-			"N119 Next leads from S3 to EBS",
+			"Next leads from S3 to EBS",
 		);
 		await page.read(() => document.querySelector("#amazon-s3--name").focus());
 		assert.equal(
 			await page.read(() => document.activeElement.id),
 			"amazon-s3--name",
-			"N119 focus is on the S3 card",
+			"focus is on the S3 card",
 		);
-		const intercepted = await page.read(
-			(phone, swipe) => {
-				let followed = false;
-				const nextLink = document.querySelector("#next");
-				const intercept = (event) => {
-					followed = true;
-					event.preventDefault();
-				};
-				nextLink.addEventListener("click", intercept);
-				const card = document.querySelector("#amazon-s3--name");
-				card.dispatchEvent(
-					new KeyboardEvent("keydown", {
-						key: "ArrowRight",
-						bubbles: true,
-						cancelable: true,
-					}),
-				);
-				if (phone) {
-					const touch = (name, field, x) => {
-						const event = new Event(name, { bubbles: true });
-						Object.defineProperty(event, field, {
-							value: [{ clientX: x, clientY: swipe.y }],
-						});
-						card.dispatchEvent(event);
-					};
-					touch("touchstart", "touches", swipe.start);
-					touch("touchend", "changedTouches", swipe.end);
-				}
-				nextLink.removeEventListener("click", intercept);
-				return followed;
-			},
-			viewport === "phone",
-			PHONE_SWIPE,
-		);
-		assert.equal(
-			intercepted,
-			false,
-			"RR.05 ArrowRight and a phone swipe leave the current card open",
+		const initialScroll = await page.read(() => scrollY);
+		await tab.key("ArrowRight");
+		assert.equal(await page.read(() => location.href), url(S3));
+		await tab.key("ArrowDown");
+		await page.until(
+			(before) => scrollY > before,
+			"ArrowDown did not scroll the reading page",
+			initialScroll,
 		);
 		assert.equal(await page.read(() => location.href), url(S3));
+		if (viewport === "phone") {
+			await page.read((swipe) => {
+				const card = document.querySelector("#amazon-s3--name");
+				const touch = (name, field, x) => {
+					const event = new Event(name, { bubbles: true });
+					Object.defineProperty(event, field, {
+						value: [{ clientX: x, clientY: swipe.y }],
+					});
+					card.dispatchEvent(event);
+				};
+				touch("touchstart", "touches", swipe.start);
+				touch("touchend", "changedTouches", swipe.end);
+			}, PHONE_SWIPE);
+			assert.equal(await page.read(() => location.href), url(S3));
+		}
 		for (const [id, destination] of [
 			["next", next],
 			["prev", url(S3)],
@@ -375,7 +375,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 					id,
 				),
 				true,
-				"RR.05 the reading-order link is visible at this width",
+				"the reading-order link is visible at this width",
 			);
 			assert.equal(
 				await page.read((linkId) => {
@@ -389,7 +389,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 			await tab.key("Enter");
 			await page.until(
 				(target) => location.href === target,
-				`RR.05 ${id} follows the reading order`,
+				`reading-order ${id} follows the reading order`,
 				destination,
 			);
 		}

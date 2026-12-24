@@ -6,29 +6,32 @@ import {
 } from "../../../../shared/consts/replacement-status.mjs";
 import {
 	CATEGORY_WORDS,
+	DATE_KIND_WORDS,
+	DAY_ANNOUNCED,
+	DAY_CLOSED,
 	DAY_END,
+	DAY_FIELD,
+	FIELD_ANNOUNCED,
 	FIELD_ANNOUNCEMENT,
 	FIELD_ANNOUNCEMENT_READ_ON,
 	FIELD_CLOSED,
 	FIELD_ENDS,
 	FIELD_GUIDE,
+	FIELD_KEY_DAY,
 	FIELD_LISTED_ON,
+	FIELD_NAME,
+	FIELD_OLD_NAME,
 	FIELD_PAGE,
 	FIELD_PAGE_ROLE,
 	FIELD_RELATED_ANNOUNCEMENT,
 	FIELD_REPLACEMENT,
 	FIELD_REPLACEMENT_STATUS,
 	FIELD_SUPPORT_PAGE,
-	GROUP_RENAMED,
 	KIND_ENTRY,
 	KIND_RENAME,
 	KIND_VERSION,
 	PRODUCT_ID,
-	DAY_FIELD,
-	FIELD_ANNOUNCED,
-	FIELD_KEY_DAY,
-	FIELD_NAME,
-	FIELD_OLD_NAME,
+	SECTION_RENAMED,
 } from "../../../consts/register-vocabulary.mjs";
 import { countDaysBetween } from "../../../engine/calendar.mjs";
 import {
@@ -40,9 +43,9 @@ import {
 // the three days a retirement may hold, each with the key of its word: the one its row uses, so a day is named the same
 // in the row and in the card
 const dateFields = [
-	[FIELD_ANNOUNCED, "row.announced"],
-	[FIELD_CLOSED, "row.since"],
-	[FIELD_ENDS, "row.ends"],
+	[FIELD_ANNOUNCED, DATE_KIND_WORDS[DAY_ANNOUNCED]],
+	[FIELD_CLOSED, DATE_KIND_WORDS[DAY_CLOSED]],
+	[FIELD_ENDS, DATE_KIND_WORDS[DAY_END]],
 ];
 
 const pageRoleLabels = {
@@ -50,12 +53,17 @@ const pageRoleLabels = {
 	"lifecycle-list": "source.lifecycleList",
 	support: "source.supportPage",
 };
+
 const STANDS_ON_ANNOUNCEMENT = "announcement";
+
 const CATEGORY_SET = `${PRODUCT_ID}/register#retirements[].category`;
+
 const RENAME_CATEGORY_SET = `${PRODUCT_ID}/register#renames[].category`;
+
 const SERVICE_SCOPE = "service";
+
 // the field of a row that holds its name, for the words a screen reader hears after a link
-const nameFieldsByKind = {
+export const nameFieldsByKind = {
 	[KIND_ENTRY]: FIELD_NAME,
 	[KIND_VERSION]: FIELD_NAME,
 	[KIND_RENAME]: FIELD_OLD_NAME,
@@ -63,17 +71,18 @@ const nameFieldsByKind = {
 
 // the word of the link to the page a retirement stands on: its role in the register names it; a rename's page is always
 // documentation, the register gives a rename no role
-function resolvePageLabel(registerEntry) {
+const resolvePageLabel = (registerEntry) => {
 	if (registerEntry.kind === KIND_RENAME) return pageRoleLabels.documentation;
 	const role = registerEntry.record[FIELD_PAGE_ROLE];
+	if (role === null) return pageRoleLabels.documentation;
 	if (!Object.hasOwn(pageRoleLabels, role))
 		throw new Error(
 			`${registerEntry.id}: page_role ${role} is not one of ${Object.keys(pageRoleLabels).join(", ")}`,
 		);
 	return pageRoleLabels[role];
-}
+};
 
-export function buildCitations(registerEntry, normalizeAddress) {
+export const buildCitations = (registerEntry, normalizeAddress) => {
 	const { record } = registerEntry;
 	const nameField = nameFieldsByKind[registerEntry.kind];
 	const name = record[nameField];
@@ -101,8 +110,7 @@ export function buildCitations(registerEntry, normalizeAddress) {
 			label: "source.furtherReading",
 		},
 	];
-	const citationsByAddress = new Map(),
-		labels = new Set();
+	const citationsByAddress = new Map();
 	const citations = [];
 	for (const source of sources) {
 		if (!source.address) continue;
@@ -114,28 +122,24 @@ export function buildCitations(registerEntry, normalizeAddress) {
 			if (source.readOn) shown.readOn = source.readOn;
 			continue;
 		}
-		if (labels.has(source.label))
-			throw new Error(
-				`${registerEntry.id}: two links carry the word ${source.label}`,
-			);
-		citationsByAddress.set(destination, source);
-		labels.add(source.label);
-		citations.push(source);
+		const citation = { ...source, address: destination };
+		citationsByAddress.set(destination, citation);
+		citations.push(citation);
 	}
 	return { name, ref: fieldReference, isBasedOnAnnouncement, citations };
-}
+};
 
-export function buildCardDays(registerEntry) {
-	const [, shownKind] = resolveKeyDay(registerEntry);
+export const buildCardDays = (registerEntry) => {
+	const shownKind = resolveKeyDay(registerEntry)?.[1];
 	return dateFields
 		.filter(
 			([field]) =>
 				field !== DAY_FIELD[shownKind] && registerEntry.record[field],
 		)
 		.map(([field, key]) => ({ field, key, day: registerEntry.record[field] }));
-}
+};
 
-export function buildCardFacts(registerEntry) {
+export const buildEntryCategoryFacts = (registerEntry) => {
 	const { category, scope } = registerEntry.record;
 	const facts = [];
 	if (category !== null)
@@ -154,22 +158,16 @@ export function buildCardFacts(registerEntry) {
 			isScope: true,
 		});
 	return facts;
-}
+};
 
-export function buildReplacement(registerEntry) {
+export const buildReplacement = (registerEntry) => {
 	const { record } = registerEntry;
 	if (registerEntry.kind === KIND_RENAME)
-		return { status: GROUP_RENAMED, name: record.new_name ?? "" };
+		return record.new_name?.trim()
+			? { status: SECTION_RENAMED, name: record.new_name }
+			: null;
 	const status = record[FIELD_REPLACEMENT_STATUS];
 	const replacement = record[FIELD_REPLACEMENT];
-	if (status === REPLACEMENT_NAMED && replacement === null)
-		throw new Error(
-			`${registerEntry.id}: ${FIELD_REPLACEMENT_STATUS} ${status} holds no replacement`,
-		);
-	if (status !== REPLACEMENT_NAMED && replacement !== null)
-		throw new Error(
-			`${registerEntry.id}: ${FIELD_REPLACEMENT_STATUS} ${status} holds a replacement`,
-		);
 	if (
 		![REPLACEMENT_NAMED, REPLACEMENT_NONE, REPLACEMENT_NOT_RECORDED].includes(
 			status,
@@ -179,12 +177,17 @@ export function buildReplacement(registerEntry) {
 			`${registerEntry.id}: ${FIELD_REPLACEMENT_STATUS} ${status} is not one of ${[REPLACEMENT_NAMED, REPLACEMENT_NONE, REPLACEMENT_NOT_RECORDED].join(", ")}`,
 		);
 	}
+	if (
+		status === REPLACEMENT_NAMED ? !replacement?.trim() : replacement !== null
+	)
+		return null;
 	return { status, name: replacement };
-}
+};
 
-export function buildRowDate(registerEntry, state, checkedOn) {
-	const [day, kind] = resolveKeyDay(registerEntry);
-	if (day === null) return null;
+export const buildRowDate = (registerEntry, state, checkedOn) => {
+	const keyDay = resolveKeyDay(registerEntry);
+	if (keyDay === null || keyDay[0] === null) return null;
+	const [day, kind] = keyDay;
 	const key = resolveDateWordKey(kind, state);
 	const daysLeft = kind === DAY_END ? countDaysBetween(checkedOn, day) : null;
 	return {
@@ -193,11 +196,11 @@ export function buildRowDate(registerEntry, state, checkedOn) {
 		daysLeft,
 		field: `${registerEntry.ref}.${registerEntry.kind === KIND_RENAME ? FIELD_ANNOUNCED : FIELD_KEY_DAY}`,
 	};
-}
+};
 
-export function buildRowIdentity(registerEntry, checkedOn) {
+export const buildRowIdentity = (registerEntry, checkedOn) => {
 	const isRename = registerEntry.kind === KIND_RENAME;
-	const nameField = isRename ? FIELD_OLD_NAME : FIELD_NAME;
+	const nameField = nameFieldsByKind[registerEntry.kind];
 	return {
 		isRename,
 		name: registerEntry.record[nameField],
@@ -205,15 +208,15 @@ export function buildRowIdentity(registerEntry, checkedOn) {
 		state: resolveEntryGroup(registerEntry, checkedOn),
 		end: isRename ? null : registerEntry.record[FIELD_ENDS],
 	};
-}
+};
 
-export function resolveSearchReplacement({
+export const resolveSearchReplacement = ({
 	status,
 	name,
 	arrow,
 	noReplacement,
 	missingDestination,
-}) {
+}) => {
 	const resolveDestinationLabel = () => {
 		if (name) {
 			return `${arrow} ${name}`;
@@ -227,4 +230,4 @@ export function resolveSearchReplacement({
 		replacement: status,
 		destination: resolveDestinationLabel(),
 	};
-}
+};

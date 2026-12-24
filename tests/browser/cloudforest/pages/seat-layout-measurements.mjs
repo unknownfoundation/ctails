@@ -137,12 +137,12 @@ const checkLayoutCentreDeckPileLantern = async ({
 			label: "pile to lantern air",
 		});
 	}
-	const creatures = layout.creatures;
+	const critters = layout.critters;
 	if (game === "ladder") {
-		assert.ok(currentTable.creatures.owl, "OW.12 the Ladder owl is drawn");
+		assert.ok(currentTable.critters.owl, "the Ladder owl is drawn");
 		const placement = await liveBindings.page.js(`(() => {
           const speech = document.querySelector('.table-speech').getBoundingClientRect();
-          const owl = document.querySelector('.creature-owl').getBoundingClientRect();
+          const owl = document.querySelector('.critter-owl').getBoundingClientRect();
           const tools = document.querySelector('.tools').getBoundingClientRect();
           return { beside:speech.width>0 && speech.right<=owl.left && speech.bottom>owl.top && speech.top<owl.bottom,
             clearOfTools:speech.right<=tools.left || speech.left>=tools.right ||
@@ -151,27 +151,27 @@ const checkLayoutCentreDeckPileLantern = async ({
 		assert.deepEqual(
 			placement,
 			{ beside: true, clearOfTools: true },
-			"OW.12 the speech stands at the owl’s left",
+			"the speech stands at the owl’s left",
 		);
 	}
-	for (const [name, place] of Object.entries(creatures).filter(
+	for (const [name, place] of Object.entries(critters).filter(
 		([, targetPlace]) => targetPlace,
 	)) {
-		assert.ok(currentTable.creatures[name], `the ${name} is drawn`);
+		assert.ok(currentTable.critters[name], `the ${name} is drawn`);
 		near({
-			a: currentTable.creatures[name].x,
+			a: currentTable.critters[name].x,
 			b: place.x,
 			label: `the ${name} x`,
 		});
 		near({
-			a: currentTable.creatures[name].y,
+			a: currentTable.critters[name].y,
 			b: place.y,
 			label: `the ${name} y`,
 		});
 	}
-	for (const name of Object.keys(currentTable.creatures))
+	for (const name of Object.keys(currentTable.critters))
 		assert.ok(
-			creatures[name],
+			critters[name],
 			`the ${name} is drawn where the model leaves it out`,
 		);
 };

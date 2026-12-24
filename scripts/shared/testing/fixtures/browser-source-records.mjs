@@ -1,5 +1,4 @@
 // Only the shipped question, deck and word values used by the source painters.
-// biome-ignore-start lint/style/useNamingConvention: Product records use the shipped schema's field names.
 export default {
 	balloon: {
 		storage: {
@@ -621,4 +620,3 @@ export default {
 		},
 	},
 };
-// biome-ignore-end lint/style/useNamingConvention: End of the shipped record values.

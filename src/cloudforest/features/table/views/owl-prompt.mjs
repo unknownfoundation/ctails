@@ -1,80 +1,60 @@
-import { HAND_CARD_ITEM, SHORT_OWL_LINE } from "../consts/table-markup.mjs";
+import {
+	HAND_CARD_ITEM,
+	OWL_PROMPT_CLASS,
+	SHORT_OWL_LINE,
+	TABLE_SPEECH_CLASS,
+	SUITS_CLASS,
+} from "../consts/table-markup.mjs";
 
-const capturedOwlNameSlotPattern = /(\{(?:name|answerer)\})/;
+const TABLE_OWL = `.${OWL_PROMPT_CLASS}`;
 
-const TABLE_OWL = ".owl-prompt";
+const OWL_WORDS_CLASS = "owl-words";
 
-export function paintLongOwl(table, findElement, text) {
+export const paintLongOwl = (table, findElement, text) => {
 	const prompt = findElement(TABLE_OWL, table);
 	prompt.textContent = text;
-	return prompt.parentElement?.classList.contains("table-speech");
-}
+	return prompt.parentElement.classList.contains(TABLE_SPEECH_CLASS);
+};
 
-export function paintDealOwlLine({ table, findElement, spoken, parts }) {
+export const paintDealOwlLine = ({ table, findElement, spoken, parts }) => {
 	findElement(TABLE_OWL, table).textContent = spoken;
 	findElement(SHORT_OWL_LINE, table).replaceChildren(...parts());
-}
+};
 
-export function stopOwlSpeech(table, findElement) {
-	const speech = findElement(".table-speech", table);
+export const paintClearedOwlSpeech = (speech) => {
 	for (const animation of speech.getAnimations()) animation.cancel();
-	return speech;
-}
+};
 
-export function paintOwlSpeech({
+export const paintOwlSpeech = ({
 	speech,
 	duration,
 	hold,
 	startMotionAnimation,
-}) {
+}) => {
 	startMotionAnimation({
 		element: speech,
 		frames: [{ opacity: 1 }, { opacity: 1, offset: hold }, { opacity: 0 }],
 		timing: { duration, fill: "forwards" },
 	});
-}
+};
 
-export function drawOwlLine({ buildTableElement, template, fields, animals }) {
-	return template.split(capturedOwlNameSlotPattern).flatMap((part) => {
-		const slot = part.slice(1, -1);
-		if (Object.hasOwn(animals, slot) && part === `{${slot}}`)
-			return [
-				buildOwlPortrait(
-					buildTableElement,
-					animals[slot](),
-					fields[slot] ?? "",
-				),
-			];
-		const words = part.replace(
-			/\{(\w+)\}/g,
-			(_match, key) => fields[key] ?? "",
-		);
-		return words.trim() ? [buildTableElement("span", "owl-words", words)] : [];
-	});
-}
-
-function buildOwlPortrait(buildTableElement, animal, description = "") {
-	const portrait = buildTableElement("img", "owl-actor");
-	portrait.src = `../shared/animals/${animal}.svg`;
-	portrait.alt = description;
-	return portrait;
-}
-
-export function paintFullOwlLine(table, findElement, parts) {
+export const paintFullOwlLine = (table, findElement, parts) => {
 	findElement(SHORT_OWL_LINE, table).replaceChildren(...parts());
-}
+};
 
-export function paintShortOwlLine(
+export const paintShortOwlLine = (
 	{ table, findElement, selectElements, buildTableElement, readCardOf },
-	{ animal, before, after, suit, suitLabel, joker, readSeat },
-	escapeSelector = globalThis.CSS?.escape,
-) {
+	{ portrait, before, after, suit, suitLabel, joker, readSeat },
+) => {
 	const line = findElement(SHORT_OWL_LINE, table);
-	const seat = buildOwlPortrait(buildTableElement, animal);
-	const words = buildTableElement("span", "owl-words owl-short-words", before);
+	const words = buildTableElement(
+		"span",
+		`${OWL_WORDS_CLASS} owl-short-words`,
+		before,
+	);
 	if (suit) {
 		const sign = findElement(
-			`.suits [data-suit="${escapeSelector(suit)}"] .sign`,
+			`.${SUITS_CLASS} [data-suit="${globalThis.CSS.escape(suit)}"] .sign`,
 			table,
 		).cloneNode(true);
 		sign.setAttribute("class", "suit-sign");
@@ -84,7 +64,7 @@ export function paintShortOwlLine(
 		sign.setAttribute("aria-label", suitLabel());
 		words.append(sign, after ?? "");
 	}
-	line.replaceChildren(seat, words);
+	line.replaceChildren(portrait, words);
 	if (joker) {
 		const row = selectElements(HAND_CARD_ITEM, readSeat()).find(
 			(candidateRow) => candidateRow.dataset.card === joker,
@@ -93,4 +73,4 @@ export function paintShortOwlLine(
 		mark.classList.replace("art", "owl-joker");
 		line.append(mark);
 	}
-}
+};

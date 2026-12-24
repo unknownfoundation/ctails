@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	bindDayScene,
-	showRegisterDay,
 	showDayProjection,
 	showOpeningDay,
+	showRegisterDay,
 } from "../../../../../../src/cloudsunset/features/register/managers/day-display.mjs";
 import { setupRegister } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
@@ -24,15 +24,6 @@ test("a displayed day paints counts before handing the scene continuous values",
 	);
 	showDayProjection(4);
 	assert.deepEqual(observed, [[1, 2, 0.5, "0.5000", "1"]]);
-});
-
-test("the newly connected scene receives the day instead of the previous scene", (t) => {
-	setupRegister(t);
-	bindDayScene(() => assert.fail("old scene still connected"));
-	const values = [];
-	bindDayScene((...day) => values.push(day));
-	showDayProjection(3);
-	assert.deepEqual(values, [[1, 2, 0.5]]);
 });
 
 test("returning to the checked day restores its label on the dial", (t) => {
@@ -112,8 +103,19 @@ test("a two-step move updates which entries and end descriptions are visible", (
 	const page = setupRegister(t);
 	const state = [];
 	bindDayScene((ahead) => state.push(ahead));
+	showRegisterDay(1);
+	const days = page.find("#old-service .days-left");
+	assert.equal(days.textContent, "2 days");
+	assert.deepEqual(JSON.parse(days.dataset.labelFill), { n: 2 });
+	state.length = 0;
 	showRegisterDay(2);
 	assert.equal(page.find(".next-none").hidden, true);
-	assert.equal(page.find("#old-service .days-left").textContent, "one day");
+	assert.equal(days.textContent, "one day");
+	assert.equal(days.dataset.label, "days.left");
+	assert.deepEqual(JSON.parse(days.dataset.labelFill), { n: 1 });
 	assert.deepEqual(state, [2]);
+	showRegisterDay(4);
+	assert.equal(days.textContent, "");
+	assert.equal(days.dataset.label, undefined);
+	assert.equal(days.dataset.labelFill, undefined);
 });

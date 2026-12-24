@@ -10,14 +10,23 @@ import { SOURCE_IGNORE_FILE } from "../../../src/shared/build/source-files.mjs";
 export const WEIGHT_BUDGETS_FILE = "scripts/shared/config/weight-budgets.mjs";
 
 const AUTHORED_ROOTS = Object.freeze([`${SOURCE_FOLDER}/`, `${DATA_FOLDER}/`]);
+
 const DISTRIBUTION = "dist";
+
 const LANDING_PAGE = "index.html";
+
 const SITE_TESTS = "tests";
+
 const TOOL_FOLDER = "scripts";
+
 const TOOL_TESTS = `${TOOL_FOLDER}/tests`;
+
 const BROWSER_TESTS = `${SITE_TESTS}/browser`;
+
 const KEYBOARD_FILE = "keyboard.mjs";
+
 const CONFIGURATION = "config";
+
 export const REPOSITORY_LAYOUT = Object.freeze({
 	sourceFolder: SOURCE_FOLDER,
 	sourcePrefix: `${SOURCE_FOLDER}/`,

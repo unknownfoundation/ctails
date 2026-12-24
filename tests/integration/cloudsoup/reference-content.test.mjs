@@ -19,35 +19,52 @@ import {
 	cardArticle,
 	DIST,
 } from "../../support/cloudsoup/page-records.mjs";
+import { readPageInputs } from "../../../src/cloudsoup/build/templates/presentation.mjs";
+
+readPageInputs();
 
 const DEFAULT_PATTERN = /^Default$/;
+
 const QUOTES_PATTERN = /\.quotes?\[/;
+
 const COMPARISON_COLOR_VAR_INK_PATTERN =
 	/\.comparison\s*\{[^}]*color:\s*var\(--ink\)/;
+
 const COMPARISON_THEAD_TH_FONT_PATTERN =
 	/\.comparison thead th\s*\{[^}]*font-weight:\s*var\(--weight-strong\)/;
+
 const COMPARISON_RETIRE_DATES_COLOR_PATTERN =
 	/(?:\.comparison[^{}]*|\.retire-dates)\s*\{[^}]*color:\s*var\(--ink-soft\)/;
+
 const CHECKED_COLOR_VAR_INK_PATTERN =
 	/\.checked-on\s*\{[^}]*color:\s*var\(--ink-soft\)/;
+
 const QUOTATIONS_AWS_TEXT_QUOTED_PATTERN =
 	/quotations?|AWS’s text|Quoted from AWS|plus opens/i;
+
 const QUOTES_EXPRESSION = /quotes/i;
+
 const BASED_AWS_DOCUMENTATION_PATTERN = /^Based on AWS documentation of /;
 
 const registry = readPageRegistry(
 	resolveSourceUrl("src/cloudsoup/page-registry.mjs"),
 );
+
 const sample = JSON.parse(
 	readFileSync(
 		new URL("../../browser/cloudsoup/pages/key-states.json", import.meta.url),
 	),
 );
+
 const storage = AREAS.find((area) => area.id === "storage");
+
 const efs = storage.services.find((card) => card.id === "amazon-efs");
+
 const efsPage = cardPage(storage.id, efs.id);
+
 const hasClass = (node, token) =>
 	node.attributes?.class?.split(" ").includes(token);
+
 const groupsOn = (nodes, area, path) => {
 	const main = nodes.find((node) => node.name === "main");
 	assert.ok(main, path);
@@ -73,7 +90,9 @@ const groupsOn = (nodes, area, path) => {
 	}
 	return main;
 };
+
 const elements = (path) => [...listMarkupNodes(parseHtml(built(path)))];
+
 const article = (area, card) => [
 	...listMarkupNodes(cardArticle(built(cardPage(area.id, card.id)), card)),
 ];

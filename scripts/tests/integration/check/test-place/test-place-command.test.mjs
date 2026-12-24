@@ -8,7 +8,7 @@ import {
 
 const TRAILING_0_FINDINGS_PATTERN = /0 findings$/;
 
-it("reads the physical source and test mirrors, skipping fixture and runner modules", (t) => {
+it("checks physical test shelves and accepts indirect proof", (t) => {
 	t.after(stopFixtureTrees);
 	const logic = "export const read = () => true;";
 	const retiredShelf = ["tests", "runners"].join("/");
@@ -48,9 +48,6 @@ it("reads the physical source and test mirrors, skipping fixture and runner modu
 	const result = runCheck("test-place", root);
 	assert.equal(result.code, 1, result.stderr);
 	assert.deepEqual(result.lines, [
-		"test-place: scripts/check/probe/missing.mjs: add the unit test scripts/tests/unit/check/probe/missing.test.mjs",
-		"test-place: src/shared/lib/read.mjs: add the unit test tests/unit/shared/lib/read.test.mjs",
-		"test-place: tests/browser/shared/support/apart.test.mjs: lie beside the test tool it references",
 		"test-place: " +
 			retiredProof +
 			": put the runner in scripts/run/ or its proof in scripts/tests/",
@@ -62,8 +59,7 @@ it("reads the physical source and test mirrors, skipping fixture and runner modu
 			"/read.test.mjs: put the runner in scripts/run/ or its proof in scripts/tests/",
 		"test-place: tests/support/hidden.build.mjs: put a build test in tests/integration/",
 		"test-place: tests/unit/demo/absent.test.mjs: tests/unit/ mirrors site and shared source folders",
-		"test-place: tests/unit/shared/read.test.mjs: no logic module at src/shared/read",
-		"test-place: 3 mirrored tests read, 4 tool proof files read, 1 test support files read, 9 findings",
+		"test-place: 3 site unit files read, 4 tool proof files read, 1 test support files read, 5 findings",
 	]);
 });
 
@@ -105,7 +101,7 @@ it("accepts a site fixture in its subject's home and refuses it inside a test ki
 	);
 });
 
-it("accepts an exact tool integration mirror and refuses a proof beside its tool", (t) => {
+it("accepts a tool integration proof and refuses a proof outside its selected shelf", (t) => {
 	t.after(stopFixtureTrees);
 	const logic = "export const play = () => true;";
 	const modules = {

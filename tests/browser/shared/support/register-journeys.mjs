@@ -12,7 +12,9 @@ import { readSceneList } from "./scene-list.mjs";
 import { PHONE_BELOW, viewsOf } from "./viewports.mjs";
 
 const SESSION_PORT = 9270;
+
 const OPEN_WAIT_MS = 700;
+
 const STEP_PAUSE_MS = 300;
 
 const deviceTag = (width) => (width < PHONE_BELOW ? "@phone" : "@desktop");
@@ -80,6 +82,18 @@ const registerJourney = (site, entry, label) => {
 					steady: true,
 					score: entry.sound === true,
 				});
+				const context = tab.page.context();
+				const outgoing = [];
+				await context.route("**/*", async (route) => {
+					const request = route.request();
+					const protocol = new URL(request.url()).protocol;
+					if (["file:", "data:", "blob:", "about:"].includes(protocol)) {
+						await route.continue();
+						return;
+					}
+					outgoing.push(request.url());
+					await route.abort();
+				});
 				try {
 					for (const leg of legs)
 						await runLeg({
@@ -89,6 +103,16 @@ const registerJourney = (site, entry, label) => {
 							options: { sound: entry.sound === true },
 						});
 					assert.deepEqual(tab.errors(), [], "the page raised script errors");
+					assert.deepEqual(
+						outgoing,
+						[],
+						"the journey requested something outside its local documents",
+					);
+					assert.deepEqual(
+						await context.cookies(),
+						[],
+						"the journey set a cookie",
+					);
 				} finally {
 					await tab.close();
 				}

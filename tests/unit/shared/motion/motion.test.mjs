@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	bindMotionPreference,
-	readReducedMotion,
 	scrollWithMotion,
 	startMotionAnimation,
 } from "../../../../src/shared/motion/motion.mjs";
+import { readReducedMotion } from "../../../../src/shared/adapters/screen.mjs";
 
 it("returns the browser animation started with the supplied timing", () => {
 	const motion = {},
@@ -75,15 +75,15 @@ it("reduced motion retains a fixed-transform opacity crossfade and a delay", () 
 		{ transform: "translate(10px, 0px)", opacity: 1 },
 		{ transform: "translate(10px, 0px)", opacity: 0 },
 	];
-	const timing = { duration: 320, fill: "both" };
-	assert.equal(
+	const timing = { duration: 320, delay: 150, fill: "both" };
+	assert.deepEqual(
 		startMotionAnimation({ element, frames, timing, view: page.view }).timing,
-		timing,
+		{ duration: 320, delay: 150, fill: "both" },
 	);
-	assert.equal(
+	assert.deepEqual(
 		startMotionAnimation({ element, frames: [], timing, view: page.view })
 			.timing,
-		timing,
+		{ duration: 320, delay: 150, fill: "both" },
 	);
 	assert.deepEqual(calls, []);
 });
@@ -191,10 +191,10 @@ it("a preference change completes running and paused motions and settles the own
 	page.change("full");
 	assert.deepEqual(effects, []);
 	page.change("reduce");
+	assert.deepEqual(effects, ["running", "paused", "settled"]);
 	await Promise.all(
 		page.animations.slice(0, 2).map((animation) => animation.finished),
 	);
-	assert.deepEqual(effects, ["running", "paused", "settled"]);
 	page.change("full");
 	assert.deepEqual(effects, ["running", "paused", "settled"]);
 });

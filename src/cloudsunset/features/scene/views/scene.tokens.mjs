@@ -24,7 +24,7 @@ export default {
 					name: "--sun-rise",
 					$value: "6.5rem",
 					$description:
-						"how far the sun stands up when every dated service is still ahead",
+						"with every end still ahead the sun stands nearly at the top of its stage (6.5 of 7 rem, 9 of 12, 16 of 17), so its sinking has the whole sky to travel.",
 				},
 				{
 					name: "--rest-up",
@@ -68,6 +68,8 @@ export default {
 				{
 					name: "--peck-tilt",
 					$value: "-35deg",
+					$description:
+						"the body tips 35° and the neck reaches 110° so the peck reaches the ground.",
 				},
 				{
 					name: "--peck-reach",
@@ -92,6 +94,8 @@ export default {
 				{
 					name: "--fly-drop",
 					$value: "15px",
+					$description:
+						"the heron flies 15 of its 100 units lower than it stood, so take-off reads as a launch off the line.",
 				},
 				{
 					name: "--wing-root",
@@ -105,7 +109,7 @@ export default {
 					name: "--masthead-sun-rise",
 					$value: "-10px",
 					$description:
-						"the masthead logo's sun starts this far up, in the logo's own 64 units, and sinks to its place",
+						"the masthead sun starts 10 of the logo's 64 units up so its sinking is seen.",
 				},
 				{
 					$comment: "the groups' drawings at play, in the drawing's own units",
@@ -113,6 +117,8 @@ export default {
 				{
 					name: "--play-rise",
 					$value: "-30px",
+					$description:
+						"as a group's drawing comes into view it plays one short move inside its own drawing: it sinks from 30 units up, slides in from 48 left, rises from 30 below or drops from 26 up.",
 				},
 				{
 					name: "--play-slide",
@@ -137,7 +143,8 @@ export default {
 				{
 					name: "--cloud-displacement-x",
 					$value: "-1.75rem",
-					$description: "the cloud's left edge from the sun's left edge",
+					$description:
+						"the cloud overhangs the sun's left edge by about two fifths of its own width (1.75 of 4.75 rem, 2.5 of 6.5, 4.5 of 10), so it reads as in front of the sun.",
 				},
 				{
 					name: "--cloud-y",
@@ -148,7 +155,8 @@ export default {
 				{
 					name: "--cloud-max",
 					$value: "0.8",
-					$description: "how far along the line it follows the sun",
+					$description:
+						"the cloud follows the sun for 80% of the line and then stops.",
 				},
 				{
 					$comment:
@@ -211,7 +219,6 @@ export default {
 			selector: ":root",
 			media: "(--condition-small-screen)",
 			tokens: [
-				{ name: "--gutter", $value: "var(--space-6)" },
 				{ name: "--stage-height", $value: "12rem" },
 				{ name: "--band-height", $value: "3rem" },
 				{ name: "--sun-diameter", $value: "13rem" },
@@ -231,10 +238,6 @@ export default {
 			selector: ":root",
 			media: "(--condition-desktop)",
 			tokens: [
-				{ name: "--gutter", $value: "var(--space-7)" },
-				{ name: "--type-title-size", $value: "var(--type-7)" },
-				{ name: "--type-figure-size", $value: "var(--type-5)" },
-				{ name: "--type-lede-size", $value: "var(--type-2)" },
 				{ name: "--stage-height", $value: "17rem" },
 				{ name: "--band-height", $value: "3.75rem" },
 				{ name: "--sun-diameter", $value: "22rem" },

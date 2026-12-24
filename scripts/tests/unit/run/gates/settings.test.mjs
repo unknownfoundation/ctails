@@ -1,16 +1,13 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import {
-	buildAcceptanceCountPattern,
-	SITE_GATES,
-} from "../../../../run/gates/settings.mjs";
+import { SITE_GATES } from "../../../../run/gates/settings.mjs";
 
 const BROWSER_SERVE_FETCH_GENERATE_PATTERN = /browser|serve|fetch|generate/;
 
 it("runs static checks before building and checks the published files last", () => {
 	assert.deepEqual(
 		SITE_GATES.check.map(({ name }) => name),
-		["unused", "spelling", "imports", "duplicates", "build", "checks"],
+		["biome", "unused", "spelling", "imports", "duplicates", "build", "checks"],
 	);
 	assert.ok(
 		SITE_GATES.check.every(
@@ -20,17 +17,26 @@ it("runs static checks before building and checks the published files last", () 
 	);
 });
 
-it("requires the whole supplied public product count to be accepted", () => {
-	for (const products of [1, 4]) {
-		const pattern = buildAcceptanceCountPattern(products);
-		assert.ok(pattern instanceof RegExp);
-		assert.match(
-			`accept: ${products} products, ${products} accepted, 0 refused`,
-			pattern,
-		);
-		assert.doesNotMatch(
-			`accept: ${products} products, ${products - 1} accepted, 1 refused`,
-			pattern,
-		);
-	}
+it("runs the unit suite and review checks once before Playwright", () => {
+	const names = SITE_GATES.test.map(({ name }) => name);
+	assert.deepEqual(names, [
+		"build",
+		"published-addresses",
+		"review-build",
+		"unit",
+		"integration-tests",
+		"review-checks",
+		"forest-matrix",
+		"browser",
+	]);
+	const checks = SITE_GATES.test.find(({ name }) => name === "review-checks");
+	assert.deepEqual(checks.args, ["scripts/check/all.mjs", "--review-build"]);
+	assert.equal(checks.requires, "review-build");
+	const browser = SITE_GATES.test.find(({ name }) => name === "browser");
+	assert.deepEqual(browser.requires, [
+		"review-build",
+		"unit",
+		"integration-tests",
+		"review-checks",
+	]);
 });

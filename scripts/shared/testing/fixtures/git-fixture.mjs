@@ -6,6 +6,10 @@ import { join } from "node:path";
 
 const METADATA_FOLDER = ".fixture-git";
 
+const resolveFixtureGitDirectory = (root) => {
+	return join(root, METADATA_FOLDER);
+};
+
 export const buildFixtureGitEnvironment = (root, environment = process.env) => {
 	const local = {
 		...environment,
@@ -32,8 +36,13 @@ export const buildFixtureGitEnvironment = (root, environment = process.env) => {
 	return local;
 };
 
-const resolveFixtureGitDirectory = (root) => {
-	return join(root, METADATA_FOLDER);
+const runGit = (root, args, environment) => {
+	const result = spawnSync("git", ["-C", root, ...args], {
+		encoding: "utf8",
+		env: buildFixtureGitEnvironment(root, environment),
+	});
+
+	assert.equal(result.status, 0, result.stderr || result.error?.message);
 };
 
 export const runFixtureGit = (root, ...args) => {
@@ -55,13 +64,4 @@ export const buildFixtureGit = (root, { environment, excludes = "" } = {}) => {
 	writeFileSync(join(info, "exclude"), `/${METADATA_FOLDER}/\n${excludes}`);
 
 	return directory;
-};
-
-const runGit = (root, args, environment) => {
-	const result = spawnSync("git", ["-C", root, ...args], {
-		encoding: "utf8",
-		env: buildFixtureGitEnvironment(root, environment),
-	});
-
-	assert.equal(result.status, 0, result.stderr || result.error?.message);
 };

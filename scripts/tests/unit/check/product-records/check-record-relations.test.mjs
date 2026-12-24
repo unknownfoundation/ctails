@@ -6,34 +6,30 @@ import { renderSourceRecord } from "../../../../../src/shared/build/source-recor
 
 const RECORD_FINDING_SUMMARY_PATTERN =
 	/^product-records: .* [1-9]\d* findings?, [1-9]\d* source files$/m;
+
 const MISSING_STORAGE_ICON_PATTERN =
 	/missing service icon Arch_Amazon-Simple-Storage-Service_64\.svg/;
 
 const soup = "data/cloudsoup/";
+
 const balloon = "data/cloudballoon/";
+
 const forest = "data/cloudforest/";
+
 const sunset = "data/cloudsunset/";
+
 const AFTER_LAST_GALLERY_CHOICE = 3;
+
 const UNSUPPORTED_CHOICE_VERSION = 77;
+
 const FULL_DECK_COUNT = 1250;
 
 for (const [file, bytes, path] of [
 	["cloudforest/config/site.mjs", "{}", ".games: must list game IDs"],
 	[
-		"cloudforest/content/seats.json",
-		"{}",
-		": must be a list of authored seats",
-	],
-	["cloudsunset/config/entry-icons.mjs", "{}", ": must be a list of mappings"],
-	[
 		"cloudsunset/config/entry-icon-files.mjs",
 		"[null]",
 		"[0]: must name an id and file",
-	],
-	[
-		"cloudsunset/config/rename-anchors.mjs",
-		'[{"anchor":"old","id":null}]',
-		"[0]: must name an anchor and id",
 	],
 	[
 		"cloudsoup/page-registry.mjs",
@@ -44,8 +40,7 @@ for (const [file, bytes, path] of [
 	test(`reports an invalid shape at ${file}`, () => {
 		const values = buildInstalledRecordValues();
 
-		const physical =
-			(file.startsWith("cloudforest/content/") ? "data/" : "src/") + file;
+		const physical = `src/${file}`;
 
 		values.checkWithEditedBytes(
 			physical,
@@ -173,14 +168,6 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 		/\.anchors\[0\]\.id:.*rename/,
 	],
 	[
-		"an alias points at its configured rename even when the substitute is also a rename",
-		`${sunset}register/index.json`,
-		(row) => {
-			row.anchors[0].id = "chatbot-rename";
-		},
-		/\.anchors\[0\]\.id:.*sagemaker-rename/,
-	],
-	[
 		"a gallery wrong pick cannot name a right choice",
 		`${forest}review/questions.json`,
 		(rows) => {
@@ -213,22 +200,6 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 		/\$\[0\]\.choiceVersion:.*1 or 2/,
 	],
 	[
-		"a display-order permutation must keep the authored order",
-		`${forest}display/fields.json`,
-		(rows) => {
-			rows[0].fields.reverse();
-		},
-		/authored field order/,
-	],
-	[
-		"display order requires every authored file and path",
-		`${forest}display/fields.json`,
-		(rows) => {
-			rows.shift();
-		},
-		/authored field order/,
-	],
-	[
 		"a deck place counts its own faces after a face is removed",
 		`${forest}deck/cards.json`,
 		(rows) => {
@@ -250,14 +221,6 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 			/\$\[0\]\.cards: must list the dealt card IDs/,
 			/\$\[1\]\.cards: must list the dealt card IDs/,
 		],
-	],
-	[
-		"the intake fingerprint agrees with its sibling product",
-		`${forest}source.json`,
-		(row) => {
-			row.fingerprint = `0${row.fingerprint.slice(1)}`;
-		},
-		/\.fingerprint: intake fingerprint/,
 	],
 	[
 		"a credit address belongs to the same family asset",
@@ -337,7 +300,7 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 		(rows) => {
 			rows[0].record.scope = "service";
 		},
-		/\.record\.scope: "service" is not one of/,
+		/\.record\.scope: must be equal to one of the allowed values/,
 	],
 	[
 		"a card link belongs to the retirement even if the substituted card exists",
@@ -364,28 +327,12 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 		/\.anchor: duplicate or shadowed anchor/,
 	],
 	[
-		"a gallery question token stays with its authored face",
-		`${forest}review/seats.json`,
-		(rows) => {
-			rows[0].hand[2].question = "q-when8";
-		},
-		/\.question:.*authored gallery face/,
-	],
-	[
 		"a gallery question owner must match its displayed face",
 		`${forest}review/questions.json`,
 		(rows) => {
 			rows[0].card = "ebs-when-4";
 		},
 		/\.card:.*face of its service/,
-	],
-	[
-		"a played token must come from the gallery hands",
-		`${forest}review/game-states.json`,
-		(row) => {
-			row["last-card"].states.played.played = "unplayed";
-		},
-		/\.played: played token/,
 	],
 	[
 		"a name suggestion’s source index is strictly increasing",
@@ -477,20 +424,12 @@ for (const [rule, file, edit, diagnostic, findingFile] of [
 		/\.iconFile:.*gallery service amazon-s3/,
 	],
 	[
-		"a gallery pile top must resolve to a table face",
-		`${forest}review/table.json`,
-		(row) => {
-			row.pile.top = "missing-face";
-		},
-		/\.pile\.top:.*gallery face/,
-	],
-	[
 		"6.09 the converted rule book refuses retired game count fields",
 		`${forest}rules/book.json`,
 		(row) => {
 			row.games[0].games_without_repeat = 1;
 		},
-		/holds "games_without_repeat", which the schema does not name/,
+		/must NOT have additional properties .*"additionalProperty":"games_without_repeat"/,
 	],
 	[
 		"a hole in the review deck cannot name an existing first card",

@@ -1,7 +1,7 @@
 // Enumerate integer neighbours of the delivered queries, retaining the CSS and query scope as evidence.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { productFiles } from "../../../../../scripts/shared/testing/build-reference.mjs";
+import { productFiles } from "../../../../../scripts/shared/build-comparison/build-reference.mjs";
 
 const prepareQuery = ({ match, length, add }) => {
 	const query = `@${match[1]} ${match[2].trim()}`;
@@ -63,13 +63,17 @@ const checkQueryIncludesMediaNotAll = ({ query, conditions }) => {
 };
 
 const WIDTH_HEIGHT_PATTERN = /\b(width|height)\b/;
+
 const MEDIA_NOT_ALL_PATTERN = /@media (?:not )?all$/;
+
 const WIDTH_HEIGHT_CALC_VAR_PATTERN =
 	/\(--|\b(?:width|height)\s*:\s*(?:calc|var)\(/;
 
 const FONT_PIXELS = 16;
+
 const PREFIX_NUMBER = 3,
 	PREFIX_UNIT = 4;
+
 const LOWER_RELATION = 3,
 	RANGE_AXIS = 4,
 	UPPER_RELATION = 5,

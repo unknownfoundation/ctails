@@ -22,26 +22,42 @@ import {
 import { reportFixture } from "../../../../shared/testing/fixtures/report-fixture.mjs";
 
 const EXACT_PAIR_DIGIT_DIFF_PNG_PATTERN = /^pair-\d+-(A|B|diff)\.png$/;
+
 const DATA_RUN_AMP_PATTERN = /data-run="a &amp; b"/;
+
 const DIFFERENCE_2_OCCURRENCES_PATTERN = /Difference · 2 occurrences/;
+
 const SECTION_ID_PAIR_1_PATTERN = /<section id="pair-1"/;
+
 const PAIR_2_TERMS_AMP_SOURCES_PATTERN = /#pair-2.+terms &amp; sources/;
+
 const PAIR_2_DIFF_PNG_PATTERN = /pair-2-diff\.png/;
+
 const STYLE_FRAME_DISPLAY_BLOCK_PATTERN =
 	/<style>\.frame \{ display: block; \}<\/style>/;
+
 const MISSING_FRAME_FILE_PATTERN =
 	/expected a frame in the run folder: pair-1-A\.png/;
+
 const EXPECTED_REVIEW_HTML_IN_THE_RUN_FOLDER_PATTERN =
 	/expected review\.html in the run folder/;
+
 const UNSTEADY_REFERENCE_PATTERN = /Unsteady reference/;
+
 const DIFFERENCE_PATTERN = /Difference/;
+
 const FIRST_TAKE_PATTERN = /A \(first take\)/;
+
 const SECOND_TAKE_PATTERN = /A \(second take\)/;
+
 const EXPECTED_0_PAIRS_GROUPS_OMITTED_PATTERN = /0 pairs, 0 groups, 0 omitted/;
+
 const INVALID_REVIEW_PAIR_1_PATTERN = /invalid review pair 1/;
+
 const EXPECTED_5_PAIRS_4_GROUPS_PATTERN = /5 pairs, 4 groups/;
 
 const root = "/prepared-review";
+
 const preparePage = (index = prepareReviewIndex()) => {
 	const candidates = [];
 	const writes = [];

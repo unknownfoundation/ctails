@@ -31,7 +31,7 @@ export const prepareReviewTurnLight = ({ shadePattern: caseShadePattern }) => {
 	};
 
 	const registerReviewTurnLight = () => {
-		test.describe("Cloud Forest review mends", () => {
+		test.describe("Cloud Forest turn light", () => {
 			const atWidths = runTableReviewAtWidths();
 			test(
 				"lights the hand a Collect press is wanted on, and the deck while its refill is owed, with one flat ellipse in one colour (the light is the same at every place, )",

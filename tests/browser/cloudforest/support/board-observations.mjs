@@ -9,44 +9,89 @@ const tableLayout = readSourceRecord(
 		"utf8",
 	),
 );
+
 const PHONE_WIDTH = 360;
+
 const DESKTOP_WIDTH = 1440;
+
 const MAX_SEATS = 4;
+
 const CROW_FACE_SIZES = [136, 96, 80];
+
 const CROW_ART_SHARE = 0.62;
+
 const FLASH_BOARD_SIZE = 20;
+
 const OWL_LINE_WIDTH = 264;
+
 const PAUSE_TOOL_COUNT = 3;
+
 const TILT_REACH = 6;
+
 const SERVICE_FRAME_RADIUS = 6;
+
 // the lantern's one flat ellipse (width, height at the pool's height share), its colour, the hand's pool colour, the shade
 const LANTERN_LIGHTS = [190, 190 * 0.61, 0.22, 0.22, 0.26];
+
 const RIM_SHARE = 0.05;
+
 const INDEX_GAP = 3;
+
 const COLLECT_COUNT = 6;
+
 const COLLECT_WIDTH = 96;
+
 const PHONE_RAIL = 336;
+
 const PHONE_STEP = 40;
+
 const SUIT_WINDOW = 324;
+
 const SUIT_COUNT = 4;
+
 const SUIT_KEY = 64;
+
 const SUIT_GAP = 12;
+
 const RULE_PHONE_WIDTH = 328;
+
 const OWL_WIDE = 112;
+
 const OWL_PHONE = 88;
+
 const OWL_CLEAR = 32;
+
 const BOARD_WIDTHS = [PHONE_WIDTH, DESKTOP_WIDTH];
 
 const REQUIRED_BOARD_OBSERVATIONS = {
-	"cloudforest/index.html?state=choose": ["F05 T.01", "T.08", "F03 T.12"],
-	"cloudforest/index.html?state=choose&seats=2": ["F05 T.01", "T.08"],
-	"cloudforest/index.html?state=choose&seats=3": ["F05 T.01", "T.08"],
-	"cloudforest/index.html?state=joker-ready": ["F03 T.12"],
-	"cloudforest/index.html?game=ladder&state=choose": ["F03 T.12"],
-	"cloudforest/index.html?state=suit": ["T.10", "T.11", "T.12"],
-	"cloudforest/index.html?state=played": ["T.27"],
-	"cloudforest/index.html?screen=end&ceremony=1": ["T.13"],
-	"cloudforest/index.html?state=paused": ["T.15", "T.18", "T.19", "T.21"],
+	"cloudforest/index.html?state=choose": [
+		"turn-light-fits-hand",
+		"stock-count-and-pile-mark",
+		"owl-play-line",
+	],
+	"cloudforest/index.html?state=choose&seats=2": [
+		"turn-light-fits-hand",
+		"stock-count-and-pile-mark",
+	],
+	"cloudforest/index.html?state=choose&seats=3": [
+		"turn-light-fits-hand",
+		"stock-count-and-pile-mark",
+	],
+	"cloudforest/index.html?state=joker-ready": ["owl-play-line"],
+	"cloudforest/index.html?game=ladder&state=choose": ["owl-play-line"],
+	"cloudforest/index.html?state=suit": [
+		"crow-art-proportions",
+		"suit-window-and-keys",
+		"suit-choice-prompt",
+	],
+	"cloudforest/index.html?state=played": ["question-shadow-and-overlay"],
+	"cloudforest/index.html?screen=end&ceremony=1": ["podium-order-and-actions"],
+	"cloudforest/index.html?state=paused": [
+		"pause-owl-and-clock",
+		"pause-bubble-placement",
+		"pause-actions",
+		"play-on-words",
+	],
 };
 
 const FOREST_BOARD = Object.freeze({
@@ -122,7 +167,7 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 		if (phone && game === "flash" && state === "pick") {
 			const slots = all(".flash-board > li").filter(visible);
 			check(
-				"Z.01",
+				"phone-flash-grid",
 				slots.length >= board.flashSlots && !all(".seat .hand").some(visible),
 				{ slots: slots.length },
 			);
@@ -135,7 +180,7 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 			const cards = [...hand.children].filter(visible).map(box);
 			const step = style(".hand").getPropertyValue("--phone-hand-step").trim();
 			check(
-				"Z.01",
+				"phone-hand-step",
 				step === "2.5rem" &&
 					cards.length >= 2 &&
 					cards
@@ -187,7 +232,7 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 					);
 				});
 			check(
-				"F03 T.12",
+				"owl-play-line",
 				lineBox.width > 0 &&
 					lineBox.width <= board.lineWidth &&
 					portrait?.getAttribute("src") === actor?.getAttribute("src") &&
@@ -236,7 +281,7 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 					})
 				: [];
 			check(
-				"T.10",
+				"crow-art-proportions",
 				sizes.length === board.crowFaceSizes.length &&
 					sizes.every(
 						([card, width, height], index) =>
@@ -259,7 +304,7 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 					near(centreX(window), innerWidth / 2) &&
 					near(centreY(window), innerHeight / 2);
 			check(
-				"T.11",
+				"suit-window-and-keys",
 				fitsWindow &&
 					keys.length === board.suitCount &&
 					keys.every(
@@ -278,7 +323,7 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 			);
 			const line = find(".owl-line") ?? find(".owl-prompt");
 			check(
-				"T.12",
+				"suit-choice-prompt",
 				["Your call. Pick a suit", "Pick the next suit"].includes(
 					line.querySelector(".owl-words")?.textContent.trim() ??
 						line.textContent.trim(),
@@ -291,10 +336,11 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 	if (state === "played") {
 		const overlay = style(".table", "::after");
 		const shadow = style(".question-window").boxShadow;
-		check("T.27", overlay.content === "none" && shadow.includes("12px 12px"), [
-			overlay.content,
-			shadow,
-		]);
+		check(
+			"question-shadow-and-overlay",
+			overlay.content === "none" && shadow.includes("12px 12px"),
+			[overlay.content, shadow],
+		);
 	}
 	const checkEndingLayout = () => {
 		if (screen === "end" && game === "last-card") {
@@ -312,7 +358,7 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 			if (phone) {
 				const stump = rect('.end-seat[data-place="1"] .end-figure');
 				check(
-					"F07 T.13",
+					"phone-podium-stump",
 					near(places.width, board.rulesPhone) &&
 						stump.width > 0 &&
 						stump.bottom <= rect(".end-seat-name").top,
@@ -323,7 +369,7 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 				);
 			}
 			check(
-				"T.13",
+				"podium-order-and-actions",
 				(phone
 					? firstIndex === 0
 					: firstIndex === Math.floor(order.length / 2)) &&
@@ -356,7 +402,7 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 				clock?.textContent,
 			];
 			check(
-				"T.15",
+				"pause-owl-and-clock",
 				owl &&
 					near(dimensions[0], expected) &&
 					near(dimensions[1], board.owlClear) &&
@@ -366,7 +412,7 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 				dimensions,
 			);
 			check(
-				"T.18",
+				"pause-bubble-placement",
 				bubble &&
 					style(".pause-bubble").position === "absolute" &&
 					bubble.parentElement === clear,
@@ -375,7 +421,7 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 			const actions = all("#cover .pause-actions > :is(button,a[href])");
 			const words = actions.map((control) => control.textContent.trim());
 			check(
-				"T.19",
+				"pause-actions",
 				owl &&
 					actions.length === board.pauseToolCount &&
 					actions[1].matches("a[href]") &&
@@ -393,7 +439,7 @@ const forestBoardMeasures = (address, board, checkPresentation) => {
 			);
 			const line = find(".cover-owl")?.textContent.trim();
 			check(
-				"T.21",
+				"play-on-words",
 				line?.includes("Play on") &&
 					find("#pause .tool-word-resume").textContent.trim() === "Play on",
 				line,
@@ -418,12 +464,12 @@ export const forestBoardObservations = async (page, address, width) => {
 		width === PHONE_WIDTH &&
 		address === "cloudforest/index.html?screen=end&ceremony=1"
 	)
-		expected.push("F07 T.13");
+		expected.push("phone-podium-stump");
 	if (
 		width === PHONE_WIDTH &&
 		address === "cloudforest/index.html?game=flash&state=pick&seats=4"
 	)
-		expected.push("Z.01");
+		expected.push("phone-flash-grid");
 	for (const id of expected) {
 		if (rows.filter((row) => row.id === id).length !== 1)
 			rows.push({

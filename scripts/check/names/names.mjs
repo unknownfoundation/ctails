@@ -24,14 +24,21 @@ import { findSourceRecordModule } from "../../shared/records/find-source-record.
 import { basename, dirname, join } from "node:path";
 import { isLocaleWord } from "../locales/is-locale-word.mjs";
 import { readCallableFindings } from "./read-callable-findings.mjs";
+import { isConvertedRecordPath } from "../../shared/config/product-features.mjs";
 
 const MARKDOWN_TABLE_DIVIDER = /^-+$/;
+
 const AUTHORED_FILE_SUFFIX =
 	/(?:\.(?:tokens|schema|motion|test|build|sample))?\.[a-z0-9]+$/i;
+
 const FILE_NAME_WORD_SEPARATOR = /[-_.]/;
 
+const SCRIPT_EXTENSION = /\.m?js$/;
+
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
 const LOWER_CAMEL = /^[a-z][a-zA-Z0-9]*$/;
+
 const STOP_WORDS = [
 	"misc",
 	"stuff",
@@ -47,7 +54,9 @@ const STOP_WORDS = [
 	"middle",
 	"corners",
 ];
+
 const HISTORY = /(^|-)(v|p|f)-|strip-3|marks-3|sheet-3|-\d+$/;
+
 // External asset maps require the names supplied with the assets.
 const KEPT_PATHS = [
 	/^fonts\//,
@@ -75,9 +84,13 @@ const OTHER_MEANING_WORDS = [
 const [WORD, NOT, CELLS] = [1, 3, 5];
 
 const NAMESPACE = /^[a-z]+$/;
+
 const CSS_COMMENT = /\/\*[\s\S]*?\*\//g;
+
 const CSS_CLASS = /(?<![\w-])\.([a-zA-Z][\w-]*)/g;
+
 const CSS_PROPERTY = /--([a-zA-Z][\w-]*)/g;
+
 const CSS_ATTRIBUTE = /\[data-([a-z][a-z-]*)/g;
 
 const readBannedWords = ({ root, hasPath, readFileText }) => {
@@ -161,21 +174,6 @@ const buildNameFindingWriter =
 		else findings.push(message);
 	};
 
-const buildBannedNameCheck =
-	({ bannedWords, writeNameFinding }) =>
-	(where, kind, name) => {
-		const word = readNameWords(name).find((candidate) =>
-			bannedWords.has(candidate),
-		);
-
-		if (word)
-			writeNameFinding(
-				where,
-				`${kind} ${name} glossary`,
-				`${where}: ${kind} "${name}" says "${word}", which the glossary calls "${bannedWords.get(word)}"`,
-			);
-	};
-
 const checkCssNames = (
 	folder,
 	context,
@@ -221,9 +219,26 @@ const checkCssNames = (
 	}
 };
 
+const readWordKeys = (words, prefix = "") => {
+	return Object.entries(words).flatMap(([key, value]) => {
+		if (key.startsWith("_")) {
+			return [];
+		}
+		if (isLocaleWord(value)) {
+			return [prefix + key];
+		}
+		if (value && typeof value === "object" && !Array.isArray(value)) {
+			return readWordKeys(value, `${prefix + key}.`);
+		}
+		return [];
+	});
+};
+
+const readFileStem = (fileName) => fileName.replace(AUTHORED_FILE_SUFFIX, "");
+
 const buildNameReader =
 	({ judgedNames, packagedIcons, writeNameFinding }) =>
-	(path, fileName) => {
+	(path, fileName, { isFile = false } = {}) => {
 		judgedNames.add(path);
 		if (KEPT_PATHS.some((pattern) => pattern.test(path))) return;
 		if (
@@ -234,7 +249,7 @@ const buildNameReader =
 
 		const fileStem = readFileStem(fileName);
 
-		if (!KEBAB.test(fileStem))
+		if (!(KEBAB.test(fileStem) || (isFile && SCRIPT_EXTENSION.test(fileName))))
 			writeNameFinding(
 				path,
 				"file or folder form",
@@ -254,27 +269,26 @@ const buildNameReader =
 			);
 	};
 
-const readWordKeys = (words, prefix = "") => {
-	return Object.entries(words).flatMap(([key, value]) => {
-		if (key.startsWith("_")) {
-			return [];
-		}
-		if (isLocaleWord(value)) {
-			return [prefix + key];
-		}
-		if (value && typeof value === "object" && !Array.isArray(value)) {
-			return readWordKeys(value, `${prefix + key}.`);
-		}
-		return [];
-	});
-};
-
-const readFileStem = (fileName) => fileName.replace(AUTHORED_FILE_SUFFIX, "");
 const readNameWords = (name) =>
 	name
 		.replace(/([a-z0-9])([A-Z])/g, "$1-$2")
 		.toLowerCase()
 		.split(FILE_NAME_WORD_SEPARATOR);
+
+const buildBannedNameCheck =
+	({ bannedWords, writeNameFinding }) =>
+	(where, kind, name) => {
+		const word = readNameWords(name).find((candidate) =>
+			bannedWords.has(candidate),
+		);
+
+		if (word)
+			writeNameFinding(
+				where,
+				`${kind} ${name} glossary`,
+				`${where}: ${kind} "${name}" says "${word}", which the glossary calls "${bannedWords.get(word)}"`,
+			);
+	};
 
 const checkFileNames = (context, readNameToken, judgedNames) => {
 	const {
@@ -294,7 +308,7 @@ const checkFileNames = (context, readNameToken, judgedNames) => {
 	for (const rootFolder of roots) {
 		for (const filePath of listCheckFiles(rootFolder)) {
 			const relativePath = resolveRelativePath(filePath);
-			readNameToken(relativePath, basename(filePath));
+			readNameToken(relativePath, basename(filePath), { isFile: true });
 			for (let folder = dirname(filePath); ; folder = dirname(folder)) {
 				if (!judgedNames.has(resolveRelativePath(folder)))
 					readNameToken(resolveRelativePath(folder), basename(folder));
@@ -308,7 +322,9 @@ const checkFileNames = (context, readNameToken, judgedNames) => {
 			sourceFolder,
 			(_name, file) => dirname(file) === sourceFolder,
 		))
-			readNameToken(resolveRelativePath(path), basename(path));
+			readNameToken(resolveRelativePath(path), basename(path), {
+				isFile: true,
+			});
 	}
 };
 
@@ -337,7 +353,10 @@ const checkLocaleNames = (
 		),
 		join(root, REPOSITORY_LAYOUT.familyFolder, REPOSITORY_LAYOUT.localeFolder),
 	]) {
-		for (const filePath of listCheckFiles(folder, isSourceRecordFile)) {
+		for (const filePath of listCheckFiles(
+			folder,
+			(file) => isSourceRecordFile(file) && !file.endsWith(".schema.json"),
+		)) {
 			const namespace = readNamespace(filePath);
 			if (!NAMESPACE.test(namespace))
 				findings.push(
@@ -392,7 +411,9 @@ const checkProductNames = (
 		const sourceFolder = join(root, REPOSITORY_LAYOUT.sourceFolder, product);
 		for (const filePath of listCheckFiles(
 			join(sourceFolder, REPOSITORY_LAYOUT.configurationFolder),
-			isSourceRecordFile,
+			(file, path) =>
+				isSourceRecordFile(file) &&
+				!isConvertedRecordPath(resolveRelativePath(path)),
 		)) {
 			const source = readFileText(filePath);
 			if (filePath.endsWith(".mjs") && !findSourceRecordModule(source))

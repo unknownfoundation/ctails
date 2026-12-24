@@ -76,7 +76,7 @@ export const balloonAddressFindings = (
 				const baseline = "the window action labels share a baseline";
 				require(close(lineTop(actions[0]), lineTop(actions[1])), modal.id ===
 					"dialog-leave"
-					? `LM.01 ${baseline}`
+					? `leave-window ${baseline}`
 					: baseline);
 			}
 		}

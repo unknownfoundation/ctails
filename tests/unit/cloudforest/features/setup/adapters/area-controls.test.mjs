@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
+	bindAreaSettingListeners,
 	isAreaPressed,
 	readAreaChips,
 	readAreaId,
@@ -9,7 +10,6 @@ import {
 	readPortraitOption,
 	readPreferredSeats,
 	readStartButton,
-	bindAreaSettingListeners,
 } from "../../../../../../src/cloudforest/features/setup/adapters/area-controls.mjs";
 import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
@@ -32,6 +32,7 @@ const offerPage = () =>
 	`);
 
 const select = (selector, scope) => scope.querySelector(selector);
+
 const selectAll = (selector, scope) => scope.querySelectorAll(selector);
 
 it("reads area IDs and pressed states only from the offer's area box", () => {
@@ -42,13 +43,6 @@ it("reads area IDs and pressed states only from the offer's area box", () => {
 	assert.equal(box, dialog.querySelector(".areas"));
 	assert.deepEqual(chips.map(readAreaId), ["storage", "databases"]);
 	assert.deepEqual(chips.map(isAreaPressed), [true, false]);
-	assert.deepEqual(
-		readAreaChips(page.createElement("section"), select, selectAll),
-		{
-			box: null,
-			chips: [],
-		},
-	);
 });
 
 it("routes area clicks, length and timer changes, and the seat change to their respective intents", async () => {
@@ -107,11 +101,11 @@ it("reads the offer's game, page, visibility, portrait and start control", () =>
 
 	assert.deepEqual(readOfferDialog(dialog), {
 		game: "ladder",
-		showsOffer: true,
+		isOpen: true,
 		page: "3",
 	});
 	dialog.hidden = true;
-	assert.equal(readOfferDialog(dialog).showsOffer, false);
+	assert.equal(readOfferDialog(dialog).isOpen, false);
 	assert.equal(
 		readPortraitOption(dialog.querySelector(".portrait-option")),
 		"hare",

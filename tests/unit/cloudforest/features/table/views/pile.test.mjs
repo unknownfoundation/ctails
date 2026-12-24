@@ -1,15 +1,15 @@
 // The pile displays the deck backs its model requests.
 
-import { readTableProofSource as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { readPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
 import { renderPile } from "../../../../../../src/cloudforest/features/table/views/pile.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
-import { pileMarkup } from "../../../../../support/cloudforest/build-markup.mjs";
 import {
-	parseHtml,
 	listMarkupNodes,
+	parseHtml,
 } from "../../../../../../src/shared/build/html.mjs";
+import { pileMarkup } from "../../../../../support/cloudforest/build-markup.mjs";
+import { readTableProofSource as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
 
 const STACK_CARD_BACK_NTH_PATTERN =
 	/\.stack :is\(\.card-back:nth-child\(3\), #draw-card\)\s*\{[^}]*translate/;
@@ -17,7 +17,7 @@ const STACK_CARD_BACK_NTH_PATTERN =
 it("draws the configured stack of deck backs", () => {
 	const pile = renderPile({
 		renderWord: String,
-		drawing: String,
+		renderDrawing: String,
 		use: String,
 		heapDimensionsStyle: "--w:4px",
 		deckBackCount: 3,
@@ -26,7 +26,7 @@ it("draws the configured stack of deck backs", () => {
 });
 
 {
-	startPageInputs();
+	readPageInputs();
 
 	const read = readOwnedSource;
 

@@ -5,8 +5,13 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HASH_DIGITS = 16;
+
 const SCRIPT_EXTENSION = /\.js$/;
+
 const SCRIPT_HASH = new RegExp(`\\.[a-f0-9]{${HASH_DIGITS}}(?=\\.js(?:#|$))`);
+
+const readScriptFolder = (folder) =>
+	existsSync(folder) ? readdirSync(folder) : [];
 
 export const readLogicalScriptAddress = (file) => {
 	return file.replace(SCRIPT_HASH, "");
@@ -23,9 +28,6 @@ export const buildScriptAddress = (file, bytes) => {
 		`.${hash}.js`,
 	);
 };
-
-const readScriptFolder = (folder) =>
-	existsSync(folder) ? readdirSync(folder) : [];
 
 export const findScriptAddress = (path, readEntries = readScriptFolder) => {
 	const logicalPath = path instanceof URL ? fileURLToPath(path) : path;

@@ -8,14 +8,14 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	dialogAt,
-	readReviewAddress,
+	bindReviewAddress,
 	requestedSeconds,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/review-address.mjs";
 import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 
 it("takes the dialog and time from the supplied review address", (test) => {
 	supplyQuizDocument(test, { query: "state=question&dialog=away&time=120" });
-	readReviewAddress();
+	bindReviewAddress();
 	assert.equal(dialogAt, "away");
 	assert.equal(requestedSeconds, 120);
 });
@@ -47,7 +47,9 @@ it("ordinary review uses its configured length and a drawn example uses the area
 });
 
 const review = { length: 8, misses: [] };
+
 const configuredCatalogue = JSON.stringify({ ...envelope, review });
+
 const questionCounter = (page) =>
 	page.select(".question.is-current .counter").textContent;
 

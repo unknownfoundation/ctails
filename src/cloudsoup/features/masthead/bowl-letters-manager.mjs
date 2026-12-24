@@ -1,7 +1,7 @@
 // Schedule the opening motion and accept a press only when the bowl can show letters.
+import { clearBowlLetters } from "./views/bowl-letters-view.mjs";
 
-import { MILLISECONDS_PER_SECOND } from "../../../shared/consts/time.mjs";
-export function bindBowlLetters(
+export const bindBowlLetters = (
 	{
 		logo,
 		readNames,
@@ -9,24 +9,21 @@ export function bindBowlLetters(
 		readBounds,
 		hasLetters,
 		onPress,
-		delay,
+		onLettersEnd,
+		readDelayMilliseconds,
 		schedule,
 	},
 	paint,
-) {
+) => {
 	if (!(logo && readNames())) return;
-	function showBowlLetters() {
+	const showBowlLetters = () => {
 		if (!readWidth() || hasLetters()) return;
-		paint({
+		const letters = paint({
 			names: readNames().split(" "),
 			bounds: readBounds(),
 		});
-	}
+		onLettersEnd(letters, () => clearBowlLetters(letters));
+	};
 	onPress(showBowlLetters);
-	const logoStart = delay();
-	schedule(
-		showBowlLetters,
-		parseFloat(logoStart) *
-			(logoStart.endsWith("ms") ? 1 : MILLISECONDS_PER_SECOND),
-	);
-}
+	schedule(showBowlLetters, readDelayMilliseconds());
+};

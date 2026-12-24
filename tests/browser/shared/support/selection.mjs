@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { flag, knownAs } from "../../../../scripts/shared/testing/roots.mjs";
 
 const TEXT_PATTERN = /^[1-9]\d*\/[1-9]\d*$/;
+
 const READ_FILE_SYNC_PATTERN = /[\r\n,]/;
 
 const pageNames = (value) => {

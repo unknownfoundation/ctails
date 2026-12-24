@@ -1,6 +1,9 @@
 // The suites refuse an indexed test that is missing, repeated or in the wrong product, and report a missing browser once.
-import { buildFixtureGit } from "../../../../shared/testing/fixtures/git-fixture.mjs";
-import { dirname } from "node:path";
+import {
+	buildFixtureGit,
+	runFixtureGit,
+} from "../../../../shared/testing/fixtures/git-fixture.mjs";
+import { dirname, join } from "node:path";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -11,7 +14,6 @@ import {
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
 import { after, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
@@ -23,10 +25,8 @@ import {
 	buildCheckFixtureTree,
 	stopFixtureTrees,
 } from "../../../../shared/testing/fixtures/check-tree.mjs";
-import { runFixtureGit } from "../../../../shared/testing/fixtures/git-fixture.mjs";
-import { requireTrackedTests } from "../../../../run/site-test-suites/site-test-suites.mjs";
-import { assertPaths } from "../../../../../tests/support/assert-discovered-paths.mjs";
-
+import { requireTrackedTests } from "../../../../run/site-test-suites.mjs";
+import { assertPaths } from "../../../../../tests/support/shared/assert-discovered-paths.mjs";
 import {
 	nodeVersionPath,
 	unitTitle,
@@ -40,9 +40,12 @@ import {
 } from "./fixtures/package-test-suites-fixture.mjs";
 
 const EXACT_PASS_1_LINES_PATTERN = /^# pass 1$/m;
+
 const EXACT_PASS_2_LINES_PATTERN = /^# pass 2$/m;
+
 const SOUP_UNIT_TEST_COMMAND_PATTERN =
 	/^cloudsoup unit: node --test --test-reporter=tap --test-concurrency=\d+ (.+)$/m;
+
 const INTEGRATION_SUITE_PROBE_PATTERN = /integration suite probe/;
 
 after(stopFixtureTrees);
@@ -52,11 +55,13 @@ const acceptancePlan = (planSource, soupFiles) => {
 		"scripts/shared/delivery/write-parts.mjs",
 		"src/shared/build/review-addresses.mjs",
 		nodeVersionPath,
-		"scripts/run/build-freshness/build-freshness.mjs",
-		"scripts/run/site-acceptance/site-acceptance.mjs",
-		"scripts/run/site-acceptance/settings.mjs",
+		"src/shared/locales/about.mjs",
+		"scripts/run/build-freshness.mjs",
+		"scripts/run/site-acceptance.mjs",
+		"scripts/run/gates/settings.mjs",
+		"scripts/shared/config/forest-matrix-coverage.mjs",
 		"scripts/shared/repository/report-run.mjs",
-		"scripts/run/site-test-suites/site-test-suites.mjs",
+		"scripts/run/site-test-suites.mjs",
 	];
 	const sources = Object.fromEntries(
 		paths.map((path) => [path, readFileSync(new URL(path, site), "utf8")]),
@@ -83,7 +88,7 @@ const acceptancePlan = (planSource, soupFiles) => {
 	return spawnSync(
 		process.execPath,
 		[
-			"scripts/run/site-acceptance/site-acceptance.mjs",
+			"scripts/run/site-acceptance.mjs",
 			"cloudsoup",
 			"--dry-run",
 			"--skip-browser",
@@ -93,12 +98,9 @@ const acceptancePlan = (planSource, soupFiles) => {
 };
 
 it("refuses a removed file when it leaves a required suite empty", () => {
-	const result = runTests(
-		["scripts/run/site-test-suites/site-test-suites.mjs", "all"],
-		{
-			remove: unitProbe,
-		},
-	);
+	const result = runTests(["scripts/run/site-test-suites.mjs", "all"], {
+		remove: unitProbe,
+	});
 	assert.equal(result.status, 1, result.stdout + result.stderr);
 	assert.ok(
 		result.stderr.includes("tests/unit: no .test.mjs files selected"),
@@ -180,14 +182,11 @@ it("a staged move to the tool suite is allowed while a staged site test deletion
 
 it("the build suite names an indexed integration test that is missing", () => {
 	const path = "tests/integration/probes/missing.test.mjs";
-	const result = runTests(
-		["scripts/run/site-test-suites/site-test-suites.mjs", "build"],
-		{
-			files: { [path]: preparedTest("integration case") },
-			tracked: [path],
-			remove: path,
-		},
-	);
+	const result = runTests(["scripts/run/site-test-suites.mjs", "integration"], {
+		files: { [path]: preparedTest("integration case") },
+		tracked: [path],
+		remove: path,
+	});
 	assert.equal(result.status, 1, result.stderr + result.stdout);
 	assert.ok(
 		result.stderr.includes(`${path}: missing test file`),

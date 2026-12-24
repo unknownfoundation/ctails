@@ -25,7 +25,7 @@ it("reads the interrupted lift and scopes transitions to the aerostat's translat
 	const motion = buildBurnerMotion(aero, {});
 	assert.equal(motion.readLiftHeight(), 14.75);
 	assert.deepEqual(motion.readEdges(), { bottom: 23, edge: 30 });
-	motion.paintLiftHeight(12.75);
+	motion.writeLiftHeight(12.75);
 	assert.deepEqual([...properties], [["--up", "12.8px"]]);
 	assert.equal(motionClasses.get("is-falling"), false);
 	const endings = [];

@@ -16,7 +16,7 @@ export const measure = ({ t, runnerFile, browserCode, flags }) => {
 	plant(dir, runnerFile);
 	const browserPath = join(
 		dir,
-		"scripts/shared/browser-preview/chrome-devtools-session.mjs",
+		"tests/browser/shared/support/browser-session.mjs",
 	);
 	unlinkSync(browserPath);
 	writeFileSync(
@@ -24,22 +24,35 @@ export const measure = ({ t, runnerFile, browserCode, flags }) => {
 		`
     import { frame } from ${JSON.stringify(new URL("../../../../../scripts/shared/testing/fixtures/review-fixture.mjs", import.meta.url).href)};
     export const sleep = async () => {};
+    export const loadFramePage = ({ page, url, options, pinClock }) => {
+      if (${Boolean(browserCode.balloon)}) process.stdout.write('clock pinned ' + Boolean(pinClock) + '\\n');
+      return page.load(url, options);
+    };
     export const viewsOf = value => value.split(',').map(width => [width, Number(width), 1]);
     export function browser(_port, options) {
       if (${Boolean(browserCode.sunset)} && !options.softwareRaster) throw new Error('Sunset frame test needs software rasterization');
       const opens = new Map();
-      let url, capture, moment, sunsetReady;
+      let url, capture, moment, sunsetReady, signalHeld;
       const reference = () => new URL(url).pathname.includes('/design/');
       const changes = () => ${browserCode.changes ?? "false"};
       return {
         load(address) {
           url = address;
           sunsetReady = false;
+          signalHeld = false;
           capture = (opens.get(url) ?? 0) + 1;
           opens.set(url, capture);
           process.stdout.write('take ' + (reference() ? 'A' : 'B') + ' ' + capture + '\\n');
           return ${browserCode.loads ?? "true"};
         },
+        send(method, params) {
+          if (method === 'Animation.setPlaybackRate') {
+            signalHeld = params.playbackRate === 0;
+            process.stdout.write('hold signal ' + signalHeld + '\\n');
+          }
+          return {};
+        },
+        settle() {},
         js(expression) {
           if (expression === 'location.href') return url;
           if (expression === 'document.querySelector(".dial-date").dateTime') return ${JSON.stringify(browserCode.day ?? "")};
@@ -49,11 +62,18 @@ export const measure = ({ t, runnerFile, browserCode, flags }) => {
             sunsetReady = true;
             return true;
           }
+          if (expression.includes('timer?.dataset.signal')) {
+            process.stdout.write('signal readiness ' + signalHeld + '\\n');
+            return signalHeld && ${browserCode.signalReady !== false};
+          }
           if (expression.includes('getClientRects')) return ${browserCode.layout ?? '["layout"]'};
           if (expression.includes('querySelectorAll')) return ${browserCode.controls ?? '["button · Play · "]'};
           return 1;
         },
-        captureFrame() { return ${browserCode.frame ?? "frame([0, changes() ? 255 : 0, 0])"}; },
+        captureFrame() {
+          if (${Boolean(browserCode.balloon)}) process.stdout.write('capture signal held ' + signalHeld + '\\n');
+          return ${browserCode.frame ?? "frame([0, changes() ? 255 : 0, 0])"};
+        },
         hold(at) { moment = at; process.stdout.write('held ' + at + '\\n'); return 1; },
         press() { process.stdout.write('pressed\\n'); return true; },
         heard() { return [reference() ? 'tone A' : 'tone B']; },
@@ -80,20 +100,33 @@ export const measure = ({ t, runnerFile, browserCode, flags }) => {
 		);
 	}
 	const view = `--views=${browserCode.width ?? DEFAULT_VIEW_WIDTH}`;
-	const entry = browserCode.sunset
+	const isFrames = runnerFile.includes("/frames/");
+	const sceneFile = join(dir, "src", PLANTED_SITE, "page-registry.json");
+	let site = PLANTED_SITE;
+	if (browserCode.balloon) site = "cloudballoon";
+	else if (browserCode.sunset) site = "cloudsunset";
+	const args = isFrames
 		? [
-				"tests/browser/shared/support/frames/same.mjs",
 				"9250",
 				join(dir, "design"),
 				join(dir, "dist"),
-				join(dir, "src", PLANTED_SITE, "page-registry.json"),
-				"--site=cloudsunset",
+				sceneFile,
+				`--site=${site}`,
 			]
-		: [runnerFile, "site", `--design=${join(dir, "design")}`];
-	const [script, ...operands] = entry;
+		: ["site", `--design=${join(dir, "design")}`];
+	const callable = isFrames ? "compareFrames" : "compareMotion";
 	const result = spawnSync(
 		process.execPath,
-		[join(dir, script), ...operands, view, `--out=${out}`, ...flags],
+		[
+			"--input-type=module",
+			"-e",
+			`import { ${callable} } from ${JSON.stringify(join(dir, runnerFile))}; process.exitCode = await ${callable}(process.argv.slice(1));`,
+			"--",
+			...args,
+			view,
+			`--out=${out}`,
+			...flags,
+		],
 		{ encoding: "utf8" },
 	);
 	assert.equal(

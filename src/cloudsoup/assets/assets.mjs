@@ -28,7 +28,7 @@ export default {
 		"drawings/magnifier.svg": {
 			is: "the search's magnifier",
 			usedBy: [
-				"drawer-and-search-layer/phone-head-view",
+				"drawer-and-search-layer/views/phone-head-view",
 				"search/views/search-markup",
 			],
 		},

@@ -10,8 +10,10 @@ import {
 
 const hashOf = (text) =>
 	`'sha256-${createHash("sha256").update(text).digest("base64")}'`;
+
 const buildPage = (policy, body = "") =>
 	`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}">${body}</head><body></body></html>`;
+
 const PLAIN_POLICY =
 	"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'";
 

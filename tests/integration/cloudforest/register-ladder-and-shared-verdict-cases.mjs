@@ -1,19 +1,21 @@
-import { part } from "../../support/cloudforest/built-board.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { ruleBook } from "../../../src/cloudforest/build/content/page-data.mjs";
 import {
+	flashGame as flash,
+	ladderGame as ladder,
+} from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import {
+	listMarkupNodes,
 	parseHtml,
 	readTextContent,
-	listMarkupNodes,
 } from "../../../src/shared/build/html.mjs";
-import { ruleBook } from "../../../src/cloudforest/build/content/page-data.mjs";
-import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
-	storeFixture,
 	storedSnapshot,
+	storeFixture,
 } from "../../fixtures/cloudforest/table-fixtures.mjs";
+import { part } from "../../support/cloudforest/built-board.mjs";
 
 const checkSessionApplyPlayActionTypeHide = async ({
 	store,
@@ -30,7 +32,7 @@ const checkSessionApplyPlayActionTypeHide = async ({
 	assert.equal(checkpoint.question.id, t.question.id);
 	assert.ok(checkpoint.revision > initial.revision);
 	stepState.session = open();
-	await stepState.session.loadPlayCheckpoint();
+	await stepState.session.applyPlayingCheckpointRecovery();
 	assert.deepEqual(stepState.session.table.covers, ["pause"]);
 	assert.deepEqual(stepState.session.table.question, t.question);
 	assert.deepEqual(stepState.session.table.zones, t.zones);
@@ -93,7 +95,7 @@ const checkPartialGameFlashPickShow = async ({
 	) {
 		const before = stepState.session.table;
 		stepState.session = open();
-		await stepState.session.loadPlayCheckpoint();
+		await stepState.session.applyPlayingCheckpointRecovery();
 		for (const key of ["question", "flash", "collect", "ladder", "turnSeat"])
 			assert.deepEqual(stepState.session.table[key], before[key]);
 		await stepState.session.applyPlayAction({ type: "resume" });

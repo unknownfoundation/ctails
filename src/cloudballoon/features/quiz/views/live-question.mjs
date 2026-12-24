@@ -10,27 +10,23 @@ import {
 	TIMER,
 } from "../consts/quiz-selectors.mjs";
 
-export function paintQuestionList(list, ...cards) {
+export const paintQuestionList = (list, ...cards) => {
 	list.replaceChildren(...cards);
-}
+};
 
-export function buildQuestionCardCopy(template) {
-	return template.cloneNode(true);
-}
-
-export function paintQuestionScore(counters, right, writeWord) {
+export const paintQuestionScore = (counters, right, writeWord) => {
 	for (const counter of counters) writeLiveScore(counter, right, writeWord);
-}
+};
 
-export function paintQuestionRestart(status, writeWord) {
+export const paintQuestionRestart = (status, writeWord) => {
 	writeWord(status, "question.allAnswered");
-}
+};
 
-export function paintQuestionCard(
+export const paintQuestionCard = (
 	card,
 	{ id, view, counter, nextWord },
 	writeWord,
-) {
+) => {
 	card.classList.add("is-current");
 	card.dataset.question = id;
 	card.querySelector(STEM).innerHTML = view.stem;
@@ -45,13 +41,13 @@ export function paintQuestionCard(
 	card.querySelector(ANSWER).open = false;
 	card.querySelector(".static-answer").remove();
 	for (const button of card.querySelectorAll("button")) button.disabled = false;
-}
+};
 
-export function paintPicks(
+export const paintPicks = (
 	card,
 	{ confirmHidden, canConfirm, picksLeft, choices, word },
 	writeWord,
-) {
+) => {
 	const confirm = card.querySelector(CONFIRM_TWO);
 	confirm.hidden = confirmHidden;
 	confirm.setAttribute("aria-disabled", String(!canConfirm));
@@ -65,14 +61,14 @@ export function paintPicks(
 		button.disabled = isCapped;
 		button.classList.toggle("is-capped", isCapped);
 	}
-}
+};
 
-export function paintQuestionVerdict({
+export const paintQuestionVerdict = ({
 	card,
 	verdict: { view, choices, outcome, nextWord },
 	writeWord,
 	makeElement,
-}) {
+}) => {
 	card.querySelector(CHOICES).innerHTML = view.choices;
 	for (const button of card.querySelectorAll(CHOICE)) {
 		const { state, isPicked, word } = choices.get(button.dataset.choice);
@@ -100,4 +96,4 @@ export function paintQuestionVerdict({
 		"aria-describedby",
 		stem.getAttribute("aria-describedby").split(" ")[0],
 	);
-}
+};

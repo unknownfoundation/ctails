@@ -4,19 +4,43 @@ export default {
 			selector: ":root",
 			tokens: [
 				{
+					name: "--raise",
+					$value: "var(--space-3)",
+					$description:
+						"how far the card of the open hand under the pointer or with the focus lifts above its row, and the room a row keeps above its cards for it",
+				},
+				{
+					name: "--stump-top",
+					$value: "var(--head-height)",
+					$description:
+						"where the stump begins: under the head, so the head's controls stand on the night with their edge; a desktop sets it to the table's top",
+				},
+				{
+					name: "--stump-x",
+					$value: "-75%",
+					$type: "dimension",
+				},
+				{
+					name: "--stump-width",
+					$value: "250%",
+					$type: "dimension",
+				},
+				{
+					name: "--radius-ellipse",
+					$value: "50%",
+					$type: "dimension",
+					$description:
+						"An ellipse keeps its shape at any width-to-height ratio.",
+				},
+				{
+					name: "--grove-shift",
+					$value: "0px",
+					$type: "dimension",
+					$description:
+						"the left grove stepped aside where the own plate stands",
+				},
+				{
 					$comment: "the board's things, phone first",
-				},
-				{
-					name: "--fam-height",
-					$value: "calc(var(--space-8) + var(--surface-hair))",
-				},
-				{
-					name: "--gutter",
-					$value: "var(--space-4)",
-				},
-				{
-					name: "--head-height",
-					$value: "calc(var(--space-7) + var(--space-2))",
 				},
 				{
 					name: "--default-card-width",
@@ -86,31 +110,9 @@ export default {
 					$value: "var(--target)",
 				},
 				{
-					name: "--open-width",
-					$value: "calc(var(--space-8) * 11)",
-				},
-				{
-					name: "--rules-width",
-					$value: "45rem",
-				},
-				{
 					name: "--question-width",
 					$value: "var(--open-width)",
 					$description: "the shared question window at its widest",
-				},
-				{
-					name: "--sheet-max",
-					$value: "calc(var(--space-8) * 17)",
-				},
-				{
-					name: "--lead-max",
-					$value: "calc(var(--space-8) * 10)",
-				},
-				{
-					name: "--dialog-room",
-					$value: "calc(100svh - 2 * (var(--fam-height) + var(--space-4)))",
-					$description:
-						"a dialog's greatest height: clear of the bar above and below",
 				},
 			],
 		},

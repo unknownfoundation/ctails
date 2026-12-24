@@ -1,10 +1,7 @@
-import {
-	SEARCH_LOADING_STATE,
-	SEARCH_LOADING_DISMISSED,
-} from "../consts/search-hooks.mjs";
-import { renderSearchGroup } from "./search-result-group.mjs";
+import { SEARCH_LOADING } from "../consts/search-hooks.mjs";
+import { buildSearchGroup } from "./search-result-group.mjs";
 
-export function bindSearchResultsView({
+export const buildSearchResultsView = ({
 	clearSearchButton,
 	drop,
 	empty,
@@ -17,19 +14,21 @@ export function bindSearchResultsView({
 	root,
 	search,
 	searchStatus,
-}) {
-	const searchLoading = drop.querySelector(".search-loading");
-	function paintResults({
+}) => {
+	const searchLoading = drop.querySelector(SEARCH_LOADING);
+	const paintResults = ({
 		hasQuery,
+		isDropHidden,
 		isFinding,
 		groups,
 		retirements,
 		resultWords,
-	}) {
+	}) => {
 		results.textContent = "";
 		clearSearchButton.hidden = !hasQuery;
 		search.classList.toggle("has-query", hasQuery);
 		drop.classList.toggle("has-query", hasQuery);
+		drop.hidden = isDropHidden;
 		root.classList.toggle("finding", isFinding);
 		noCards.replaceChildren();
 		noCards.hidden = true;
@@ -38,9 +37,9 @@ export function bindSearchResultsView({
 		searchStatus.textContent = "";
 		if (!resultWords) return;
 
-		for (const { area, hits, total } of groups) {
+		for (const { area, fragments, total } of groups) {
 			results.appendChild(
-				renderSearchGroup({ area, hits, hitCount: total, pageDocument, drop }),
+				buildSearchGroup({ area, fragments, hitCount: total, pageDocument }),
 			);
 		}
 		for (const { fragment } of retirements) noCards.appendChild(fragment);
@@ -52,20 +51,45 @@ export function bindSearchResultsView({
 			empty.hidden = false;
 		}
 		searchStatus.textContent = announcement;
-	}
+	};
 
 	return {
 		paintResults,
-		paintLoadState(state) {
+		paintLoadState(state, { isDropHidden, isLoadingHidden }) {
 			drop.dataset.partState = state;
-			searchLoading.hidden =
-				state !== SEARCH_LOADING_STATE && state !== SEARCH_LOADING_DISMISSED;
+			drop.hidden = isDropHidden;
+			searchLoading.hidden = isLoadingHidden;
 		},
 		paintQuery(query) {
 			find.value = query;
 		},
-		showSearch() {
+		paintSearchVisible() {
 			search.hidden = false;
 		},
 	};
-}
+};
+
+export const buildSearchPlacement = ({
+	app: applicationElement,
+	drop,
+	drawer,
+	main,
+	search,
+	slot,
+}) => {
+	return {
+		writeResultsInSearch() {
+			if (drop.parentNode !== search) search.appendChild(drop);
+		},
+		writeResultsInMain() {
+			if (drop.parentNode !== main) main.insertBefore(drop, main.firstChild);
+		},
+		writePhoneSearch() {
+			if (search.parentNode !== applicationElement)
+				applicationElement.insertBefore(search, drawer);
+		},
+		writeDesktopSearch() {
+			if (search.parentNode !== slot) slot.appendChild(search);
+		},
+	};
+};

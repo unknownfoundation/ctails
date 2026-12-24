@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
-import { test } from "../../shared/support/register-case.mjs";
 import { sleep } from "../../shared/support/browser-session.mjs";
+import { test } from "../../shared/support/register-case.mjs";
 
 const waitForClearedTable = async (page) => {
+	const arrived = "document.querySelector('main')?.dataset.screen==='setup'";
 	for (
 		let i = 0;
-		i < 100 &&
-		!(await page.js("document.querySelector('main').dataset.screen==='setup'"));
+		i < 100 && !(await page.js(arrived, { navigating: true }));
 		i++
 	)
 		await sleep(30);
+	assert.ok(await page.js(arrived), "the catalogue reopened");
 	assert.equal(
 		await page.js("localStorage.getItem('cloudforest.current-table-key')"),
 		null,
@@ -40,7 +41,7 @@ const prepareOpenQueryWidth = async ({ open, width, liveBindings, enter }) => {
 	};
 	await startLadder();
 	const playing =
-		"document.querySelector('main[data-screen=play] #table:not([data-opening-deal],[data-moving])')?.dataset.engine==='ladder'";
+		"document.querySelector('main[data-screen=play] #table:not([data-opening-deal],[data-moving])')?.dataset.game==='ladder'";
 	for (let i = 0; i < 160 && !(await liveBindings.page.js(playing)); i++)
 		await sleep(30);
 	assert.ok(await liveBindings.page.js(playing));

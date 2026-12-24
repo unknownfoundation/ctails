@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { it } from "node:test";
 import { runInNewContext } from "node:vm";
-import { runBrowserBuild } from "../../../../build/browser-scripts/browser-scripts.mjs";
+import { runBrowserBuild } from "../../../../build/browser-scripts.mjs";
 import {
 	buildCheckFixtureTree,
 	stopFixtureTrees,
@@ -11,13 +11,18 @@ import {
 import { writeFixtureSiteRegistry } from "../../../../shared/testing/site-registry.mjs";
 
 const NO_MATCHING_EXPORT_QUADRUPLE_PATTERN = /No matching export.*quadruple/s;
+
 const BROWSER_ENTRY_PATH_REFUSAL_PATTERN =
 	/demo: scripts\.entry must be a relative path to an \.mjs module under the source folder/;
 
 const product = "demo";
+
 const entry = "src/demo/page.mjs";
+
 const feature = "src/demo/feature.mjs";
+
 const output = "demo/app.js";
+
 const PRIMARY_REGISTRY = "src/demo/page-registry.mjs";
 
 const prepareBrowserValues = (
@@ -133,7 +138,7 @@ it("refuses a site without scripts and names a missing entry in supplied script 
 		});
 	assert.deepEqual(test({}), {
 		code: 2,
-		line: "usage: node scripts/build/browser-scripts/browser-scripts.mjs <site> (a site with a browser entry)",
+		line: "usage: node scripts/build/browser-scripts.mjs <site> (a site with a browser entry)",
 	});
 	assert.deepEqual(test({ scripts: { out: output } }), {
 		code: 1,

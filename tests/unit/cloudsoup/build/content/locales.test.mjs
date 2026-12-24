@@ -3,7 +3,10 @@ import { it } from "node:test";
 import {
 	renderLabelledWord,
 	renderWord,
+	readPageLocales,
 } from "../../../../../src/cloudsoup/build/content/locales.mjs";
+
+readPageLocales();
 
 const NO_WORD_MISSING_PATTERN = /no word missing.word/;
 

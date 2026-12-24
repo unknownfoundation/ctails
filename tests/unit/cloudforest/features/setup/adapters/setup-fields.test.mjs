@@ -1,24 +1,12 @@
-// reads the chosen game, page and closed state independently.
+// Read the player fields and caption selection.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { startBoardPage } from "../../../../../../src/cloudforest/board-page.mjs";
+import { startBoardPage } from "../../../../../../src/cloudforest/adapters/board-page.mjs";
 import {
 	readCaptionChoice,
 	readSetupPlayers,
-	readStartFields,
 } from "../../../../../../src/cloudforest/features/setup/adapters/setup-fields.mjs";
 import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
-
-it("reads the chosen game, page and closed state independently", () => {
-	assert.deepEqual(
-		readStartFields({ hidden: true, dataset: { game: "flash", page: "2" } }),
-		{
-			game: "flash",
-			isOpen: false,
-			page: "2",
-		},
-	);
-});
 
 const mountSetup = (test) => {
 	const page = builtDocument(`

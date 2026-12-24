@@ -18,20 +18,6 @@ export const BROWSER_RUNNER_FIXTURES = Object.freeze([
 	"tests/browser/shared/support/fixtures/plant-review-runner.mjs",
 ]);
 
-export const TEST_MIRRORS = Object.freeze([
-	Object.freeze({
-		sourcePrefix: `${REPOSITORY_LAYOUT.toolFolder}/`,
-		unitPrefix: REPOSITORY_LAYOUT.toolUnitPrefix,
-		enabledFolders: null,
-		boundaryProofPrefix: REPOSITORY_LAYOUT.toolIntegrationPrefix,
-	}),
-	Object.freeze({
-		sourcePrefix: REPOSITORY_LAYOUT.sourcePrefix,
-		unitPrefix: REPOSITORY_LAYOUT.siteUnitPrefix,
-		enabledFolders: SITE_UNIT_FOLDERS,
-	}),
-]);
-
 export const TEST_PRACTICE = Object.freeze({
 	toolTestPrefix: "scripts/",
 	testFile: /(?:\.test|\.build)\.mjs$/,

@@ -26,7 +26,7 @@ const checkSourceActivation = async ({
 			const response = await tab.send("Target.getTargets");
 			assert.ok(
 				response.targetInfos,
-				response.message ?? "N122 Chrome returned no tabs",
+				response.message ?? "Chrome returned no tabs",
 			);
 			return response.targetInfos;
 		};
@@ -39,10 +39,7 @@ const checkSourceActivation = async ({
 			`${control}.setAttribute("href", ${JSON.stringify(SOURCE_PROBE)})`,
 		);
 		try {
-			assert.ok(
-				await tab.press(control),
-				"N122 the source control can be pressed",
-			);
+			assert.ok(await tab.press(control), "the source control can be pressed");
 			let opened;
 			for (
 				let elapsed = 0;
@@ -57,12 +54,12 @@ const checkSourceActivation = async ({
 			}
 			assert.ok(
 				opened,
-				`N122 pressing the source control opens a new tab for ${address}`,
+				`pressing the source control opens a new tab for ${address}`,
 			);
 			const closed = await tab.send("Target.closeTarget", {
 				targetId: opened.targetId,
 			});
-			assert.equal(closed.success, true, "N122 the probe tab closes");
+			assert.equal(closed.success, true, "the probe tab closes");
 		} finally {
 			await tab.js(
 				`${control}.setAttribute("href", ${JSON.stringify(original)})`,

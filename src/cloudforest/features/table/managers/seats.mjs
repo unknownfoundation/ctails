@@ -1,46 +1,57 @@
 // Place the seats and hands consistently as the table arrangement changes.
-import { buildSeatPlaceWords } from "../../../shared/seat-places.mjs";
+
 import {
 	findElement,
-	table,
-	selectElements,
 	pageDocument,
-} from "../../../board-page.mjs";
-import { tableSeats } from "../../../game-tables.mjs";
-import { ring, VERDICT_RIGHT } from "../../../consts/game-vocabulary.mjs";
+	selectElements,
+	table,
+} from "../../../adapters/board-page.mjs";
+import { gameData, tableSeats } from "../../../adapters/game-tables.mjs";
+import { VERDICT_RIGHT } from "../../../consts/game-vocabulary.mjs";
+import { findSeatScreenPlace } from "../../../engine/table-seats.mjs";
 import {
 	formatWord,
 	formatWordParts,
-} from "../../../adapters/script-words.mjs";
-import { readSeatId } from "../views/acting-seat.mjs";
+} from "../../../shared/script-word-book.mjs";
+import { buildSeatPlaceWords } from "../../../shared/seat-places.mjs";
+import { readHandRail } from "../adapters/hand-rail.mjs";
+import { readSeatId, readTurnSeat } from "../adapters/table-elements.mjs";
 import {
-	paintSeatNameWords,
-	paintWrappedNameWords,
+	paintHandRailToggle,
 	paintPortraitLabel,
 	paintSeatPosition,
 	paintSeatScore,
 	paintTableCentre,
-	readSeatName,
-	readTurnSeat,
-	applyHandRailToggle,
-} from "../views/table-seats.mjs";
+	paintWrappedNameWords,
+} from "../views/seat-presentation.mjs";
 
 let readTableScene;
+
 let measureStackedHand;
 
-export function bindSeats({
+export let isHandArrangementStacked;
+
+const findCentreContents = (tablePosition) => {
+	const hasHand = Boolean(tablePosition.rules.game.handSize);
+	const timer = hasHand;
+	const deck = readTableScene().deck.shown;
+	const pile = readTableScene().pileShown;
+	return { deck, pile, timer };
+};
+
+export const bindSeats = ({
 	readTableScene: readTableSceneInput,
 	measureStackedHand: measureStackedHandInput,
-}) {
+}) => {
 	readTableScene = readTableSceneInput;
 	measureStackedHand = measureStackedHandInput;
-}
+};
 
-export function readTableTurnSeat() {
+export const readTableTurnSeat = () => {
 	return readTurnSeat(table, findElement, tableSeats);
-}
-export let isHandArrangementStacked;
-export function applyHandPositions(tablePosition, isStacked, receivingSeat) {
+};
+
+export const applyHandPositions = (tablePosition, isStacked, receivingSeat) => {
 	isHandArrangementStacked = isStacked;
 	const active = tablePosition.seats.map((row) => row.id);
 	const turn =
@@ -54,19 +65,25 @@ export function applyHandPositions(tablePosition, isStacked, receivingSeat) {
 			i < 0 || turn < 1
 				? id
 				: active[(i - turn + active.length) % active.length];
-		paintSeatPosition(element, ring[Number(slot) - 1], i < 0);
+		paintSeatPosition(
+			element,
+			findSeatScreenPlace(slot, gameData.layout),
+			i < 0,
+		);
 	}
-}
-export function showTableCentre(tablePosition, _canDraw) {
+};
+
+export const showTableCentre = (tablePosition) => {
 	paintTableCentre(table, findElement, findCentreContents(tablePosition));
-}
-export function applyWaitingHandToggle(button) {
-	measureStackedHand(applyHandRailToggle(button, findElement));
-}
-export function readNameOf(seat) {
-	return readSeatName(seat, findElement);
-}
-export function paintPortraitNames(seat, ids) {
+};
+
+export const applyWaitingHandToggle = (button) => {
+	const { seat, hand, open } = readHandRail(button, findElement);
+	paintHandRailToggle({ seat, button, open: !open });
+	measureStackedHand(hand);
+};
+
+export const applyPortraitNames = (seat, ids) => {
 	const label = formatWord("seat.portraits", {
 		animals: formatWord(`review.animals.${ids[0]}`),
 	});
@@ -77,18 +94,18 @@ export function paintPortraitNames(seat, ids) {
 		label,
 		formatWordParts,
 	});
-}
-export function paintSeatName(element, text) {
-	paintSeatNameWords(pageDocument, element, text);
-}
-export function paintWrappedNames() {
+};
+
+export const applyWrappedNames = () => {
 	paintWrappedNameWords(pageDocument, selectElements);
-}
-export function formatPlaceLabel(place, shared) {
-	const { label, suffix } = buildSeatPlaceWords(place, shared);
+};
+
+export const formatPlaceLabel = (place, shared, firstPlace) => {
+	const { label, suffix } = buildSeatPlaceWords(place, shared, firstPlace);
 	return formatWord(label, { count: place, suffix: formatWord(suffix) });
-}
-export function paintScoreLine(element, score, fields = {}) {
+};
+
+export const applyScoreLine = (element, score, fields = {}) => {
 	const pairs = Object.entries(score).map(([key, value]) => ({
 		label: key === VERDICT_RIGHT ? "score.answerTotal" : `score.${key}`,
 		value,
@@ -103,12 +120,4 @@ export function paintScoreLine(element, score, fields = {}) {
 			formatWordParts,
 		},
 	});
-}
-
-function findCentreContents(tablePosition) {
-	const hasHand = Boolean(tablePosition.rules.game.handSize);
-	const timer = hasHand;
-	const deck = readTableScene().deck.shown;
-	const pile = readTableScene().pileShown;
-	return { deck, pile, timer };
-}
+};

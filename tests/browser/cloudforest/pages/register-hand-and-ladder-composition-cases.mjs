@@ -1,18 +1,18 @@
-import { test } from "../../shared/support/register-case.mjs";
 import assert from "node:assert/strict";
+import { tableLayoutSettings as tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
+import { test } from "../../shared/support/register-case.mjs";
+import { pressNext, startGame } from "../support/live-table.mjs";
 import {
 	openTable,
 	setHandCount,
 	setSeatInTurn,
 	tableWithSeats,
 } from "../support/table-page.mjs";
-import { tableLayout } from "../../../../src/cloudforest/build/content/page-settings.mjs";
-import { startGame, pressNext } from "../support/live-table.mjs";
 
 const registerKeepsRankHandTurnExposedCases = ({ liveBindings, read }) => {
 	test("keeps every rank of a hand in turn exposed until the hand scrolls, and scrolls it at the same length at every seat", async () => {
 		const {
-			ring: { dealtHand, longestInTurn },
+			ring: { initialHandTarget, longestInTurn },
 		} = tableLayout.seats;
 		await openTable({
 			page: liveBindings.page,
@@ -36,7 +36,7 @@ const registerKeepsRankHandTurnExposedCases = ({ liveBindings, read }) => {
 		for (const seat of [1, 3]) {
 			await setSeatInTurn(liveBindings.page, seat);
 			let unscrolled = 0;
-			for (let count = dealtHand; count <= longestInTurn + 1; count++) {
+			for (let count = initialHandTarget; count <= longestInTurn + 1; count++) {
 				await setHandCount(liveBindings.page, { seat: "turn", count });
 				await liveBindings.page.settle();
 				const result = await read(() => {
@@ -63,9 +63,9 @@ const registerKeepsRankHandTurnExposedCases = ({ liveBindings, read }) => {
 			unscrolledAt[seat] = unscrolled;
 		}
 		assert.ok(
-			unscrolledAt[1] >= dealtHand,
+			unscrolledAt[1] >= initialHandTarget,
 			"a dealt hand of " +
-				dealtHand +
+				initialHandTarget +
 				" never scrolls: " +
 				JSON.stringify(unscrolledAt),
 		);
@@ -76,10 +76,10 @@ const registerKeepsRankHandTurnExposedCases = ({ liveBindings, read }) => {
 		);
 	});
 	test("keeps the owl at its common home on each occupied table", async () => {
-		const small = tableLayout.screenClasses["small-desktop"].creatures.owl;
+		const small = tableLayout.screenClasses["small-desktop"].critters.owl;
 		for (const [width, { right, top }] of [
-			[1440, tableLayout.creatures.owl],
-			[1100, { ...tableLayout.creatures.owl, ...small }],
+			[1440, tableLayout.critters.owl],
+			[1100, { ...tableLayout.critters.owl, ...small }],
 		]) {
 			for (const address of [
 				"?state=choose",
@@ -98,7 +98,7 @@ const registerKeepsRankHandTurnExposedCases = ({ liveBindings, read }) => {
 						.querySelector("#table")
 						.getBoundingClientRect();
 					const owl = document
-						.querySelector("#table .creature-owl")
+						.querySelector("#table .critter-owl")
 						.getBoundingClientRect();
 					return [table.right - owl.right, owl.top - table.top];
 				});

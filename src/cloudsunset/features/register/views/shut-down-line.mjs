@@ -1,13 +1,14 @@
 // The line at the head of Ended: what has ended by the date chosen, folded to one line that opens to its rows;
 // empty and hidden until the page's script moves the day past an end date.
 
-import { GROUP_GONE_BY } from "../../../consts/register-vocabulary.mjs";
+import { ENDED_BY_GROUP } from "../../../consts/register-vocabulary.mjs";
+import { ROWS_CLASS } from "../consts/register-selectors.mjs";
 
-function renderShutDownLine() {
+const renderShutDownLine = () => {
 	return (
-		`<details class="${GROUP_GONE_BY}" hidden><summary><span class="gone-by-words"></span>` +
-		'<span class="group-knob" aria-hidden="true"></span></summary><ol class="rows"></ol></details>'
+		`<details class="${ENDED_BY_GROUP}" hidden><summary><span class="gone-by-words"></span>` +
+		`<span class="group-knob" aria-hidden="true"></span></summary><ol class="${ROWS_CLASS}"></ol></details>`
 	);
-}
+};
 
 export { renderShutDownLine };

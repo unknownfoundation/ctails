@@ -1,7 +1,8 @@
-// Page configuration supplies the quiz heading, review states and sound settings.
+// Page configuration supplies the default area, review length and missed positions and sound settings.
+
+import { join } from "node:path";
 import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
 import { readSourceRecord } from "../../../shared/build/source-record.mjs";
-import { join } from "node:path";
 import { SOURCE_ROOT, siteSourceFolder } from "../paths.mjs";
 
 const readProductConfiguration = (...path) =>
@@ -11,8 +12,11 @@ const readProductConfiguration = (...path) =>
 			"utf8",
 		),
 	);
+
 const siteConfig = readProductConfiguration("config", "site.mjs");
+
 const soundConfig = readProductConfiguration("config", "sounds.mjs");
+
 const reviewConfig = readProductConfiguration(
 	"features",
 	"quiz",
@@ -20,4 +24,4 @@ const reviewConfig = readProductConfiguration(
 	"review.mjs",
 );
 
-export { siteConfig, reviewConfig, soundConfig };
+export { reviewConfig, siteConfig, soundConfig };

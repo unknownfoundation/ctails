@@ -1,16 +1,19 @@
 // About sections follow the family order while allowing product-specific paragraphs and credits.
 import { formatHtmlText } from "../markup/escape.mjs";
+import { ABOUT_SHEET_ID } from "../consts/window-state.mjs";
 
 export const renderAboutBody = ({
-	id = "about",
+	id = ABOUT_SHEET_ID,
 	about,
 	product,
 	label,
 	description,
+	factWordKeys = ["text"],
 	facts = "",
 	privacy = "",
 	credits = "",
 	maker,
+	plainNotices = false,
 }) => {
 	const renderParagraph = (part, key, attributes = "") =>
 		`<p${attributes}>${label(`about.parts.${part}.${key}`)}</p>`;
@@ -19,11 +22,10 @@ export const renderAboutBody = ({
 			return description ?? renderParagraph("what", product);
 		},
 		facts: () => {
-			return product === "cloudsunset"
-				? renderParagraph("facts", "cloudsunsetSources") +
-						renderParagraph("facts", product) +
-						facts
-				: renderParagraph("facts", "text") + facts;
+			return (
+				factWordKeys.map((key) => renderParagraph("facts", key)).join("") +
+				facts
+			);
 		},
 		privacy: () => {
 			return renderParagraph("privacy", "text") + privacy;
@@ -38,15 +40,23 @@ export const renderAboutBody = ({
 			return maker;
 		},
 	};
-	const sections = about.order.map((part) => {
-		if (!Object.hasOwn(content, part))
-			throw new Error(`Unknown About section ${part}`);
-
+	const parts = plainNotices
+		? about.order.filter((part) => part === "unofficial" || part === "licences")
+		: about.order;
+	const sections = parts.map((part) => {
 		const heading = formatHtmlText(`${id}-${part}-heading`);
 
-		return `<section data-part="${formatHtmlText(part)}" aria-labelledby="${heading}"><h3 id="${heading}">${label(`about.parts.${part}.title`)}</h3>${content[part]()}</section>`;
+		const headingTag = plainNotices ? "h2" : "h3";
+		const partMark = plainNotices ? "" : ` data-part="${formatHtmlText(part)}"`;
+		return `<section${partMark} aria-labelledby="${heading}"><${headingTag} id="${heading}">${label(`about.parts.${part}.title`)}</${headingTag}>${content[part]()}</section>`;
 	});
 
+	if (plainNotices)
+		return (
+			'<div class="about-sheet-body rules-notices">' +
+			sections.join("\n") +
+			"</div>"
+		);
 	return (
 		'<div class="about-sheet-body"><p class="about-tagline">' +
 		label("about.tagline") +

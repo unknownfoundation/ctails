@@ -1,5 +1,5 @@
 // A shared announcement and closure date is spoken once. Distinct entries need distinct link names.
-function selectNoteDates(note) {
+const selectNoteDates = (note) => {
 	return [
 		["service.announced", note.announced],
 		[
@@ -8,9 +8,9 @@ function selectNoteDates(note) {
 		],
 		["service.ends", note.ends],
 	].filter(([, day]) => day);
-}
+};
 
-export function buildRetirementNotes(card) {
+export const buildRetirementNotes = (card) => {
 	const entryCount = new Set(
 		[...card.notes, ...card.partNotes]
 			.map((note) => note.entry)
@@ -32,4 +32,4 @@ export function buildRetirementNotes(card) {
 				: null,
 		};
 	});
-}
+};

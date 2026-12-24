@@ -10,20 +10,21 @@
 					"enum": ["phone"]
 				},
 				"below": {
-					"unit": "Px",
-					"type": "integer",
-					"exclusiveMinimum": 0
+					"enum": ["--condition-tablet"]
 				},
 				"dialogs": {
 					"type": "object",
 					"properties": {
+						"name": {
+							"enum": ["narrow"]
+						},
 						"narrowBelow": {
 							"unit": "Px",
 							"type": "integer",
 							"exclusiveMinimum": 0
 						}
 					},
-					"required": ["narrowBelow"],
+					"required": ["narrowBelow", "name"],
 					"additionalProperties": false
 				}
 			},
@@ -37,9 +38,7 @@
 					"enum": ["tablet"]
 				},
 				"below": {
-					"unit": "Px",
-					"type": "integer",
-					"exclusiveMinimum": 0
+					"enum": ["--condition-desktop"]
 				}
 			},
 			"required": ["name", "below"],

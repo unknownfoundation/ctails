@@ -1,182 +1,34 @@
 # Commands
 
-Run npm scripts from the site folder. Put flags for the script after `--`. Names in angle brackets stand for arguments. Arguments in brackets are optional.
+Run npm commands from the site folder using the Node version in [package.json](../../package.json). Install dependencies with `npm ci`. Pass script arguments after `--`. The table follows the package manifest.
 
-## Build and Serve
+| Command | What it does |
+|---|---|
+| `npm run build` | Builds the four public sites and assembles their shared files. |
+| `npm run build:design-system` | Generates the offline family [design system](../design-system/index.html). |
+| `npm run build:fonts` | Refreshes the self-hosted fonts. Fetching font sources requires network access. |
+| `npm run build:schema -- <content file.json>` | Infers a neighboring schema from a local JSON record. Review the schema against the reader's contract. |
+| `npm run build:wordmarks -- src/shared` | Generates the outlined bar wordmarks from local fonts. |
+| `npm run check` | Runs the pinned development tools directly, builds the sites and runs the aggregate site checks. Use `npm run check -- <check>` for one aggregate check; build its required inputs first. |
+| `npm run check:review-build` | Runs the aggregate checks for a prepared review build. See [Review Builds](build.md#review-builds). |
+| `npm run release:version-raised -- <base-commit>` | Compares the package version with the supplied revision. |
+| `npm run report:build-comparison -- compare --base=<revision> (--candidate=<revision>\|--candidate-tree=<absolute folder>) --scratch=<absolute folder>` | Builds the two inputs separately and reports differences in their delivered file hashes. |
+| `npm run report:changed-pages -- <site\|all> --against=<folder\|revision> [--root=<folder>] [--list=<file>]` | Lists added or changed pages, including pages with changed local resources, and reports removed pages. |
+| `npm run report:frames -- --out <folder> name=<path or address> ...` | Captures settled frames. To combine two PNGs, use `--pair <left.png> <right.png> <out.png>`. |
+| `npm run report:review-page -- <run out folder>` | Creates the offline frame review page from the captured index and PNGs. |
+| `npm run serve -- [--port=<port>]` | Serves the built sites on loopback. Use port zero to select an available port. |
+| `npm run setup:hooks` | Installs the commit hook for the current checkout. |
+| `npm test -- [unit\|integration\|all]` | Runs site unit tests by default, or integration tests or the full test gate. Unit and integration accept a site identifier or shared. All requires the whole family. |
+| `npm run test:acceptance -- <product...\|all> [--skip-browser\|--release] [--dry-run]` | Prepares a review build when needed and runs the selected products' checks, tests and browser cases. |
+| `npm run test:browser -- [<site>] [--project=<kind>] [--list]` | Runs the selected Playwright cases. The list option plans the selection without opening a browser. |
+| `npm run test:forest-matrix` | Plays one game per Forest matrix cell and requires every offered game to finish. |
+| `npm run test:mutation -- <module> <test file>` | Changes a module in scratch and measures whether its test catches the changes. |
+| `npm run test:scripts -- [unit\|integration]` | Runs the tools' unit and integration suites, or the selected level. |
 
-The [build guide](build.md) gives the order for assembling and opening the sites.
-
-```text
-npm run build
-node scripts/build/product/product.mjs <site>
-node scripts/build/site/site.mjs [--out=<folder>]
-node scripts/build/stylesheets/stylesheets.mjs <site>
-node scripts/build/browser-scripts/browser-scripts.mjs <site>
-node scripts/build/distribution/distribution.mjs <site>
-npm run serve -- [--port=<port>]
-```
+See [Build](build.md) for output and prerequisites, and [Tests](tests.md) for the proof to select. CI uses the build and check commands. Developers run the test commands by hand and the owners choose when to run the full test gate. Individual checks and additional manual tools declare their arguments in their executable usage headers.
 
 ## Release Version
 
-The site build prints the version from `package.json` in the footer. CI checks the version against the pull request’s base or the previous main tip. It exits with status 1 when that revision has the same version; an absent or unreachable revision also fails. Manual dispatch checks the build without comparing versions.
+Choose the increment from the commit titles since the last raise. Run `npm version <patch|minor|major> --no-git-tag-version`, then commit through the commit hook.
 
-```sh
-npm run release:version-raised -- <base-commit>
-```
-
-Choose the increment from the commit titles since the last raise, run `npm version <patch|minor|major> --no-git-tag-version`, and commit through the commit hook.
-
-## Dependencies
-
-After an install, run `npm run run:dependency-audit` with network access to check for reported vulnerabilities.
-
-Run `npm run run:dependency-deduplication` to consolidate dependency versions. Review the lockfile diff, then run the [checks and tests](tests.md) for the change.
-
-## Tests and Checks
-
-After installing the pinned development tools with `npm ci`, install the pre-commit hook once per checkout with `npm run run:install-hooks`. Run `npm run run:format-staged` to format working files with staged changes, then stage the corrections.
-
-[Testing](tests.md) explains how to select work, prepare built inputs, find reports and interpret the result.
-
-```text
-npm run check
-npm run check -- action-labels [<site>] [--root=<folder>]
-npm run check -- answered-card-history [<site>] [--root=<folder>]
-npm run check -- area-cycle-ownership [<site>] [--root=<folder>]
-npm run check -- areas [--root=<folder>]
-npm run check -- assets [<site>] [--root=<folder>]
-npm run check -- bare-numbers [<site>] [--root=<folder>]
-npm run check -- balloon-catalogue [<site>] [--root=<folder>]
-npm run check -- biome [--root=<folder>]
-npm run check -- blank-lines [--fix] [--root=<folder>]
-npm run check -- callable-names [--root=<folder>]
-npm run check -- class-names [<site>] [--root=<folder>]
-npm run check -- closed-words [<site>] [--dry] [--root=<folder>]
-npm run check -- command-entries [--root=<folder>]
-npm run check -- docpaths [--from=<commit> --to=<commit>] [--root=<folder>]
-npm run check -- docs [<site>] [--root=<folder>]
-npm run check -- domains [<site>] [--root=<folder>]
-npm run check -- duplicate-functions [--root=<folder>]
-npm run check -- folders [--root=<folder>]
-npm run check -- hooks [<site>] [--root=<folder>]
-npm run check -- interface-words [<site>] [--root=<folder>]
-npm run check -- keyboard [<site>] [--root=<folder>]
-npm run check -- keys [--root=<folder>]
-npm run check -- laws [<site>] [--dry] [--root=<folder>]
-npm run check -- layers [<site>] [--root=<folder>]
-npm run check -- layout [<site>] [--root=<folder>]
-npm run check -- leftovers [<site>] [--root=<folder>]
-npm run check -- link-fragments [<site>] [--root=<folder>]
-npm run check -- links [<site>] [--assembled=<folder>] [--root=<folder>]
-npm run check -- locales [<site>] [--root=<folder>]
-npm run check -- mentions [<site>] [--root=<folder>]
-npm run check -- metadata [<site>] [--root=<folder>]
-npm run check -- module-extensions [--root=<folder>]
-npm run check -- motion-tokens [<site>] [--root=<folder>]
-npm run check -- names [<site>] [--root=<folder>]
-npm run check -- notices [<site>] [--dry] [--root=<folder>]
-npm run check -- owl-lines [<site>] [--root=<folder>]
-npm run check -- pages [<site>] [--root=<folder>]
-npm run check -- params [<site>] [--root=<folder>]
-npm run check -- product-records [<product>] [--root=<folder>]
-npm run check -- pseudo-locale [<site>] [--dry] [--root=<folder>]
-npm run check -- review-addresses [<site>] [--root=<folder>]
-npm run check -- robots [<site>] [--root=<folder>]
-npm run check -- rules [<site>] [--root=<folder>]
-npm run check -- schemas [<site>] [--root=<folder>]
-npm run check -- screen-breakpoints [<site>] [--root=<folder>]
-npm run check -- script-settings [--root=<folder>]
-npm run check -- service-icons [<site>] [--root=<folder>]
-npm run check -- source-json [--root=<folder>]
-npm run check -- source-roots [<site>] [--root=<folder>]
-npm run check -- supplements [<site>] [--root=<folder>]
-npm run check -- test-coverage [--root=<folder>]
-npm run check -- test-scratch [--root=<folder>]
-npm run check -- text-button-padding [<site>] [--root=<folder>]
-npm run check -- texts [<site>] [--dry] [--root=<folder>]
-npm run check -- types [--root=<folder>]
-npm run check -- ui-catalogue [--root=<folder>]
-npm run check -- web-search-links [<site>] [--root=<folder>]
-npm run check -- weight [<site>] [--root=<folder>]
-npm run check -- window-shadow-token [<site>] [--root=<folder>]
-npm run check -- wrapped-paint [<site>] [--root=<folder>]
-npm test -- unit|full
-npm run test:scripts
-npm run test:scripts:unit
-npm run test:scripts:integration
-npm run verify -- [change|all|<site>] [<level>] [--against=<reference>]
-node scripts/run/site-test-suites/site-test-suites.mjs unit|build|all
-node --test tests/integration/shared/sources/source-link-ownership.test.mjs
-node scripts/shared/node/require-node-version.mjs && node --test <file>
-npm run test:scripts:unit -- scripts/tests/unit/shared/records/check-balloon-catalogue.test.mjs
-npm run test:scripts:unit -- scripts/tests/unit/check/product-records/*.test.mjs
-npm run test:scripts:unit -- scripts/tests/unit/build/pseudo-locale/*.test.mjs
-npm run test:scripts:unit -- scripts/tests/unit/check/source-links/*.test.mjs
-node scripts/runners/tests-for-change.mjs [<git-range>] [--root=<folder>] [--json]
-node scripts/run/build-golden/build-golden.mjs <save|strict|report>
-node scripts/run/build-golden/build-golden.mjs compare --base=<revision> (--candidate=<revision>|--candidate-tree=<absolute folder>) --scratch=<folder>
-```
-
-`npm test` runs the unit cases in `tests/unit/` and the tests of the site test tools, each beside its tool in `tests/support/` or the `support/` folder of `tests/browser/<site>/`. `npm run test:scripts` runs the unit and integration cases in `scripts/tests/`, including runner and Played Games proofs.
-
-## Browser Runs
-
-Use the built app and the reference required by each [browser runner](tests.md#browser-runs). Give parallel runs distinct debugging ports.
-
-```text
-npm run test:browser -- [<site>] [--project=<kind>] [--grep=<device>] [--list]
-node tests/browser/shared/support/addresses/run.mjs [<product|all>] [--port=9730] [--root=<folder>] [--shard=i/n] [--list-all]
-node tests/browser/shared/support/frames/run.mjs <site|all> (--against=<folder|tag> or --design=<folder>) [--port=9250] [--all] [--root=<folder>] [--only=<list>] [--shard=i/n] [--views=<widths>] [--out=<folder>] [--max-bytes=<capture-budget>]
-node tests/browser/shared/support/geometry/run.mjs <site> [--only=<list>] [--shard=i/n] [--port=9800] [--root=<folder>] [--views=<widths>]
-node tests/browser/shared/support/loader/run.mjs [--port=9800] [--loader=<file>]
-node tests/browser/shared/support/motion/run.mjs <site|all> (--against=<folder|tag> or --design=<folder>) [--port=9280] [--root=<folder>] [--views=1440,360] [--at=0,300,900,2000] [--only=<list>] [--shard=i/n] [--no-plays] [--no-scenes] [--wait=250] [--after=100] [--out=<folder>] [--max-bytes=<capture budget>]
-```
-
-## Two-Tree Comparisons
-
-Use the page-profile command on prepared ordinary and review builds. [Paired Page Profiles](tests.md#paired-page-profiles) describes its proof and exit codes. Supply absolute paths for the trees, census and receipts.
-
-```text
-node tests/browser/shared/support/frames/compare-profiles.mjs --list --base=<folder> [--base-review=<folder>] [--receipt=<file>] [--save-census=<file>]
-node tests/browser/shared/support/frames/compare-profiles.mjs --base=<folder> --base-review=<folder> --candidate=<folder> --candidate-review=<folder> --receipt=<file> [--census=<file>] [--ids=<list>] [--shards=<count>] [--port=<port>] [--check-paths] [--fingerprint]
-node tests/browser/shared/support/frames/compare-profiles.mjs --base=<folder> --base-review=<folder> --first=<file> --second=<file> --receipt=<file> [--census=<file>] [--ids=<list>]
-```
-
-The page-profile command accepts up to eight browser slots and writes its observations to the named receipt.
-
-## Generate Reference Files
-
-Generate reference files after editing their inputs. Normal builds use the checked-in fonts and artwork. Fetching fonts needs network access. Drawing wordmarks uses the checked-in fonts.
-
-| Input | Command | Output | Verification |
-|---|---|---|---|
-| A content JSON file | `npm run build:schema -- <file>` | A neighbouring schema with observed keys and value types. | `npm run check -- schemas` validates records. Review the schema against what the page accepts. |
-| The family’s font sources | `npm run build:fonts` | Local WOFF2 files and the font stylesheet. | Update the separately maintained [font notices](../../src/shared/assets/fonts/ofl.txt) when changing the font set. Build the affected products and run the asset and local resource checks. |
-| Family fonts and product names. | `npm run build:wordmarks -- src/shared` | Outlined wordmarks for the product links in the bar. | Compare the affected builds and frames. |
-| Family UI elements and site styles. | `npm run build:ui-catalogue` | The [UI catalogue](../ui/README.md). | The catalogue check compares its bytes and family coverage. |
-
-## Review and Measurement
-
-Run `npm run --silent run:name-census` for the TSV of names, naming candidates and counts by site. Run `npm run --silent run:node-inventory` for the TSV of source nodes, imports, shared state and reached concerns. Redirect each command's standard output to a chosen scratch file. Candidate naming conflicts require a reader to judge whether their meanings coincide.
-
-Use `reports/frames/` for browser captures, markup and comparison reviews, and `reports/addresses/` for saved page lists. [Review Tools](tests.md#review-tools) explains how to inspect comparisons.
-
-```text
-node scripts/report/capture-frames/capture-frames.mjs --out <folder> [--widths=360,1440] [--max=2] [--port=<port>] [--at=<selector>] [--inside=<phone box>] name=<path or address>[?query][@most][~scrolling-box] ...
-node scripts/report/capture-frames/capture-frames.mjs --pair <left.png> <right.png> <out.png>
-node scripts/report/dump-pages/dump-pages.mjs --out <folder> [--port=<port>] name=<path or address> ...
-node scripts/report/review-page/review-page.mjs <run out folder>
-node scripts/inventory/unused-css.mjs <dist folder>
-node scripts/report/style-audit/style-audit.mjs [--only=<site>] [--totals] [--colours]
-node scripts/report/weight-by-kind/weight-by-kind.mjs <built.html> [--dist=<site dist folder>]
-node scripts/report/played-games/played-games.mjs [--game=<id> --seats=<count> --setting=<height-list-count-or-hand-size>] [--games=<count>] [--seed=<seed>] [--areas=<id+id>] [--way=<mode>] [--timer=<seconds>] [--accuracy=<profile>] [--fraction=<fraction>] [--timeout=<profile>] [--strategy=<strategy>] [--stress=<profile>]
-node scripts/report/played-games/played-games.mjs --matrix [--game=<id> --seats=<count>] [--games=<count>] [--seed=<seed>]
-node scripts/report/played-games/played-games.mjs --cell=<id> --seed=<seed> --game-index=<index> [--games=<count>]
-node scripts/report/changed-pages/changed-pages.mjs <site|all> --against=<folder|revision> [--root=<folder>] [--list=<file>]
-npm run run:mutation-tests -- <module> <test file> [--root=<folder>] [--timeout=<ms>]
-node scripts/shared/build-comparison/compare-pages.mjs <site|all> --against=<folder|revision> [--root=<folder>] [--strict | --text [--rename=<file>] [--drop=<attribute>]]
-node scripts/shared/build-comparison/compare-trees.mjs <left.html> <right.html>
-node scripts/shared/build-comparison/compare-trees.mjs [site|all] --against=<revision|folder> --list=<output-file> [--root=<folder>]
-```
-
-The weight inventory reports first-load bytes for each delivered file, totals by kind and the overall total. It also breaks HTML down by kind and section and shows markup details; stylesheet bytes are reported by delivered file, including imported stylesheets.
+The version check compares with the pull request's base or the previous main tip. An equal version or an unreadable revision fails. Manual dispatch skips the comparison. The [delivery guide](build.md#release) describes the release steps.

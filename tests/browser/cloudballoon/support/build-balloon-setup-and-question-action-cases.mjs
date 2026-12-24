@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 const buildSpaceStartsFreshSittingEitherCases = ({
-	caseReviewRound,
+	caseFreshSittingLength,
 	caseStoragePattern,
 	caseTimePattern,
 }) => [
@@ -10,8 +10,8 @@ const buildSpaceStartsFreshSittingEitherCases = ({
 		async ({ open, page }) => {
 			for (const [state, labels, length] of [
 				// Start new is the ordinary report's main action.
-				["summit", ["Other quizzes", "Start new"], caseReviewRound],
-				["end", ["Retry missed", "Start new"], caseReviewRound],
+				["summit", ["Other quizzes", "Start new"], caseFreshSittingLength],
+				["end", ["Retry missed", "Start new"], caseFreshSittingLength],
 			]) {
 				await open(`?state=${state}&area=storage&time=120`);
 				const actions = await page.read((targetState) => {
@@ -227,7 +227,7 @@ const buildQuestionActionFollowsCardEndCases = ({
 					casePastCard,
 				);
 				const pastFoot = await measure();
-				const expectedDivider = state.startsWith("picktwo") ? "1px" : "3px";
+				const expectedDivider = "3px";
 				for (const { gap, footInset, rightInset, divider } of [
 					atFoot,
 					pastFoot,
@@ -242,7 +242,7 @@ const buildQuestionActionFollowsCardEndCases = ({
 ];
 
 export const buildBalloonSetupAndQuestionActionCases = ({
-	reviewRound: caseReviewRound,
+	freshSittingLength: caseFreshSittingLength,
 	storagePattern: caseStoragePattern,
 	timePattern: caseTimePattern,
 	phoneWidth: casePhoneWidth,
@@ -252,7 +252,7 @@ export const buildBalloonSetupAndQuestionActionCases = ({
 	pastCard: casePastCard,
 }) => [
 	...buildSpaceStartsFreshSittingEitherCases({
-		caseReviewRound,
+		caseFreshSittingLength,
 		caseStoragePattern,
 		caseTimePattern,
 	}),

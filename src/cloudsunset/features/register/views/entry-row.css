@@ -22,19 +22,9 @@
 	display: none;
 }
 .row-icon {
-	flex: none;
-	width: var(--icon-box);
-	height: var(--icon-box);
 	align-self: start;
 	--local-backing: var(--icon-backing);
-	padding: 0;
-	border-radius: var(--icon-corner);
-}
-.row-icon svg,
-.row-icon img {
-	inline-size: var(--register-icon-size);
-	block-size: var(--register-icon-size);
-	display: block;
+	--service-mark-size: var(--icon-small);
 }
 /* every row keeps the slot: an AWS icon on its backing, or the letter tile, grey, of the same size with
    the first letter of the entry's name, on the same backing */
@@ -104,7 +94,7 @@ html:not(.script-ready) .row .row-knob {
 	}
 }
 .row.is-open {
-	box-shadow: var(--shadow-off) var(--shadow-off) 0 var(--coral);
+	box-shadow: var(--sheet-shadow);
 	border-radius: var(--radius-2) var(--radius-2) 0 var(--radius-2);
 }
 /* wide: one list, one column, rows of one height: the icon, the name, the day with its days, where to move in
@@ -124,7 +114,9 @@ html:not(.script-ready) .row .row-knob {
 	}
 	.row-main,
 	.row-metadata {
-		display: contents;
+		@supports (display: contents) {
+			display: contents;
+		}
 	}
 	.row-move:empty {
 		display: block;

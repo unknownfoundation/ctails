@@ -1,26 +1,161 @@
 {
+	"description": "Only authored code and fixture files enter spelling; installed packages have their own authority. A URL address and a percent-encoded byte keep their protocol spelling.",
 	"files": ["{scripts,tests,src}/**/*.{js,mjs,css,json}"],
 	"gitignoreRoot": ".",
-	"ignorePaths": ["**/node_modules/**", "**/data/**", "**/dist/**"],
+	"ignorePaths": ["**/node_modules/**", "src/**/config/records/**"],
 	"ignoreRegExpList": [
 		"/(?:https?:\\/\\/|file:\\/\\/)[^\\s\"'<>]+/gi",
-		"/%(?:[0-9a-f]{2})[a-z][a-z0-9]*/gi",
-		"/\\b(?:awsBackupDevguide\\w+|efsUg\\w+|vpnS2svpn\\w+|whatisefs|getClientRects|NOREAD|(?:tabular|lining|oldstyle|proportional)-nums)\\b/g"
+		"/%[0-9a-f]{2}/gi",
+		"/\\b(?:getClientRects|NOREAD|(?:tabular|lining|oldstyle|proportional)-nums)\\b/g"
 	],
 	"language": "en-GB,en-US",
 	"overrides": [
 		{
+			"description": "The encoded word is a specific proof input for address decoding.",
 			"filename": [
-				"tests/**/*.{js,mjs,json}",
-				"scripts/**/*.test.mjs",
-				"scripts/**/fixtures/**/*.{js,mjs,json}",
-				"scripts/shared/testing/**/*.{js,mjs,json}",
-				"scripts/check/{laws,mentions}/**/*.mjs",
-				"scripts/check/{mentions/mentions,bare-numbers/bare-numbers,keyboard/keyboard}.mjs"
+				"scripts/check/laws/build-finding-plants.mjs",
+				"scripts/tests/unit/check/laws/check-laws.test.mjs"
+			],
+			"ignoreRegExpList": ["/\\\\u0065xample\\b/g"]
+		},
+		{
+			"description": "The encoded word is a specific proof input for address decoding.",
+			"filename": [
+				"tests/integration/cloudsoup/page-script.test.mjs",
+				"tests/integration/cloudsoup/register-search-and-address-cases.mjs"
+			],
+			"ignoreRegExpList": ["/%61mazon\\b/g"]
+		},
+		{
+			"description": "The encoded word is a specific proof input for address decoding.",
+			"filename": ["tests/integration/cloudsunset/register-dial.test.mjs"],
+			"ignoreRegExpList": ["/%73(?:agemaker|nowball)\\b/g"]
+		},
+		{
+			"description": "The encoded word is a specific proof input for address decoding.",
+			"filename": ["tests/unit/cloudsoup/adapters/reference-page.test.mjs"],
+			"ignoreRegExpList": ["/%73ection\\b/g"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": [
+				"scripts/tests/unit/check/all/all.test.mjs",
+				"scripts/tests/unit/check/locales/locales.test.mjs",
+				"scripts/tests/unit/check/texts/read-allowed-rows.test.mjs",
+				"scripts/tests/unit/check/texts/texts.test.mjs"
+			],
+			"ignoreRegExpList": ["/\\b(?:cloudsop)\\b/gi"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": ["scripts/tests/unit/check/all/all.test.mjs"],
+			"ignoreRegExpList": ["/\\b(?:rooot)\\b/gi"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": [
+				"scripts/tests/unit/check/source-links/check-source-link-exceptions.test.mjs"
+			],
+			"ignoreRegExpList": ["/\\b(?:cloudinvented)\\b/gi"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": [
+				"tests/integration/cloudsunset/build/templates/render-entry-card.test.mjs",
+				"tests/integration/cloudsunset/build/templates/render-entry-rows.test.mjs",
+				"tests/integration/cloudsunset/entry-links.test.mjs"
+			],
+			"ignoreRegExpList": ["/\\b(?:madeup)\\b/gi"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": ["scripts/shared/testing/fixtures/mention-values.mjs"],
+			"ignoreRegExpList": ["/\\b(?:assis|tant)\\b/gi"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": ["scripts/tests/unit/check/mentions/check-prose.test.mjs"],
+			"ignoreRegExpList": ["/\\b(?:clau)\\b/gi"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": ["scripts/check/mentions/check-prose.mjs"],
+			"ignoreRegExpList": ["/\\b(?:ctails|uary|ruary|tember|ober)\\b/gi"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": ["scripts/tests/unit/check/laws/check-laws.test.mjs"],
+			"ignoreRegExpList": ["/\\b(?:ttps)\\b/gi"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": ["tests/unit/cloudballoon/build/content/locales.test.mjs"],
+			"ignoreRegExpList": ["/\\b(?:texte à fournir)\\b/gi"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": [
+				"tests/browser/cloudforest/pages/register-card-and-ceremony-cases.mjs"
+			],
+			"ignoreRegExpList": ["/\\b(?:AlexandertheForester)\\b/gi"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": ["tests/unit/shared/addresses/addresses.test.mjs"],
+			"ignoreRegExpList": ["/\\b(?:ebsgp3maximum-iopstype-figure)\\b/gi"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": ["tests/integration/cloudsoup/reference-content.test.mjs"],
+			"ignoreRegExpList": ["/\\b(?:awsd)\\b/gi"]
+		},
+		{
+			"description": "These exact synthetic spellings exercise refusal or external-input contracts.",
+			"filename": ["scripts/check/mentions/check-comments.mjs"],
+			"ignoreRegExpList": ["/\\b(?:dgimsuvy)\\b/gi"]
+		},
+		{
+			"description": "Unicode escapes retain their serialized code point spelling.",
+			"filename": [
+				"scripts/check/laws/build-finding-plants.mjs",
+				"scripts/check/laws/check-laws.mjs",
+				"scripts/check/types/check-root.mjs",
+				"scripts/shared/syntax/read-class-names.mjs",
+				"scripts/shared/syntax/read-lexemes.mjs",
+				"scripts/tests/integration/build/generated-asset-publication.test.mjs",
+				"scripts/tests/unit/check/class-names/class-names.test.mjs",
+				"scripts/tests/unit/check/laws/check-laws.test.mjs",
+				"scripts/tests/unit/check/product-records/product-records.test.mjs",
+				"scripts/tests/unit/check/product-records/read-json-record.test.mjs",
+				"scripts/tests/unit/check/review-addresses/review-addresses.test.mjs",
+				"scripts/tests/unit/check/source-links/read-script-evidence.test.mjs",
+				"scripts/tests/unit/check/texts/is-non-empty-text.test.mjs",
+				"scripts/tests/unit/shared/syntax/read-class-names.test.mjs",
+				"scripts/tests/unit/shared/syntax/read-lexemes.test.mjs",
+				"src/cloudsunset/build/content/register-payload.mjs",
+				"src/shared/build/format-script-json.mjs",
+				"src/shared/locales/link.mjs",
+				"src/shared/tokens/components.tokens.mjs",
+				"tests/browser/cloudforest/pages/results.test.mjs",
+				"tests/integration/cloudforest/games/last-card-endings-and-draws.test.mjs",
+				"tests/integration/cloudsunset/build/content/locales.test.mjs",
+				"tests/unit/cloudforest/adapters/table-settings.test.mjs",
+				"tests/unit/cloudforest/features/table/managers/owl-prompt.test.mjs",
+				"tests/unit/cloudforest/shared/card.test.mjs",
+				"tests/unit/cloudsunset/build/templates/date-text.test.mjs",
+				"tests/unit/shared/build/format-script-json.test.mjs"
+			],
+			"ignoreRegExpList": ["/\\\\u[0-9a-f]{4}/gi"]
+		},
+		{
+			"description": "These exact existing document keys retain the AWS page-address spelling.",
+			"filename": [
+				"src/cloudforest/locales/source.mjs",
+				"tests/browser/shared/support/addresses/registered.mjs",
+				"tests/browser/shared/support/addresses/visibility-registered-balloon.test.mjs"
 			],
 			"ignoreRegExpList": [
-				"/\\b(?:cloudsop|rooot|chceks|cloudexample|nosuch|cloudinvented|madeup|assis|tant|clau|ctails|ttps|texte à fournir|AlexandertheForester|ebsgp3maximum-iopstype-figure|awsd|dgimsuvy|onkey|uary|ruary|tember|ober)\\b/gi",
-				"/\\\\u[0-9a-f]{4}[a-z0-9]+|Служба/gi"
+				"/\\b(?:awsBackupDevguideManageCrossAccount|awsBackupDevguideVaultLock|awsBackupDevguideWhatisbackup|awsBackupDevguideWorkingWithSupportedServices|efsUgAwsbackup|efsUgEfsReplication|efsUgEncryption|efsUgFeatures|efsUgLifecycleManagementEfs|efsUgPerformance|efsUgWhatisefs|vpnS2svpnVPCVPN|whatisefs)\\b/g"
 			]
 		},
 		{
@@ -47,9 +182,29 @@
 		{
 			"description": "Registered review addresses retain their existing query values in the site and journey proof.",
 			"filename": [
-				"src/cloudballoon/**/*.mjs",
-				"tests/**/cloudballoon/**/*.{mjs,json}",
-				"tests/browser/shared/**/*.{mjs,json}"
+				"src/cloudballoon/build/review-states/review-cases.mjs",
+				"src/cloudballoon/features/quiz/config/review-address.mjs",
+				"src/cloudballoon/features/quiz/managers/review-address.mjs",
+				"src/cloudballoon/page-registry.mjs",
+				"tests/browser/cloudballoon/journeys/journeys.json",
+				"tests/browser/cloudballoon/pages/key-states.json",
+				"tests/browser/cloudballoon/support/balloon-answer-actions.mjs",
+				"tests/browser/cloudballoon/support/balloon-window-actions.mjs",
+				"tests/browser/cloudballoon/support/build-balloon-artwork-and-clock-cases.mjs",
+				"tests/browser/cloudballoon/support/build-balloon-choice-and-recovery-cases.mjs",
+				"tests/browser/cloudballoon/support/build-balloon-setup-and-question-action-cases.mjs",
+				"tests/browser/cloudballoon/support/build-balloon-verdict-evidence-cases.mjs",
+				"tests/browser/shared/journeys/keyboard-actions.test.mjs",
+				"tests/browser/shared/support/addresses/register-balloon-verdict-and-forest-end-cases.mjs",
+				"tests/browser/shared/support/addresses/registered.mjs",
+				"tests/browser/shared/support/addresses/visibility-registered-balloon.test.mjs",
+				"tests/browser/shared/support/build-balloon-choice-window-cases.mjs",
+				"tests/fixtures/cloudballoon/startup-fixture.mjs",
+				"tests/integration/cloudballoon/app-start.test.mjs",
+				"tests/integration/cloudballoon/build/quiz-question-and-address.test.mjs",
+				"tests/unit/cloudballoon/app.test.mjs",
+				"tests/unit/cloudballoon/build/review-states/review-cases.test.mjs",
+				"tests/unit/cloudballoon/features/quiz/managers/review-address.test.mjs"
 			],
 			"words": ["longstem", "picktwo", "sentencepair"]
 		},
@@ -109,8 +264,7 @@
 		"developerguide",
 		"distractor",
 		"distractors",
-		"docstrings",
-		"effectful",
+		"domcontentloaded",
 		"emsp",
 		"emscripten",
 		"ensp",
@@ -120,6 +274,7 @@
 		"extensionless",
 		"flink",
 		"formaction",
+		"framenavigated",
 		"fraunces",
 		"fredoka",
 		"geospatial",
@@ -130,7 +285,6 @@
 		"haspopup",
 		"healthomics",
 		"hellip",
-		"hrefs",
 		"hyperlegible",
 		"id",
 		"idat",
@@ -214,7 +368,6 @@
 		"setext",
 		"simpledb",
 		"sitewise",
-		"snowcone",
 		"spinbutton",
 		"srgb",
 		"stylesheet",
@@ -226,14 +379,12 @@
 		"uncited",
 		"unclipped",
 		"undealt",
-		"unfiltering",
 		"unheld",
 		"unindexed",
 		"unitless",
 		"unlaid",
 		"unoutlined",
 		"unreviewed",
-		"unscanned",
 		"unscrollable",
 		"unscrolled",
 		"unshown",

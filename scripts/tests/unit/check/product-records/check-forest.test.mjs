@@ -8,8 +8,9 @@ import { join } from "node:path";
 
 const MISSING_FOREST_QUESTION_SOURCE_PATTERN =
 	/\$\[0\]\.thread: must supply an AWS page when there is no selected quote$/;
+
 const MISSING_CARD_IDENTITY_EVIDENCE_PATTERN =
-	/deck\/cards\.json: \$\[0\]\.id: no identity evidence in the Soup card for amazon-api-gateway\/missing-statement$/m;
+	/deck\/cards\.mjs: \$\[0\]\.id: no identity evidence in the Soup card for amazon-api-gateway\/missing-statement$/m;
 
 const forest = "data/cloudforest/";
 

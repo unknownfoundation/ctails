@@ -7,7 +7,6 @@
 @import "./badge.css";
 @import "./provenance-tag.css";
 @import "./jump-links.css";
-@import "./panel.css";
 @import "./miniature-page.css";
 @import "./sheet-veil.css";
 @import "./sheet.css";
@@ -32,6 +31,7 @@
 @import "../../shared/controls/press.css";
 @import "../../shared/navigation/foot.tokens.mjs";
 @import "../../shared/navigation/foot.css";
+@import "../../shared/styles/scrollbars.css";
 @import "./page.css";
 @import "../features/setup/views/table-setup-choice-grid.css";
 @import "../features/setup/views/game-card.css";

@@ -1,35 +1,54 @@
 // Live choices retain the tag of their original sitting and question.
+import { renderChoiceFace } from "../../../../shared/controls/render-choice-face.mjs";
+import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
+import { hasControlSelection } from "../../../../shared/sound/bind-press.mjs";
+import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
+import {
+	focusQuizHeading,
+	readQuizElement,
+	scrollQuizToTop,
+	world,
+} from "../../../adapters/page-elements.mjs";
+import { formatWord, writeWord } from "../../../adapters/script-words.mjs";
+import { buildQuestionCardCopy } from "../adapters/quiz-elements.mjs";
+import { CHOICE, CONFIRM_TWO, NEXT, STEM } from "../consts/quiz-selectors.mjs";
 import { buildQuestionControls } from "../engine/sitting.mjs";
 import {
-	applyLiveCard,
-	buildInputTag,
-	list,
-	readServicesInPlay,
-	shell,
-	sittingState,
-	isReviewClockHeld,
-} from "./sitting-state.mjs";
-import {
-	readQuizElement,
-	writeWord,
-	formatWord,
-	world,
-} from "../../../adapters/core.mjs";
-import { CHOICE, CONFIRM_TWO, NEXT, STEM } from "../consts/quiz-selectors.mjs";
-import { buildQuestionView } from "./question-presentation.mjs";
-import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { renderChoiceFace } from "../../../../shared/controls/render-choice-face.mjs";
-import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
-import { flight, showCurrentScore } from "./quiz-flight.mjs";
-import { showTimer, startAnswerClock } from "./answer-timer.mjs";
-import {
-	buildQuestionCardCopy,
 	paintPicks,
 	paintQuestionCard,
 	paintQuestionList,
 } from "../views/live-question.mjs";
 import { paintQuizScreen } from "../views/screen.mjs";
-export function showCurrentPicks() {
+import { showTimer, startAnswerClock } from "./answer-timer.mjs";
+import { buildQuestionView } from "./question-presentation.mjs";
+import { hasOneRequiredPick } from "../engine/answer-choices.mjs";
+import { flight, showCurrentScore } from "./quiz-flight.mjs";
+import {
+	applyLiveCard,
+	buildInputTag,
+	isReviewClockHeld,
+	list,
+	readServicesInPlay,
+	shell,
+	sittingState,
+} from "./sitting-state.mjs";
+
+let applyQuizInput;
+
+const bindQuestionInput = (card, tag) => {
+	card.addEventListener("click", (event) => {
+		const button = event.target.closest("button");
+		if (!button) return;
+		if (button.matches(CHOICE)) {
+			if (event.detail && hasControlSelection(button)) return;
+			applyQuizInput({ ...tag, type: "pick", choice: button.dataset.choice });
+		} else if (button.matches(CONFIRM_TWO))
+			applyQuizInput({ ...tag, type: "confirm" });
+		else if (button.matches(NEXT)) applyQuizInput({ ...tag, type: "next" });
+	});
+};
+
+export const showCurrentPicks = () => {
 	const { question, required, canConfirm, hasAllPicks, picksLeft } =
 		buildQuestionControls(sittingState.sitting);
 	const choices = new Map(
@@ -41,7 +60,7 @@ export function showCurrentPicks() {
 	paintPicks(
 		sittingState.liveCard,
 		{
-			confirmHidden: required === 1,
+			confirmHidden: hasOneRequiredPick(required),
 			canConfirm,
 			picksLeft,
 			choices,
@@ -49,8 +68,9 @@ export function showCurrentPicks() {
 		},
 		writeWord,
 	);
-}
-export function buildActiveQuestionView(question, verdict = null) {
+};
+
+export const buildActiveQuestionView = (question, verdict = null) => {
 	return buildQuestionView({
 		question,
 		order: sittingState.sitting.choiceOrders[question.id],
@@ -62,8 +82,9 @@ export function buildActiveQuestionView(question, verdict = null) {
 		render: renderSourceLinks,
 		verdict,
 	});
-}
-function showQuestionCard({ question, position, roundLength, endsRound }) {
+};
+
+const showQuestionCard = ({ question, position, roundLength, nextWord }) => {
 	applyLiveCard(buildQuestionCardCopy(shell));
 	paintQuestionCard(
 		sittingState.liveCard,
@@ -71,30 +92,13 @@ function showQuestionCard({ question, position, roundLength, endsRound }) {
 			id: question.id,
 			view: buildActiveQuestionView(question),
 			counter: { n: position, m: roundLength },
-			nextWord: endsRound ? "question.toEnd" : "question.next",
+			nextWord,
 		},
 		writeWord,
 	);
-}
-function bindQuestionInput(card, tag) {
-	card.addEventListener("click", (event) => {
-		const button = event.target.closest("button");
-		if (!button) return;
-		if (button.matches(CHOICE)) {
-			const selection = getSelection();
-			if (
-				event.detail &&
-				String(selection).length &&
-				button.contains(selection.anchorNode)
-			)
-				return;
-			applyQuizInput({ ...tag, type: "pick", choice: button.dataset.choice });
-		} else if (button.matches(CONFIRM_TWO))
-			applyQuizInput({ ...tag, type: "confirm" });
-		else if (button.matches(NEXT)) applyQuizInput({ ...tag, type: "next" });
-	});
-}
-export function showQuestion(isQuiet) {
+};
+
+export const showQuestion = (isQuiet) => {
 	const model = buildQuestionControls(sittingState.sitting);
 	const tag = buildInputTag();
 	showQuestionCard(model);
@@ -107,14 +111,12 @@ export function showQuestion(isQuiet) {
 	showCurrentScore();
 	if (!isQuiet) {
 		flight.showLanding();
-		window.scrollTo({ top: 0 });
-		readQuizElement(STEM, sittingState.liveCard).focus({ preventScroll: true });
+		scrollQuizToTop();
+		focusQuizHeading(readQuizElement(STEM, sittingState.liveCard));
 	}
 	if (!isReviewClockHeld()) startAnswerClock();
-}
+};
 
-let applyQuizInput;
-
-export function bindQuestionDispatch(dispatchCallback) {
+export const bindQuestionDispatch = (dispatchCallback) => {
 	applyQuizInput = dispatchCallback;
-}
+};

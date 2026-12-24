@@ -45,6 +45,7 @@ const registerLeavesDeckOutRulesPageCases = ({
 		async (width) => {
 			for (const [count, fragment] of [
 				[4, ""],
+				[4, "#services-9"],
 				[3, "#services-3"],
 				[5, "#services-5"],
 			]) {
@@ -76,18 +77,24 @@ const registerLeavesDeckOutRulesPageCases = ({
 		},
 	);
 
-	testAtWidths("holds the 71 px setup foot", async (width) => {
-		for (const query of [
-			"?step=2",
-			"?step=3",
-			"?step=3&game=ladder",
-			"?step=3&game=collect",
-			"?step=3&game=flash",
-		]) {
-			await open(query, width);
-			const { height } = (await read(rows, ".set-foot"))[0];
-			assert.ok(near(height, 71), `${query} ${height}`);
-			const setup = await liveBindings.page.js(`(() => {
+	testAtWidths(
+		"holds the normal and compact setup foot heights",
+		async (width) => {
+			for (const query of [
+				"?step=2",
+				"?step=3",
+				"?step=3&game=ladder",
+				"?step=3&game=collect",
+				"?step=3&game=flash",
+			]) {
+				await open(query, width);
+				const { height } = (await read(rows, ".set-foot"))[0];
+				const compact =
+					width === 360 &&
+					query.startsWith("?step=3") &&
+					!query.includes("game=flash");
+				assert.ok(near(height, compact ? 71 : 75), `${query} ${height}`);
+				const setup = await liveBindings.page.js(`(() => {
         const body=document.querySelector('.set-pages'),foot=document.querySelector('.set-foot');
         const overflow=body.scrollHeight-body.clientHeight,top=foot.getBoundingClientRect().top;
         const groups=[...body.querySelectorAll('.group')].filter(group=>group.checkVisibility());
@@ -100,17 +107,18 @@ const registerLeavesDeckOutRulesPageCases = ({
         body.scrollTop=body.scrollHeight;
         return {overflow,move:foot.getBoundingClientRect().top-top,options};
       })()`);
-			assert.ok(
-				near(setup.move, 0) &&
-					(width !== 1440 || query !== "?step=2" || setup.overflow <= 1),
-				JSON.stringify(setup),
-			);
-			assert.ok(
-				setup.options.length && setup.options.every(([gap]) => near(gap, 8)),
-				`${query} ${JSON.stringify(setup.options)}`,
-			);
-		}
-	});
+				assert.ok(
+					near(setup.move, 0) &&
+						(width !== 1440 || query !== "?step=2" || setup.overflow <= 1),
+					JSON.stringify(setup),
+				);
+				assert.ok(
+					setup.options.length && setup.options.every(([gap]) => near(gap, 8)),
+					`${query} ${JSON.stringify(setup.options)}`,
+				);
+			}
+		},
+	);
 };
 
 const registerOpensNineLabelledChoicesJustCases = ({

@@ -2,10 +2,21 @@
 import { compareText } from "../../../../shared/compare-text.mjs";
 import { selectCorrectChoices } from "./answer-choices.mjs";
 
-export function buildQuestionEvidence(question, pickedIds = null) {
+const buildCardKey = (card) => {
+	return (card.service ?? null) === null
+		? `terms/${card.area}/${card.term}`
+		: `${card.area}/${card.service}`;
+};
+
+const resolveVerdictReasonField = (choice) => {
+	return choice.statement?.text === choice.text && choice.difference?.text
+		? "difference"
+		: "statement";
+};
+
+export const buildQuestionEvidence = (question, pickedIds) => {
 	const choices = question.choices.map((choice) => {
 		const { id, text, facts, statement } = choice;
-		if (pickedIds === null) return { id, text, facts };
 		const picked = pickedIds.includes(id);
 		let mark;
 		if (choice.is_right) {
@@ -31,16 +42,10 @@ export function buildQuestionEvidence(question, pickedIds = null) {
 		};
 	});
 	return { choices };
-}
-
-export function buildCardKey(card) {
-	return (card.service ?? null) === null
-		? `terms/${card.area}/${card.term}`
-		: `${card.area}/${card.service}`;
-}
+};
 
 // The card records a question draws on: the services of its area and the cards of its thread lines.
-export function listQuestionCardKeys(question) {
+export const listQuestionCardKeys = (question) => {
 	return [
 		...question.services.map((service) =>
 			buildCardKey({ area: question.area, service }),
@@ -49,19 +54,33 @@ export function listQuestionCardKeys(question) {
 			.filter((line) => line.card.area !== null)
 			.map((line) => buildCardKey(line.card)),
 	];
-}
+};
 
-export function buildQuestionSource(question, path, field = question.field) {
-	return field && `${field}.${path}`;
-}
+export const buildQuestionSource = (question, path) => {
+	return question.field && `${question.field}.${path}`;
+};
 
-function resolveVerdictReasonField(choice) {
-	return choice.statement?.text === choice.text && choice.difference?.text
-		? "difference"
-		: "statement";
-}
+export const buildQuestionFieldReferences = (question) => {
+	const paths = ["situation", "ask"];
+	for (const [index, choice] of question.choices.entries()) {
+		const path = `choices[${index}]`;
+		paths.push(
+			`${path}.text`,
+			`${path}.statement.text`,
+			`${path}.difference.text`,
+		);
+		for (const [at] of (choice.facts ?? []).entries())
+			paths.push(`${path}.facts[${at}].label`, `${path}.facts[${at}].text`);
+	}
+	return new Map(
+		paths.map((path) => [path, buildQuestionSource(question, path)]),
+	);
+};
 
-export function buildVerdictReason(question, index) {
+export const resolveDistinctStatementText = (text, statement) =>
+	statement && statement !== text ? statement : null;
+
+export const buildVerdictReason = (question, index) => {
 	const choice = question.choices[index];
 	const explanation = resolveVerdictReasonField(choice);
 	const statement = choice[explanation]?.text;
@@ -70,9 +89,9 @@ export function buildVerdictReason(question, index) {
 		statement,
 		isPresent: Boolean(choice.facts.length || statement),
 	};
-}
+};
 
-export function buildMissedPicks(question, miss) {
+export const buildMissedPicks = (question, miss) => {
 	const { choices } = buildQuestionEvidence(question, miss.pickedIds);
 	const shown = new Set(
 		choices
@@ -106,17 +125,16 @@ export function buildMissedPicks(question, miss) {
 		if (showsDifference) differences.add(choice.difference.text);
 		return { index, choice, path, statement: shownStatement, showsDifference };
 	};
-}
+};
 
-export function resolveLinkSources({
+export const resolveLinkSources = ({
 	question,
 	index,
 	explanation,
 	services,
 	namedCard = false,
-}) {
+}) => {
 	const choice = question.choices[index];
-	if (!choice) throw new Error(`${question.id}: missing choice at ${index}`);
 	const cited = choice[explanation];
 	const pointer = cited?.pointer;
 	const position = question.thread.findIndex(
@@ -148,16 +166,19 @@ export function resolveLinkSources({
 		);
 	const pageIndex = line.pages.indexOf(address);
 	const name = namedCard ? (record.reportName ?? record.name) : record.name;
+	const hasName = Boolean(name.trim());
 	const fieldReference = namedCard
 		? (record.reportField ?? record.field)
 		: record.field;
+	const citationName = namedCard || hasName ? name : null;
+	const nameReference = hasName ? fieldReference : null;
 	const card = record.href
 		? {
 				address: record.href,
-				name,
+				name: citationName,
 				ref: fieldReference,
 				standsOn: record.field,
-				nameRef: fieldReference,
+				nameRef: nameReference,
 			}
 		: undefined;
 	const awsPage =
@@ -180,16 +201,16 @@ export function resolveLinkSources({
 					),
 				};
 	return { card, awsPage };
-}
+};
 
 // Cite each choice’s own line and list shared destinations only once.
-export function buildAnswerLinks({
+export const buildAnswerLinks = ({
 	question,
 	index,
 	explanation = "statement",
 	services,
 	namedCards,
-}) {
+}) => {
 	const { card, awsPage } = resolveLinkSources({
 		question,
 		index,
@@ -219,14 +240,14 @@ export function buildAnswerLinks({
 		awsPage: repeated && offered.has(awsPage?.address) ? undefined : awsPage,
 		namedCards,
 	};
-}
+};
 
-export function buildVerdictAnswerLinks({
+export const buildVerdictAnswerLinks = ({
 	question,
 	order,
 	verdict: { outcome, pickedIds },
 	services,
-}) {
+}) => {
 	const positions = new Map(
 		question.choices.map((choice, index) => [choice.id, index]),
 	);
@@ -283,4 +304,4 @@ export function buildVerdictAnswerLinks({
 			],
 		];
 	});
-}
+};

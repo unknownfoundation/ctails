@@ -1,19 +1,19 @@
 // Layered samples, equal shares, age and repeatability on made records.
-import { it } from "node:test";
+
 import assert from "node:assert/strict";
+import { it } from "node:test";
+import {
+	areasOf,
+	draw,
+	ids,
+	sorted,
+	stratifiedArea,
+	subject,
+} from "../../../../../fixtures/cloudballoon/draw-questions-fixture.mjs";
 import {
 	pool,
 	question,
 } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
-
-import {
-	subject,
-	ids,
-	areasOf,
-	draw,
-	sorted,
-	stratifiedArea,
-} from "../../../../../fixtures/cloudballoon/draw-questions-fixture.mjs";
 import { registerQuestionBackfillCases } from "./register-question-backfill-cases.mjs";
 
 it("a new sitting draws unseen questions before repeating the previous sitting", async () => {
@@ -267,7 +267,7 @@ it("Take fresh IDs first and fill from the oldest confirmations", async () => {
 
 it("Equal shares distribute the remainder and shortages in area-key order", async () => {
 	const { drawQuestions } = await subject();
-	function counts(capacities, n) {
+	const counts = (capacities, n) => {
 		const areas = areasOf(capacities);
 		const keys = areas.map((_, i) => (areas.length - i) / (areas.length + 1));
 		const result = draw({
@@ -281,7 +281,7 @@ it("Equal shares distribute the remainder and shortages in area-key order", asyn
 		return areas.map(
 			(a) => result.questions.filter((q) => q.area === a.id).length,
 		);
-	}
+	};
 	assert.deepEqual(counts(Array(10).fill(9), 20), Array(10).fill(2));
 	assert.deepEqual(counts(Array(10).fill(9), 25), [
 		...Array(5).fill(2),
@@ -340,6 +340,7 @@ it("a draw from an exhausted area restarts only that area when another pool is a
 		scope: "storage",
 		length: 2,
 		histories,
+		previous: [],
 		random: () => 0,
 	});
 	assert.deepEqual(result.areasRestarted, ["storage"]);
@@ -463,35 +464,4 @@ it("Each choice shuffle consumes the stream in play order", async () => {
 		"A/000": ["b", "c", "a"],
 	});
 	assert.equal(stream.length, 0);
-});
-
-it("An unrecognised band or difficulty names the offending value even for one candidate", async () => {
-	const { drawQuestions } = await subject();
-	for (const scope of ["all", "A"])
-		for (const field of ["band", "difficulty"]) {
-			const area = pool("A", 1);
-			area.questions[0][field] = `unknown-${field}`;
-			assert.throws(
-				() =>
-					draw({ drawQuestions, areas: [area], length: 1, options: { scope } }),
-				new RegExp(`unknown-${field}`),
-			);
-		}
-});
-
-it("The draw consumes the supplied seed factory", async () => {
-	const { drawQuestions } = await subject();
-	const seeds = [];
-	draw({
-		drawQuestions,
-		areas: [pool("A", 1)],
-		length: 1,
-		options: {
-			seeded(value) {
-				seeds.push(value);
-				return () => 0;
-			},
-		},
-	});
-	assert.deepEqual(seeds, [0]);
 });

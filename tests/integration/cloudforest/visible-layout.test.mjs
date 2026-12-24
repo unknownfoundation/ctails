@@ -5,6 +5,25 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { builtDocument } from "../../fixtures/shared/built-document.mjs";
 
+const rules = () => {
+	const css = CSS.map(read)
+		.join("\n")
+		.replace(/\/\*[\s\S]*?\*\//g, "");
+	return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(
+		([, selector, body]) =>
+			selector.split(",").map((targetSelector) => ({
+				selector: targetSelector.trim(),
+				body: body.trim(),
+			})),
+	);
+};
+
+const matching = (selector, declaration) => {
+	return rules().filter(
+		(rule) => selector.test(rule.selector) && declaration.test(rule.body),
+	);
+};
+
 const registerGivesSeatOwnGridAreaCases = () => {
 	it("gives each seat its own grid area", () => {
 		const seats = matching(
@@ -165,67 +184,84 @@ const registerPutsStartActionFooterWithoutCases = () => {
 };
 
 const DECK_HIDDEN_PATTERN = /\.deck\[hidden\]/;
+
 const CENTRE_ME_O1_PATTERN = /"centre centre" "me me" "o1 o1"/;
+
 const TABLE_DATA_GAME_PATTERN = /^\.table\[data-game=/;
+
 const GRID_TEMPLATE_PATTERN = /grid-template/;
+
 const SEAT_TURN_HAND_PATTERN = /\.seat\.is-turn$|\.seat\.is-turn.*\.hand$/;
+
 const OVERFLOW_WRAP_ANYWHERE_WHITE_PATTERN =
 	/overflow-wrap:\s*anywhere|white-space:\s*nowrap/;
+
 const MAIN_DECK_PAGE_PATTERN = /\bmain$|main\.deck-page$/;
+
 const START_PATTERN = /#start$/;
+
 const END_PORTRAIT_PATTERN = /\.end-portrait$/;
+
 const TABLE_SERVICE_NAME_PATTERN = /\.table.*\.service-name$/;
+
 const CLASS_LADDERS_PATTERN = /class=\\"ladders/;
+
 const SERVICE_NAME_WORD_NAMED_PATTERN = /service-(?:name|word)|\.named-service/;
+
 const TEXT_OVERFLOW_ELLIPSIS_PATTERN = /text-overflow\s*:\s*ellipsis/;
+
 const END_FIGURE_PATTERN = /^\.end-figure$/;
+
 const GRID_ROW_COLUMN_PATTERN = /grid-row:\s*1;[^}]*grid-column:\s*1/;
+
 const END_SEAT_DETAILS_PATTERN = /^\.end-seat-details$/;
+
 const DISPLAY_BLOCK_GRID_FLEX_PATTERN = /display:\s*(block|grid|flex)/;
+
 const DIALOG_SHEET_BACKDROP_PATTERN = /\.dialog-sheet::backdrop$/;
+
 const BACKGROUND_PATTERN = /background/;
+
 const BACKGROUND_VAR_SHEET_VEIL_PATTERN = /background:\s*var\(--sheet-veil\)/;
+
 const DIAGRAM_DATA_PATTERN = /\bdiagram\b|\[data-by=/;
+
 const MATCHING_TEXT_PATTERN = /./;
+
 const PRESS_START_START_PATTERN = /Press Start to start/i;
+
 const BODY_PATTERN = /^body$|^html$/;
+
 const TABLE_PATTERN = /^\.table$/;
+
 const SEAT_DATA_PATTERN = /\.seat\[data-at=/;
+
 const GRID_AREA_PATTERN = /grid-area:/;
+
 const SEAT_DATA_EXPRESSION = /\.seat\[data-at\]$/;
+
 const HAND_PICK_PATTERN = /\.hand.*\.pick$/;
+
 const POINTER_EVENTS_NONE_PATTERN = /pointer-events\s*:\s*none/;
+
 const PICK_PATTERN = /^\.pick$/;
+
 const MIN_BLOCK_SIZE_VAR_PATTERN =
 	/(?:^|;)\s*min-block-size:\s*var\(--target\)/;
+
 const GRID_COLUMN_PATTERN = /grid-column:\s*2/;
 
 const built = new URL("../../../dist/cloudforest/", import.meta.url);
+
 const read = (file) =>
 	readFileSync(findScriptAddress(new URL(file, built)), "utf8");
+
 const CSS = ["cloudforest.css", "components.css", "screens.css", "table.css"];
+
 const HIDDEN =
 	/(?:visibility\s*:\s*hidden|display\s*:\s*none|opacity\s*:\s*0\s*[;}])/;
+
 const OFF_SCREEN = /(?:translate|transform)[^;}]*\b\d{3,}vh/;
-
-function rules() {
-	const css = CSS.map(read)
-		.join("\n")
-		.replace(/\/\*[\s\S]*?\*\//g, "");
-	return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(
-		([, selector, body]) =>
-			selector.split(",").map((targetSelector) => ({
-				selector: targetSelector.trim(),
-				body: body.trim(),
-			})),
-	);
-}
-
-function matching(selector, declaration) {
-	return rules().filter(
-		(rule) => selector.test(rule.selector) && declaration.test(rule.body),
-	);
-}
 
 describe("Visibility at the Forest page boundary", () => {
 	registerGivesSeatOwnGridAreaCases();

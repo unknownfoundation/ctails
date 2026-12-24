@@ -111,7 +111,7 @@
 				"type": "integer"
 			}
 		},
-		"deckRebuildLimit": {
+		"deckCount": {
 			"unit": "Count",
 			"type": "integer"
 		}
@@ -127,7 +127,7 @@
 		"jokerCount",
 		"answerBandsByType",
 		"deckChoices",
-		"deckRebuildLimit"
+		"deckCount"
 	],
 	"additionalProperties": false
 }

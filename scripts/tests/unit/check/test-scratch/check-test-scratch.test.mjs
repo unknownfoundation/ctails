@@ -4,6 +4,7 @@ import { it } from "node:test";
 import { checkTestScratch } from "../../../../check/test-scratch/check-test-scratch.mjs";
 
 const test = "scripts/check/notes/read-note.test.mjs";
+
 const readFindings = (path, source, options) => {
 	let findings;
 	assert.doesNotThrow(() => {
@@ -11,6 +12,7 @@ const readFindings = (path, source, options) => {
 	});
 	return findings;
 };
+
 it("reports a test that calls the system temporary directory API", () => {
 	const source = 'import { tmpdir } from "node:os";\nconst folder = tmpdir();';
 	assert.deepEqual(readFindings(test, source), [

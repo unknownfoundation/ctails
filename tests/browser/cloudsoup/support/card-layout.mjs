@@ -170,34 +170,47 @@ const buildCardLaysUsesTwoColumnsCases = ({
 ];
 
 const EFS = "storage/amazon-efs/index.html";
+
 export const GRID_CARDS = [
 	"storage/amazon-s3/index.html",
 	"compute/aws-lambda/index.html",
 	"compute/amazon-ec2/index.html",
 ];
+
 export const TABLE_WIDTHS = [360, 768, 1024, 1280, 1440];
+
 // a live service of which two parts retire: its notes stand under its head
 const RETIRING_CARD = "storage/amazon-s3/index.html";
+
 const USE_COLUMNS = 2;
+
 const SECTION_COLUMNS = 2;
+
 const PHONE_COLUMNS = 1;
+
 // The cards whose section links are measured against the family's: one with many tables, one with deep groups, and a short one.
 const _SOURCE_LINK_CARDS = [
 	"storage/amazon-s3/index.html",
 	"security/aws-cloudhsm/index.html",
 	"migration/aws-data-transfer-terminal/index.html",
 ];
+
 // the cards whose foot is measured, each with a day of the check: a long one, and one with a phone's bar of Previous and
 // Next in its reach
 const FOOT_CARDS = [
 	"storage/aws-backup/index.html",
 	"storage/aws-storage-gateway/index.html",
 ];
+
 const MIN_FOOT_GAP = 24;
+
 // A box edge is measured in fractions of a pixel; a line is not longer than the measure by less than this.
 const SUBPIXEL = 1;
+
 const DESKTOP_TYPE_FLOOR = 15;
+
 const PHONE_TYPE_FLOOR = 16;
+
 // A finding names its text by the first characters: enough to find the heading or paragraph, short enough to read.
 const TEXT_SAMPLE_LENGTH = 40;
 
@@ -223,6 +236,7 @@ export const cardAddresses = (built) => {
 	}
 	return addresses;
 };
+
 // The columns a list's blocks stand in: the distinct left edges of the children that take room; null where the list
 // is not on the page.
 const columnCount = (selector) => {
@@ -234,6 +248,7 @@ const columnCount = (selector) => {
 		.map((box) => Math.round(box.left));
 	return new Set(lefts).size;
 };
+
 const textBoxes = (element, skip) => {
 	const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
 	const fragments = [];

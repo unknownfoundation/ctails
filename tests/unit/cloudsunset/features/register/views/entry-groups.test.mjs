@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-	renderGroupHead,
+	renderSectionHead,
 	renderQuarters,
 	renderSchedules,
 	renderSince,
@@ -63,14 +63,15 @@ const words = {
 	renderLabelledWord: (key) => key,
 	renderYearTime: (year) => `<time>${year}</time>`,
 };
+
 const rows = (items) =>
 	`<ol>${items.map((name) => `<li>${name}</li>`).join("")}</ol>`;
 
 test("the section heading provides the name used by its parent group", () => {
 	const heading = builtDocument(
-		renderGroupHead({
+		renderSectionHead({
 			renderLabelledWord: words.renderLabelledWord,
-			groupId: "ends",
+			sectionId: "ends",
 			titleKey: "Ends",
 			meaningKey: "When",
 			art: "<svg></svg>",

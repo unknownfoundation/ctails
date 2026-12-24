@@ -1,21 +1,24 @@
 // A registered position must open in the state its address promises.
-import { startPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
+
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildReviewTable as frozenTable } from "../../../../../src/cloudforest/build/review-states/table-reviews.mjs";
-
-import { buildTableEngine as tableEngine } from "../../../../../src/cloudforest/features/table/engine/table.mjs";
-import { collectGame as collect } from "../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { ladderGame as ladder } from "../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { lastCardGame } from "../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { calculateTextOrder } from "../../../../../scripts/shared/repository/calculate-text-order.mjs";
 import {
 	forest,
 	ruleBook,
 } from "../../../../../src/cloudforest/build/content/page-data.mjs";
+import { readPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
+import {
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../../../src/cloudforest/config/checkpoint.mjs";
+import { collectGame as collect } from "../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { buildTableEngine as tableEngine } from "../../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../../../src/shared/adapters/build-seeded-random.mjs";
-import { compareAsText } from "../../../../support/compare-as-text.mjs";
+import { buildReviewTable as frozenTable } from "../../../../fixtures/cloudforest/review-table-fixture.mjs";
 
-startPageInputs();
+readPageInputs();
 
 describe("Review addresses for the cycle", () => {
 	for (const [state, predicate] of [
@@ -31,8 +34,7 @@ describe("Review addresses for the cycle", () => {
 		["shuffle", (t) => t.rebuilds === 1 && t.zones.deck.length > 0],
 		[
 			"last-deck",
-			(t) =>
-				t.zones.deck.length && t.rules.game.deckRebuildLimit - t.rebuilds === 1,
+			(t) => t.zones.deck.length && t.rules.game.deckCount - t.rebuilds === 1,
 		],
 		["round-finishing", (t) => t.finishingRound?.toPlay[0] === t.turnSeat],
 	])
@@ -50,6 +52,7 @@ describe("Review addresses for the cycle", () => {
 					(rule) => rule.id === game,
 				);
 				const engine = tableEngine({
+					checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 					game: module,
 					rule: ruleBook.games[game],
 					shared: ruleBook.shared,
@@ -66,7 +69,7 @@ describe("Review addresses for the cycle", () => {
 					({ id }) => table.zones[`hand:${id}`],
 				);
 				assert.deepEqual(
-					Object.keys(table.cardQuestions).sort(compareAsText),
+					Object.keys(table.cardQuestions).sort(calculateTextOrder),
 					table.collect ? [] : handCards.sort(),
 				);
 				for (const question of Object.values(table.cardQuestions))

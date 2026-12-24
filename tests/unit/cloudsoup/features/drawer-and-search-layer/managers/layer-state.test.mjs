@@ -3,7 +3,7 @@ import { it } from "node:test";
 import { buildLayerState } from "../../../../../../src/cloudsoup/features/drawer-and-search-layer/managers/layer-state.mjs";
 import { paintResponsivePlacement } from "../../../../../../src/cloudsoup/features/layout/layout.mjs";
 
-function setup({ narrow = true, currentLink = null } = {}) {
+const setup = ({ narrow = true, currentLink = null } = {}) => {
 	const drawer = {};
 	const search = {};
 	const side = {};
@@ -32,7 +32,7 @@ function setup({ narrow = true, currentLink = null } = {}) {
 		},
 	};
 	const view = {
-		showTopBar: () => effects.push("show top bar"),
+		paintTopBarVisible: () => effects.push("show top bar"),
 		paintDrawerOpen: (model) => effects.push(["open drawer", model]),
 		paintDrawerClosed: (inert) => effects.push(["close drawer", inert]),
 		paintSearchOpen: (inert) => effects.push(["open search", inert]),
@@ -41,10 +41,12 @@ function setup({ narrow = true, currentLink = null } = {}) {
 		paintDrawerTransition: () => effects.push("enable drawer motion"),
 	};
 	const placement = {
-		paintResultsInSearch: () => undefined,
-		paintResultsInMain: () => undefined,
-		paintPhoneMastheadAndSearch: () => undefined,
-		paintDesktopMastheadAndSearch: () => undefined,
+		writeResultsInSearch: () => undefined,
+		writeResultsInMain: () => undefined,
+		writePhoneMasthead: () => undefined,
+		writePhoneSearch: () => undefined,
+		writeDesktopMasthead: () => undefined,
+		writeDesktopSearch: () => undefined,
 	};
 	return {
 		...buildLayerState({
@@ -65,7 +67,7 @@ function setup({ narrow = true, currentLink = null } = {}) {
 			narrow = false;
 		},
 	};
-}
+};
 
 it("makes the phone bar visible when its feature binds", () => {
 	assert.deepEqual(setup().effects, ["show top bar"]);

@@ -6,6 +6,7 @@ import { checkSoundCalls } from "../../../../../shared/browser-bundles/build-sou
 import { listBrowserModulePaths } from "../../../../../shared/browser-bundles/list-browser-modules.mjs";
 
 export const SOUND_ROOT = "/sound-values";
+
 const ENTRY_IMPORT = / from "\.\/([^"]+)"/;
 
 export const prepareCueWarnings = (files, entry, sounds = {}) => {
@@ -49,6 +50,7 @@ export const prepareSoundCompiler = (settingsByPath = {}, environment = {}) => {
 		bundle: BUNDLE_SETTINGS,
 		support: DELIVERY_SUPPORT,
 		environment,
+		readSoundParameter: () => "audio-preview",
 		readGraph(root, entry) {
 			requestedSources.push([root, entry]);
 		},
@@ -56,7 +58,7 @@ export const prepareSoundCompiler = (settingsByPath = {}, environment = {}) => {
 			const body = contents.replace(
 				/^import (.*?) from "\.\/([^"]+)";$/gm,
 				(line, name, path) => {
-					if (name === "{ startSound }") {
+					if (name === "{ buildSoundPreference }") {
 						assert.equal(path, soundPreference);
 						return "";
 					}
@@ -78,15 +80,20 @@ export const prepareSoundCompiler = (settingsByPath = {}, environment = {}) => {
 	const observe = (search = "") => {
 		const family = {};
 		const pressed = [];
-		const startSound = (settings, api, reviewQuery) => {
-			const player = { settings, reviewQuery };
-			family[api] = player;
+		const buildSoundPreference = ({
+			settings,
+			apiName,
+			soundQuery,
+			soundParameter,
+		}) => {
+			const player = { settings, reviewQuery: soundQuery, soundParameter };
+			family[apiName] = player;
 			return player;
 		};
 		const bindPress = (player) => pressed.push(player);
 		for (const program of programs)
 			runInNewContext(program, {
-				startSound,
+				buildSoundPreference,
 				bindPress,
 				URLSearchParams,
 				location: { search },

@@ -1,154 +1,37 @@
 // List and apply the actions of one table position, including cover transitions.
 import {
-	VERDICT_RIGHT,
-	VERDICT_WRONG,
-	ANSWERS_ALOUD,
-	VERDICT_LATE,
-	ANSWERS_PICK,
-	COVER_REASON_PAUSE,
+	ACTION_ABANDON,
 	ACTION_CLOCK,
-	ACTION_PICK,
 	ACTION_CONFIRM,
-	ACTION_SHOW,
 	ACTION_MARK,
 	ACTION_NEXT,
+	ACTION_PICK,
+	ACTION_SHOW,
+	ANSWER_MODE_ALOUD,
+	ANSWER_MODE_PICK,
+	COVER_ACTIONS,
+	COVER_REASON_PAUSE,
+	EVENT_ABANDONED,
+	EVENT_COVERED,
+	EVENT_LATE,
+	EVENT_PICKS_CHANGED,
+	EVENT_RESUME_REQUIRED,
+	EVENT_RESUMED,
+	EVENT_SIGNAL,
+	VERDICT_LATE,
+	VERDICT_RIGHT,
+	VERDICT_WRONG,
 } from "../../../consts/game-vocabulary.mjs";
 import { hasExactPicks } from "./questions/choice-sampling.mjs";
 import { listCycleActions } from "./table-cycle.mjs";
-import {
-	applyElapsedTime,
-	applyCoverChange,
-	CHECKPOINT_MS,
-} from "./table-time.mjs";
-const RESUMED = "resumed";
+import { applyCoverChange, applyElapsedTime } from "./table-time.mjs";
 
-export function buildTableActions({
-	usesPlaces,
-	requirePlace,
-	isPlaceReady,
-	requireCard,
-	game,
-	buildPlayContext,
-	advance,
-	coverActions,
-	abandon,
-}) {
-	function listLegalActions(tablePosition) {
-		if (!tablePosition || tablePosition.endReason) return [];
-		const actions = coverActions
-			.filter((type) =>
-				applyCoverChange(
-					{ ...tablePosition, covers: [...tablePosition.covers] },
-					type,
-					tablePosition.runningSince,
-				),
-			)
-			.map((type) => ({ type }));
-		// End game stands in every pause, whatever stopped the game: a tab left, a device asleep or the player's own Pause
-		if (tablePosition.covers.length) actions.push({ type: abandon });
-		if (tablePosition.covers.length) return actions;
-		const access = usesPlaces
-			? {
-					place: (id) => requirePlace(tablePosition, id),
-					askable: (id) => isPlaceReady(tablePosition, id),
-				}
-			: { card: requireCard };
-		actions.push(
-			{ type: ACTION_CLOCK },
-			...(usesPlaces
-				? listCycleActions(tablePosition, game, access)
-				: game.listLegalActions(tablePosition, access)),
-		);
-		return listQuestionActions(tablePosition, actions);
-	}
-
-	function buildPositionCopy(previous) {
-		if (usesPlaces) {
-			const { cardPlaces, ledger, ...rest } = previous;
-			return {
-				...structuredClone(rest),
-				cardPlaces: { ...cardPlaces },
-				ledger: { ...ledger },
-			};
-		}
-		return structuredClone(previous);
-	}
-
-	function applyTableAction(
-		previous,
-		action,
-		{ ownedCandidate = false, answerStartsAt } = {},
-	) {
-		const reject = { table: previous, events: [] };
-		if (!isAcceptedAction(previous, action)) return reject;
-		const tablePosition = ownedCandidate
-			? previous
-			: buildPositionCopy(previous);
-		const events = applyElapsedTime(tablePosition, action.now, answerStartsAt);
-		const play = buildPlayContext(tablePosition, events);
-		const activeQuestion = tablePosition.question;
-		const clockExpired = events.some((event) => event.type === "timeUp");
-		const applyQuestionVerdict = (outcome) =>
-			play.applyVerdict(
-				activeQuestion.seats.map((seat) => ({ seat, outcome })),
-			);
-		if (clockExpired) {
-			activeQuestion.picks = [];
-			play.applyQuestionReveal();
-			applyQuestionVerdict(VERDICT_LATE);
-		}
-		if (coverActions.includes(action.type)) {
-			applyCoverChange(tablePosition, action.type, action.now);
-			const resolveCoverEvent = () => {
-				if (!tablePosition.covers.length) {
-					return RESUMED;
-				}
-				if (tablePosition.covers.includes(COVER_REASON_PAUSE)) {
-					return "resumeRequired";
-				}
-				return "covered";
-			};
-			play.applyEvent(resolveCoverEvent(), {
-				reasons: [...tablePosition.covers],
-			});
-		} else if (action.type === abandon) {
-			tablePosition.endReason = abandon;
-			tablePosition.runningSince = null;
-			play.applyEvent("abandoned");
-		} else if (!clockExpired && action.type !== ACTION_CLOCK) {
-			applyTablePress(tablePosition, action, {
-				play,
-				activeQuestion,
-				applyQuestionVerdict,
-				card: requireCard,
-				advance,
-				usesPlaces,
-			});
-		}
-		advanceCheckpointRevision(tablePosition, action, { events, clockExpired });
-		return { table: tablePosition, events };
-	}
-
-	function isAcceptedAction(previous, action) {
-		return !(
-			previous.tableId !== action.tableId ||
-			previous.revision !== action.revision ||
-			!Number.isFinite(action.now) ||
-			(previous.runningSince !== null && action.now < previous.runningSince) ||
-			!listLegalActions(previous).some((option) =>
-				isMatchingAction(option, action),
-			)
-		);
-	}
-	return { listLegalActions, applyTableAction };
-}
-
-function listQuestionActions(tablePosition, existingActions) {
+const listQuestionActions = (tablePosition, existingActions) => {
 	const activeQuestion = tablePosition.question;
 	const actions = [...existingActions];
 	if (!activeQuestion || activeQuestion.judged) return actions;
 	const fields = { id: activeQuestion.id, seat: activeQuestion.seats[0] };
-	if (activeQuestion.mode === ANSWERS_PICK && !activeQuestion.revealed) {
+	if (activeQuestion.mode === ANSWER_MODE_PICK && !activeQuestion.revealed) {
 		const full =
 			activeQuestion.required > 1 &&
 			activeQuestion.picks.length >= activeQuestion.required;
@@ -159,16 +42,16 @@ function listQuestionActions(tablePosition, existingActions) {
 		if (activeQuestion.picks.length === activeQuestion.required)
 			actions.push({ type: ACTION_CONFIRM, ...fields });
 	}
-	if (activeQuestion.mode === ANSWERS_ALOUD) {
+	if (activeQuestion.mode === ANSWER_MODE_ALOUD) {
 		if (activeQuestion.revealed)
 			for (const outcome of [VERDICT_RIGHT, VERDICT_WRONG])
 				actions.push({ type: ACTION_MARK, outcome, ...fields });
 		else actions.push({ type: ACTION_SHOW, ...fields });
 	}
 	return actions;
-}
+};
 
-function isMatchingAction(legalAction, action) {
+const isMatchingAction = (legalAction, action) => {
 	const fields = Object.keys(action).filter(
 		(key) => !["now", "revision", "tableId"].includes(key),
 	);
@@ -179,9 +62,9 @@ function isMatchingAction(legalAction, action) {
 				Object.hasOwn(legalAction, key) && legalAction[key] === action[key],
 		)
 	);
-}
+};
 
-function applyTablePress(
+const applyTablePress = (
 	tablePosition,
 	action,
 	{
@@ -192,7 +75,7 @@ function applyTablePress(
 		advance,
 		usesPlaces,
 	},
-) {
+) => {
 	switch (action.type) {
 		case ACTION_NEXT:
 			if (activeQuestion?.judged && !usesPlaces) tablePosition.completedTurns++;
@@ -205,7 +88,7 @@ function applyTablePress(
 					(choice) => choice !== action.choice,
 				);
 			else activeQuestion.picks.push(action.choice);
-			play.applyEvent("picksChanged", {
+			play.applyEvent(EVENT_PICKS_CHANGED, {
 				id: activeQuestion.id,
 				picks: [...activeQuestion.picks],
 			});
@@ -227,20 +110,140 @@ function applyTablePress(
 		default:
 			advance(tablePosition, action, play);
 	}
-}
+};
 
-function advanceCheckpointRevision(
+const advanceCheckpointRevision = (
 	tablePosition,
 	action,
-	{ events, clockExpired },
-) {
+	{ events, clockExpired, checkpointIntervalMs },
+) => {
 	if (
 		action.type !== ACTION_CLOCK ||
 		clockExpired ||
-		events.some((event) => event.type === "signal") ||
-		tablePosition.activeMs - tablePosition.checkpointMs >= CHECKPOINT_MS
+		events.some((event) => event.type === EVENT_SIGNAL) ||
+		tablePosition.activeMs - tablePosition.checkpointMs >= checkpointIntervalMs
 	) {
 		tablePosition.revision++;
 		tablePosition.checkpointMs = tablePosition.activeMs;
 	}
-}
+};
+
+export const buildTableActions = ({
+	usesPlaces,
+	requirePlace,
+	isPlaceReady,
+	requireCard,
+	game,
+	buildPlayContext,
+	advance,
+	checkpointIntervalMs,
+}) => {
+	const listLegalActions = (tablePosition) => {
+		if (!tablePosition || tablePosition.endReason) return [];
+		const actions = COVER_ACTIONS.filter((type) =>
+			applyCoverChange(
+				{ ...tablePosition, covers: [...tablePosition.covers] },
+				type,
+				tablePosition.runningSince,
+			),
+		).map((type) => ({ type }));
+		// The player must return from an interrupted tab or sleeping device before ending.
+		if (
+			tablePosition.covers.length === 1 &&
+			tablePosition.covers[0] === COVER_REASON_PAUSE
+		)
+			actions.push({ type: ACTION_ABANDON });
+		if (tablePosition.covers.length) return actions;
+		const access = usesPlaces
+			? {
+					place: (id) => requirePlace(tablePosition, id),
+					askable: (id) => isPlaceReady(tablePosition, id),
+				}
+			: { card: requireCard };
+		actions.push(
+			{ type: ACTION_CLOCK },
+			...(usesPlaces
+				? listCycleActions(tablePosition, game, access)
+				: game.listLegalActions(tablePosition, access)),
+		);
+		return listQuestionActions(tablePosition, actions);
+	};
+	const isAcceptedAction = (previous, action) => {
+		return !(
+			previous.tableId !== action.tableId ||
+			previous.revision !== action.revision ||
+			!listLegalActions(previous).some((option) =>
+				isMatchingAction(option, action),
+			)
+		);
+	};
+	const applyTableAction = (
+		previous,
+		action,
+		{ copyPosition, answerStartsAt },
+	) => {
+		const reject = { table: previous, events: [] };
+		if (!isAcceptedAction(previous, action)) return reject;
+		const tablePosition = copyPosition(previous, usesPlaces);
+		const events = applyElapsedTime(tablePosition, action.now, answerStartsAt);
+		const play = buildPlayContext(tablePosition, events);
+		const activeQuestion = tablePosition.question;
+		const clockExpired = events.some((event) => event.type === EVENT_LATE);
+		const applyQuestionVerdict = (outcome) =>
+			play.applyVerdict(
+				activeQuestion.seats.map((seat) => ({ seat, outcome })),
+			);
+		if (clockExpired) {
+			activeQuestion.picks = [];
+			play.applyQuestionReveal();
+			applyQuestionVerdict(VERDICT_LATE);
+		}
+		if (COVER_ACTIONS.includes(action.type)) {
+			applyCoverChange(tablePosition, action.type, action.now);
+			const resolveCoverEvent = () => {
+				if (!tablePosition.covers.length) {
+					return EVENT_RESUMED;
+				}
+				if (tablePosition.covers.includes(COVER_REASON_PAUSE)) {
+					return EVENT_RESUME_REQUIRED;
+				}
+				return EVENT_COVERED;
+			};
+			play.applyEvent(resolveCoverEvent(), {
+				reasons: [...tablePosition.covers],
+			});
+		} else if (action.type === ACTION_ABANDON) {
+			tablePosition.endReason = ACTION_ABANDON;
+			tablePosition.runningSince = null;
+			play.applyEvent(EVENT_ABANDONED);
+		} else if (!clockExpired && action.type !== ACTION_CLOCK) {
+			applyTablePress(tablePosition, action, {
+				play,
+				activeQuestion,
+				applyQuestionVerdict,
+				card: requireCard,
+				advance,
+				usesPlaces,
+			});
+		}
+		advanceCheckpointRevision(tablePosition, action, {
+			events,
+			clockExpired,
+			checkpointIntervalMs,
+		});
+		return { table: tablePosition, events };
+	};
+	return { listLegalActions, applyTableAction };
+};
+
+export const buildPositionCopy = (previous, usesPlaces) => {
+	if (usesPlaces) {
+		const { cardPlaces, ledger, ...rest } = previous;
+		return {
+			...structuredClone(rest),
+			cardPlaces: { ...cardPlaces },
+			ledger: { ...ledger },
+		};
+	}
+	return structuredClone(previous);
+};

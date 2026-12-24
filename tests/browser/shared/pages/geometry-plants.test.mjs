@@ -7,7 +7,9 @@ const views = viewsOf("360,768,1440").map(([, width, height]) => ({
 	width,
 	height,
 }));
+
 const wider = /^data-field "[^"]+" \([^)]+\): wider than its box/;
+
 const plants = {
 	sideways: /^sideways scroll: the page is 908 px wide/,
 	"cut-away": /^data-field "[^"]+" \([^)]+\): cut by div\.card/,

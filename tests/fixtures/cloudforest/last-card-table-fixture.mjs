@@ -1,11 +1,16 @@
 // Made stock pins the reported plays and checkpoints at their original seeds.
+
 import assert from "node:assert/strict";
-import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../src/cloudforest/config/checkpoint.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
+import { FIXTURE_DECK, FIXTURE_TIMER } from "./table-fixtures.mjs";
 
 const OPENING_HAND_SIZE = 6;
+
 const ANSWER_SECONDS = 60;
+
 export const ANSWER_MS = ANSWER_SECONDS * 1000;
 
 const rule = {
@@ -20,7 +25,7 @@ const rule = {
 	},
 	handSize: OPENING_HAND_SIZE,
 	deckSize: 52,
-	deckRebuildLimit: 2,
+	deckCount: 2,
 	deckChoices: [1, 2, 3],
 	wrongDrawCount: 1,
 	jackSkipCount: 1,
@@ -31,47 +36,21 @@ const rule = {
 };
 
 const shared = {
-	timer: {
-		choices: [60, 120, 180],
-		signals: [30],
-		lastTicks: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1],
-	},
+	timer: FIXTURE_TIMER,
 	firstPlace: 1,
-	starterAdvance: 1,
+	turnStep: 1,
+	seatNames: { maximumCharacters: 14 },
 	handSize: OPENING_HAND_SIZE,
 	wrongChoiceCount: 2,
 	stock: { topUpSize: 10 },
-	deck: {
-		playSuits: ["cone", "leaf", "acorn", "mushroom"],
-		rankKinds: {
-			number: ["2", "3", "4", "5", "6", "7", "8", "9", "10"],
-			jack: ["J"],
-			queen: ["Q"],
-			king: ["K"],
-			ace: ["A"],
-			joker: ["joker"],
-		},
-		difficultyByKind: {
-			number: "simple",
-			jack: "middle",
-			queen: "middle",
-			king: "middle",
-			ace: "hard",
-			joker: "hard",
-		},
-		jokerPictureIds: ["moth", "firefly", "ladybird", "crow"],
-		numberPrintBands: {
-			low: ["2", "3", "4", "5", "6", "7"],
-			middle: ["8", "9", "10"],
-		},
-	},
+	deck: FIXTURE_DECK,
 };
 
-export function makeQuestions({
+export const makeQuestions = ({
 	areas = ["grove"],
 	bands = ["low", "middle", "court", "ace"],
 	perBand = 10,
-} = {}) {
+} = {}) => {
 	return areas.flatMap((area) =>
 		bands.flatMap((band) =>
 			Array.from({ length: perBand }, (_, index) => {
@@ -88,9 +67,9 @@ export function makeQuestions({
 			}),
 		),
 	);
-}
+};
 
-export function startTable({
+export const startTable = ({
 	seed = 0,
 	seatCount = 2,
 	way = "aloud",
@@ -98,12 +77,13 @@ export function startTable({
 	histories,
 	now = 0,
 	random = buildSeededRandom,
-} = {}) {
+} = {}) => {
 	const areas = [...new Set(cards.map(({ area }) => area))];
 	const seats = ["hare", "owl", "fox", "moth"]
 		.slice(0, seatCount)
 		.map((id, slot) => ({ id, slots: [slot], animals: [id] }));
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		cards,
 		areaOrder: areas,
 		game: lastCardGame,
@@ -127,15 +107,15 @@ export function startTable({
 	});
 	assert.ok(started.table, `seed ${seed} deals a table`);
 	return { engine, ...started };
-}
+};
 
-export function act({
+export const act = ({
 	engine,
 	table,
 	type,
 	fields = {},
 	now = table.runningSince ?? 0,
-}) {
+}) => {
 	const action = engine
 		.listLegalActions(table)
 		.find(
@@ -159,16 +139,16 @@ export function act({
 		`seed ${table.seed}: ${type} was accepted`,
 	);
 	return result;
-}
+};
 
-export function finishChoice(engine, table, fields = {}) {
+export const finishChoice = (engine, table, fields = {}) => {
 	if (table.phase === "remove")
 		return act({ engine, table, type: "remove", fields }).table;
 	if (table.phase === "suit")
 		return act({ engine, table, type: "nameSuit", fields }).table;
 	return table;
-}
+};
 
-export function handOf(table, seat = table.turnSeat) {
+export const handOf = (table, seat = table.turnSeat) => {
 	return table.zones[`hand:${seat}`];
-}
+};

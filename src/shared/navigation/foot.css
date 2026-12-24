@@ -55,11 +55,14 @@
 .foot-maker-list-item,
 .foot-link-list-item {
 	padding-block: var(--space-2);
-	/* biome-ignore lint/suspicious/useBaseline: Keep the footer's existing heading wrap where the browser can balance it. */
+
 	text-wrap: balance;
 }
 .foot-maker,
 .foot-link {
+	display: block;
+	min-block-size: var(--target);
+	align-content: center;
 	color: var(--foot-link);
 	font-weight: var(--label-weight);
 	text-decoration: underline;

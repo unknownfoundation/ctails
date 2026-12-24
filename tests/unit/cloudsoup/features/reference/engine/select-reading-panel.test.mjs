@@ -11,7 +11,7 @@ it("uses a quarter of the screen below the tabs unless the minimum gap is greate
 });
 
 it("chooses the next panel where the line touches two boundaries", () => {
-	const panels = () => [
+	const panels = [
 		{ panel: "first", bounds: { top: 10, bottom: 80 } },
 		{ panel: "second", bounds: { top: 80, bottom: 120 } },
 	];
@@ -24,7 +24,7 @@ it("chooses the next panel where the line touches two boundaries", () => {
 			top: 0,
 			viewportHeight: 400,
 			gap: 0,
-			atEnd: () => null,
+			atEnd: null,
 		}),
 		"second",
 	);
@@ -33,14 +33,14 @@ it("chooses the next panel where the line touches two boundaries", () => {
 it("retains a visible addressed panel at the sticky tab gap", () => {
 	assert.equal(
 		resolveReadingPanel({
-			panels: () => [],
+			panels: [],
 			line: 100,
 			targetPanel: "addressed",
 			targetBounds: { top: 18 },
 			top: 20,
 			viewportHeight: 300,
 			gap: 2,
-			atEnd: () => "last",
+			atEnd: "last",
 		}),
 		"addressed",
 	);
@@ -49,14 +49,14 @@ it("retains a visible addressed panel at the sticky tab gap", () => {
 it("falls back to the last panel supplied at the end of reading", () => {
 	assert.equal(
 		resolveReadingPanel({
-			panels: () => [],
+			panels: [],
 			line: 100,
 			targetPanel: "addressed",
 			targetBounds: { top: 300 },
 			top: 20,
 			viewportHeight: 300,
 			gap: 2,
-			atEnd: () => "last",
+			atEnd: "last",
 		}),
 		"last",
 	);

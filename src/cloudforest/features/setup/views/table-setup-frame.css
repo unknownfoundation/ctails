@@ -1,7 +1,6 @@
 /* a chosen area, like a chosen setting, wears the one chosen ground on both steps; the accent is the main action's alone */
 .set {
 	--dialog-sheet-width: var(--set-width);
-	--window-row-gap: var(--space-3);
 	--here: var(--chosen);
 	--here-ink: var(--chosen-ink);
 }
@@ -9,10 +8,7 @@ dialog.set:modal {
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
-	--sheet-limit: calc(
-		min(var(--set-height), var(--dialog-room)) -
-		var(--notice-room)
-	);
+	--sheet-limit: calc(var(--dialog-room) - var(--notice-room));
 }
 .set[hidden] {
 	display: none;

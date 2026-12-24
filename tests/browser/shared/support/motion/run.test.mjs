@@ -1,27 +1,34 @@
-import { registerPlantedReviewCases } from "../register-planted-review-cases.mjs";
 // The motion runner indexes every planted difference, holds each instant of an arrival and of a timed interaction and finds the changed middle instant.
+import { registerPlantedReviewCases } from "../register-planted-review-cases.mjs";
 import { it } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { reportFixture } from "../../../../../scripts/shared/testing/fixtures/report-fixture.mjs";
-
 import { folder } from "../../../../../scripts/shared/testing/fixtures/review-fixture.mjs";
 import { state, scene, plant } from "../fixtures/plant-review-runner.mjs";
 import { measure } from "../fixtures/measure-review-fixture.mjs";
 
 const DIFFERS_MS_PATTERN = /DIFFERS .*300 ms/;
+
 const HELD_PATTERN = /^held 900$/m;
+
 const DIFFERS_MS_EXPRESSION = /DIFFERS .* (?:0|900) ms/;
+
 const HELD_EXPRESSION = /^held 0$/m;
+
 const COMPARED_DIFFER_UNSTEADY_BROKEN_PATTERN =
 	/3 compared, 1 differ, 0 unsteady, 0 broken/;
+
 const COMPARED_DIFFER_UNSTEADY_BROKEN_EXPRESSION =
 	/1 compared, 0 differ, 0 unsteady, 1 broken/;
+
 const WALK_DID_NOT_REACH_PATTERN = /the walk did not reach its settled day/;
+
 const COMPARED_DIFFER_UNSTEADY_BROKEN_TEXT_PATTERN =
 	/1 compared, 0 differ, 0 unsteady, 0 broken/;
+
 const COMPARED_DIFFER_UNSTEADY_BROKEN_MATCH =
 	/1 compared, 1 differ, 0 unsteady, 0 broken/;
 
@@ -78,7 +85,10 @@ it("captures every selected arrival and timed interaction", (t) => {
 		const result = spawnSync(
 			process.execPath,
 			[
-				join(dir, RUNNER),
+				"--input-type=module",
+				"-e",
+				`import { compareMotion } from ${JSON.stringify(join(dir, RUNNER))}; process.exitCode = await compareMotion(process.argv.slice(1));`,
+				"--",
 				"site",
 				`--root=${dir}`,
 				`--design=${join(dir, "design")}`,

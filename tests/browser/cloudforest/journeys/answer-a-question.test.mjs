@@ -1,13 +1,15 @@
 // Every game announces a verdict after its own question controls are pressed.
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+
 import assert from "node:assert/strict";
-import { test } from "../../shared/support/register-case.mjs";
-import { browser, sleep } from "../../shared/support/browser-session.mjs";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { forest } from "../../../../src/cloudforest/build/content/page-data.mjs";
-import { openTable } from "../support/table-page.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { twoRightQuestion } from "../../../fixtures/cloudforest/two-right-question.mjs";
+import { browser, sleep } from "../../shared/support/browser-session.mjs";
+import { test } from "../../shared/support/register-case.mjs";
 import { startGame, waitForReadyTable } from "../support/live-table.mjs";
+import { openTable } from "../support/table-page.mjs";
 
 const prepareSlot = async ({ worth, outcome, frame }) => {
 	const slot = await page.js(
@@ -75,6 +77,38 @@ const checkPicks = async ({ outcome, record, labels, frame, points }) => {
 			"document.querySelectorAll('#question-window button[aria-checked=true]').length",
 		),
 		record.right.length,
+	);
+	const paint = await page.js(`(() => {
+		const marks = [...document.querySelectorAll('#question-window button.choice-mark')];
+		return {
+			roles: marks.map(mark => mark.getAttribute('role')),
+			available: marks.filter(mark => !mark.disabled && mark.getAttribute('aria-checked') === 'false').length,
+			selected: marks.filter(mark => mark.getAttribute('aria-checked') === 'true')
+				.map(mark => getComputedStyle(mark).backgroundColor),
+			unavailable: marks.filter(mark => mark.disabled && mark.getAttribute('aria-checked') === 'false')
+				.map(mark => {
+					const words = getComputedStyle(mark.closest('.choice-face').querySelector('.choice-text'));
+					return [words.color, words.fontWeight];
+				})
+		};
+	})()`);
+	assert.deepEqual(
+		paint.selected,
+		picks.map(() => "rgba(0, 0, 0, 0)"),
+	);
+	const several = record.right.length > 1;
+	assert.deepEqual(
+		paint.roles,
+		labels.map(() => (several ? "checkbox" : "radio")),
+	);
+	assert.equal(paint.available, several ? 0 : labels.length - picks.length);
+	assert.deepEqual(
+		paint.unavailable,
+		several
+			? labels
+					.filter((label) => !picks.includes(label))
+					.map(() => ["rgb(138, 122, 85)", "700"])
+			: [],
 	);
 	if (outcome === "right") await frame("right-selected");
 	if (outcome === "late") {
@@ -271,21 +305,29 @@ const registerAnnouncesVerdictThroughQuestionWindowCases = () => {
 		}
 };
 
-startPageInputs();
+readPageInputs();
 
 const WIDTH = 1440;
+
 const SEED = 11;
+
 const PORT = Number(process.env.FOREST_BROWSER_PORT ?? 9720);
+
 const TIMES = { clockJump: 180_000, attempts: 100, poll: 50 };
+
 const QUESTION = "#question-window[open]";
+
 const ANNOUNCER = "#say";
+
 const HAND = ".seat.is-turn .hand .pick:enabled";
+
 const GAMES = [
 	["last-card", `${HAND}:has([data-playable])`],
 	["collect", HAND],
 	["ladder", HAND],
 	["flash", ".flash-board .pick:enabled"],
 ];
+
 const ANNOUNCEMENTS = {
 	right: "Right",
 	wrong: "Missed",
@@ -293,6 +335,7 @@ const ANNOUNCEMENTS = {
 };
 
 let page;
+
 const assertClean = async () => {
 	assert.equal(
 		await page.js(
@@ -303,6 +346,7 @@ const assertClean = async () => {
 	);
 	assert.deepEqual(page.errors(), []);
 };
+
 const waitFor = async (selector, text) => {
 	const match = `(() => {
     const element=document.querySelector(${JSON.stringify(selector)});
@@ -370,11 +414,11 @@ test.describe("Live Forest answer verdicts", () => {
 					`[...document.querySelectorAll('.flash-board li')].map(place=>place.dataset.card)`,
 				);
 			const places = await board();
-			// points only go up: a miss costs nothing, whatever the card is worth
+			// A miss subtracts the printed points down to zero.
 			for (const [outcome, worth, points] of [
 				["right", "300", 300],
-				["wrong", "100", 0],
-				["late", "200", 0],
+				["wrong", "100", -100],
+				["late", "200", -200],
 			]) {
 				const { record, labels } = await prepareSlot({ worth, outcome, frame });
 				await checkPicks({ outcome, record, labels, frame, points });
@@ -388,15 +432,47 @@ test.describe("Live Forest answer verdicts", () => {
 				),
 				3,
 			);
-			// the right answer's 300 stays: the misses after it take nothing away
+			// The right answer's 300 is spent by the two misses.
 			assert.equal(
 				await page.js(
 					"Number(document.querySelector('.seat .score .figure').textContent)",
 				),
-				300,
+				0,
 			);
 			await assertClean();
 		};
+	const createTwoRightCase = (width) => async () => {
+		await openTable({ page, query: "?game=flash&state=question", width });
+		await waitFor(QUESTION);
+		// Render the supported two-answer state absent from the current deck, with the delivered stylesheet.
+		const view = twoRightQuestion();
+		const paint = await page.js(`(() => {
+				const panel = document.querySelector('#question-window .question-panel');
+				panel.querySelector('.question-content').innerHTML = ${JSON.stringify(view.body)};
+				panel.querySelector('.question-actions').innerHTML = ${JSON.stringify(view.actions)};
+				const marks = [...panel.querySelectorAll('button.choice-mark')];
+				return {
+					roles: marks.map(mark => mark.getAttribute('role')),
+					selected: marks.filter(mark => mark.getAttribute('aria-checked') === 'true').map(mark => getComputedStyle(mark).backgroundColor),
+					unavailable: marks.filter(mark => mark.disabled && mark.getAttribute('aria-checked') === 'false').map(mark => {
+						const words = getComputedStyle(mark.closest('.choice-face').querySelector('.choice-text'));
+						return [words.color, words.fontWeight];
+					})
+				};
+			})()`);
+		assert.deepEqual(paint.roles, Array(4).fill("checkbox"));
+		assert.deepEqual(paint.selected, Array(2).fill("rgba(0, 0, 0, 0)"));
+		assert.deepEqual(
+			paint.unavailable,
+			Array(2).fill(["rgb(138, 122, 85)", "700"]),
+		);
+	};
+	for (const width of [360, 1440]) {
+		test(
+			`Forest two-right question fixture shows disabled choices at ${width}`,
+			createTwoRightCase(width),
+		);
+	}
 	registerFlashOffersChooseSayScoresCases({
 		createFlashOffersChooseSayScoresPickedCase,
 	});

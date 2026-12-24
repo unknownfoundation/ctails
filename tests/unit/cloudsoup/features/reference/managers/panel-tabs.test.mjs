@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildPanelTabs } from "../../../../../../src/cloudsoup/features/reference/managers/panel-tabs.mjs";
 
-function setup({
+const setup = ({
 	target = null,
 	isAtEnd = false,
 	menuTop = 0,
 	targetBox = { top: 26, bottom: 36 },
-} = {}) {
+} = {}) => {
 	const marks = { top: menuTop, bottom: 40 };
 	const intro = { id: "intro", top: 0, bottom: isAtEnd ? 0 : 160 };
 	const cost = {
@@ -68,7 +68,7 @@ function setup({
 		focus: () => focus(link),
 		afterTab: () => afterTab(),
 	};
-}
+};
 
 it("selects the panel crossing the reading line", () => {
 	const { applyCurrentPanel, paints, marks } = setup();

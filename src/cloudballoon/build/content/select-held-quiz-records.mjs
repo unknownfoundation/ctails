@@ -7,7 +7,39 @@ import { listQuestionCardKeys } from "../../features/quiz/quiz.mjs";
 
 /** @typedef {import("../../../shared/build/select-held-records.mjs").CheckedList} CheckedList */
 /** @typedef {import("../../../shared/build/select-held-records.mjs").ListToSettle} ListToSettle */
-/** @typedef {import("../../../shared/build/select-held-records.mjs").LeftOutReport} LeftOutReport */
+/** @typedef {import("../../../shared/build/left-out-report.mjs").LeftOutReport} LeftOutReport */
+
+/** @param {CheckedList} questions */
+const checkQuestionFields = (questions) => {
+	for (const [index, record] of questions.records.entries()) {
+		if (questions.failures.has(index)) continue;
+		const question = /** @type {Record<string, any>} */ (record);
+		if (!question.ask.trim()) {
+			questions.failures.set(index, "ask: empty question text");
+			continue;
+		}
+		const missingChoice = question.choices.findIndex(
+			({ text }) => typeof text !== "string" || !text.trim(),
+		);
+		if (missingChoice !== -1) {
+			questions.failures.set(
+				index,
+				`choices[${missingChoice}].text: empty choice text`,
+			);
+			continue;
+		}
+		const pointers = new Set(question.thread.map((line) => line.pointer));
+		for (const [position, choice] of question.choices.entries())
+			for (const field of ["statement", "difference"]) {
+				const pointer = choice[field]?.pointer;
+				if (pointer && !pointers.has(pointer))
+					questions.failures.set(
+						index,
+						`choices[${position}].${field}.pointer: missing evidence pointer ${pointer}`,
+					);
+			}
+	}
+};
 
 /**
  * @typedef {object} HeldQuizRecords
@@ -19,10 +51,10 @@ import { listQuestionCardKeys } from "../../features/quiz/quiz.mjs";
 
 /**
  * @param {(name: string) => any} readRecord reads one JSON file of the site's data folder by its name without the extension
- * @param {{report?: LeftOutReport}} [options] where what is left out is kept
+ * @param {{report: LeftOutReport}} options where what is left out is kept
  * @returns {HeldQuizRecords}
  */
-export const selectHeldQuizRecords = (readRecord, { report } = {}) => {
+export const selectHeldQuizRecords = (readRecord, { report }) => {
 	/** @param {string} kind */
 	const readSchema = (kind) => readRecord(`schemas/${kind}.schema`);
 	const about = readRecord("about");
@@ -55,6 +87,7 @@ export const selectHeldQuizRecords = (readRecord, { report } = {}) => {
 				value: area,
 				listPaths: ["questions"],
 			});
+			checkQuestionFields(questions);
 			return { area, questions };
 		},
 	);
@@ -90,6 +123,15 @@ export const selectHeldQuizRecords = (readRecord, { report } = {}) => {
 		heldQuizzes,
 		...heldQuestions
 	] = selectHeldLists(lists, { report });
+	const keptServices = /** @type {Record<string, any>[]} */ (heldServices.kept);
+	for (const service of keptServices) {
+		if (service.href && !service.name.trim())
+			report.leftOut.push({
+				file: "cards/services.json.name",
+				id: service.key,
+				error: "Empty source link name",
+			});
+	}
 	return {
 		aboutRecord: { ...about, assets: heldAssets.kept },
 		catalogueRecord: {
@@ -98,10 +140,26 @@ export const selectHeldQuizRecords = (readRecord, { report } = {}) => {
 			labels: heldLabels.kept,
 			quizzes: heldQuizzes.kept,
 		},
-		services: /** @type {Record<string, any>[]} */ (heldServices.kept),
-		areaFiles: areas.map(({ area }, position) => ({
-			...area,
-			questions: heldQuestions[position].kept,
-		})),
+		services: keptServices,
+		areaFiles: areas.map(({ area }, position) => {
+			const questions = /** @type {Record<string, any>[]} */ (
+				structuredClone(heldQuestions[position].kept)
+			);
+			for (const question of questions)
+				for (const [index, choice] of question.choices.entries())
+					for (const field of ["statement", "difference"])
+						if (
+							typeof choice[field]?.text === "string" &&
+							!choice[field].text.trim()
+						) {
+							report.leftOut.push({
+								file: `areas/${area.id}.json.questions.choices[${index}].${field}.text`,
+								id: question.id,
+								error: `Empty ${field} text`,
+							});
+							choice[field] = null;
+						}
+			return { ...area, questions };
+		}),
 	};
 };

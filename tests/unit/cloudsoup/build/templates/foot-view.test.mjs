@@ -5,12 +5,12 @@ import { renderFoot } from "../../../../../src/cloudsoup/build/templates/foot-vi
 it("passes the pictured footer and native About control settings to the family renderer", () => {
 	let supplied;
 	const words = { foot: {} };
-	const template = "family-footer";
+	const presentation = { markup: "family-footer", linkPresentations: [] };
 	assert.equal(
 		renderFoot({
 			pagePath: "cloudsoup/index.html",
 			buildStamp: { buildVersion: "1.1.0" },
-			templatePath: template,
+			presentation,
 			markup: {
 				renderSiteFoot: (inputs) => {
 					supplied = inputs;
@@ -21,13 +21,13 @@ it("passes the pictured footer and native About control settings to the family r
 				readRawWord: () => "opens a new tab",
 				usedWordKeys: new Set(),
 				renderLeavingMark: () => "mark",
-				drawing: (name) => `Drawing ${name}`,
+				renderDrawing: (name) => `Drawing ${name}`,
 			},
 		}),
 		"made footer",
 	);
 	assert.equal(supplied.aboutWords, words);
-	assert.equal(supplied.templatePath, template);
+	assert.equal(supplied.presentation, presentation);
 	assert.equal(supplied.scene, "Scene Drawing foot-scene");
 	assert.equal(
 		supplied.aboutAttributes,

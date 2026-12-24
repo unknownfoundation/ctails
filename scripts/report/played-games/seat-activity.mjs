@@ -1,6 +1,17 @@
 // Count decisions at turn entry and use accepted engine events to attribute their effects.
-import { formatHandZone } from "../../../src/cloudforest/features/table/engine/hands.mjs";
+import {
+	ACE_KIND,
+	NUMBER_KIND,
+} from "../../../src/cloudforest/consts/deck-vocabulary.mjs";
+import {
+	EVENT_DREW,
+	EVENT_QUESTION_OPENED,
+	EVENT_REBUILT,
+	EVENT_VERDICT,
+	ZONE_LAID,
+} from "../../../src/cloudforest/consts/game-vocabulary.mjs";
 import { calculateCollectProgress as collectProgress } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { formatHandZone } from "../../../src/cloudforest/features/table/engine/hands.mjs";
 
 const increment = (counts, key, amount = 1) => {
 	counts[key] = (counts[key] ?? 0) + amount;
@@ -43,15 +54,15 @@ export const createSeatActivity = (initial, cards) => {
 		const slot =
 			event.slotId === undefined
 				? null
-				: table.zones.laid.indexOf(event.slotId);
+				: table.zones[ZONE_LAID].indexOf(event.slotId);
 		const hard =
 			slot === null
 				? table.cardPlaces[event.placeId].type === "hard"
-				: slot < table.rules.game.hardPlacesPerBoard || card.band === "ace";
+				: slot < table.rules.game.hardPlacesPerBoard || card.band === ACE_KIND;
 		if (returned) counts.questionReturns++;
 		if (hard) {
 			counts.hardPlaces++;
-			if (card.band === "ace") counts.hardQuestions++;
+			if (card.band === ACE_KIND) counts.hardQuestions++;
 			else counts.hardFallbacks++;
 		}
 	};
@@ -59,24 +70,20 @@ export const createSeatActivity = (initial, cards) => {
 	const recordVerdictActivity = (table, event) => {
 		const [{ kind, outcome, seat }] = event.seatOutcomes;
 		increment(counts, `answers/${seat}/${outcome}`);
-		if (table.lastCard && kind !== "number")
+		if (table.lastCard && kind !== NUMBER_KIND)
 			increment(counts, `special/${kind}/${outcome}`);
 	};
 
 	const advance = (table, events, { actor, completed, returned }) => {
 		if (completed) turns[actor]++;
 		for (const event of events) {
-			if (table.lastCard && event.type === "drew")
+			if (table.lastCard && event.type === EVENT_DREW)
 				recordHandSize(event.seat, event.count);
-			if (event.type === "fitSearch") {
-				const { type, ...search } = event;
-				fitSearches.push(search);
-			}
-			if (event.type === "rebuilt") counts.topUps++;
-			if (event.type === "questionOpened") {
+			if (event.type === EVENT_REBUILT) counts.topUps++;
+			if (event.type === EVENT_QUESTION_OPENED) {
 				recordQuestionActivity(table, event, returned);
 			}
-			if (event.type === "verdict") recordVerdictActivity(table, event);
+			if (event.type === EVENT_VERDICT) recordVerdictActivity(table, event);
 		}
 	};
 

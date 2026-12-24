@@ -7,6 +7,7 @@ const words = {
 	common: locale("control"),
 	about: locale("about"),
 };
+
 export const readFamilyWord = (key) =>
 	key
 		.split(".")
@@ -16,4 +17,5 @@ export const readFamilyWord = (key) =>
 		);
 
 export const aboutWords = words.about;
+
 export const readFamilyWordLabel = (key) => formatHtmlText(readFamilyWord(key));

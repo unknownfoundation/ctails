@@ -1,14 +1,15 @@
 // The review fields and opening marker belong to their own page elements.
+
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
+	bindReviewBlurListener,
 	readReviewNameField,
 	readReviewNameHolder,
-	readReviewSetupGame,
 	readSetupHeading,
 	writeOpeningTableRelease,
-	bindReviewBlurListener,
 } from "../../../../../../src/cloudforest/features/setup/adapters/review-opening.mjs";
+import { readSelectedGame } from "../../../../../../src/cloudforest/features/setup/adapters/setup-controls.mjs";
 import { builtDocument } from "../../../../../fixtures/shared/built-document.mjs";
 
 it("reads the review dialog's game, sample name field and focus holder", () => {
@@ -28,7 +29,7 @@ it("reads the review dialog's game, sample name field and focus holder", () => {
 		scope.querySelector(selector),
 	);
 
-	assert.equal(readReviewSetupGame(dialog), "collect");
+	assert.equal(readSelectedGame(dialog), "collect");
 	assert.equal(readSetupHeading(page).textContent, "Choose a game");
 	assert.equal(field.id, "player-name-1");
 	assert.equal(readReviewNameHolder(field).id, "sample");

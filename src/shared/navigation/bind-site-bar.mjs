@@ -1,19 +1,25 @@
 // Native modal dialogs inhibit the bar automatically. The custom windows expose
 // their open state so the same bar controls can be held through their lifetime.
-import { WINDOW_STATE_ATTRIBUTES } from "../consts/window-state.mjs";
+import {
+	WINDOW_STATE_ATTRIBUTES,
+	WINDOW_OPEN_ATTRIBUTE,
+	DIALOG_OPEN_ATTRIBUTE,
+} from "../consts/window-state.mjs";
 
 const FAMILY_BAR = ".fam";
 
 export const readSiteBar = (findElement) => findElement(FAMILY_BAR);
+
 export const readFirstSiteLink = (findElement) => findElement(".fam-item");
+
 export const isInSiteBar = (element) => Boolean(element.closest(FAMILY_BAR));
 
 export const bindSiteBar = () => {
-	const windowBarControls = document.querySelector(".fam > ul");
+	const windowBarControls = document.querySelector(`${FAMILY_BAR} > ul`);
 	const onWindowChange = () => {
 		windowBarControls.inert = Boolean(
 			document.querySelector(
-				"[data-window-open], dialog[open]:not(:modal,.dialog-sheet-reading)",
+				`[${WINDOW_OPEN_ATTRIBUTE}], dialog[${DIALOG_OPEN_ATTRIBUTE}]:not(:modal,.dialog-sheet-reading)`,
 			),
 		);
 	};

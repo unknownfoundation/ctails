@@ -1,5 +1,6 @@
 // Separate keys can share wording when they name different things.
 export const DUPLICATE_WORD_LENGTH = 50;
+
 export const QUOTED_TEXT_LENGTH = 40;
 
 export const SEPARATE_WORD_GROUPS = [

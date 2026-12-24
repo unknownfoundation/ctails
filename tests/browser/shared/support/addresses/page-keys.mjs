@@ -14,7 +14,7 @@ const prepareCases = ({ url, product, address }) => {
 			await page.key(" ");
 			await page.until(
 				(selector) => !document.querySelector(selector).open,
-				"FR.26 Space did not close the reading window",
+				"Space did not close the reading window",
 				about,
 			);
 		});
@@ -22,7 +22,7 @@ const prepareCases = ({ url, product, address }) => {
 			await page.open(url);
 			await page.until(
 				reachedState,
-				"FR.26 the reading window did not reopen",
+				"the reading window did not reopen",
 				product,
 				address,
 				view.mobile,
@@ -30,7 +30,7 @@ const prepareCases = ({ url, product, address }) => {
 			await page.key("Escape");
 			await page.until(
 				(selector) => !document.querySelector(selector).open,
-				"FR.26 Escape did not close the reading window",
+				"Escape did not close the reading window",
 				about,
 			);
 		});
@@ -40,7 +40,7 @@ const prepareCases = ({ url, product, address }) => {
 			await page.key("Escape");
 			await page.until(
 				() => !document.querySelector("#dialog-away").open,
-				"FR.26 Escape did not close the return window",
+				"Escape did not close the return window",
 			);
 		});
 	}
@@ -58,17 +58,14 @@ const prepareCases = ({ url, product, address }) => {
 				radio?.focus();
 				return radio?.value;
 			}, selector);
-			assert.ok(
-				choice,
-				"N114 the quiz setup has an unchecked native time control",
-			);
+			assert.ok(choice, "the quiz setup has an unchecked native time control");
 			await page.key(" ");
 			await page.until(
 				(value) =>
 					document.querySelector("#dialog-set").open &&
 					document.querySelector('#dialog-set input[name="time"]:checked')
 						?.value === value,
-				"N114 Space did not select the native quiz time control",
+				"Space did not select the native quiz time control",
 				choice,
 			);
 		});
@@ -82,7 +79,7 @@ const prepareCases = ({ url, product, address }) => {
 			await page.key(" ");
 			await page.until(
 				() => document.querySelector(".world").dataset.state === "question",
-				"FR.29 Space did not advance the answered quiz question",
+				"Space did not advance the answered quiz question",
 			);
 		});
 	}
@@ -91,7 +88,7 @@ const prepareCases = ({ url, product, address }) => {
 			await page.key(" ");
 			await page.until(
 				() => document.querySelector(".world").dataset.state === "question",
-				"FM.02 Space did not start a new quiz",
+				"Space did not start a new quiz",
 			);
 		});
 	}
@@ -110,7 +107,7 @@ const checkProductCloudballoonQueryGetState = ({
 			await page.key(" ");
 			await page.until(
 				() => document.querySelector(".world").dataset.state === "question",
-				"OW.07 Space did not start a new quiz",
+				"Space did not start a new quiz",
 			);
 		});
 	}
@@ -119,7 +116,7 @@ const checkProductCloudballoonQueryGetState = ({
 			await openForestSetupByKey(
 				page,
 				"last-card",
-				"OW.18 the first setting did not open",
+				"the first setting did not open",
 			);
 		});
 		check("Space takes Next on the first Set the table page", async (page) => {
@@ -127,7 +124,7 @@ const checkProductCloudballoonQueryGetState = ({
 			await waitForForestSetupStep(
 				page,
 				"2",
-				"N114 Space did not take Next on the first Set the table page",
+				"Space did not take Next on the first Set the table page",
 			);
 		});
 	}
@@ -139,17 +136,17 @@ const checkProductCloudballoonQueryGetState = ({
 			await page.key("Escape");
 			await page.until(
 				() => document.querySelector("#table").dataset.cover === "",
-				"FM.03 Escape did not resume play",
+				"Escape did not resume play",
 			);
 			await page.key("Escape");
 			await page.until(
 				() => document.querySelector("#table").dataset.cover === "paused",
-				"FM.03 Escape did not pause play",
+				"Escape did not pause play",
 			);
 			await page.open(url);
 			await page.until(
 				reachedState,
-				"FM.03 the pause fixture did not reopen",
+				"the pause fixture did not reopen",
 				product,
 				address,
 				view.mobile,
@@ -161,14 +158,14 @@ const checkProductCloudballoonQueryGetState = ({
 				await page.read(() =>
 					Boolean(document.querySelector('#cover [data-owl-mood="wake"]')),
 				),
-				"FR.27 Enter did not wake the paused owl",
+				"Enter did not wake the paused owl",
 			);
 		});
 		check("Space resumes the paused table", async (page) => {
 			await page.key(" ");
 			await page.until(
 				() => !document.querySelector("#table").dataset.cover,
-				"FR.26 Space did not resume play",
+				"Space did not resume play",
 			);
 		});
 	}
@@ -180,7 +177,7 @@ const checkProductCloudballoonQueryGetState = ({
 					() => document.querySelector("#table").dataset.gameState,
 				),
 				"suit",
-				"FM.03 Escape dismissed the suit choice",
+				"Escape dismissed the suit choice",
 			);
 		});
 	}
@@ -236,12 +233,12 @@ export const pageKeyCases = ({ product, address, url }) => {
 			assert.equal(
 				await page.read(() => window.__pageSpace),
 				true,
-				"FR.26 the reading page consumed Space",
+				"the reading page consumed Space",
 			);
 			if (spaceAvailable)
 				await page.until(
 					() => scrollY > 0,
-					"FR.26 Space did not scroll the reading page",
+					"Space did not scroll the reading page",
 				);
 		});
 	}

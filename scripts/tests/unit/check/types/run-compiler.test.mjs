@@ -9,10 +9,13 @@ import { buildTypeCheckValues } from "../../../../shared/testing/fixtures/type-c
 
 const MISSING_TYPESCRIPT_INPUT_PATTERN =
 	/ENOENT: missing prepared input node_modules\/typescript/;
+
 const MISMATCHED_NODE_TYPES_PIN_PATTERN =
 	/@types\/node has a missing or inconsistent version pin \(24\.0\.0\); installed 24\.19\.5/;
+
 const UNPINNED_TYPESCRIPT_PATTERN =
 	/typescript has a missing or inconsistent version pin \(undefined\); installed 7\.0\.2/;
+
 const COMPILER_STDERR_FAILURE_PATTERN =
 	/files compiler failed: exit 1 with stderr/;
 

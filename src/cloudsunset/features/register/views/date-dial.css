@@ -34,7 +34,9 @@
 }
 .plate-carrier,
 .plate {
-	display: contents;
+	@supports (display: contents) {
+		display: contents;
+	}
 }
 .dial-label {
 	grid-area: 1 / 1;
@@ -150,7 +152,9 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 }
 @media (--condition-desktop) {
 	.dial {
-		display: contents;
+		@supports (display: contents) {
+			display: contents;
+		}
 	}
 	.dial input[type="range"] {
 		grid-area: ruler;

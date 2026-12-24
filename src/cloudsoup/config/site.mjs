@@ -14,19 +14,6 @@ export default {
 		rules: "panel.rules",
 		cost: "panel.cost",
 	},
-	rules: [
-		"how-it-works",
-		"requirements",
-		"access",
-		"connectivity",
-		"limits",
-		"best-practices",
-	],
-	cost: [
-		"what-is-paid-for",
-		"what-makes-the-bill-grow",
-		"cost-against-a-neighbour",
-	],
 	namesWithFigures: [
 		"Source Serif 4",
 		"SIL Open Font License 1.1",

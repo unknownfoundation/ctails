@@ -11,34 +11,47 @@ import {
 } from "../../../../shared/testing/fixtures/browser-module-tree.mjs";
 import { buildSettingsReader } from "../../../../shared/testing/fixtures/build-settings-reader.mjs";
 import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-selection-values.mjs";
+import { buildCheckFixtureTree } from "../../../../shared/testing/fixtures/check-tree.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 import { buildFixtureKeyboardCompiler } from "../../../../shared/testing/fixtures/keyboard-module-values.mjs";
 
 const ESCAPE_FAMILY_ACTION_CONFLICT_PATTERN =
 	/"Escape" belongs to the family action "closeTopLayer", but the product maps it to "closeTopLayer"/;
+
 const TRAILING_0_FINDINGS_PATTERN = /0 findings$/;
+
 const EXPECTED_0_FINDINGS_PATTERN = /0 findings/;
+
 const QUIZ_BIND_ORDER_ERROR_PATTERN =
 	/bindKeyboard must follow initializeQuizPage exactly once/;
+
 const ESCAPE_FAMILY_CLOSE_TOP_LAYER_CASE_INSENSITIVE_PATTERN =
 	/Escape.*family.*closeTopLayer/i;
+
 const EXPECTED_0_KEY_MAPS_READ_SCRIPT_PARTS_PATTERN =
 	/0 key maps read, 0 script parts read/;
+
 const REFUSAL_MUST_LEAVE_NO_KEY_BOUND_PATTERN =
 	/refusal must leave no key bound/;
+
 const QUIZ_BIND_ORDER_REFUSAL_PATTERN =
 	/bindKeyboard must follow initializeQuizPage exactly once; refusal must leave no key bound/;
+
 const TRAILING_2_FINDINGS_PATTERN = /2 findings$/;
+
 const CORE_MISSING_IS_NOT_FUNCTION_PATTERN = /core\.missing is not a function/;
 
-const inspectKeyboard = async (files, { args = [] } = {}) => {
+const inspectKeyboard = async (files, { args = [], root } = {}) => {
 	const context = buildCheckValues(files, args[0]);
 	const listParts = readFixtureScriptPaths(context);
 	const compiler = buildFixtureKeyboardCompiler(context, listParts);
 	const report = await runKeyboard(context, {
 		readSettings: buildSettingsReader(context),
 		listParts,
-		readStartup: (input) => findKeyboardStartupFinding(input, compiler),
+		readStartup: (input) =>
+			root
+				? findKeyboardStartupFinding({ ...input, root })
+				: findKeyboardStartupFinding(input, compiler),
 	});
 	return { ...report, last: report.lines.at(-1) };
 };
@@ -47,18 +60,26 @@ const inspectAggregateKeyboard = async (files) =>
 	collectSingleCheck("keyboard", await inspectKeyboard(files));
 
 const MANAGER = "src/shared/keyboard/keyboard.mjs";
+
 const BALLOON_SOURCE_FOLDER = "src/cloudballoon";
-const CORE = `${BALLOON_SOURCE_FOLDER}/adapters/core.mjs`;
+
+const CORE = `${BALLOON_SOURCE_FOLDER}/adapters/page-elements.mjs`;
+
 const ENTRY = `${BALLOON_SOURCE_FOLDER}/quiz-page.mjs`;
+
 const BUILD = { scripts: { entry: ENTRY } };
+
 const begin =
-	"import { initializeQuizPage } from './adapters/core.mjs'; import { bindKeyboard } from '../shared/keyboard/keyboard.mjs'; export function startPage() { if (!initializeQuizPage()) return; bindKeyboard(); }";
+	"import { initializeQuizPage } from './adapters/page-elements.mjs'; import { bindKeyboard } from '../shared/keyboard/keyboard.mjs'; export function startPage() { if (!initializeQuizPage()) return; bindKeyboard(); }";
+
 const buildCorePage = (body) =>
 	"import { bindKeyAction } from '../../shared/keyboard/keyboard.mjs'; export function initializeQuizPage() { if (!main) return false; " +
 	body +
 	" return true; }";
+
 const dispatcher =
 	"export function bindKeyboard() {} export function bindKeyAction() {}";
+
 const buildTree = (changes = {}) => ({
 	"src/cloudballoon/build/config.mjs": BUILD,
 	"src/shared/config/keyboard.json": {
@@ -72,8 +93,8 @@ const buildTree = (changes = {}) => ({
 });
 
 for (const [product, core] of [
-	["cloudballoon", "adapters/core.mjs"],
-	["cloudforest", "board-page.mjs"],
+	["cloudballoon", "adapters/page-elements.mjs"],
+	["cloudforest", "adapters/board-page.mjs"],
 	["cloudsoup", "adapters/reference-page.mjs"],
 	["cloudsunset", "features/register/register.mjs"],
 ]) {
@@ -211,7 +232,7 @@ describe("keyboard check", () => {
 		assert.equal(result.code, 1);
 		assert.ok(
 			result.lines.includes(
-				`keyboard: src/cloudballoon/adapters/core.mjs: listens to keydown itself; a key goes through the site's map and ${MANAGER}`,
+				`keyboard: src/cloudballoon/adapters/page-elements.mjs: listens to keydown itself; a key goes through the site's map and ${MANAGER}`,
 			),
 		);
 	});
@@ -250,7 +271,7 @@ describe("keyboard check", () => {
 		const result = await inspectKeyboard(
 			buildTree({
 				[ENTRY]:
-					"import { initializeQuizPage } from './adapters/core.mjs'; export function startPage() { if (!initializeQuizPage()) return; }",
+					"import { initializeQuizPage } from './adapters/page-elements.mjs'; export function startPage() { if (!initializeQuizPage()) return; }",
 				[CORE]: "export function initializeQuizPage() { return true; }",
 			}),
 		);
@@ -375,7 +396,7 @@ it("refuses an entry that imports the dispatcher but not the core", async () => 
 		assert.equal(result.code, 1, result.lines.join("\n"));
 		assert.ok(
 			result.lines.includes(
-				"keyboard: src/cloudballoon: build/config.mjs lists no src/cloudballoon/adapters/core.mjs",
+				"keyboard: src/cloudballoon: build/config.mjs lists no src/cloudballoon/adapters/page-elements.mjs",
 			),
 		);
 	}
@@ -392,7 +413,7 @@ it("permits an empty product map when its core and dispatcher are imported", asy
 });
 
 it("a guarded quiz entry binds the family keyboard once and only after initialization", async () => {
-	const core = "src/cloudballoon/adapters/core.mjs";
+	const core = "src/cloudballoon/adapters/page-elements.mjs";
 	const entry = "src/cloudballoon/app.mjs";
 	const buildInitializationTree = (calls) => ({
 		"src/cloudballoon/build/config.mjs": {
@@ -406,7 +427,7 @@ it("a guarded quiz entry binds the family keyboard once and only after initializ
 		[core]:
 			"export function initializeQuizPage() { if (!main) return false; return true; }",
 		[entry]:
-			'import { initializeQuizPage } from "./adapters/core.mjs"; import { bindKeyboard } from "../shared/keyboard/keyboard.mjs"; export async function startPage() { ' +
+			'import { initializeQuizPage } from "./adapters/page-elements.mjs"; import { bindKeyboard } from "../shared/keyboard/keyboard.mjs"; export async function startPage() { ' +
 			calls +
 			" }",
 	});
@@ -451,7 +472,7 @@ it("accepts a refusing Forest initializer guard but not a void Soup initializer 
 	for (const [product, core, initializer, body, expected] of [
 		[
 			"cloudforest",
-			"board-page.mjs",
+			"adapters/board-page.mjs",
 			"initializeBoardPage",
 			"if (!main) return false; return true;",
 			0,
@@ -618,7 +639,7 @@ it("reports a keyboard listener installed only on refusal", async () => {
 });
 
 const startWithNamespaces = (calls) =>
-	'import * as core from "./adapters/core.mjs"; import * as keys from "../shared/keyboard/keyboard.mjs"; export function startPage() { if (!core.initializeQuizPage()) return; ' +
+	'import * as core from "./adapters/page-elements.mjs"; import * as keys from "../shared/keyboard/keyboard.mjs"; export function startPage() { if (!core.initializeQuizPage()) return; ' +
 	calls +
 	" }";
 
@@ -649,7 +670,7 @@ it("accepts a declared action registered before namespace binding", async () => 
 			},
 			[CORE]: `${buildCorePage("")} export function refresh() {}`,
 			[ENTRY]:
-				'import { refresh } from "./adapters/core.mjs"; ' +
+				'import { refresh } from "./adapters/page-elements.mjs"; ' +
 				startWithNamespaces(
 					'keys.bindKeyAction("find", () => 1); keys.bindKeyboard(); refresh();',
 				),
@@ -818,8 +839,9 @@ const checkStart = async ({
 };
 
 for (const [product, core, initialize] of [
-	["cloudballoon", "adapters/core.mjs", "initializeQuizPage"],
-	["cloudforest", "board-page.mjs", "initializeBoardPage"],
+	["cloudballoon", "adapters/page-elements.mjs", "initializeQuizPage"],
+	["cloudballoon", "adapters/page-elements.mjs", "writeQuizPageBindings"],
+	["cloudforest", "adapters/board-page.mjs", "initializeBoardPage"],
 	["cloudsoup", "adapters/reference-page.mjs", "initializeReferencePage"],
 	["cloudsunset", "features/register/register.mjs", "initializeRegister"],
 ]) {
@@ -944,6 +966,7 @@ for (const [product, core, initialize] of [
 
 for (const [product, core, initialize] of [
 	["cloudsoup", "adapters/reference-page.mjs", "initializeReferencePage"],
+	["cloudsoup", "adapters/reference-page.mjs", "buildReferencePageBindings"],
 	["cloudsunset", "features/register/register.mjs", "initializeRegister"],
 ]) {
 	for (const [start, expected] of [
@@ -980,13 +1003,13 @@ for (const [product, core, initialize] of [
 for (const [product, core, initialize, refusal] of [
 	[
 		"cloudballoon",
-		"adapters/core.mjs",
+		"adapters/page-elements.mjs",
 		"initializeQuizPage",
 		"return Boolean(document.body);",
 	],
 	[
 		"cloudforest",
-		"board-page.mjs",
+		"adapters/board-page.mjs",
 		"initializeBoardPage",
 		"return Boolean(document.body);",
 	],
@@ -1044,7 +1067,7 @@ for (const [statement, expected] of [
 	it(`keyboard static registration forms: ${statement}`, async () => {
 		const { result } = await checkStart({
 			site: "cloudforest",
-			core: "board-page.mjs",
+			core: "adapters/board-page.mjs",
 			initialize: "initializeBoardPage",
 			body: "return Boolean(document.body);",
 			start: `if (!initializeBoardPage()) return; bindKeyboard(); ${statement}`,
@@ -1056,3 +1079,45 @@ for (const [statement, expected] of [
 			result.lines.join("\n") + result.stderr,
 		);
 	});
+
+it("observes a void initializer's no-script refusal and requires all key and callback binding to follow the guard", async () => {
+	const core = `export let reviewState;
+		export const NO_SCRIPT = "noscript";
+		export function writeQuizPageBindings(settings) {
+			reviewState = settings.reviewQuery.get(settings.params.state ?? "state");
+			if (reviewState === NO_SCRIPT) {
+				document.documentElement.className = "script-not-ready";
+				return;
+			}
+			document.getElementById("prompt");
+		}`;
+	const inspect = (startup) => {
+		const files = buildTree({
+			[CORE]: core,
+			[ENTRY]: `import { writeQuizPageBindings, reviewState, NO_SCRIPT } from "./adapters/page-elements.mjs";
+		import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";
+		export function startPage(settings) { writeQuizPageBindings(settings); ${startup} }`,
+		});
+		return inspectKeyboard(files, { root: buildCheckFixtureTree(files) });
+	};
+	const lawful = await inspect(
+		"if (reviewState === NO_SCRIPT) return; bindKeyboard();",
+	);
+	assert.equal(lawful.code, 0, lawful.lines.join("\n"));
+	for (const startup of [
+		"bindKeyboard(); if (reviewState === NO_SCRIPT) return;",
+		"window.addEventListener('resize', () => undefined); if (reviewState === NO_SCRIPT) return; bindKeyboard();",
+		"bindKeyboard();",
+	]) {
+		const planted = await inspect(startup);
+		assert.equal(planted.code, 1, planted.lines.join("\n"));
+		assert.ok(
+			planted.lines.some(
+				(line) =>
+					line.includes(ENTRY) &&
+					line.includes("writeQuizPageBindings") &&
+					line.includes("refusal must leave no key bound"),
+			),
+		);
+	}
+});

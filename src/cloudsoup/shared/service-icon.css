@@ -1,15 +1,7 @@
 /* an AWS icon, unaltered, on a small light rounded backing */
 .well {
-	display: inline-flex;
-	flex: none;
-	background: var(--backing);
-	border-radius: var(--radius-icon);
-	padding: var(--well-padding);
-}
-.well img,
-.well .letter-tile-face {
-	width: var(--icon-small);
-	height: var(--icon-small);
+	--service-mark-size: var(--icon-small);
+	--local-backing: var(--backing);
 }
 /* a service without an AWS icon has AWS's tile form on the same light edge, its
    square in the grey of the tint and its letter in the ink (14.68:1), centred by the capital's own height */

@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { test } from "../../shared/support/register-case.mjs";
 import { openTablePreview } from "../support/table-preview.mjs";
 import { openTable } from "../support/table-page.mjs";
-
 import { buildSync } from "esbuild";
 import { fileURLToPath } from "node:url";
 
@@ -24,6 +23,7 @@ const noticesSource = buildSync({
 }).outputFiles[0].text;
 
 const WIDTHS = [360, 1440];
+
 const CONTRAST_AT_LEAST = 4.5;
 
 const readNotice = () => {
@@ -71,6 +71,7 @@ const readNotice = () => {
 };
 
 let page;
+
 test.describe("The notice for a game the browser cannot save", () => {
 	openTablePreview((preview) => {
 		page = preview;

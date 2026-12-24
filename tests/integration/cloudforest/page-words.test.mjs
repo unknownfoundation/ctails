@@ -1,24 +1,6 @@
 // Exercise the page builder against a temporary copy of the Forest locale.
-import {
-	readSourceRecord,
-	renderSourceRecord,
-} from "../../../src/shared/build/source-record.mjs";
-import { buildTestScratch } from "../../../scripts/shared/testing/test-scratch.mjs";
-import { PAGE_ASSETS } from "../../../scripts/build/render-pages/settings.mjs";
-import { writeFixtureSiteRegistry } from "../../../scripts/shared/testing/site-registry.mjs";
-import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
-import { runForestModules } from "../../support/cloudforest/module-probe.mjs";
-import "../../../src/cloudforest/shared/seat-places.mjs";
-// The VM probes exercise these modules with browser doubles.
-import "../../../src/cloudforest/adapters/script-words.mjs";
-import "../../../src/cloudforest/features/table/managers/creature-motion.mjs";
-import "../../../src/cloudforest/features/table/managers/seats.mjs";
-import "../../../src/cloudforest/features/table/managers/card-names.mjs";
-import "../../../src/cloudforest/features/table/managers/card-presses.mjs";
-import "../../../src/cloudforest/features/table/managers/owl-prompt.mjs";
-import "../../../src/cloudforest/features/tab-title/tab-title-manager.mjs";
-import "../../../src/cloudforest/features/tab-title/tab-title-adapter.mjs";
-import { copySourceTree } from "../../../scripts/shared/testing/roots.mjs";
+import { startGameTables } from "../../../src/cloudforest/adapters/game-tables.mjs";
+
 import assert from "node:assert/strict";
 import {
 	cpSync,
@@ -28,28 +10,71 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { before, it } from "node:test";
-import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+import { pathToFileURL } from "node:url";
+import { PAGE_ASSETS } from "../../../scripts/build/render-pages/settings.mjs";
+import { copySourceTree } from "../../../scripts/shared/testing/roots.mjs";
+import { writeFixtureSiteRegistry } from "../../../scripts/shared/testing/site-registry.mjs";
+import { buildTestScratch } from "../../../scripts/shared/testing/test-scratch.mjs";
+import {
+	bindEndingScreen,
+	startBoardPage,
+} from "../../../src/cloudforest/adapters/board-page.mjs";
+import { writeScriptWordsFromPage } from "../../../src/cloudforest/adapters/script-words.mjs";
+import { startTabTitle } from "../../../src/cloudforest/features/tab-title/tab-title.mjs";
+import { formatCardName } from "../../../src/cloudforest/features/table/managers/card-names.mjs";
+import {
+	applyPortraitNames,
+	applyScoreLine,
+	formatPlaceLabel,
+} from "../../../src/cloudforest/features/table/managers/seats.mjs";
+import {
+	applyTableWords,
+	formatWord,
+	hasWord,
+} from "../../../src/cloudforest/shared/script-word-book.mjs";
+import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
+import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
+import {
+	readSourceRecord,
+	renderSourceRecord,
+} from "../../../src/shared/build/source-record.mjs";
+import { probeOwlSpeech } from "../../fixtures/cloudforest/owl-speech-probe.mjs";
+import { builtDocument } from "../../fixtures/shared/built-document.mjs";
 
 const ID_WORDS_PATTERN = /id="words">([^<]+)/;
+
 const DATA_LABEL_KIND_PATTERN = /data-label="kind\./;
+
 const TITLE_CLOUD_FOREST_PATTERN = /<title>Cloud Forest \/ [^<]+<\/title>/;
+
 const CARD_EFFECT_LOST_PATTERN = /The card’s effect is lost/;
+
 const TAKES_CARDS_PATTERN = /takes 2 cards/;
+
 const STEP_STEP_PATTERN = /Step by step\./;
+
 const SEEN_MASKED_FRIDAY_DEPLOYER_PATTERN = /\[seen as masked\]Friday Deployer/;
+
 const REVIEW_ANIMALS_UNKNOWN_PATTERN = /review\.animals\.unknown/;
+
 const MISSED_RIGHT_PATTERN = />Missed<.*>Right</;
+
 const POINTS_PATTERN = /10 points/;
+
 const ARIA_LABEL_CLOUD_SOUP_PATTERN = /aria-label="Cloud Soup — Amazon S3/;
+
 const ARIA_LABEL_AWS_PAGE_PATTERN =
 	/aria-label="AWS page — AWS Backup Vault Lock/;
+
 const THIS_CARD_MOVES_YOU_PATTERN = /This card moves you 3 rungs\. Rung 0\./;
+
 const ABSENT_WORD_PATTERN = /absent\.word/;
 
 const FLASH_POINTS = 10;
+
 const LADDER_CARD_WEIGHT = 3;
+
 const translations = {
 	site: { tabTitle: "{site} / {title}" },
 	review: {
@@ -78,46 +103,20 @@ const translations = {
 	},
 	announce: { card: "{rank} / {kind}", cardCaption: "{caption} ({card})" },
 };
-function substitute(tree, changes) {
+
+const substitute = (tree, changes) => {
 	for (const [key, value] of Object.entries(changes)) {
 		if (typeof value === "string") tree[key] = value;
 		else substitute(tree[key], value);
 	}
-}
+};
+
 const textOf = (markup) =>
 	[...listMarkupNodes(parseHtml(markup))]
 		.filter((n) => n.type === "text")
 		.map((n) => n.text)
 		.join("");
-const noop = () => undefined;
-function element() {
-	return {
-		dataset: {},
-		children: [],
-		classList: {
-			toggle(key, on) {
-				this[key] = on;
-			},
-		},
-		get textContent() {
-			return this.children
-				.map((c) => (typeof c === "object" ? c.textContent : String(c)))
-				.join("");
-		},
-		set textContent(text) {
-			this.children = [String(text)];
-		},
-		replaceChildren(...replacementParts) {
-			this.children = replacementParts;
-		},
-		append(...replacementParts) {
-			this.children.push(...replacementParts);
-		},
-		appendChild(part) {
-			this.children.push(part);
-		},
-	};
-}
+
 before(async () => {
 	const root = buildTestScratch("forest-words-");
 	try {
@@ -159,24 +158,27 @@ before(async () => {
 				),
 			)
 		));
-		const { startPageInputs } = await import(
+		const { readPageInputs } = await import(
 			pathToFileURL(
 				buildSourceFileReader(root).locate(join(app, "build/page-inputs.mjs")),
 			)
 		);
-		startPageInputs();
+		readPageInputs();
 		pages = page.buildPages({ pageAssets: PAGE_ASSETS });
 		parts = page.buildParts(PAGE_ASSETS);
-		words = {
-			...JSON.parse(pages["index.html"].match(ID_WORDS_PATTERN)[1]),
-			...parts.table.words,
-		};
+		Object.assign(
+			words,
+			JSON.parse(pages["index.html"].match(ID_WORDS_PATTERN)[1]),
+			parts.table.words,
+		);
 	} finally {
 		rmSync(root, { recursive: true });
 	}
 });
 
-let pages, parts, readSiteWord, words;
+let pages, parts, readSiteWord;
+
+const words = {};
 
 it("no question kind is printed on the play cards of the rules pages", () => {
 	for (const file of [
@@ -186,64 +188,50 @@ it("no question kind is printed on the play cards of the rules pages", () => {
 	])
 		assert.doesNotMatch(pages[file], DATA_LABEL_KIND_PATTERN);
 });
-function runtime(extra = {}) {
-	const pageDocument = {
-		getElementById: () => ({ textContent: JSON.stringify(words) }),
-		createElement: element,
-		createTextNode: (s) => s,
-		addEventListener: noop,
-	};
-	const state = {
-		pageDocument,
-		STATE_RIGHT: "right",
-		selectElements: () => [],
-		DATA_LABEL: "label",
-		...extra,
-	};
-	runForestModules({
-		paths: ["adapters/script-words.mjs"],
-		source: "",
-		sandbox: state,
-	});
-	return state;
-}
-it("uses the same tab title format on the rules pages, setup and end screens", () => {
+
+const runtime = (test) => {
+	const page = builtDocument(pages["index.html"]);
+	test.after(() => Reflect.deleteProperty(globalThis, "document"));
+	globalThis.document = page;
+	startBoardPage({ params: {} });
+	startGameTables(() => "wide");
+	writeScriptWordsFromPage();
+	applyTableWords(parts.table.words);
+	return { page, formatWord };
+};
+
+it("uses the same tab title format on the rules pages, setup and end screens", (test) => {
 	assert.match(pages["rules-ladder.html"], TITLE_CLOUD_FOREST_PATTERN);
+	const { page } = runtime(test);
 	let updateTabTitle;
-	const state = runtime({
-		main: { dataset: { screen: "setup" } },
-		setupDialogElement: { dataset: {} },
-		MutationObserver: class {
-			constructor(update) {
-				updateTabTitle = update;
-			}
-			observe = () => undefined;
-		},
-	});
-	runForestModules({
-		paths: [
-			"features/tab-title/tab-title-manager.mjs",
-			"features/tab-title/tab-title-adapter.mjs",
-		],
-		source: "",
-		sandbox: state,
-	});
-	assert.equal(state.pageDocument.title, "Cloud Forest / Choose a game");
-	state.main.dataset.screen = "end";
-	state.end = { dataset: { game: "last-card" } };
-	state.words["game.last-card"] = { one: "Last card" };
+	test.after(() => Reflect.deleteProperty(globalThis, "MutationObserver"));
+	globalThis.MutationObserver = class {
+		constructor(update) {
+			updateTabTitle = update;
+		}
+		observe = () => undefined;
+	};
+	const main = page.getElementById("main");
+	main.dataset.screen = "setup";
+	startTabTitle(() => undefined);
+	assert.equal(page.title, "Cloud Forest / Choose a game");
+	main.dataset.screen = "end";
+	bindEndingScreen({ dataset: { game: "last-card" } });
+	applyTableWords({ "game.last-card": { one: "Last card" } });
 	updateTabTitle();
-	assert.equal(state.pageDocument.title, "Cloud Forest / Last card");
+	assert.equal(page.title, "Cloud Forest / Last card");
 });
-it("keeps the lost-effect explanation and leaves the draw count to the table", async () => {
+
+it("keeps the lost-effect explanation and leaves the draw count to the table", async (test) => {
 	const { buildLastCardBoardPresentation: renderLastCardBoard } = await import(
 		"../../../src/cloudforest/features/table/managers/game-board-presentation.mjs"
 	);
-	const word = runtime().formatWord;
+	const word = runtime(test).formatWord;
 	const q = { placeId: "one", handEffect: 2, seats: ["1"] };
 	const { question } = renderLastCardBoard({
 		tablePosition: {
 			question: q,
+			seats: [{ id: "1" }, { id: "2" }],
 			zones: { "hand:1": ["a", "b"] },
 			rules: { game: {} },
 			cardPlaces: { one: { kind: "queen" } },
@@ -258,72 +246,42 @@ it("keeps the lost-effect explanation and leaves the draw count to the table", a
 	assert.match(question, CARD_EFFECT_LOST_PATTERN);
 	assert.doesNotMatch(question, TAKES_CARDS_PATTERN);
 });
+
 it("uses the translated Ladder goal", () => {
 	assert.match(textOf(pages["rules-ladder.html"]), STEP_STEP_PATTERN);
 });
 
-it("renders the selected animal labels and the spoken card without reading a filename as a word", () => {
+it("renders the selected animal labels and the spoken card without reading a filename as a word", (test) => {
 	assert.match(textOf(parts.table.board), SEEN_MASKED_FRIDAY_DEPLOYER_PATTERN);
-	const state = runtime({
-		table: { addEventListener: noop },
-		bindPageLayerCloser: noop,
-		bindPageMainAction: noop,
-		findElement: (selector) => ({
-			textContent: selector === ".rank" ? "Q" : "Storage",
-		}),
-	});
-	runForestModules({
-		paths: [
-			"features/table/managers/card-names.mjs",
-			"features/table/managers/card-presses.mjs",
-			"features/table/managers/creature-motion.mjs",
-		],
-		source: "",
-		sandbox: state,
-	});
+	const { page } = runtime(test);
+	const table = page.getElementById("table");
+	table.innerHTML =
+		'<div class="card" data-kind="how"><span class="rank">Q</span><span class="caption">Storage</span></div><div class="seat"><div class="who"><b>River</b><span class="visually-hidden"></span></div></div>';
 	assert.equal(
-		state.formatCardName({ matches: () => false, dataset: { kind: "how" } }),
+		formatCardName(table.querySelector(".card")),
 		"Storage (Q / How it works)",
 	);
-	const portrait = element(),
-		first = element(),
-		plate = element();
-	first.textContent = "River";
-	portrait.parentElement = plate;
-	Object.assign(state, {
-		findElement: () => portrait,
-		selectElements: () => [first],
-		SEAT_ANIMAL_NAME: "animal",
-		SEAT_NAME: "name",
-	});
-	runForestModules({
-		paths: ["features/table/managers/seats.mjs", "shared/seat-places.mjs"],
-		source: "",
-		sandbox: state,
-	});
-	state.paintPortraitNames(plate, ["raccoon"]);
+	const plate = table.querySelector(".seat");
+	applyPortraitNames(plate, ["raccoon"]);
 	assert.equal(plate.textContent, " [masked]River");
 	assert.throws(
-		() => state.paintPortraitNames(plate, ["unknown"]),
+		() => applyPortraitNames(plate, ["unknown"]),
 		new RegExp(REVIEW_ANIMALS_UNKNOWN_PATTERN),
 	);
 });
-it("keeps a digit-free place translation and reorders the score pairs", () => {
-	const state = runtime();
-	runForestModules({
-		paths: ["features/table/managers/seats.mjs", "shared/seat-places.mjs"],
-		source: "",
-		sandbox: state,
-	});
-	assert.equal(state.formatPlaceLabel(1, false), "place gold");
-	assert.equal(state.formatPlaceLabel(2, false), "place silver");
-	const score = element();
+
+it("keeps a digit-free place translation and reorders the score pairs", (test) => {
+	const { page } = runtime(test);
+	assert.equal(formatPlaceLabel(1, false, 1), "place gold");
+	assert.equal(formatPlaceLabel(2, false, 1), "place silver");
+	const score = page.createElement("div");
 	const RIGHT_ANSWERS = 4;
-	state.paintScoreLine(score, { cardsLeft: 0, right: RIGHT_ANSWERS });
+	applyScoreLine(score, { cardsLeft: 0, right: RIGHT_ANSWERS });
 	assert.equal(score.textContent, "4 right / 0 cards left");
 	assert.equal(score.children[1].className, "visually-hidden");
 });
-it("formats each named source, Flash verdict and points with their slots in locale order", async () => {
+
+it("formats each named source, Flash verdict and points with their slots in locale order", async (test) => {
 	const { buildTableBoardView: buildBoardView } = await import(
 		"../../../src/cloudforest/features/table/managers/board-presentation.mjs"
 	);
@@ -339,6 +297,7 @@ it("formats each named source, Flash verdict and points with their slots in loca
 		area: "one",
 		band: "low",
 		face: '<span class="card"><b class="rank">2</b></span>',
+		flashFace: `<span class="card"><b class="rank worth">${FLASH_POINTS}</b></span>`,
 		right: ["answer"],
 		choiceLabels: { answer: "Yes" },
 		page: {
@@ -382,7 +341,8 @@ it("formats each named source, Flash verdict and points with their slots in loca
 				{ type: "mark", outcome: "wrong" },
 			],
 			names: { 1: "A & B" },
-			formatWord: runtime().formatWord,
+			formatWord: runtime(test).formatWord,
+			hasWord,
 			escape: formatHtmlText,
 			render: renderFlashBoard,
 		});
@@ -396,72 +356,58 @@ it("formats each named source, Flash verdict and points with their slots in loca
 	assert.match(answer, ARIA_LABEL_CLOUD_SOUP_PATTERN);
 	assert.match(answer, ARIA_LABEL_AWS_PAGE_PATTERN);
 });
+
 for (const [actor, name, count] of [
 	["one", "Rowan", 1],
 	["two", "Willow", 2],
 ]) {
-	it(`keeps ${name}’s draw receipt while a playable card has focus`, () => {
-		const prompt = element();
-		const state = runtime({
-			findElement: () => prompt,
-			table: {},
-			questionWindow: {},
-			reviewing: false,
-			HAND_CARD_ITEM: "li",
-			GAME: { ladder: "ladder" },
-			buildBoardNames: () => ({ one: "Rowan", two: "Willow" }),
-			findActor: () => ({ dataset: { seat: actor } }),
-			tableScene: {
-				owl: {
-					key: "choose",
-					index: 0,
-					fields: { seat: actor, focusedCard: "ace" },
-				},
-				plates: { [actor]: { keys: [0] } },
+	it(`keeps ${name}’s draw receipt while a playable card has focus`, async (test) => {
+		const scene = {
+			owl: {
+				key: "choose",
+				index: 0,
+				fields: { seat: actor, focusedCard: "ace" },
 			},
-			readScheduledGames: () => ({
-				ladderWeight: () => LADDER_CARD_WEIGHT,
-			}),
-			gameData: {
-				shared: {
-					owlVariants: { choose: ["{name} Choose a card. {detail}"] },
-				},
-			},
-		});
-		runForestModules({
-			paths: ["features/table/managers/owl-prompt.mjs"],
-			source: "",
-			sandbox: state,
+			plates: { [actor]: { keys: [0] } },
+		};
+		const fixture = await probeOwlSpeech(test, {
+			scene,
+			variants: { choose: ["{name} Choose a card. {detail}"] },
+			words,
 		});
 		const t = {
 			game: "ladder",
 			covers: [],
 			ladder: {},
 			takenThisTurn: count,
-			rules: { game: {} },
-			cardPlaces: { ace: {} },
-			owl: { state: { key: "choose", index: 0, fields: { seat: actor } } },
+			rules: { game: { aceWeight: LADDER_CARD_WEIGHT } },
+			cardPlaces: { ace: { type: "hard" } },
+			seats: [
+				{ id: "one", slots: [0], animals: ["fox"] },
+				{ id: "two", slots: [1], animals: ["hare"] },
+			],
+			playerNames: { one: "Rowan", two: "Willow" },
 		};
-		const focused = {
-			closest: () => ({ closest: () => ({ dataset: { card: "ace" } }) }),
-		};
-		state.paintTableOwl(t, [{ type: "play", id: "ace" }], "focus", focused);
-		assert.match(prompt.textContent, new RegExp(`^${name} Choose a card`));
-		assert.match(prompt.textContent, THIS_CARD_MOVES_YOU_PATTERN);
+		fixture.applyTableOwl(t, [{ type: "play", id: "ace" }], "focus");
 		assert.match(
-			prompt.textContent,
+			fixture.prompt.textContent,
+			new RegExp(`^${name} Choose a card`),
+		);
+		assert.match(fixture.prompt.textContent, THIS_CARD_MOVES_YOU_PATTERN);
+		assert.match(
+			fixture.prompt.textContent,
 			new RegExp(`You drew ${count} cards? to find a play`),
 		);
 	});
 }
 
-it("names the missing locale key at the build and page boundaries", () => {
+it("names the missing locale key at the build and page boundaries", (test) => {
 	assert.throws(
 		() => readSiteWord("absent.word"),
 		new RegExp(ABSENT_WORD_PATTERN),
 	);
 	assert.throws(
-		() => runtime().formatWord("absent.word"),
+		() => runtime(test).formatWord("absent.word"),
 		new RegExp(ABSENT_WORD_PATTERN),
 	);
 });

@@ -5,6 +5,7 @@ import { runWordmarkCommand } from "../../../../build/wordmarks/wordmarks.mjs";
 import { WORDMARK_SETTINGS } from "../../../../build/wordmarks/read-wordmark-settings.mjs";
 
 const root = "/wordmark-values";
+
 const command = "scripts/build/wordmarks/wordmarks.mjs";
 
 for (const [description, args] of [

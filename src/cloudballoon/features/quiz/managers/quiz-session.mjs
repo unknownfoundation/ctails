@@ -1,72 +1,74 @@
 // Translates game events into one card, the clock, verdict, report and their sounds.
+
 import {
-	readQuizElement,
-	listQuizElements,
+	bindPageMainAction,
+	findVisibleMainAction,
+} from "../../../../shared/keyboard/keyboard.mjs";
+import { readMonotonicTime } from "../../../adapters/browser-time.mjs";
+import {
 	end,
-	formatWord,
-	sound,
+	focusQuizHeading,
+	scrollQuizToTop,
+	writeQuizTitle,
+	listQuizElements,
+	readQuizElement,
 	world,
-} from "../../../adapters/core.mjs";
-import { CONFIRM_TWO, NEXT } from "../consts/quiz-selectors.mjs";
-import { paintQuizScreen } from "../views/screen.mjs";
-import { applySittingInput } from "../engine/sitting.mjs";
+} from "../../../adapters/page-elements.mjs";
+import { formatWord } from "../../../adapters/script-words.mjs";
+import { sound } from "../../../adapters/sound-cues.mjs";
 import {
-	showTimer,
-	showClockSignal,
+	isPlainClick,
+	writeQuizDestination,
+} from "../../../adapters/address.mjs";
+import {
+	CONFIRM_TWO,
+	LINK_WITH_ADDRESS,
+	NEXT,
+} from "../consts/quiz-selectors.mjs";
+import { QUESTION_PHASE, REPORT_PHASE } from "../consts/sitting-phase.mjs";
+import { buildShuffledChoiceOrders } from "../engine/draw-questions.mjs";
+import { applySittingInput } from "../engine/sitting.mjs";
+import { buildSittingReport } from "../engine/sitting-report.mjs";
+import { paintQuizScreen } from "../views/screen.mjs";
+import {
+	applyClockVisibility,
 	isClockAvailable,
+	showClockSignal,
+	showTimer,
 	startAnswerClock,
 	stopClock,
-	applyClockVisibility,
 } from "./answer-timer.mjs";
-import {
-	findVisibleMainAction,
-	bindPageMainAction,
-} from "../../../../shared/keyboard/keyboard.mjs";
-import { bindQuizFlight, flight } from "./quiz-flight.mjs";
-import { readMonotonicTime } from "../../../adapters/browser-time.mjs";
-import { writeQuizDestination } from "../adapters/quiz-input.mjs";
-import { answerHistory } from "./quiz-visit.mjs";
 import { showCurrentPicks, showQuestion } from "./question-controls.mjs";
-import { showVerdict } from "./verdict-presentation.mjs";
+import { bindQuizFlight, flight } from "./quiz-flight.mjs";
+import { answerHistory } from "./quiz-visit.mjs";
 import { showEnd } from "./report-presentation.mjs";
-import { buildSittingReport } from "../engine/sitting-report.mjs";
-import { buildShuffledChoiceOrders } from "../engine/draw-questions.mjs";
 import {
 	applySitting,
 	bindQuestionList,
 	buildInputTag,
-	sittingState,
 	hasActiveSitting,
 	isReviewClockHeld,
+	sittingState,
 	stopReviewClockHold,
 	stopSitting,
 } from "./sitting-state.mjs";
+import { showVerdict } from "./verdict-presentation.mjs";
 
-export function applyQuizInput(input) {
-	if (!hasActiveSitting()) return;
-	const at = readMonotonicTime();
-	if (isReviewClockHeld()) {
-		stopReviewClockHold();
-		applySitting(
-			applySittingInput(sittingState.sitting, {
-				...buildInputTag(),
-				type: "visibility",
-				visible: isClockAvailable(),
-				at,
-			}).state,
-		);
-		startAnswerClock();
-	}
-	applySittingTransition(
-		applySittingInput(sittingState.sitting, {
-			...buildInputTag(),
-			at,
-			...input,
-		}),
-	);
-}
+let begin;
 
-export function applySittingTransition(transition, isQuiet = false) {
+const onReturnToQuizHome = (event) => {
+	if (!isPlainClick(event)) return;
+	event.preventDefault();
+	stopClock();
+	stopSitting();
+	paintQuizScreen(world, "home");
+	flight.showInitialScore();
+	writeQuizTitle(formatWord("site.name"));
+	scrollQuizToTop();
+	focusQuizHeading(readQuizElement("#home-heading"));
+};
+
+export const applySittingTransition = (transition, isQuiet = false) => {
 	applySitting(transition.state);
 	const departure = transition.events.find((event) => event.type === "left");
 	if (departure) {
@@ -106,35 +108,45 @@ export function applySittingTransition(transition, isQuiet = false) {
 				showEnd(event, isQuiet);
 				break;
 			case "againAsked":
-				begin(event.n);
+				begin(event.questionCount);
 				break;
 			default:
 				throw new Error(`Unknown quiz event ${event.type}`);
 		}
 	}
-	if (sittingState.sitting?.phase === "question") showTimer();
-}
+	if (sittingState.sitting.phase === QUESTION_PHASE) showTimer();
+};
 
-function onReturnToQuizHome(event) {
-	if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-	event.preventDefault();
-	stopClock();
-	stopSitting();
-	paintQuizScreen(world, "home");
-	flight.showInitialScore();
-	document.title = formatWord("site.name");
-	window.scrollTo({ top: 0 });
-	readQuizElement("#home-heading").focus({ preventScroll: true });
-}
+export const applyQuizInput = (input) => {
+	if (!hasActiveSitting()) return;
+	const at = readMonotonicTime();
+	if (isReviewClockHeld()) {
+		stopReviewClockHold();
+		applySitting(
+			applySittingInput(sittingState.sitting, {
+				...buildInputTag(),
+				type: "visibility",
+				visible: isClockAvailable(),
+				at,
+			}).state,
+		);
+		startAnswerClock();
+	}
+	applySittingTransition(
+		applySittingInput(sittingState.sitting, {
+			...buildInputTag(),
+			at,
+			...input,
+		}),
+	);
+};
 
-let begin;
-
-export function bindQuizSession(beginCallback, operations) {
+export const bindQuizSession = (beginCallback, operations, isMastheadLink) => {
 	begin = beginCallback;
 	bindQuizFlight(operations);
 	bindQuestionList();
 	bindPageMainAction(() => {
-		if (sittingState.sitting?.phase === "report")
+		if (sittingState.sitting?.phase === REPORT_PHASE)
 			return findVisibleMainAction(end);
 		return sittingState.liveCard?.querySelector(
 			`:is(${NEXT}, ${CONFIRM_TWO}):not([hidden])`,
@@ -156,10 +168,10 @@ export function bindQuizSession(beginCallback, operations) {
 	for (const button of listQuizElements(".again", end)) {
 		button.addEventListener("click", () => applyQuizInput({ type: "again" }));
 	}
-	for (const link of listQuizElements(
-		".other-quizzes, .masthead-small a",
-		end,
+	for (const link of listQuizElements(LINK_WITH_ADDRESS, end).filter(
+		(candidate) =>
+			candidate.matches(".other-quizzes") || isMastheadLink(candidate),
 	)) {
 		link.addEventListener("click", onReturnToQuizHome);
 	}
-}
+};

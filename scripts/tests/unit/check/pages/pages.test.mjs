@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { runPages } from "../../../../check/pages/pages.mjs";
-import { readRegisteredAddresses } from "../../../../../tests/browser/shared/support/addresses/registered.mjs";
+import { runPages } from "../../../../check/pages.mjs";
+import { readRegisteredAddresses } from "../../../../../tests/browser/shared/support/addresses/registered-addresses.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
 const inspect = (files, { args = [] } = {}) => {
@@ -11,12 +11,16 @@ const inspect = (files, { args = [] } = {}) => {
 };
 
 const PAGE = "soup/index.html";
+
 const SECOND_PAGE = "soup/search/index.html";
+
 const REGISTRY = "src/soup/page-registry.json";
+
 const buildPageRegistry = (states, params = { q: "a query" }) => ({
 	pages: { [PAGE]: { name: "Home", is: "the page", params } },
 	states,
 });
+
 const buildTree = (
 	states = [{ page: PAGE, state: "?q=1", shows: "a result" }],
 	params,

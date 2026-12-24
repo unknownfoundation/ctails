@@ -38,7 +38,7 @@
 		"state": "",
 		"steps": [
 			{
-				"call": "(() => { if (innerWidth === 360) document.documentElement.style.fontSize = '125%'; const link = document.querySelector('a[aria-label^=\"Search the web about How it works\"]'); if (!link || link.getBoundingClientRect().height < 44 || link.target !== '_blank') throw new Error('The How it works search link must have a full 44px target.'); })()",
+				"call": "(() => { if (innerWidth === 360) document.documentElement.style.fontSize = '125%'; const link = document.querySelector('a[aria-label^=\"Search the web about How it works\"]'); if (!link || link.target !== '_blank') throw new Error('The How it works search link must open a new tab.'); link.scrollIntoView({block:'center',behavior:'instant'}); const {left,top,width,height} = link.getBoundingClientRect(); const reach = 44 * parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 / 2 - 1; if (![-reach,reach].every(offset => link.contains(document.elementFromPoint(left+width/2,top+height/2+offset)))) throw new Error('The How it works search link must have a full 44px target, scaled with the text.'); })()",
 				"instruction": "Measure the web search link with larger text on a phone."
 			}
 		],

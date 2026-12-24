@@ -1,89 +1,58 @@
 // The register data and words the browser reads.
+import {
+	DAYS_LEFT_WORD,
+	DATE_WORD_KEYS,
+} from "../../consts/register-vocabulary.mjs";
+
+import { formatScriptJson } from "../../../shared/build/format-script-json.mjs";
 import { listWebSearchDatedEntryWords } from "../../../shared/build/web-search-words.mjs";
 import { WEB_SEARCH_ENABLED } from "../../../shared/sources/web-search-config.mjs";
-import { compareOrdered } from "../../engine/calendar.mjs";
-import { monthNames } from "../templates/date-text.mjs";
-import { readRawWord } from "./locales.mjs";
+import { readMonthNames, readRawWord } from "./locales.mjs";
 import { siteConfig } from "./page-settings.mjs";
 import { entryIdsByAnchor } from "./read-register.mjs";
 import { windowSpanDays, windowStart } from "./register-model.mjs";
 
 // the words the script writes, keyed as it reads them: its name, the key, the form
-const dateWordKeys = {
-	ends: "row.ends",
-	ended: "status.ended",
-	periodEnds: "group.ends",
-	periodEnded: "group.ended",
-};
 const scriptWords = [
-	...Object.entries(dateWordKeys).map(([name, key]) => [name, key, "one"]),
-	["inOneDay", "days.left", "one"],
-	["inDays", "days.left", "many"],
 	["goneBy", "group.goneBy", "one"],
-	["foundOne", "search.found", "one"],
-	["foundMany", "search.found", "many"],
 	["none", "search.none", "one"],
 	["asOf", "announce.asOf", "one"],
 	["day", "date.day", "one"],
 	["monthYear", "date.monthYear", "one"],
 	["range", "date.range", "one"],
 ];
-// JSON handles control characters; escape the remaining non-ASCII code units and the script tag delimiter.
-const escaped = /[<\u0080-￿]/g;
-const HEXADECIMAL = 16,
-	HEXADECIMAL_DIGITS = 4;
-
-// a string as the script's JSON writes it
-const formatJsonString = (value) =>
-	JSON.stringify(value).replace(
-		escaped,
-		(character) =>
-			"\\u" +
-			character
-				.charCodeAt(0)
-				.toString(HEXADECIMAL)
-				.padStart(HEXADECIMAL_DIGITS, "0"),
-	);
-
-// the script's JSON: a space after each comma and colon, every character past ASCII escaped
-function formatScriptJson(value) {
-	if (value === null) return "null";
-	if (typeof value === "string") return formatJsonString(value);
-	if (typeof value === "number" || typeof value === "boolean")
-		return String(value);
-	if (Array.isArray(value))
-		return `[${value.map(formatScriptJson).join(", ")}]`;
-	return (
-		"{" +
-		Object.entries(value)
-			.map(
-				([key, fieldValue]) =>
-					`${formatJsonString(key)}: ${formatScriptJson(fieldValue)}`,
-			)
-			.join(", ") +
-		"}"
-	);
-}
 
 // What the script reads: the window, the day of the check (the page opens at it), the settings it shares with the
 // build, every end date, the quarters, and its words.
-export function formatRegisterPayload(checkedOn, standing) {
+export const formatRegisterPayload = (checkedOn, standing) => {
 	const registerPayload = {
 		start: windowStart,
 		span: windowSpanDays,
 		checkedOn,
-		months: [...monthNames],
-		near: siteConfig.nearDays,
-		mid: siteConfig.midDays,
+		months: readMonthNames(),
+		nearDays: siteConfig.nearDays,
+		middleDays: siteConfig.middleDays,
 		next: siteConfig.nextToGoCount,
 		nightShare: siteConfig.nightShare,
-		ends_all: [...standing.datedEnds].sort(compareOrdered),
 		groups: standing.groups.map((group) => ({
 			id: group.id,
 			first: group.first,
 			last: group.last,
 		})),
-		keys: dateWordKeys,
+		dayLabels: Object.fromEntries(
+			Object.values(DATE_WORD_KEYS).map((key) => [
+				key,
+				readRawWord(key, "one"),
+			]),
+		),
+		daysLeft: {
+			one: readRawWord(DAYS_LEFT_WORD, "one"),
+			many: readRawWord(DAYS_LEFT_WORD, "many"),
+		},
+		found: {
+			one: readRawWord("search.found", "one"),
+			many: readRawWord("search.found", "many"),
+		},
 		anchors: { ...entryIdsByAnchor },
 	};
 	for (const [name, key, form] of scriptWords)
@@ -95,4 +64,4 @@ export function formatRegisterPayload(checkedOn, standing) {
 		);
 	}
 	return formatScriptJson(registerPayload);
-}
+};

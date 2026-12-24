@@ -1,9 +1,6 @@
 import { isAbsolute, relative } from "node:path";
 import { renderSourceRecord } from "../../../../src/shared/build/source-record.mjs";
-import {
-	buildSourceFileReader,
-	isAuthoredSource,
-} from "../../../../src/shared/build/source-files.mjs";
+import { isAuthoredSource } from "../../../../src/shared/build/source-files.mjs";
 import { CHECK_CONTEXT } from "../../config/check-context.mjs";
 import {
 	findBuiltDocuments,
@@ -39,14 +36,19 @@ const indexDirectories = (files, emptyFolders, aliases) => {
 	return directories;
 };
 
+const pathFromRoot = (path) => (isAbsolute(path) ? relative(ROOT, path) : path);
+
+const chooseFiles = (entries, pick = () => true) =>
+	Array.from(entries)
+		.filter(({ entry, path }) => entry.isFile() && pick(entry.name, path))
+		.map(({ path }) => path);
+
 export const buildCheckValues = (
 	files,
 	selectedProduct,
 	{ includeSourceCounts = false, emptyFolders = [], aliases = {} } = {},
 ) => {
 	const settings = CHECK_CONTEXT;
-	const pathFromRoot = (path) =>
-		isAbsolute(path) ? relative(ROOT, path) : path;
 	const sourceReads = new Set();
 	const recordRead = (path) => {
 		const member = pathFromRoot(path);
@@ -65,10 +67,6 @@ export const buildCheckValues = (
 		readEntries,
 		readRules: () => files[settings.reader.ignoreFile],
 	});
-	const chooseFiles = (entries, pick = () => true) =>
-		Array.from(entries)
-			.filter(({ entry, path }) => entry.isFile() && pick(entry.name, path))
-			.map(({ path }) => path);
 	const listCheckFiles = (folder, pick) => {
 		const selected = chooseFiles(checkFiles.listFiles(folder), pick);
 		for (const file of selected) recordRead(file);
@@ -86,7 +84,6 @@ export const buildCheckValues = (
 	const selectedProducts = discoveredProducts.filter(
 		(product) => !selectedProduct || selectedProduct === product,
 	);
-	const { codeRoles } = buildSourceFileReader(ROOT);
 	const readFileText = (path) => {
 		recordRead(path);
 		const source = files[pathFromRoot(path)];
@@ -108,7 +105,6 @@ export const buildCheckValues = (
 		checkFiles,
 		readEntries,
 		sources: {
-			codeRoles,
 			exists: hasFile,
 			hasPath,
 			read: readFileText,
@@ -139,7 +135,7 @@ export const buildCheckValues = (
 		readProductCodePaths: (folder, pick) =>
 			readProductCodePaths(folder, pick, {
 				checkFiles,
-				sources: { codeRoles, recordRead },
+				sources: { recordRead },
 				listCheckFiles,
 				nonCodeEntry: settings.nonCodeEntry,
 			}),

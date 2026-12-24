@@ -1,6 +1,6 @@
 // Preview the assembled site over loopback so root-relative routes behave as they do on the host.
 // Usage: [--port=<port>]
-import "../../shared/node/require-node-version.mjs";
+import "../../shared/require-node-version.mjs";
 import {
 	writeOutputLine,
 	writeProblemLine,
@@ -15,11 +15,17 @@ import { ROOT } from "../../../src/shared/build/source-files.mjs";
 import { MAX_TCP_PORT } from "./settings.mjs";
 
 const HOST = "127.0.0.1";
+
 const PERMANENT_REDIRECT = 308;
+
 const BAD_REQUEST = 400;
+
 const NOT_FOUND = 404;
+
 const METHOD_NOT_ALLOWED = 405;
+
 const DECIMAL_PORT = /^\d+$/;
+
 const TYPES = {
 	".html": "text/html; charset=utf-8",
 	".css": "text/css; charset=utf-8",
@@ -28,6 +34,8 @@ const TYPES = {
 	".svg": "image/svg+xml",
 	".woff2": "font/woff2",
 };
+
+const physicalPreviewFiles = { readStatus: statSync, realPath: realpathSync };
 
 const isInsideDistribution = (dist, file) => {
 	const within = relative(dist, file);
@@ -110,8 +118,6 @@ const writePreviewResponse = (
 			.on("error", (error) => response.destroy(error))
 			.pipe(response);
 };
-
-const physicalPreviewFiles = { readStatus: statSync, realPath: realpathSync };
 
 export const startLocalPreview = (
 	args,

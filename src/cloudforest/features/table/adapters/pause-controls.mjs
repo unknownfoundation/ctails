@@ -1,15 +1,16 @@
 import {
-	END_GAME,
-	PAUSE_ART,
-	PLAY_COVER,
-	LEAVE_DIALOG_ID,
 	COVER_HEADING_ID,
-	LEAVE_OWL_ID,
+	END_GAME,
 	LAMP_CONTROL,
+	LEAVE_DIALOG_ID,
+	LEAVE_OWL_ID,
+	PAUSE_ART,
 	PAUSE_CONTROL,
+	PAUSE_OWL_CLASS,
+	PLAY_COVER,
 } from "../consts/table-markup.mjs";
 
-const PAUSE_OWL = ".pause-owl";
+const PAUSE_OWL = `.${PAUSE_OWL_CLASS}`;
 
 export const readPausePointer = (event) =>
 	event.target.closest?.(`${PAUSE_CONTROL},${LAMP_CONTROL},#${END_GAME}`);
@@ -31,14 +32,14 @@ export const isLeaveShowing = (leave) => leave.open;
 export const readPauseArt = (cover, findElement) =>
 	findElement(PAUSE_ART, cover);
 
-export function readPauseCoverControls({ page, table, findElement }) {
+export const readPauseCoverControls = ({ page, table, findElement }) => {
 	return {
 		cover: findElement(PLAY_COVER, table),
 		leave: page.getElementById(LEAVE_DIALOG_ID),
 	};
-}
+};
 
-export function bindPauseCoverListeners(cover, leave, { resume, wake }) {
+export const bindPauseCoverListeners = (cover, leave, { resume, wake }) => {
 	leave.addEventListener("cancel", (event) => {
 		event.preventDefault();
 		resume();
@@ -47,7 +48,8 @@ export function bindPauseCoverListeners(cover, leave, { resume, wake }) {
 		if (event.target.closest(PAUSE_OWL)) wake();
 		else if (!event.target.closest(`${PAUSE_ART}, .pause-actions`)) resume();
 	});
-}
+};
 
 export const readLeaveOwl = (page) => page.getElementById(LEAVE_OWL_ID);
+
 export const readLeaveAction = (leave) => leave.querySelector("[autofocus]");

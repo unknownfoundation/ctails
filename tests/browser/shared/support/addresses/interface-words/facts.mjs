@@ -1,5 +1,6 @@
 // The data beside the build supplies facts that stay readable in the pseudo-locale.
 import { SHARED_PATHS } from "../../../../../../scripts/shared/config/command-paths.mjs";
+import { PRODUCT_FEATURES } from "../../../../../../scripts/shared/config/product-features.mjs";
 import { join } from "node:path";
 import {
 	readDataFolder,
@@ -8,6 +9,8 @@ import {
 import { buildSourceFileReader } from "../../../../../../src/shared/build/source-files.mjs";
 import {
 	readSourceRecord,
+	readProductRecordValue,
+	resolveProductRecordPath,
 	resolveSourceRecordPath,
 } from "../../../../../../src/shared/build/source-record.mjs";
 import { indexFacts } from "./words.mjs";
@@ -33,15 +36,23 @@ export const pageFacts = (root, product) => {
 				return listRecords(path);
 			}
 			if (
-				entry.name.endsWith(".json") &&
+				(entry.name.endsWith(".json") || entry.name.endsWith(".mjs")) &&
 				!entry.name.endsWith(".schema.json")
 			) {
 				return [path];
 			}
 			return [];
 		});
-	const records = join(root, readDataFolder(), product);
-	const files = listRecords(records);
+	const records = [
+		join(root, readDataFolder(), product),
+		join(
+			root,
+			readSourceFolder(),
+			product,
+			PRODUCT_FEATURES.sourceFiles.convertedRecords,
+		),
+	];
+	const files = records.flatMap(listRecords);
 
 	if (!files.length)
 		throw new Error(
@@ -51,7 +62,7 @@ export const pageFacts = (root, product) => {
 	const facts = new Set();
 
 	for (const file of files)
-		addStrings(JSON.parse(sources.read(file, "utf8")), facts);
+		addStrings(readProductRecordValue(sources.read(file, "utf8"), file), facts);
 	if (product === "cloudforest") {
 		const settings = resolveSourceRecordPath(
 			join(root, readSourceFolder(), product, SHARED_PATHS.productSettingsFile),
@@ -59,8 +70,19 @@ export const pageFacts = (root, product) => {
 		);
 
 		addStrings(readSourceRecord(sources.read(settings, "utf8")), facts);
-		for (const { service } of JSON.parse(
-			sources.read(join(records, "deck/pages.json"), "utf8"),
+		const names = resolveProductRecordPath(product, "setup/names.json", {
+			exists: sources.exists,
+		});
+		addStrings(
+			readProductRecordValue(sources.read(names, "utf8"), names),
+			facts,
+		);
+		const pages = resolveProductRecordPath(product, "deck/pages.json", {
+			exists: sources.exists,
+		});
+		for (const { service } of readProductRecordValue(
+			sources.read(pages, "utf8"),
+			pages,
 		)) {
 			// The collected sets and the card captions show the name without the maker's prefix.
 			facts.add(

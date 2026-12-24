@@ -1,59 +1,69 @@
 // The labels, phrases and catalogue of the built Balloon quiz pages.
+
+import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { it } from "node:test";
+import { pathToFileURL } from "node:url";
+import { gunzipSync } from "node:zlib";
+import { BALLOON_CATALOGUE } from "../../../../scripts/shared/config/balloon-catalogue.mjs";
+import { PART_DELIVERY } from "../../../../scripts/shared/config/part-delivery.mjs";
+import { REPOSITORY_LAYOUT } from "../../../../scripts/shared/config/repository-layout.mjs";
 import {
 	findScriptAddress,
 	readLogicalScriptAddress,
 } from "../../../../scripts/shared/delivery/script-addresses.mjs";
-import { REPOSITORY_LAYOUT } from "../../../../scripts/shared/config/repository-layout.mjs";
-import { BALLOON_CATALOGUE } from "../../../../scripts/shared/config/balloon-catalogue.mjs";
-import { PART_DELIVERY } from "../../../../scripts/shared/config/part-delivery.mjs";
-import { it } from "node:test";
-import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-import { readSiteBuild } from "../../../../src/shared/build/places.mjs";
-import { checkBalloonCatalogue } from "../../../../scripts/shared/records/check-balloon-catalogue.mjs";
-import { gunzipSync } from "node:zlib";
 import {
 	listParts,
 	renderListScript,
 } from "../../../../scripts/shared/delivery/write-parts.mjs";
+import { checkBalloonCatalogue } from "../../../../scripts/shared/records/check-balloon-catalogue.mjs";
+import { readSiteBuild } from "../../../../src/shared/build/places.mjs";
 import { resolveParts } from "../../../../src/shared/build/resolve-parts.mjs";
+import { buildSourceFileReader } from "../../../../src/shared/build/source-files.mjs";
+import {
+	app,
+	build,
+	built,
+	openBuiltQuiz,
+	plant,
+	read,
+	registerRenderPagesFixture,
+	scratch,
+	site,
+} from "../../../fixtures/cloudballoon/render-pages-fixture.mjs";
 import {
 	lengthChoices,
 	playQuiz,
 } from "../../../support/cloudballoon/startup-page.mjs";
 
-import { buildSourceFileReader } from "../../../../src/shared/build/source-files.mjs";
-
-import {
-	registerRenderPagesFixture,
-	site,
-	app,
-	scratch,
-	read,
-	built,
-	build,
-	plant,
-	openBuiltQuiz,
-} from "../../../fixtures/cloudballoon/render-pages-fixture.mjs";
-
 const CLASS_ACTION_BUTTON_NEXT_PATTERN =
 	/class="action-button next" disabled hidden><span[^>]*>Go on<\/span>/;
+
 const CLASS_STATIC_ANSWER_PATTERN = /<p class="static-answer"[^>]*>(.*?)<\/p>/s;
+
 const ID_SCRIPT_WORDS_PATTERN = /id="script-words">([^<]+)</;
+
 const ID_CATALOGUE_PATTERN = /id="catalogue">([^<]+)</;
+
 const BUTTON_DATA_AREA_COST_PATTERN = /<button[^>]+ data-area="cost"[^>]+>/;
+
 const ROWS_COST_PATTERN = /("rows":\[[^\]]*)[,]"cost"/;
+
 const PUBLIC_ROWS_DIFFER_QUALIFYING_PATTERN =
 	/public rows differ from qualifying areas/;
-const UNMAPPED_LABEL_PATTERN = /unmapped-label/;
+
 const RIGHT_CARDS_PATTERN = /0 right ~ 8 cards \/ 1/;
+
 const BUSINESS_APPLICATIONS_MACHINE_LEARNING_PATTERN =
 	/Business applications OR Machine learning &amp; Generative AI &amp; Migration &amp; Cost/;
+
 const ANSWER_PATTERN = / = Answer/;
+
 const BEFORE_S3_STANDARD_PATTERN = / BEFORE S3 Standard/;
+
 const BALLOON_CLOUD_PATTERN = /Balloon ~ Cloud/;
+
 const CLASS_FOOT_MAKER_DATA_PATTERN =
 	/class="foot-maker"[^>]*>[\s\S]*?data-label="link.wordJoiner">[^<]+<\/span><svg class="foot-out"/;
 
@@ -62,7 +72,7 @@ registerRenderPagesFixture();
 const page = join(scratch, "dist/cloudballoon");
 
 it("supplied label forms reach static markup and script words, and missing labels keep their locale", (t) => {
-	plant(t, "data/cloudballoon/catalogue.json", (data) => {
+	plant(t, "src/cloudballoon/config/records/catalogue.mjs", (data) => {
 		data.labels.push({
 			field: `cloudballoon/labels.json#labels[${data.labels.length}]`,
 			key: "next-question",
@@ -83,8 +93,8 @@ it("supplied label forms reach static markup and script words, and missing label
 	assert.match(html, CLASS_ACTION_BUTTON_NEXT_PATTERN);
 });
 
-it("an unmapped label stops the build with the unknown key in the generated quiz catalogue", (t) => {
-	plant(t, "data/cloudballoon/catalogue.json", (data) => {
+it("an unmapped label leaves only its part out of the generated quiz catalogue", (t) => {
+	plant(t, "src/cloudballoon/config/records/catalogue.mjs", (data) => {
 		data.labels.push({
 			field: `cloudballoon/labels.json#labels[${data.labels.length}]`,
 			key: "unmapped-label",
@@ -93,8 +103,25 @@ it("an unmapped label stops the build with the unknown key in the generated quiz
 		});
 	});
 	const run = build();
-	assert.equal(run.status, 1);
-	assert.match(run.stderr, UNMAPPED_LABEL_PATTERN);
+	assert.equal(run.status, 0, run.stderr);
+	const report = JSON.parse(
+		read(join(scratch, "reports/build/left-out-records.json")),
+	);
+	assert.deepEqual(report.cloudballoon.files, {
+		"catalogue.json.labels.key": [
+			{ id: "unmapped-label", error: "Unmapped Balloon label unmapped-label" },
+		],
+	});
+	const html = read(join(page, "index.html"));
+	const words = JSON.parse(html.match(ID_SCRIPT_WORDS_PATTERN)[1]);
+	assert.equal(words["question.next"], "Next question");
+	assert.ok(!Object.hasOwn(words, "unmapped-label"));
+	assert.ok(
+		!html.includes('data-field="cloudballoon/labels.json#labels[0].text"'),
+	);
+	const catalogue = JSON.parse(html.match(ID_CATALOGUE_PATTERN)[1]);
+	const ids = JSON.parse(gunzipSync(Buffer.from(catalogue.areaIds, "base64")));
+	assert.ok(ids.storage.includes("amazon-s3-access-point-policy"));
 });
 
 it("the static quiz follows the translated order and punctuation of its phrases", (t) => {
@@ -121,7 +148,7 @@ it("the static quiz follows the translated order and punctuation of its phrases"
 		"cost",
 		"business-applications",
 	]);
-	plant(t, "data/cloudballoon/catalogue.json", (catalogue) => {
+	plant(t, "src/cloudballoon/config/records/catalogue.mjs", (catalogue) => {
 		catalogue.quizzes = catalogue.quizzes.filter(
 			(row) => !emptyAreas.has(row.id),
 		);
@@ -282,7 +309,7 @@ for (const fixtureCount of [1, 5, 19, 20, 21, 60]) {
 }
 
 it("the catalogue check requires an area with one question group in the ordinary quiz rows", (t) => {
-	plant(t, "data/cloudballoon/catalogue.json", (data) => {
+	plant(t, "src/cloudballoon/config/records/catalogue.mjs", (data) => {
 		const only = data.groups.find((group) => group.area === "cost");
 		data.groups = data.groups.filter(
 			(group) => group.area !== "cost" || group.id === only.id,

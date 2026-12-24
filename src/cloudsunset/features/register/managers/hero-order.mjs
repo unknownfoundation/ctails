@@ -7,7 +7,7 @@ import {
 import { readRegister } from "../adapters/register-page.mjs";
 import { paintSliderPlacement } from "../views/dial-state.mjs";
 
-export function bindHeroOrder(layout) {
+export const bindHeroOrder = (layout) => {
 	const { dial, input } = readRegister();
 	const applyHeroOrder = () => {
 		const focused = readActiveElement();
@@ -16,4 +16,4 @@ export function bindHeroOrder(layout) {
 	};
 	if (!layout.isDesktop()) applyHeroOrder();
 	layout.onResponsiveChange(applyHeroOrder);
-}
+};

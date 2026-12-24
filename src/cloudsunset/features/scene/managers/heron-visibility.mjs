@@ -1,9 +1,8 @@
-// An addressed peck plays on sight. The natural peck is timed from opening and plays once the heron is in view and awake.
+// Bind the heron's visibility and animation events to the peck rule.
 import {
-	hasVisibilityObserver,
+	bindDrawingEnd,
 	bindSceneAttributeChange,
 	bindSceneVisibility,
-	bindDrawingEnd,
 	readHeroHeron,
 	readSceneRoot,
 	schedulePeck,
@@ -16,12 +15,12 @@ import {
 	paintPeckMotion,
 	paintPeckRest,
 } from "../views/scene-state.mjs";
-import { bindHeronPeck } from "./heron-peck.mjs";
+import { buildHeronPeckVisibilityUpdate } from "./heron-peck.mjs";
 
-export function bindHeronVisibility(forced, browser) {
+export const bindHeronVisibility = (forced, browser) => {
 	const bird = readHeroHeron(browser);
 	const root = readSceneRoot(browser);
-	const updateVisibility = bindHeronPeck({
+	const updateVisibility = buildHeronPeckVisibilityUpdate({
 		forced,
 		awake: () => !(isFlying(bird) || isPecking(bird) || isDark(root)),
 		schedule: (peck, delay) => schedulePeck(peck, delay, browser),
@@ -41,15 +40,13 @@ export function bindHeronVisibility(forced, browser) {
 		onChange: () => updateVisibility(),
 		browser,
 	});
-	if (hasVisibilityObserver(browser)) {
-		bindSceneVisibility({
-			targets: [bird],
-			onEntries: (entries) => {
-				for (const { isIntersecting } of entries)
-					updateVisibility(isIntersecting);
-			},
-			settings: undefined,
-			browser,
-		});
-	} else updateVisibility(true);
-}
+	bindSceneVisibility({
+		targets: [bird],
+		onEntries: (entries) => {
+			for (const { isIntersecting } of entries)
+				updateVisibility(isIntersecting);
+		},
+		settings: undefined,
+		browser,
+	});
+};

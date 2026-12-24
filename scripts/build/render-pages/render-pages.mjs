@@ -23,43 +23,6 @@ const readBuildStamp = (root, manifest, environment) => {
 	};
 };
 
-export const renderProductPages = async (
-	[product, ...args],
-	{
-		bundle,
-		readStamp,
-		distributionFolder,
-		environment,
-		support,
-		pageAssets,
-		readSettings = readSiteBuild,
-		buildResource = buildPageResource,
-	},
-) => {
-	const settings = readSettings(product, undefined, distributionFolder);
-	const pages = await settings.renderPages({
-		settings,
-		argumentsList: args,
-		readStamp,
-		pageAssets,
-	});
-
-	if (typeof pages !== "object") return pages;
-
-	let step = pages.next();
-
-	while (!step.done) {
-		const built = await buildResource(step.value, {
-			bundle,
-			environment,
-			support,
-		});
-		step = pages.next(built);
-	}
-
-	return step.value;
-};
-
 const buildPageResource = async (request, { bundle, environment, support }) => {
 	switch (request.kind) {
 		case "sound": {
@@ -102,6 +65,43 @@ const buildPageResource = async (request, { bundle, environment, support }) => {
 		default:
 			throw new Error(`Unrecognized page build resource ${request.kind}`);
 	}
+};
+
+export const renderProductPages = async (
+	[product, ...args],
+	{
+		bundle,
+		readStamp,
+		distributionFolder,
+		environment,
+		support,
+		pageAssets,
+		readSettings = readSiteBuild,
+		buildResource = buildPageResource,
+	},
+) => {
+	const settings = readSettings(product, undefined, distributionFolder);
+	const pages = await settings.renderPages({
+		settings,
+		argumentsList: args,
+		readStamp,
+		pageAssets,
+	});
+
+	if (typeof pages !== "object") return pages;
+
+	let step = pages.next();
+
+	while (!step.done) {
+		const built = await buildResource(step.value, {
+			bundle,
+			environment,
+			support,
+		});
+		step = pages.next(built);
+	}
+
+	return step.value;
 };
 
 if (import.meta.main)

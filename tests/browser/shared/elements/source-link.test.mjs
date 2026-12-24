@@ -3,7 +3,6 @@
 import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";
 import { browser } from "../support/browser-session.mjs";
-
 import {
 	PHONE,
 	PORT,
@@ -20,18 +19,31 @@ const PAGES = {
 	cloudsoup: ["storage/index.html?q=qldb"],
 	cloudsunset: ["index.html#snowball-edge", "index.html#amazon-chime"],
 };
+
 const INLINE_CHIP_GAP = 8;
+
 const CHIP_FACE = 32;
+
 const CHIP_TARGET = 44;
+
 const STACKED_CHIP_GAP = CHIP_TARGET - CHIP_FACE;
+
 const CHIP_SPACING = 8;
+
 const COMPACT_PADDING = 4;
+
 const COMPACT_MARK_GAP = 1;
+
 const COMPACT_MARK_SIZE = 12;
+
 const CHIP_MARK_SIZE = 16;
+
 const COMPACT_WIDTH = 384;
+
 const WCAG_MINIMUM_TARGET = 24;
+
 const SNOWBALL_LINK_COUNT = 3;
+
 const NARROW_PHONE = { ...PHONE, width: 320, height: 568 };
 
 const measureSourceLinks = () => {
@@ -133,8 +145,11 @@ const groupTops = (count, scope) => {
 			)
 		: [];
 };
+
 const browserSession = { tab: undefined };
+
 const seen = [];
+
 test.beforeAll(async () => {
 	browserSession.tab = await browser(PORT, { settled: true, steady: true });
 	for (const [product, addresses] of Object.entries(PAGES)) {
@@ -156,6 +171,7 @@ test.beforeAll(async () => {
 		}
 	}
 });
+
 test.afterAll(async () => {
 	await browserSession.tab?.close();
 });

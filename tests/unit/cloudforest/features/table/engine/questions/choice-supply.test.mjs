@@ -1,19 +1,16 @@
-import {
-	cards as ruleBookFixtureCards,
-	inputs as ruleBookFixtureInputs,
-	ruleBook as ruleBookFixtureRuleBook,
-	tableFor as ruleBookFixtureTableFor,
-	draft as ruleBookFixtureDraft,
-} from "../../../../../../fixtures/cloudforest/rule-book-fixture.mjs";
 import assert from "node:assert/strict";
-import { it, describe } from "node:test";
-import { requireWrongChoices } from "../../../../../../../src/cloudforest/features/table/engine/questions/choice-supply.mjs";
-import { config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { it } from "node:test";
+import {
+	requireValidChoiceIds,
+	requireWrongChoices,
+} from "../../../../../../../src/cloudforest/features/table/engine/questions/choice-supply.mjs";
 import { card } from "../../../../../../fixtures/cloudforest/table-fixtures.mjs";
 
-const SHORT_PATTERN = /short.*2.*3/;
-
 const singleCard = { id: "single", wrong: ["first", "second"] };
+
+const CHOICE_VERSION_PATTERN = /choiceVersion/;
+
+const CHOICE_IDS_PATTERN = /choice IDs/i;
 
 it("accepts as many wrong choices as the setting requires", () => {
 	assert.equal(requireWrongChoices(singleCard, 2), undefined);
@@ -45,25 +42,31 @@ it("identifies the card and the available and requested counts when the pool is 
 	});
 });
 
-{
-	const cards = ruleBookFixtureCards,
-		inputs = ruleBookFixtureInputs,
-		ruleBook = ruleBookFixtureRuleBook,
-		tableFor = ruleBookFixtureTableFor,
-		draft = ruleBookFixtureDraft;
-
-	describe("site rule book", () => {
-		it("A reachable short card fails before a game starts", () => {
-			const book = ruleBook({}, { ...config, wrongChoiceCount: 3 });
-			const deck = [card("short", { wrong: ["a", "b"] }), ...cards];
-			assert.throws(
-				() =>
-					tableFor(book, "last-card", deck).start(
-						draft({ book, id: "last-card", seats: 2 }),
-						inputs,
-					),
-				new RegExp(SHORT_PATTERN),
-			);
-		});
-	});
-}
+it("refuses ambiguous or unsupported choice records before admission", () => {
+	const row = card("two", { right: ["right:a", "right:b"] });
+	assert.throws(() => requireValidChoiceIds(row), CHOICE_VERSION_PATTERN);
+	assert.throws(
+		() => requireValidChoiceIds({ ...row, choiceVersion: 99 }),
+		CHOICE_VERSION_PATTERN,
+	);
+	assert.throws(
+		() =>
+			requireValidChoiceIds({
+				...row,
+				choiceVersion: 2,
+				right: ["dup", "dup"],
+			}),
+		CHOICE_IDS_PATTERN,
+	);
+	const question = card("minimum", { wrong: ["first", "second"] });
+	for (const fields of [
+		{ choiceVersion: 2, right: [] },
+		{ wrong: ["first", ""] },
+		{ wrong: ["first", 2] },
+		{ wrong: ["first", "answer"] },
+	])
+		assert.throws(
+			() => requireValidChoiceIds({ ...question, ...fields }),
+			CHOICE_IDS_PATTERN,
+		);
+});

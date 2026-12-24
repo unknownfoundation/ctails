@@ -4,20 +4,27 @@ import { SITES } from "../../../../../../src/sites.mjs";
 
 // Use the pinned cruise analyzer after extraction, where the graph is already a value.
 const cruiser = import.meta.resolve("dependency-cruiser");
+
 const { default: analyzeModules } = await import(
 	new URL("../analyze/analyze-modules.mjs", cruiser)
 );
+
 const { default: summarizeModules } = await import(
 	new URL("../analyze/summarize/summarize-modules.mjs", cruiser)
 );
+
 const { default: normalizeRules } = await import(
 	new URL("./rule-set/normalize.mjs", cruiser)
 );
 
 export const BUILTIN_RULE = "browser-entries-do-not-reach-node-builtins";
+
 export const VIEW_RULE = "view-does-not-use-manager";
+
 const CORE_NAME = /^node:/;
+
 const builtinSet = new Set(builtinModules);
+
 const target = (name) =>
 	builtinSet.has(name.replace(CORE_NAME, ""))
 		? name.replace(CORE_NAME, "")
@@ -32,6 +39,7 @@ const edge = (module, resolved, type = "local") => ({
 	couldNotResolve: false,
 	matchesDoNotFollow: false,
 });
+
 const row = (source, dependencies = []) => ({ source, dependencies });
 
 export const readImportViolations = (modules, ruleName) => {

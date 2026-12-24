@@ -1,39 +1,46 @@
 // The setup adapter reads controls and registers their pointer and field events.
 import {
+	ANSWERS_INPUT,
+	DRAW_ANIMAL_CLASS,
 	DRAW_ANIMAL_IMAGE,
-	NAME_INPUT,
-	PORTRAIT_OPTION,
-	SET_NEXT,
-	SETUP_DIALOG_ID,
-	PORTRAIT_CHOICES_ID,
+	DRAW_NAME_CLASS,
 	GAME_OPEN,
+	NAME_INPUT,
+	PORTRAIT_CHOICES_ID,
+	PORTRAIT_OPTION,
+	SET_BACK_CLASS,
+	SET_NEXT,
+	SETUP_DIALOG_HEADING_ID,
+	SETUP_DIALOG_ID,
+	TIMER_INPUT,
 } from "../consts/setup-markup.mjs";
-export function readSetupControls(page, selectElements) {
+
+export const readSetupControls = (page, selectElements) => {
 	const dialog = page.getElementById(SETUP_DIALOG_ID);
 	const portraits = page.getElementById(PORTRAIT_CHOICES_ID);
 	return {
 		dialog,
 		portraits,
-		options: portraits ? selectElements(PORTRAIT_OPTION, portraits) : [],
+		options: selectElements(PORTRAIT_OPTION, portraits),
 	};
-}
+};
 
-export function readCheckedSetupValue(findElement, name) {
+export const readCheckedSetupValue = (findElement, name) => {
 	const selected = findElement(`input[name="${name}"]:checked`);
 	return selected ? selected.value : "";
-}
+};
 
 export const readSetupSeatCount = (dialog) => dialog.dataset.seats;
 
-export const readSetupWays = (dialog) => dialog?.dataset.ways;
+export const readSetupWays = (dialog) => dialog.dataset.ways;
 
 export const readSelectedGame = (dialog) => dialog.dataset.game;
 
 export const readSetupPage = (dialog) => dialog.dataset.page;
 
-export const isSetupHidden = (dialog) => !dialog || dialog.hidden;
+export const isSetupHidden = (dialog) => dialog.hidden;
 
-export const isBlockingDialogOpen = (dialog) => dialog?.open;
+export const isBlockingDialogOpen = (dialog) => dialog.open;
 
 export const readSetupPortraits = (dialog, selectElements) =>
 	selectElements(DRAW_ANIMAL_IMAGE, dialog);
@@ -43,8 +50,8 @@ export const readAssignedAnimal = (image) => image.dataset.animal;
 export const readGameCard = (setup, findElement, game) =>
 	findElement(`.game[data-game="${game}"] ${GAME_OPEN}`, setup);
 
-export const readSetupDialogHeading = (page, section = "set") =>
-	page.getElementById(`${section}-heading`);
+export const readSetupDialogHeading = (page, section) =>
+	page.getElementById(section ? `${section}-heading` : SETUP_DIALOG_HEADING_ID);
 
 export const readSetupOpener = (page) => page.activeElement;
 
@@ -54,22 +61,22 @@ export const isSetupOpenerAvailable = (page, opener) =>
 export const readOpenerPortrait = (opener, findElement) =>
 	findElement("img", opener);
 
-export function bindGameChoiceListener(setup, choose) {
-	setup?.addEventListener("click", (event) => {
+export const bindGameChoiceListener = (setup, choose) => {
+	setup.addEventListener("click", (event) => {
 		const opener = event.target.closest(GAME_OPEN);
 		if (opener) choose(opener.dataset.game, opener);
 	});
-}
+};
 
 export const readSuggestedNames = (dialog) =>
-	(dialog.dataset.names || "").split("|").filter(Boolean);
+	dialog.dataset.names.split("|").filter(Boolean);
 
-export function bindSetupFieldListeners({
+export const bindSetupFieldListeners = ({
 	dialog,
 	selectElements,
 	seatsParameter,
 	listeners: { onChange, onNames, onSeats, onCancel, onPointer },
-}) {
+}) => {
 	for (const image of readSetupPortraits(dialog, selectElements)) {
 		image.dataset.defaultAnimal = readAssignedAnimal(image);
 	}
@@ -79,9 +86,7 @@ export function bindSetupFieldListeners({
 			onNames(selectElements(NAME_INPUT, dialog).map((field) => field.value));
 	});
 	for (const input of selectElements(
-		'input[name="' +
-			seatsParameter +
-			'"], input[name="timer"], input[name="answers"]',
+		`input[name="${seatsParameter}"], input[name="${TIMER_INPUT}"], input[name="${ANSWERS_INPUT}"]`,
 		dialog,
 	)) {
 		input.addEventListener("change", onSeats);
@@ -93,26 +98,26 @@ export function bindSetupFieldListeners({
 	dialog.addEventListener("click", (event) => {
 		onPointer(
 			event,
-			() => event.target.closest(".set-back"),
+			() => event.target.closest(`.${SET_BACK_CLASS}`),
 			() => event.target.closest(SET_NEXT),
 		);
 	});
-}
+};
 
-export function bindPortraitChoiceListeners({
+export const bindPortraitChoiceListeners = ({
 	dialog,
 	choices,
 	selectElements,
 	onOpen,
 	onSelect,
-}) {
-	for (const opener of selectElements(".draw-animal", dialog))
+}) => {
+	for (const opener of selectElements(`.${DRAW_ANIMAL_CLASS}`, dialog))
 		opener.addEventListener("click", () => onOpen(opener));
-	choices?.addEventListener("click", (event) => {
+	choices.addEventListener("click", (event) => {
 		const option = event.target.closest(PORTRAIT_OPTION);
 		if (option && !option.disabled) onSelect(option.dataset.portrait);
 	});
-}
+};
 
 export const readNameOfField = (field) =>
 	field.value.trim() || field.placeholder;
@@ -124,12 +129,12 @@ export const readNameSuggestions = (dialog, selectElements, field) => ({
 		.map(readNameOfField),
 });
 
-export function bindPlayerNameListeners({
+export const bindPlayerNameListeners = ({
 	dialog,
 	findElement,
 	selectElements,
 	listeners: { onName, onDraw, onDrawn, cappedName },
-}) {
+}) => {
 	for (const input of selectElements(NAME_INPUT, dialog)) {
 		input.addEventListener("input", () => {
 			input.value = input.value.replace(/[\r\n]+/g, " ");
@@ -140,7 +145,7 @@ export function bindPlayerNameListeners({
 			onName(input);
 		});
 	}
-	for (const button of selectElements(".draw-name", dialog)) {
+	for (const button of selectElements(`.${DRAW_NAME_CLASS}`, dialog)) {
 		button.addEventListener("click", () => {
 			const input = findElement(NAME_INPUT, button.parentElement);
 			onDraw(input);
@@ -149,4 +154,4 @@ export function bindPlayerNameListeners({
 			onDrawn();
 		});
 	}
-}
+};

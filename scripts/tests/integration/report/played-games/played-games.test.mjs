@@ -1,41 +1,79 @@
 // Exercise the read-only command through the same entry point an operator uses.
-import { buildSourceFileReader } from "../../../../../src/shared/build/source-files.mjs";
-import {
-	readSourceRecord,
-	resolveSourceRecordPath,
-} from "../../../../../src/shared/build/source-record.mjs";
-import { resolveSourceUrl } from "../../../../shared/testing/roots.mjs";
-import { buildTestScratch } from "../../../../shared/testing/test-scratch.mjs";
+
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
 import { after, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { buildSourceFileReader } from "../../../../../src/shared/build/source-files.mjs";
+import {
+	readSourceRecord,
+	resolveSourceRecordPath,
+} from "../../../../../src/shared/build/source-record.mjs";
+import { executeSiteGates } from "../../../../run/gates/gates.mjs";
+import { SITE_GATES } from "../../../../run/gates/settings.mjs";
+import { readMatrixCensus } from "../../../../shared/testing/fixtures/read-matrix-census.mjs";
+import { resolveSourceUrl } from "../../../../shared/testing/roots.mjs";
+import { buildTestScratch } from "../../../../shared/testing/test-scratch.mjs";
 
 const PLAYED_GAMES_PATTERN = /played-games/;
+
 const CLEAN_PLAYED_GAME_SUMMARY_PATTERN =
 	/^played-games: 1 cells, 1 games, \d+ steps, 0 findings$/;
+
 const UNKNOWN_CELL_PATTERN = /Unknown cell/;
+
 const INVALID_SEED_PATTERN = /Invalid seed/;
+
 const GAME_INDEX_0_THROUGH_CASE_INSENSITIVE_PATTERN =
 	/game index.*0 through 0/i;
+
 const START_TRIPWIRE_PATTERN = /START TRIPWIRE/;
+
 const UNFINISHED_LADDER_SUMMARY_PATTERN =
 	/^unfinished: ladder\/.* 1 of 1 games reached the step limit$/m;
+
 const TRAILING_1_FINDINGS_NEWLINE_PATTERN = /, 1 findings\n$/;
+
+const SINGLE_UNFINISHED_IN_BATCH_PATTERN =
+	/^unfinished: ladder\/.* 1 of 21 games reached the step limit$/m;
+
 const CARDS_GAME_TAKES_GAMES_WITHOUT_REPEAT_PATTERN =
 	/cards_a_game_takes|games_without_repeat/;
+
 const ROUND_BIG_PATTERN = /round-big|round\.big/;
-const PLAYED_GAME_REPLAY_COMMAND_PATTERN =
-	/^node scripts\/report\/played-games\/played-games\.mjs /m;
+
+const acceptedMatrix = readMatrixCensus();
+
+const flashCount = acceptedMatrix.byGame.get("flash").length;
+
+const lastCardCount = acceptedMatrix.byGame.get("last-card").length;
+
+const MISSING_FLASH_PATTERN = new RegExp(
+	`matrix coverage: flash.*${flashCount}.*0`,
+	"i",
+);
+
+const MISSING_COORDINATE_PATTERN = new RegExp(
+	`matrix coverage: last-card.*${lastCardCount}.*${lastCardCount - 1}`,
+	"i",
+);
+
+const WRONG_COORDINATE_PATTERN =
+	/matrix coverage: last-card.*coordinate roster/i;
+
+const REFUSAL_CENSUS_PATTERN = /matrix coverage: collect refusals.*roster/i;
 
 const COMMAND = fileURLToPath(
 	new URL("../../../../report/played-games/played-games.mjs", import.meta.url),
 );
+
 const unrelatedFolder = buildTestScratch("played-games-cwd-");
+
 const sources = buildSourceFileReader();
 
 after(() => rmSync(unrelatedFolder, { recursive: true, force: true }));
+
 const SETUP = [
 	"--game=ladder",
 	"--seats=2",
@@ -46,7 +84,9 @@ const SETUP = [
 	"--seed=23",
 	"--games=1",
 ];
+
 const ROOT = 23;
+
 const PROGRAM = new URL(
 	"../../../../shared/syntax/read-program.mjs",
 	import.meta.url,
@@ -62,19 +102,49 @@ const plantHook = (file, select, replace) => {
       const nodes = [...readScriptNodes(parseScript(source, url))].filter(${select.toString()});
       if (nodes.length !== 1) throw new Error('The plant must reach one anchor: ' + url);
       const { node } = nodes[0];
-      const planted = (${replace.toString()})(node, source);
+      const planted = ${typeof replace === "string" ? JSON.stringify(replace) : `(${replace.toString()})(node, source)`};
       return { ...loaded, source: source.slice(0, node.start) + planted + source.slice(node.end) };
     } });`;
 };
 
-const run = (args, hook) => {
-	const nodeArgs = hook
-		? [`--import=data:text/javascript,${encodeURIComponent(hook)}`]
-		: [];
+const run = (args, hook = []) => {
+	const nodeArgs = [hook]
+		.flat()
+		.map(
+			(source) => `--import=data:text/javascript,${encodeURIComponent(source)}`,
+		);
 	return spawnSync(process.execPath, [...nodeArgs, COMMAND, ...args], {
 		encoding: "utf8",
 		cwd: unrelatedFolder,
+		maxBuffer: 8 * 1024 * 1024,
 	});
+};
+
+// Keep the real planner and offer decisions; game completion has separate engine proofs.
+const completedMatrixRows = (transform = (rows) => rows) =>
+	plantHook(
+		"scripts/report/played-games/played-games.mjs",
+		({ node }) =>
+			node.type === "CallExpression" && node.callee.name === "measuredRows",
+		`(${transform.toString()})(plan.cells.map((cell) => {
+			const { refused } = prepareGameCell(inputs, cell);
+			const games = refused ? 0 : 1;
+			return { cell: cell.id, settings: cell, games, finished: games, unfinished: 0, steps: games, refused };
+		}))`,
+	);
+
+const runMatrixGate = (hooks) => {
+	const forest = SITE_GATES.test.find(({ name }) => name === "forest-matrix");
+	let receipt;
+	const results = executeSiteGates([forest], {
+		prepare: () => undefined,
+		execute(_command, args) {
+			receipt = run(args.slice(1), hooks);
+			return { result: receipt, output: receipt.stdout };
+		},
+		writeRecord: () => undefined,
+	});
+	return { receipt, results };
 };
 
 const result = (receipt) => {
@@ -119,7 +189,7 @@ it("repeats the same rows and status for identical inputs", () => {
 
 it("replays an exact cell with a game index beyond the default batch", () => {
 	const [cell, seed, gameIndex] = [
-		"ladder/2/5/cost/aloud/60/right/0.5/none/strategic/plain",
+		"ladder/2/5/cost/aloud/60/right/0.5/none/strategic/plain/2",
 		23,
 		200,
 	];
@@ -209,7 +279,7 @@ it("replay a broken turn order at its first incorrect step", () => {
 it("accepts a Last Card handoff when the next seat needs to draw from the spent deck", () => {
 	const row = result(
 		run([
-			"--cell=last-card/3/6/containers/aloud/120/middle/0.5/none/strategic/plain",
+			"--cell=last-card/3/6/containers/aloud/120/middle/0.5/none/strategic/plain/2",
 			"--seed=123",
 			"--game-index=1",
 		]),
@@ -222,7 +292,7 @@ it("accepts a Last Card handoff when the next seat needs to draw from the spent 
 it("accepts a Ladder handoff when the next seat needs to draw from the spent deck", () => {
 	const row = result(
 		run([
-			"--cell=ladder/3/15/containers/aloud/120/middle/0.5/none/strategic/plain",
+			"--cell=ladder/3/15/containers/aloud/120/middle/0.5/none/strategic/plain/2",
 			"--seed=155",
 			"--game-index=0",
 		]),
@@ -259,6 +329,124 @@ it("a cell whose games keep reaching the step limit is a finding, not a clean ro
 	assert.deepEqual([cutoff.seed, cutoff.gameIndex, cutoff.step], [ROOT, 0, 1]);
 });
 
+it("refuses a batch with even one unfinished game", () => {
+	const cutFirst = plantHook(
+		"scripts/report/played-games/played-games.mjs",
+		({ node }) =>
+			node.type === "CallExpression" && node.callee.name === "playGame",
+		() =>
+			"playGame(cell, prepared, { settings: index === 0 ? { ...inputs.settings, stepLimitCount: 1 } : inputs.settings, seed, gameIndex: gameIndex ?? index })",
+	);
+	const failure = run(
+		[
+			...SETUP.filter((flag) => !flag.startsWith("--games=")),
+			"--games=21",
+			"--accuracy=right",
+		],
+		cutFirst,
+	);
+	assert.equal(failure.status, 1, failure.stderr || failure.stdout);
+	assert.match(failure.stderr, SINGLE_UNFINISHED_IN_BATCH_PATTERN);
+	assert.match(failure.stdout, TRAILING_1_FINDINGS_NEWLINE_PATTERN);
+});
+
+it("refuses a full matrix when its selection omits Flash", () => {
+	const omitFlash = plantHook(
+		"matrix-cells.mjs",
+		({ node }) =>
+			node.type === "VariableDeclarator" &&
+			node.id.name === "games" &&
+			node.init?.type === "ConditionalExpression" &&
+			node.init.test?.property?.name === "game",
+		(node, source) =>
+			"games = (" +
+			source.slice(node.init.start, node.init.end) +
+			").filter((game) => game !== 'flash')",
+	);
+	const { receipt: failure, results } = runMatrixGate([
+		omitFlash,
+		completedMatrixRows(),
+	]);
+	assert.deepEqual(results.failed, ["forest-matrix"]);
+	assert.equal(failure.status, 1, failure.stderr || failure.stdout.slice(-200));
+	assert.match(failure.stderr, MISSING_FLASH_PATTERN);
+});
+
+for (const [title, change, finding] of [
+	[
+		"omits one playable coordinate",
+		"return rows.slice(1);",
+		MISSING_COORDINATE_PATTERN,
+	],
+	[
+		"duplicates a coordinate at the same count",
+		"return [rows[1], ...rows.slice(1)];",
+		WRONG_COORDINATE_PATTERN,
+	],
+]) {
+	it(`refuses a full matrix whose selection ${title}`, () => {
+		const changeCoordinates = plantHook(
+			"matrix-cells.mjs",
+			({ node }) =>
+				node.type === "ReturnStatement" &&
+				node.argument?.type === "ArrayExpression" &&
+				node.argument.elements[0]?.argument?.callee?.object?.name === "cells",
+			`const rows = [...cells.values()]; ${change}`,
+		);
+		const { receipt, results } = runMatrixGate([
+			changeCoordinates,
+			completedMatrixRows(),
+		]);
+		assert.deepEqual(results.failed, ["forest-matrix"]);
+		assert.equal(
+			receipt.status,
+			1,
+			receipt.stderr || receipt.stdout.slice(-200),
+		);
+		assert.match(receipt.stderr, finding);
+	});
+}
+
+it("refuses a full matrix whose Collect refusal roster changes at the same count", () => {
+	const swapRefusals = completedMatrixRows((rows) => {
+		const refused = rows.find((row) => row.refused);
+		const offered = rows.find(
+			(row) => row.settings.game === "collect" && !row.refused,
+		);
+		[refused.cell, offered.cell] = [offered.cell, refused.cell];
+		[refused.settings, offered.settings] = [offered.settings, refused.settings];
+		return rows;
+	});
+	const { receipt: failure, results } = runMatrixGate(swapRefusals);
+	assert.deepEqual(results.failed, ["forest-matrix"]);
+	assert.equal(failure.status, 1, failure.stderr || failure.stdout.slice(-200));
+	assert.match(failure.stderr, REFUSAL_CENSUS_PATTERN);
+});
+
+it("accepts the full matrix with each exact coordinate and lawful refusal", () => {
+	const { receipt, results } = runMatrixGate(completedMatrixRows());
+	assert.equal(receipt.status, 0, receipt.stderr);
+	assert.deepEqual(results.passed, ["forest-matrix"]);
+	assert.deepEqual(results.failed, []);
+	assert.equal(
+		receipt.stdout.trimEnd().split("\n").at(-1),
+		`played-games: ${acceptedMatrix.cellCount} cells, ${acceptedMatrix.gameCount} games, ${acceptedMatrix.gameCount} steps, 0 findings`,
+	);
+	const [header, ...lines] = receipt.stdout.trimEnd().split("\n");
+	const fields = header.split("\t");
+	const cellIndex = fields.indexOf("cell");
+	const refusalIndex = fields.indexOf("refused");
+	const census = lines.slice(0, -1).map((line) => {
+		const values = line.split("\t").map((value) => JSON.parse(value));
+		return `${values[cellIndex]}\t${values[refusalIndex] ?? ""}`;
+	});
+	// The independently reviewed report supplies the sorted coordinate and refusal identities.
+	assert.equal(
+		`cell\trefused\n${census.sort().join("\n")}\n`,
+		acceptedMatrix.roster,
+	);
+});
+
 it("a pass after a draw that fits is refused as a broken turn pass", () => {
 	const passAfterFit = plantHook(
 		"table-cycle.mjs",
@@ -267,7 +455,7 @@ it("a pass after a draw that fits is refused as a broken turn pass", () => {
 			node.consequent.expression?.callee?.object?.name === "owed" &&
 			node.consequent.expression.callee.property?.name === "shift",
 		(node, source) =>
-			"if(!debt && rule.fits(table,id)) play.applyEvent('turnPassed',{seat}); " +
+			"if(!debt && rule.fits(tablePosition,id)) play.applyEvent('turnPassed',{seat}); " +
 			source.slice(node.start, node.end),
 	);
 	const failure = run(
@@ -294,8 +482,6 @@ it("retires round words, records and the saved calibration command", () => {
 	for (const [file, retiredWords] of [
 		["src/cloudforest/locales/setup.mjs", ["rounds", "lengthOne"]],
 		["src/cloudforest/locales/clock.mjs", ["rounds"]],
-		["data/cloudforest/content/table.json", ["round", "nextRound"]],
-		["data/cloudforest/review/table.json", ["round", "nextRound"]],
 	]) {
 		const path = resolveSourceRecordPath(file, sources.exists);
 		const text = sources.read(path, "utf8");
@@ -310,8 +496,8 @@ it("retires round words, records and the saved calibration command", () => {
 		);
 	}
 
-	const bookFile = "data/cloudforest/rules/book.json";
-	const book = JSON.parse(sources.read(bookFile, "utf8"));
+	const bookFile = "src/cloudforest/config/records/rules/book.mjs";
+	const book = readSourceRecord(sources.read(bookFile, "utf8"));
 
 	assert.deepEqual(
 		listRecordStrings(book).filter((word) =>
@@ -332,16 +518,6 @@ it("retires round words, records and the saved calibration command", () => {
 		),
 	);
 	assert.equal(scripts["calibrate:forest"], undefined);
-	assert.match(
-		readFileSync(
-			new URL(
-				"../../../../../docs/cloudforest/played-games.md",
-				import.meta.url,
-			),
-			"utf8",
-		),
-		PLAYED_GAME_REPLAY_COMMAND_PATTERN,
-	);
 });
 
 it("keeps the played-game command out of the ordinary project check", () => {
@@ -350,7 +526,7 @@ it("keeps the played-game command out of the ordinary project check", () => {
 		"utf8",
 	);
 	const checks = readFileSync(
-		new URL("../../../../check/all/all.mjs", import.meta.url),
+		new URL("../../../../check/all.mjs", import.meta.url),
 		"utf8",
 	);
 	assert.doesNotMatch(gate + checks, PLAYED_GAMES_PATTERN);

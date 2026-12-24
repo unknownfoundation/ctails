@@ -8,6 +8,7 @@ import {
 import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 const OLD_SERVICE_ENDS_JAN_PATTERN = /Old Service.*ends 4 Jan 2027/;
+
 const OLD_SERVICE_ENDED_JAN_PATTERN = /Old Service.*ended 4 Jan 2027/;
 
 test("the ready link follows the newly painted day status", (t) => {

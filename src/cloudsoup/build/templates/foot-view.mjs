@@ -1,8 +1,11 @@
 // The footer follows the main column because the side column stays fixed for the full window height.
+
+import { ABOUT_SHEET_ID } from "../../../shared/consts/window-state.mjs";
+
 export const renderFoot = ({
 	pagePath,
 	buildStamp,
-	templatePath,
+	presentation,
 	markup: {
 		renderSiteFoot,
 		renderFootScene,
@@ -10,19 +13,21 @@ export const renderFoot = ({
 		readRawWord,
 		usedWordKeys,
 		renderLeavingMark,
-		drawing,
+		renderDrawing,
 	},
 }) =>
 	renderSiteFoot({
-		templatePath,
+		presentation,
 		...buildStamp,
 		page: pagePath,
 		aboutWords,
-		used: usedWordKeys,
-		scene: renderFootScene(drawing("foot-scene")),
+		recordWord: (key) => {
+			usedWordKeys.add(key);
+		},
+		scene: renderFootScene(renderDrawing("foot-scene")),
 		newTab: readRawWord("common.newTab"),
 		attributes: ' id="foot"',
 		mark: renderLeavingMark(),
 		aboutClass: " about-open",
-		aboutAttributes: ' hidden aria-haspopup="dialog" aria-controls="about"',
+		aboutAttributes: ` hidden aria-haspopup="dialog" aria-controls="${ABOUT_SHEET_ID}"`,
 	});

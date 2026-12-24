@@ -2,12 +2,40 @@
 import { readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "./is-record.mjs";
+import { isRecord } from "../is-record.mjs";
 import { readSourceRecord } from "./source-record.mjs";
 
 const registryName = /^[a-z][a-z-]*\.mjs$/;
+
 const areaRegistryName =
 	/^(?:pages|build\/registries)\/[a-z][a-z-]*-registry\.mjs$/;
+
+const readAreaStates = (shards, pages) => {
+	const states = [];
+	const owners = new Map();
+	for (const { name, states: declarations } of shards)
+		for (const state of declarations) {
+			if (
+				!isRecord(state) ||
+				typeof state.page !== "string" ||
+				typeof state.state !== "string"
+			)
+				throw new Error(`invalid state in area registry ${name}`);
+			if (!Object.hasOwn(pages, state.page))
+				throw new Error(
+					`invalid state in area registry ${name}: undeclared page ${state.page}, state ${state.state}`,
+				);
+			const identity = JSON.stringify([state.page, state.state]);
+			const previous = owners.get(identity);
+			if (previous)
+				throw new Error(
+					`invalid state in area registry: duplicate state ${state.page}${state.state} in ${previous} and ${name}`,
+				);
+			owners.set(identity, name);
+			states.push(state);
+		}
+	return states;
+};
 
 const readAreaRegistries = (file, read, registry) => {
 	const { areaRegistries, ...declarations } = registry;
@@ -35,33 +63,6 @@ const readAreaRegistries = (file, read, registry) => {
 	}
 	const states = readAreaStates(shards, pages);
 	return { ...declarations, pages, states };
-};
-
-const readAreaStates = (shards, pages) => {
-	const states = [];
-	const owners = new Map();
-	for (const { name, states: declarations } of shards)
-		for (const state of declarations) {
-			if (
-				!isRecord(state) ||
-				typeof state.page !== "string" ||
-				typeof state.state !== "string"
-			)
-				throw new Error(`invalid state in area registry ${name}`);
-			if (!Object.hasOwn(pages, state.page))
-				throw new Error(
-					`invalid state in area registry ${name}: undeclared page ${state.page}, state ${state.state}`,
-				);
-			const identity = JSON.stringify([state.page, state.state]);
-			const previous = owners.get(identity);
-			if (previous)
-				throw new Error(
-					`invalid state in area registry: duplicate state ${state.page}${state.state} in ${previous} and ${name}`,
-				);
-			owners.set(identity, name);
-			states.push(state);
-		}
-	return states;
 };
 
 export const readPageRegistry = (file, read = readFileSync) => {

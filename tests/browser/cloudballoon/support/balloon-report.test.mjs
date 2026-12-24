@@ -30,7 +30,7 @@ it("saves the five Balloon source captures under a run named for each viewport w
 		"tests/browser/shared/support/addresses/source-targets.mjs",
 		"scripts/shared/repository/report-run.mjs",
 		"scripts/shared/testing/roots.mjs",
-		"scripts/shared/testing/build-reference.mjs",
+		"scripts/shared/build-comparison/build-reference.mjs",
 		"scripts/shared/repository/product-discovery.mjs",
 	];
 	const site = buildCheckFixtureTree(

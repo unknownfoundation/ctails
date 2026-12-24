@@ -18,12 +18,19 @@ const OUTPUT_MUST_BE_IN_REPORTS_ACCEPTANCE_PATTERN =
 	/output must be in reports\/acceptance/;
 
 const checkSite = "/report-site";
+
 const otherSite = "/different-site";
+
 const folder = REPORT_FOLDERS.acceptance;
+
 const reports = join(checkSite, folder);
+
 const label = "cloudsoup";
+
 const first = new Date("2000-01-02T03:04:05.006Z");
+
 const last = new Date("2099-08-07T06:05:04.003Z");
+
 const pid = 527;
 
 const buildReportValues = (entries = new Map()) => {

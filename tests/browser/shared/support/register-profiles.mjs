@@ -14,6 +14,7 @@ import { readMediaCensus } from "./frames/media-boundaries.mjs";
 import { captureProfile, pairFramePaths } from "./frames/profile-capture.mjs";
 
 let plans;
+
 const PROFILE_PORT = 9350;
 
 export const registerProfileComparisons = (site) => {

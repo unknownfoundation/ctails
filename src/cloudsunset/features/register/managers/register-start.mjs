@@ -7,48 +7,42 @@ import {
 	readRegisterSelection,
 	readUnindexedRowNames,
 } from "../adapters/register-page.mjs";
-import { buildRegisterDays } from "../engine/register-days.mjs";
-import { formatLowerSearchText } from "../engine/search-matches.mjs";
-import { buildDayAnnouncement } from "../views/day-announcement.mjs";
+import { buildRegisterCalendar } from "../engine/register-calendar.mjs";
 import { paintDialAvailable, paintDialVisible } from "../views/dial-state.mjs";
 import { paintSearchName } from "../views/search-results.mjs";
 import { bindRegisterAddress, resolveAddressDay } from "./address.mjs";
-import { bindEntryContext } from "./addressed-entry-context.mjs";
-import { stopLiveCounts } from "./counts.mjs";
 import { bindDayScene, showRegisterDay } from "./day-display.mjs";
 import { bindDateDial } from "./dial-intents.mjs";
+import { bindEntryContext } from "./entry-context.mjs";
 import { bindHeroOrder } from "./hero-order.mjs";
 import { bindPeriodJumps } from "./period-jump.mjs";
 import { startRegisterOrder } from "./settle-register.mjs";
 import { buildRetirementQuestionIndex } from "./web-search.mjs";
 
-export function startRegisterPage(
+export const startRegisterPage = (
 	settings,
-	showSceneDay = () => undefined,
+	showSceneDay,
 	browser = globalThis,
-) {
+) => {
 	const { document } = browser;
 	const registerPayload = readRegisterPayload(document);
-	const calendar = buildRegisterDays(registerPayload);
+	const calendar = buildRegisterCalendar(registerPayload);
 	const elements = readRegisterElements(document);
 	for (const { row, name } of readUnindexedRowNames(elements.rows))
-		paintSearchName(row, formatLowerSearchText(name));
-	const announcementElement = buildDayAnnouncement(document);
+		paintSearchName(row, name.toLowerCase());
 	bindRegisterPage(
 		{
 			...calendar,
 			registerPayload,
 			params: settings.params,
 			...elements,
-			announcementElement,
 		},
 		browser,
 	);
 	bindDayScene(showSceneDay);
-	stopLiveCounts();
-}
+};
 
-export function bindRegisterControls(layout, onAddressChange) {
+export const bindRegisterControls = (layout, onAddressChange) => {
 	buildRegisterCountIndex();
 	startRegisterOrder();
 	buildRetirementQuestionIndex();
@@ -57,20 +51,20 @@ export function bindRegisterControls(layout, onAddressChange) {
 	bindDateDial();
 	bindHeroOrder(layout);
 	bindPeriodJumps();
-}
+};
 
-export function buildAddressedWalk(value) {
+export const buildAddressedWalk = (value) => {
 	const day = resolveAddressDay(value);
 	return () => {
 		if (day !== null) showRegisterDay(day);
 	};
-}
+};
 
-export function showDial() {
+export const showDial = () => {
 	paintDialVisible(readRegister().dial);
-}
+};
 
-export function showRegisterVisibility() {
+export const showRegisterVisibility = () => {
 	paintDialAvailable(readRegister().root);
 	return readRegisterSelection();
-}
+};

@@ -5,6 +5,7 @@ const binding = new URL(
 	"../../../../src/shared/sources/bind-wrapped-selection.mjs",
 	import.meta.url,
 );
+
 const markup = `
 	<style>
 		.source-link { display: inline-block; position: relative; inline-size: 8ch; }
@@ -16,6 +17,7 @@ const markup = `
 		<a id="short" class="source-link" href="#short"><span>Single</span></a>
 	</nav>
 	<a id="outside" class="source-link" href="#outside"><span>An outside source label</span></a>`;
+
 const script = `
 	import { bindWrappedSelection } from "/binding.mjs";
 	bindWrappedSelection(document, window, document.querySelector("#sources"));`;

@@ -7,11 +7,18 @@ import {
 } from "../../../../../../scripts/shared/testing/fixtures/check-tree.mjs";
 import { pageFacts } from "./facts.mjs";
 
-test("the Forest word runner includes facts from a source settings module", (context) => {
+test("the Forest word runner includes settings and name facts without locale annotations", (context) => {
 	const root = buildCheckFixtureTree({
 		"src/cloudforest/config/site.mjs":
 			'export default { namesWithFigures: ["Example licence 4.0"] };',
-		"data/cloudforest/deck/pages.json": [
+		"src/cloudforest/locales/names.schema.json": {
+			items: { properties: { name: {} } },
+		},
+		"src/cloudforest/locales/names.mjs": {
+			entries: [{ name: "Example Name" }],
+			_note: "Source comment",
+		},
+		"src/cloudforest/config/records/deck/pages.mjs": [
 			{ service: { name: "Amazon Example" } },
 		],
 	});
@@ -19,6 +26,11 @@ test("the Forest word runner includes facts from a source settings module", (con
 	context.after(stopFixtureTrees);
 	assert.deepEqual(
 		pageFacts(root, "cloudforest"),
-		new Set(["Amazon Example", "Example licence 4.0", "Example"]),
+		new Set([
+			"Amazon Example",
+			"Example licence 4.0",
+			"Example",
+			"Example Name",
+		]),
 	);
 });

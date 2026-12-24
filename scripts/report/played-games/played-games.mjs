@@ -1,9 +1,14 @@
 // Play seeded Cloud Forest games and print one tab-separated table with JSON-valued cells.
-// Usage: [--game=<id> --seats=<count> --setting=<height-list-count-or-hand-size>] [--games=<count>] [--seed=<seed>] [--areas=<id+id>] [--way=<mode>] [--timer=<seconds>] [--accuracy=<profile>] [--fraction=<fraction>] [--timeout=<profile>] [--strategy=<strategy>] [--stress=<profile>]
+// Usage: [--game=<id> --seats=<count> --setting=<height-list-count-or-hand-size>] [--decks=<count>] [--games=<count>] [--seed=<seed>] [--areas=<id+id>] [--way=<mode>] [--timer=<seconds>] [--accuracy=<profile>] [--fraction=<fraction>] [--timeout=<profile>] [--strategy=<strategy>] [--stress=<profile>]
 // Usage: --matrix [--game=<id> --seats=<count>] [--games=<count>] [--seed=<seed>]
 // Usage: --cell=<id> --seed=<seed> --game-index=<index> [--games=<count>]
-import "../../shared/node/require-node-version.mjs";
+import "../../shared/require-node-version.mjs";
+import { createHash } from "node:crypto";
 import { parseArgs } from "node:util";
+import {
+	FOREST_MATRIX_COORDINATE_CENSUS,
+	FOREST_MATRIX_REFUSAL_CENSUS,
+} from "../../shared/config/forest-matrix-coverage.mjs";
 import {
 	writeOutputLine,
 	writeProblemLine,
@@ -25,6 +30,7 @@ const stringOptions = [
 	"game",
 	"seats",
 	"setting",
+	"decks",
 	"games",
 	"seed",
 	"areas",
@@ -117,12 +123,65 @@ const unfinishedFindings = (rows, { unfinishedMaximumShare }) => {
 	);
 };
 
+const findCensusProblem = (name, entries, expected) => {
+	if (entries.length !== expected.count)
+		return `matrix coverage: ${name} expected ${expected.count} entries, read ${entries.length}`;
+	const digest = createHash("sha256")
+		.update(entries.toSorted().join("\n"))
+		.digest("hex");
+	if (digest !== expected.digest)
+		return `matrix coverage: ${name} roster changed (expected ${expected.digest}, read ${digest})`;
+};
+
+const findMatrixCoverageProblems = (rows) => {
+	const problems = [];
+	const byGame = Map.groupBy(rows, ({ cell }) => cell.split("/")[0]);
+	for (const [game, census] of Object.entries(
+		FOREST_MATRIX_COORDINATE_CENSUS,
+	)) {
+		const coordinates = (byGame.get(game) ?? []).map(({ cell }) => cell);
+		const problem = findCensusProblem(
+			`${game} coordinate`,
+			coordinates,
+			census,
+		);
+		if (problem) problems.push(problem);
+	}
+	for (const game of byGame.keys())
+		if (!Object.hasOwn(FOREST_MATRIX_COORDINATE_CENSUS, game))
+			problems.push(`matrix coverage: unexpected game ${game}`);
+
+	const refusals = rows
+		.filter(({ refused }) => refused)
+		.map(({ cell, refused }) => `${cell}\t${refused}`);
+	const refusalProblem = findCensusProblem(
+		"collect refusals",
+		refusals,
+		FOREST_MATRIX_REFUSAL_CENSUS,
+	);
+	if (refusalProblem) problems.push(refusalProblem);
+	for (const row of rows) {
+		const expectedGames = row.refused ? 0 : 1;
+		if (
+			row.games !== expectedGames ||
+			row.finished !== expectedGames ||
+			row.unfinished !== 0
+		)
+			problems.push(
+				`matrix coverage: ${row.cell} expected ${expectedGames} finished games, read ${row.finished} of ${row.games} with ${row.unfinished} unfinished`,
+			);
+	}
+	return problems;
+};
+
 const run = () => {
-	let inputs, plan;
+	let inputs, plan, requiresFullCoverage;
 	try {
 		const flags = args();
 		inputs = readPlayedGameInputs();
 		plan = planPlayedGames(inputs, flags);
+		requiresFullCoverage =
+			flags.matrix && !flags.game && !flags.seats && plan.games === 1;
 	} catch (error) {
 		writeProblemLine(error.message);
 		return error instanceof PlayedGamesInputError ||
@@ -136,6 +195,9 @@ const run = () => {
 		const games = rows.reduce((count, row) => count + row.games, 0);
 		const steps = rows.reduce((count, row) => count + row.steps, 0);
 		const findings = unfinishedFindings(rows, inputs.settings);
+		const coverageProblems = requiresFullCoverage
+			? findMatrixCoverageProblems(rows)
+			: [];
 		for (const row of findings)
 			writeProblemLine(
 				"unfinished: " +
@@ -146,6 +208,8 @@ const run = () => {
 					row.games +
 					" games reached the step limit",
 			);
+		for (const problem of coverageProblems) writeProblemLine(problem);
+		const findingCount = findings.length + coverageProblems.length;
 		writeOutputLine(
 			"played-games: " +
 				rows.length +
@@ -154,10 +218,10 @@ const run = () => {
 				" games, " +
 				steps +
 				" steps, " +
-				findings.length +
+				findingCount +
 				" findings",
 		);
-		return findings.length ? 1 : 0;
+		return findingCount ? 1 : 0;
 	} catch (error) {
 		writeProblemLine(
 			error.details ? JSON.stringify(error.details) : error.message,

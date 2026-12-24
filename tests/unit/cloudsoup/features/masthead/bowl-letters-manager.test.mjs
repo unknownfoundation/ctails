@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindBowlLetters } from "../../../../../src/cloudsoup/features/masthead/bowl-letters-manager.mjs";
 
-function setup({ width = 72, delay = "1.25s" } = {}) {
+const setup = ({ width = 72, delay = 1250 } = {}) => {
 	const scheduled = [];
 	const paints = [];
 	const bounds = { width, height: 72, left: 7, top: 2 };
@@ -17,22 +17,23 @@ function setup({ width = 72, delay = "1.25s" } = {}) {
 			onPress: (callback) => {
 				raise = callback;
 			},
-			delay: () => delay,
+			onLettersEnd: () => undefined,
+			readDelayMilliseconds: () => delay,
 			schedule: (callback, milliseconds) =>
 				scheduled.push({ callback, milliseconds }),
 		},
 		(model) => paints.push(model),
 	);
 	return { scheduled, paints, bounds, press: () => raise() };
-}
+};
 
-it("schedules the home entrance after a delay given in seconds", () => {
+it("schedules the home entrance after the prepared delay", () => {
 	const { scheduled } = setup();
 	assert.equal(scheduled[0].milliseconds, 1250);
 });
 
-it("preserves an entrance delay given in milliseconds", () => {
-	const { scheduled } = setup({ delay: "180ms" });
+it("preserves the alternate prepared entrance delay", () => {
+	const { scheduled } = setup({ delay: 180 });
 	assert.equal(scheduled[0].milliseconds, 180);
 });
 

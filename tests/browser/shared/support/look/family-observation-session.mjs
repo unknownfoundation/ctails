@@ -1,3 +1,4 @@
+// Opens each built address of the family at every width in one preview session and hands the registering function its page.
 import { test } from "../register-case.mjs";
 import { openPreviewFixture } from "../preview-fixture.mjs";
 import { addressPage } from "../addresses/page.mjs";
@@ -5,7 +6,6 @@ import { reachedState } from "../addresses/registered.mjs";
 import { browser } from "../browser-session.mjs";
 import { PORT, VIEWS, builtAddress } from "./catalogue-page.mjs";
 
-// Opens each built address of the family at every width in one preview session and hands the registering function its page.
 export const registerFamilyObservations = (register) => {
 	let tab, page;
 

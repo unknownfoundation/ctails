@@ -3,7 +3,7 @@ import test from "node:test";
 import { renderAbout } from "../../../../../src/cloudsunset/features/about/about-view.mjs";
 import { builtDocument } from "../../../../fixtures/shared/built-document.mjs";
 
-function renderSampleAbout(order) {
+const renderSampleAbout = (order) => {
 	return builtDocument(
 		renderAbout({
 			about: {
@@ -33,7 +33,7 @@ function renderSampleAbout(order) {
 			renderOutwardLink: (url, text) => `<a href="${url}">${text}</a>`,
 		}),
 	);
-}
+};
 
 test("publishes the supplied checked date and original close affordance", () => {
 	const doc = renderSampleAbout(["facts"]);

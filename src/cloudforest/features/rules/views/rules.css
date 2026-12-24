@@ -12,7 +12,9 @@
 .rules-body {
 	font: var(--rule-type) / var(--line-height-text) var(--text);
 	overflow-y: auto;
-	overscroll-behavior: contain;
+	@supports (overscroll-behavior: contain) {
+		overscroll-behavior: contain;
+	}
 	padding-block-end: var(--space-4);
 }
 .rules-body:focus-visible {

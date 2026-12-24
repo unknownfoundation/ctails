@@ -10,6 +10,8 @@ export default {
 				{
 					name: "--drift",
 					$value: "calc(var(--space-1) / 2)",
+					$description:
+						"a firefly drifts half the smallest space, a stir rather than a move.",
 				},
 				{
 					name: "--hop",
@@ -22,58 +24,64 @@ export default {
 				{
 					name: "--lay-rise",
 					$value: "calc(var(--space-2) * -1)",
+					$description:
+						"A laid card lifts by the same small space as a raised card just before it settles.",
 				},
 				{
 					name: "--stamp-tilt",
 					$value: "-6deg",
 					$type: "dimension",
+					$description:
+						"The verdict stamp lands 6° askew, like a stamp pressed by hand.",
 				},
 				{
 					name: "--deal-tilt",
 					$value: "-18deg",
 					$type: "dimension",
+					$description:
+						"A dealt card leaves the deck turned 18°, a flick, and straightens as it lands.",
 				},
 				{
 					name: "--lay-tilt",
 					$value: "-10deg",
 					$type: "dimension",
+					$description:
+						"A played card is tossed turned −10° and swings to +5° at the top of its arc before it lands square.",
 				},
 				{
 					name: "--open-tilt",
 					$value: "-6deg",
 					$type: "dimension",
+					$description:
+						"The question opens from the pile turned 6° and straightens as it fades in.",
 				},
 				{
 					name: "--settle-tilt",
 					$value: "5deg",
 					$type: "dimension",
+					$description:
+						"The played card swings to +5° at the top of its arc before it lands square.",
 				},
 				{
 					name: "--tilt-under",
 					$value: "-6deg",
 					$type: "dimension",
-				},
-				{
-					name: "--tilt-top",
-					$value: "-2deg",
-					$type: "dimension",
-				},
-				{
-					name: "--tilt-on",
-					$value: "4deg",
-					$type: "dimension",
-					$description: "the pile: cards lie as they fell",
+					$description:
+						"Cards under the pile's top lie 6° off, so the pile reads as cards that fell.",
 				},
 				{
 					name: "--underline-offset",
 					$value: ".2em",
 					$type: "dimension",
+					$description:
+						"the underline sits 0.2 em below the baseline, clear of descenders.",
 				},
 				{
 					name: "--track",
 					$value: ".04em",
 					$type: "dimension",
-					$description: "an underline's gap; the stamp's letter spacing",
+					$description:
+						"the stamp's letters open by 0.04 em so its capitals read as a stamp.",
 				},
 				{
 					$comment:
@@ -85,20 +93,29 @@ export default {
 					$description: "height of a lying card above the table",
 				},
 				{
+					$comment:
+						"A card's shadow falls 4 px plus 0.3 px per unit of height and fades from 0.32 by 0.003 per unit, so a higher card casts a longer, lighter shadow.",
+				},
+				{ name: "--shadow-base-offset", $value: "4" },
+				{ name: "--shadow-offset-per-height", $value: ".3" },
+				{ name: "--shadow-base-opacity", $value: ".32" },
+				{ name: "--shadow-opacity-per-height", $value: ".003" },
+				{
 					name: "--shadow-lying",
 					$value:
-						"calc((4 + .3 * var(--height-lying)) * 1px) calc((4 + .3 * var(--height-lying)) * 1px) 0 rgb(0 0 0 / calc(.32 - .003 * var(--height-lying)))",
+						"calc((var(--shadow-base-offset) + var(--shadow-offset-per-height) * var(--height-lying)) * 1px) calc((var(--shadow-base-offset) + var(--shadow-offset-per-height) * var(--height-lying)) * 1px) 0 rgb(0 0 0 / calc(var(--shadow-base-opacity) - var(--shadow-opacity-per-height) * var(--height-lying)))",
 					$description: "the single cast of a lying card on the table",
 				},
 				{
 					name: "--height-risen",
 					$value: "10",
-					$description: "height of a risen card above the table",
+					$description:
+						"A risen card stands 10 above the table and a flying one 40, so their shadows (4 + 0.3 × height px, fading with height) show how high each is.",
 				},
 				{
 					name: "--shadow-risen",
 					$value:
-						"calc((4 + .3 * var(--height-risen)) * 1px) calc((4 + .3 * var(--height-risen)) * 1px) 0 rgb(0 0 0 / calc(.32 - .003 * var(--height-risen)))",
+						"calc((var(--shadow-base-offset) + var(--shadow-offset-per-height) * var(--height-risen)) * 1px) calc((var(--shadow-base-offset) + var(--shadow-offset-per-height) * var(--height-risen)) * 1px) 0 rgb(0 0 0 / calc(var(--shadow-base-opacity) - var(--shadow-opacity-per-height) * var(--height-risen)))",
 					$description: "the single cast of a risen card on the table",
 				},
 				{
@@ -109,13 +126,14 @@ export default {
 				{
 					name: "--shadow-flight",
 					$value:
-						"calc((4 + .3 * var(--height-flight)) * 1px) calc((4 + .3 * var(--height-flight)) * 1px) 0 rgb(0 0 0 / calc(.32 - .003 * var(--height-flight)))",
+						"calc((var(--shadow-base-offset) + var(--shadow-offset-per-height) * var(--height-flight)) * 1px) calc((var(--shadow-base-offset) + var(--shadow-offset-per-height) * var(--height-flight)) * 1px) 0 rgb(0 0 0 / calc(var(--shadow-base-opacity) - var(--shadow-opacity-per-height) * var(--height-flight)))",
 					$description: "the single cast of a flight card on the table",
 				},
 				{
 					name: "--card-rim",
 					$value: "5cqw",
-					$description: "width of the band around the card field",
+					$description:
+						"Rim, inner corner and caption gap are shares of the card width (5%, 6%, 3%), so the card keeps its proportions at every size.",
 				},
 				{
 					name: "--card-field-radius",
@@ -126,19 +144,13 @@ export default {
 					name: "--card-index-gap",
 					$value: "3px",
 					$description:
-						"space from the inside of the rim to the rank, suit and Collect icon",
+						"A fixed 3 px inside the rim, so the rank, suit and Collect icon never touch the rim even on the smallest card.",
 				},
 				{
 					name: "--card-index-inset",
 					$value: "calc(var(--card-rim) + var(--card-index-gap))",
 					$description:
 						"inset of a corner mark or Collect icon from the card edge",
-				},
-				{
-					name: "--card-rank-measure",
-					$value: "1.65em",
-					$description:
-						"Width reserved for a two-character rank when fitting its corner to an overlapped hand.",
 				},
 				{
 					name: "--card-caption-gap",
@@ -154,7 +166,8 @@ export default {
 				{
 					name: "--card-pattern-angle",
 					$value: "135deg",
-					$description: "angle of bands on the special card rim",
+					$description:
+						"The special rim's bands run on the diagonal (135°), the classic stripe that marks a special card.",
 				},
 				{
 					name: "--card-collect-icon",
@@ -176,7 +189,8 @@ export default {
 				{
 					name: "--seat-service-bar-inset",
 					$value: "2px",
-					$description: "equal inset on each side of a collected service bar",
+					$description:
+						"A 2 px inset each side keeps the collected bar inside its icon's width, so bar and icon read as one mark.",
 				},
 				{
 					name: "--seat-service-bar-gap",
@@ -216,10 +230,6 @@ export default {
 					$value: "var(--duration-7)",
 				},
 				{
-					name: "--dur-lay",
-					$value: "var(--duration-5)",
-				},
-				{
 					name: "--dur-turn",
 					$value: "var(--duration-5)",
 				},
@@ -230,12 +240,6 @@ export default {
 				{
 					name: "--dur-light",
 					$value: "var(--duration-6)",
-				},
-				{
-					name: "--dur-breathe",
-					$value: "calc(var(--duration-7) * 2)",
-					$description:
-						"a slow breath of the lantern's light: the one way back and the other each take this long",
 				},
 				{
 					name: "--dur-card-move",
@@ -271,13 +275,8 @@ export default {
 					$value: "var(--duration-4)",
 				},
 				{
-					name: "--hold-long",
-					$value: "var(--duration-6)",
-					$description: 'waits between the steps of the played move; "Back"',
-				},
-				{
 					$comment:
-						"the game's entrance in two beats: the firs part (duration-7); at the start the dark holds, the lantern lights,\n     its light widens over the stump while the dark lifts (duration-6), the creatures' eyes open (duration-4), then the deal",
+						"the game's entrance in two beats: the firs part (duration-7); at the start the dark holds, the lantern lights,\n     its light widens over the stump while the dark lifts (duration-6), the critters' eyes open (duration-4), then the deal",
 				},
 				{
 					name: "--grow-one",
@@ -287,12 +286,12 @@ export default {
 					name: "--grow-step",
 					$value: "0.08s",
 					$description:
-						"Delay per group of trees in the Choose a game entrance.",
+						"80 ms between the tree groups makes the firs grow as one wave rather than all at once.",
 				},
 				{
 					name: "--dur-grow",
 					$value: "calc(var(--grow-one) + var(--grow-step) * 5)",
-					$description: "the firs' growth: 1.8 s, the world's entrance",
+					$description: "The firs grow across five successive group delays.",
 				},
 				{
 					name: "--lit-at",
@@ -305,23 +304,8 @@ export default {
 				{
 					name: "--arc-lift",
 					$value: "calc(var(--space-8) * -2)",
-					$description: "the height of a played card's arc",
-				},
-				{
-					$comment:
-						"a round begins: its number arrives (duration-4), holds about a second, and travels to the round's line (duration-5)",
-				},
-				{
-					name: "--dur-round-in",
-					$value: "var(--duration-4)",
-				},
-				{
-					name: "--round-hold",
-					$value: "var(--duration-5)",
-				},
-				{
-					name: "--dur-round-go",
-					$value: "var(--duration-5)",
+					$description:
+						"A played card arcs two large spaces up, making its toss visible.",
 				},
 				{
 					name: "--second",

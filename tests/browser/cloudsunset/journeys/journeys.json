@@ -21,27 +21,6 @@
 		]
 	},
 	{
-		"name": "Enter at the start, then Tab to the skip link",
-		"page": "cloudsunset/index.html",
-		"state": "",
-		"steps": [
-			{
-				"key": "Enter",
-				"instruction": "Press Enter."
-			},
-			{
-				"key": "Tab",
-				"instruction": "Press Tab to reach the skip link."
-			}
-		],
-		"outcome": [
-			{
-				"call": "(() => { if (!document.activeElement.matches('a.skip-link')) throw new Error('Tab must reach the skip link.'); })()",
-				"instruction": "Check that the skip link has focus."
-			}
-		]
-	},
-	{
 		"name": "close About opened by address",
 		"page": "cloudsunset/index.html",
 		"state": "?dialog=about",

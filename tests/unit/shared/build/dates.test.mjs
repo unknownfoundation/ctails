@@ -7,6 +7,7 @@ import {
 } from "../../../../src/shared/build/dates.mjs";
 
 const NO_CALENDAR_DAY_PATTERN = /2026-13-01 is no calendar day/;
+
 const NO_CALENDAR_DAY_EXPRESSION = /2026-02-30 is no calendar day/;
 
 it("gives a calendar day its month and year without a leading zero", () => {

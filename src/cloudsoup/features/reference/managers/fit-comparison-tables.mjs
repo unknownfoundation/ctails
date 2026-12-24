@@ -2,8 +2,8 @@
 import { calculateComparisonWidths } from "../engine/calculate-comparison-widths.mjs";
 import { measureComparisonColumn } from "./measure-comparison-columns.mjs";
 
-export function buildComparisonFitting(layout, view, applyCurrentPanel) {
-	function applyTableFit(frame) {
+export const buildComparisonFitting = (layout, view, applyCurrentPanel) => {
+	const applyTableFit = (frame) => {
 		const table = layout.tableIn(frame);
 		const scroll = layout.readScroll(frame);
 		view.paintDefaultWidths(table);
@@ -23,18 +23,18 @@ export function buildComparisonFitting(layout, view, applyCurrentPanel) {
 		view.paintWidths(table, widths, total);
 		view.paintOverflow(frame, layout.hasOverflow(frame));
 		layout.restoreScroll(frame, scroll);
-	}
+	};
 
-	function applyTableFits(inView = false) {
+	const applyTableFits = (inView = false) => {
 		layout.frames(inView).forEach(applyTableFit);
-	}
+	};
 
-	function bindComparisonTables() {
+	const bindComparisonTables = () => {
 		layout.onResize(() => {
 			applyCurrentPanel();
 			applyTableFits();
 		});
-	}
+	};
 
-	return { bindComparisonTables, applyTableFits, applyTableFit };
-}
+	return { bindComparisonTables, applyTableFits };
+};

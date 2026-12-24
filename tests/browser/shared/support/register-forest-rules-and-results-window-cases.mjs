@@ -110,17 +110,17 @@ const checkTestAtViews2 = ({
 	testAtViews,
 	casePhone,
 	caseDesktop,
-	caseRoundCheckAddresses,
+	caseControlShapeAddresses,
 	page,
 	pressableShapes,
 	caseDashCheckAddresses,
 	dashedControls,
 }) => {
 	testAtViews({
-		name: "no pressable of Forest is an oval, on the pages of the setup, the question, the pause, the games and a live table with its creatures",
+		name: "no pressable of Forest is an oval, on the pages of the setup, the question, the pause, the games and a live table with its critters",
 		views: [casePhone, caseDesktop],
 		run: async (viewport) => {
-			for (const address of caseRoundCheckAddresses) {
+			for (const address of caseControlShapeAddresses) {
 				await page.open(address);
 				assert.deepEqual(
 					await page.read(pressableShapes),
@@ -273,7 +273,7 @@ export const registerForestRulesAndResultsWindowCases = ({
 	page,
 	gamesOnOffer: caseGamesOnOffer,
 	onePixel: caseOnePixel,
-	roundCheckAddresses: caseRoundCheckAddresses,
+	controlShapeAddresses: caseControlShapeAddresses,
 	pressableShapes,
 	dashCheckAddresses: caseDashCheckAddresses,
 	dashedControls,
@@ -293,7 +293,7 @@ export const registerForestRulesAndResultsWindowCases = ({
 		testAtViews,
 		casePhone,
 		caseDesktop,
-		caseRoundCheckAddresses,
+		caseControlShapeAddresses,
 		page,
 		pressableShapes,
 		caseDashCheckAddresses,

@@ -1,13 +1,13 @@
 // Infer the shape of the supplied records so their common schema can validate every item.
 // Usage: <content file.json>
-import "../../shared/node/require-node-version.mjs";
+import "../../shared/require-node-version.mjs";
 import {
 	writeOutputLine,
 	writeProblemLine,
 } from "../../shared/repository/output-lines.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { SHARED_PATHS } from "../../shared/config/command-paths.mjs";
-import { COMMAND_PATHS } from "../wordmarks/settings.mjs";
+import { COMMAND_PATHS } from "./settings.mjs";
 import {
 	mkdtempSync,
 	readFileSync,
@@ -17,8 +17,8 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { ROOT } from "../../../src/shared/build/source-files.mjs";
 import {
+	ROOT,
 	isAuthoredSource,
 	buildSourceFileReader,
 } from "../../../src/shared/build/source-files.mjs";
@@ -26,6 +26,7 @@ import { readValueKind } from "../../../src/shared/build/read-value-kind.mjs";
 import { calculateTextOrder } from "../../shared/repository/calculate-text-order.mjs";
 
 const SCHEMA = "https://json-schema.org/draft/2020-12/schema";
+
 const INPUT_EXTENSION = /\.json$/;
 
 const buildInferredSchema = (values) => {

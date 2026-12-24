@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { readSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
 
 const SHADOW = "--shadow";
+
 const HEX_COLOR = /^#[\da-f]{6}$/i;
+
 const isComment = (row) =>
 	typeof row?.$comment === "string" &&
 	!Object.hasOwn(row, "name") &&
@@ -93,7 +95,7 @@ export const readWindowShadowTokens = (
 
 // Every palette fragment can contribute a token to a product's cascade.
 export const PALETTE_FILES = Object.freeze([
-	"src/shared/tokens/palettes.tokens.mjs",
+	"src/shared/tokens/soup-palette.tokens.mjs",
 	"src/shared/tokens/balloon-palette.tokens.mjs",
 	"src/shared/tokens/forest-palette.tokens.mjs",
 	"src/shared/tokens/sunset-palette.tokens.mjs",

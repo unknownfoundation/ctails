@@ -35,11 +35,11 @@ class PressControl {
 const bindSound = (test) => {
 	const document = new EventTarget();
 	const cues = [];
-	const window = {};
+	const window = { getSelection: () => ({ toString: () => "" }) };
 	installBrowserGlobals(test, { document, window, Element: PressControl });
 	let on = true;
 	const sound = {
-		play: (name) => cues.push([name, on]),
+		press: () => cues.push(["press", on]),
 		applySoundPreference: (enabled) => {
 			on = enabled;
 		},
@@ -53,7 +53,7 @@ const bindSound = (test) => {
 		});
 		document.dispatchEvent(event);
 	};
-	bindPress(sound);
+	bindPress(Object.freeze(sound));
 	return { click, cues, sound, window };
 };
 

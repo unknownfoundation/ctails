@@ -4,7 +4,7 @@ import {
 	applyAddressedSearch,
 	clearSearchFilter,
 	applySearchFilter,
-	scrollToAddressedSearch,
+	applyAddressedSearchLanding,
 } from "../../../../../../src/cloudsunset/features/register/managers/search-filter.mjs";
 import { setupRegister } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
@@ -20,7 +20,7 @@ test("a cleared query restores the rows and cancels addressed scrolling", (t) =>
 	const page = setupRegister(t);
 	applySearchFilter("ghost");
 	clearSearchFilter();
-	scrollToAddressedSearch("ghost");
+	applyAddressedSearchLanding("ghost");
 	assert.equal(page.select("old-service").parentElement.hidden, false);
 	assert.deepEqual(page.landings, []);
 });
@@ -39,7 +39,7 @@ test("the addressed finder opens a matching folded group and closes it on Clear"
 	ended.querySelector(".rows").append(page.select("old-service").parentElement);
 	applyAddressedSearch("old");
 	assert.equal(page.select("find-input").value, "old");
-	scrollToAddressedSearch("old");
+	applyAddressedSearchLanding("old");
 	assert.deepEqual(page.landings, [["finder", "start"]]);
 	assert.equal(ended.open, true);
 	assert.equal(
@@ -92,13 +92,13 @@ test("the native Clear button returns focus to the finder", (t) => {
 	assert.equal(page.document.activeElement, page.select("find-input"));
 });
 
-function setupAddressedYear(t) {
+const setupAddressedYear = (t) => {
 	const page = setupRegister(t, { address: "#old-service" });
 	const year = page.find(".gone-by");
 	year.hidden = false;
 	year.querySelector(".rows").append(page.select("old-service").parentElement);
 	return { page, year };
-}
+};
 
 test("a year kept open for the addressed entry is no longer the search's to fold once the address names another entry", (t) => {
 	const { page, year } = setupAddressedYear(t);

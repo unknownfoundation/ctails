@@ -1,42 +1,95 @@
 // These are competition places. A shared first names its size only when another seat finishes behind it.
-import { GAME } from "../../consts/game-vocabulary.mjs";
+import {
+	END_BOARD_EMPTY,
+	GAME,
+	PAGE_SCREEN,
+} from "../../consts/game-vocabulary.mjs";
+import { HOME_PAGE } from "../../consts/resource-addresses.mjs";
+import { readForestParameterNames } from "../content/page-addresses.mjs";
 import { ruleBook } from "../content/page-data.mjs";
+import { config } from "../content/page-settings.mjs";
 
-const THREE_SEATS = 3;
-export const FOUR_SEATS = 4;
-export function listEndOutcomes(seats) {
-	if (seats === 1) return ["one-seat"];
-	return [
-		"one",
-		...(seats >= THREE_SEATS ? ["shared-first-2", "shared-second"] : []),
-		...(seats === FOUR_SEATS ? ["shared-first-3"] : []),
-		"all-tied",
-	];
-}
+export const END_REVIEW = Object.freeze({ early: "early", decks: "decks" });
+
+export const END_OUTCOME = Object.freeze({
+	one: "one",
+	oneSeat: "one-seat",
+	sharedFirstTwo: "shared-first-2",
+	sharedFirstThree: "shared-first-3",
+	sharedSecond: "shared-second",
+	allTied: "all-tied",
+});
+
+export const THREE_SEATS = 3;
 
 export let endReviews;
-export function startEndReviews() {
-	endReviews = [GAME.lastCard, GAME.ladder, GAME.collect, GAME.flash].flatMap(
-		(game) =>
-			ruleBook.games[game].seats.map(Number).flatMap((seats) =>
-				(game === GAME.flash ? ["board-empty"] : ["early", "decks"]).flatMap(
-					(end) =>
-						listEndOutcomes(seats).map((outcome) => ({
-							game,
-							seats,
-							end,
-							outcome,
-							state:
-								"?screen=end&game=" +
-								game +
-								"&seats=" +
-								seats +
-								"&end=" +
-								end +
-								"&outcome=" +
-								outcome,
-						})),
-				),
+
+export const listEndOutcomes = (seats) => {
+	if (seats === 1) return [END_OUTCOME.oneSeat];
+	return [
+		END_OUTCOME.one,
+		...(seats >= THREE_SEATS
+			? [END_OUTCOME.sharedFirstTwo, END_OUTCOME.sharedSecond]
+			: []),
+		...(seats > THREE_SEATS ? [END_OUTCOME.sharedFirstThree] : []),
+		END_OUTCOME.allTied,
+	];
+};
+
+export const buildEndReviewRecords = () => {
+	const names = readForestParameterNames();
+	endReviews = config.games.flatMap((game) =>
+		ruleBook.games[game].seats.map(Number).flatMap((seats) =>
+			(game === GAME.flash
+				? [END_BOARD_EMPTY]
+				: [END_REVIEW.early, END_REVIEW.decks]
+			).flatMap((end) =>
+				listEndOutcomes(seats).map((outcome) => ({
+					game,
+					seats,
+					end,
+					outcome,
+					state:
+						"?" +
+						names.screen +
+						"=" +
+						PAGE_SCREEN.end +
+						"&" +
+						names.game +
+						"=" +
+						game +
+						"&" +
+						names.seats +
+						"=" +
+						seats +
+						"&" +
+						names.end +
+						"=" +
+						end +
+						"&" +
+						names.outcome +
+						"=" +
+						outcome,
+				})),
 			),
+		),
 	);
-}
+};
+
+export const buildEndingReviewRows = () => {
+	return endReviews
+		.filter(
+			(row) =>
+				row.outcome === END_OUTCOME.one || row.outcome === END_OUTCOME.oneSeat,
+		)
+		.map(({ game, seats, end }) => ({
+			game,
+			seats,
+			end,
+			outcomes: endReviews
+				.filter(
+					(row) => row.game === game && row.seats === seats && row.end === end,
+				)
+				.map(({ state, outcome }) => ({ address: HOME_PAGE + state, outcome })),
+		}));
+};

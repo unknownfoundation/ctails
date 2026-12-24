@@ -51,7 +51,9 @@
 
 /* The name wraps on a phone; on wider screens it keeps the minimum control target. */
 textarea.name-in {
-	resize: none;
+	@supports (resize: none) {
+		resize: none;
+	}
 	overflow: hidden;
 	block-size: calc(
 		var(--line-height-tight) *
@@ -111,16 +113,20 @@ textarea.name-in {
 		flex-grow: 0;
 	}
 	@media (--condition-setup-height) {
-		/* Keep the Areas heading with its first row on Ladder's longer settings page. */
-		.set[data-game="ladder"][data-page="2"] {
-			--window-row-gap: var(--space-2);
-		}
-		/* The footer keeps its height on every page. */
-		.set[data-game="ladder"][data-page="2"] > .set-foot {
-			--window-row-gap: var(--space-3);
-		}
-		.set[data-game="ladder"] [data-page-of="2"] {
-			row-gap: var(--space-1);
+		/* Keep the Areas heading with its first row on the longer settings pages. */
+		.set:is(
+			[data-game="ladder"],
+			[data-game="last-card"],
+			[data-game="collect"]
+		)[data-page="2"] {
+			--window-row-gap: var(--window-compact-row-gap);
+			/* The compact settings keep a separate action gap for the footer. */
+			& > .set-foot {
+				--window-row-gap: var(--control-gap);
+			}
+			& [data-page-of="2"] {
+				row-gap: var(--space-1);
+			}
 		}
 	}
 	@media (--condition-setup-short) {
@@ -415,17 +421,23 @@ textarea.name-in {
 	inset-block-end: calc(var(--game-icon) / -4);
 }
 
-/* a row of equal buttons, one row at every width */
-.set-choices:is(.row, .seats-row) {
+/* Equal seat buttons remain one row; longer settings may wrap within the window. */
+.seats-row {
 	grid-template-columns: none;
 	grid-auto-flow: column;
 	grid-auto-columns: minmax(0, 1fr);
 	gap: var(--space-2);
 }
-@scope (:root[data-screen-class="phone"]) {
-	:is(.set-choices.row, .seats-row) .set-choice > span {
-		padding-inline: var(--space-1);
-	}
+.set-choices.row {
+	grid-template-columns: repeat(
+			auto-fit,
+			minmax(min(100%, calc(var(--target) + 2 * var(--space-4))), 1fr)
+		);
+	gap: var(--space-2);
+}
+/* Text may wrap within the equal seats and setting faces at narrow widths. */
+.set-choices:is(.row, .seats-row) .set-choice {
+	min-inline-size: 0;
 }
 /* a page of "Set the table" slides in by space-6 and fades, within 320 ms, from the side it is paged from; the
      dialog and its foot stay */

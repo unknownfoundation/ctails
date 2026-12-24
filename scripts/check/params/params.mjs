@@ -1,6 +1,6 @@
 // Bundles use registered query keys so a page’s address and script cannot disagree.
 // Usage: [<site>] [--root=<folder>]
-
+import { readSoundParameterName } from "../../shared/browser-bundles/build-sound-script.mjs";
 import { join } from "node:path";
 import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import { resolveSourceRecordPath } from "../../../src/shared/build/source-record.mjs";
@@ -26,8 +26,11 @@ import { SOUND } from "./settings.mjs";
 const HTTP_URL_PREFIX = /^https?:\/\//;
 
 const PARAM_NAME = /^[A-Za-z]+$/;
+
 const ADDRESS_PARAM = /[?&]([a-z]+)=/;
+
 const ADDRESS_OBJECTS = new Set(["params", "parameters", "address", "p"]);
+
 const READ_METHODS = new Set(["get", "has"]);
 
 const checkRegistryEntries = (pages, registry, { findings, hasSource }) => {
@@ -65,21 +68,27 @@ const checkSourceUses = (part, modules, { product, registered, findings }) => {
 			);
 	}
 };
-const readSoundParam = ({ root, hasPath, readFileText }) => {
-	const path = join(root, SOUND);
 
-	if (!hasPath(path)) return;
-	for (const { node } of readScriptNodes(
-		parseScript(readFileText(path), SOUND),
-	)) {
-		if (
-			node.type !== "VariableDeclarator" ||
-			node.id.name !== "SOUND_PARAMETER"
-		)
-			continue;
-		const name = readString(node.init);
-		if (name && PARAM_NAME.test(name)) return name;
+const readSoundParam = ({
+	root,
+	hasPath,
+	readFileText,
+	discoveredProducts,
+}) => {
+	const registries = [];
+	for (const product of discoveredProducts) {
+		const path = resolveSourceRecordPath(
+			join(
+				root,
+				REPOSITORY_LAYOUT.sourceFolder,
+				product,
+				REPOSITORY_LAYOUT.pageRegistry,
+			),
+			hasPath,
+		);
+		if (hasPath(path)) registries.push(readPageRegistry(path, readFileText));
 	}
+	return readSoundParameterName(root, SOUND, registries);
 };
 
 const readSettingsParameterScopes = (nodes, constants) => {
@@ -145,43 +154,22 @@ const checkPart = (part, source, { product, reads, registered, findings }) => {
 	}
 };
 
-export const runParams = (
-	checkContext,
-	{ readSettings, listParts = listBrowserScriptSourcePaths } = {},
-) => {
-	const buildSettingsResult = readCheckBuildSettings(checkContext, {
-		readSettings,
-	});
-	if ("failure" in buildSettingsResult)
-		return buildSettingsFailureReport("params", buildSettingsResult.failure);
-	const { settingsByProduct: buildSettings } = buildSettingsResult;
-	const { selectedProducts, buildCheckReport } = checkContext;
-	const findings = [];
-	let parametersRead = 0;
-	let partsRead = 0;
-	const soundParam = readSoundParam(checkContext);
-	if (!soundParam)
-		findings.push(
-			`${SOUND}: holds no SOUND_PARAMETER, the name of the parameter the family's sound reads`,
-		);
-	for (const product of selectedProducts) {
-		const counts = checkProductParameters(product, checkContext, {
-			findings,
-			soundParam,
-			listParts,
-			scripts: buildSettings.get(product)?.scripts,
-		});
-		parametersRead += counts.parameters;
-		partsRead += counts.parts;
-	}
-	return buildCheckReport("params", findings, [
-		[
-			parametersRead,
-			"registered parameters",
-			"no page-registry.mjs registers a parameter",
-		],
-		[partsRead, "script parts", "no build/config.mjs lists a script part"],
-	]);
+const readParameterModules = (context, { productFolder, pagesPath, parts }) => {
+	const { root, listCheckFiles, resolveRelativePath, readFileText } = context;
+	const sources = listCheckFiles(productFolder, (name) =>
+		name.endsWith(".mjs"),
+	).map(resolveRelativePath);
+	return new Map(
+		[...new Set([...sources, ...parts])]
+			.filter((path) => path !== resolveRelativePath(pagesPath))
+			.map((path) => [
+				path,
+				buildModuleBindings(
+					parseScript(readFileText(join(root, path)), path),
+					path,
+				),
+			]),
+	);
 };
 
 const checkProductParameters = (
@@ -220,7 +208,12 @@ const checkProductParameters = (
 	});
 	for (const path of modules.keys())
 		checkSourceUses(path, modules, { product, registered, findings });
-	if (soundParam && !registered.has(soundParam))
+	if (
+		soundParam &&
+		!Object.values(pages).some((page) =>
+			page.params?.[soundParam]?.readers?.includes(SOUND),
+		)
+	)
 		findings.push(
 			`src/${product}/page-registry.mjs: registers no "${soundParam}", which the family's sound reads`,
 		);
@@ -233,22 +226,46 @@ const checkProductParameters = (
 	return { parameters: registered.size, parts: parts.length };
 };
 
-const readParameterModules = (context, { productFolder, pagesPath, parts }) => {
-	const { root, listCheckFiles, resolveRelativePath, readFileText } = context;
-	const sources = listCheckFiles(productFolder, (name) =>
-		name.endsWith(".mjs"),
-	).map(resolveRelativePath);
-	return new Map(
-		[...new Set([...sources, ...parts])]
-			.filter((path) => path !== resolveRelativePath(pagesPath))
-			.map((path) => [
-				path,
-				buildModuleBindings(
-					parseScript(readFileText(join(root, path)), path),
-					path,
-				),
-			]),
-	);
+export const runParams = (
+	checkContext,
+	{ readSettings, listParts = listBrowserScriptSourcePaths } = {},
+) => {
+	const buildSettingsResult = readCheckBuildSettings(checkContext, {
+		readSettings,
+	});
+	if ("failure" in buildSettingsResult)
+		return buildSettingsFailureReport("params", buildSettingsResult.failure);
+	const { settingsByProduct: buildSettings } = buildSettingsResult;
+	const { selectedProducts, buildCheckReport } = checkContext;
+	const findings = [];
+	let parametersRead = 0;
+	let partsRead = 0;
+	let soundParam;
+	try {
+		soundParam = readSoundParam(checkContext);
+	} catch (error) {
+		findings.push(
+			error.message.charAt(0).toLowerCase() + error.message.slice(1),
+		);
+	}
+	for (const product of selectedProducts) {
+		const counts = checkProductParameters(product, checkContext, {
+			findings,
+			soundParam,
+			listParts,
+			scripts: buildSettings.get(product)?.scripts,
+		});
+		parametersRead += counts.parameters;
+		partsRead += counts.parts;
+	}
+	return buildCheckReport("params", findings, [
+		[
+			parametersRead,
+			"registered parameters",
+			"no page-registry.mjs registers a parameter",
+		],
+		[partsRead, "script parts", "no build/config.mjs lists a script part"],
+	]);
 };
 
 if (import.meta.main) {

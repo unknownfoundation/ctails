@@ -1,45 +1,63 @@
 // The Forest catalogue, the rules pages and the question shell as built.
-import { startPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
-import { it } from "node:test";
+
 import assert from "node:assert/strict";
+import { it } from "node:test";
 import { runInNewContext } from "node:vm";
+import { calculateTextOrder } from "../../../../../scripts/shared/repository/calculate-text-order.mjs";
+import { loadDecks } from "../../../../../src/cloudforest/adapters/parts.mjs";
+import { readPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
+import { applyAnswerIndex } from "../../../../../src/cloudforest/adapters/answer-index.mjs";
+import { readSetupAreas } from "../../../../../src/cloudforest/features/setup/managers/areas.mjs";
 import {
-	readAncestors,
-	parseHtml,
-	readTextContent,
+	applySelectedGame,
+	showSetup,
+} from "../../../../../src/cloudforest/features/setup/managers/setup.mjs";
+import {
 	listMarkupNodes,
+	parseHtml,
+	readAncestors,
+	readTextContent,
 } from "../../../../../src/shared/build/html.mjs";
 import { readSceneList } from "../../../../browser/shared/support/scene-list.mjs";
-
 import {
-	html,
 	chunks,
 	gameData,
+	html,
 	noop,
 	registry,
 	setup,
 } from "../../../../fixtures/cloudforest/compose-pages-fixture.mjs";
-import { compareAsText } from "../../../../support/compare-as-text.mjs";
 
 const CLASS_OPEN_BACK_FACE_PATTERN =
 	/<[^>]+class="(?:open|back-face|question-face|to)"/;
+
 const CLASS_MASTHEAD_BLOCK_PATTERN = /class="masthead-block"|class="masthead"/;
+
 const DATA_AREA_STORAGE_PATTERN = /data-area="storage"/;
+
 const DATA_LABEL_AREAS_HEADING_PATTERN = /data-label="areas.heading"/;
+
 const QUESTIONS_CARDS_GAMES_LEFT_PATTERN =
 	/\b\d[\d,]*\s+(?:questions?|cards?|games?)\s+(?:left|remaining)\b/i;
+
 const DATA_LABEL_DECK_CARDS_PATTERN = /data-label="deck.cards"/;
+
 const ID_QUESTION_WINDOW_CLASS_PATTERN =
 	/id="question-window" class="dialog-sheet question-window" aria-labelledby="question-heading" aria-describedby="question-turn" hidden/;
+
 const CLASS_QUESTION_BODY_FOOTER_PATTERN =
 	/class="question-body"[\s\S]*<footer class="question-actions dialog-sheet-actions dialog-sheet-foot"/;
+
 const ROLE_TIMER_PATTERN = /role="timer"/;
+
 const RULES_PATTERN = /[?&]rules=/;
+
 const FULL_ANSWERED_STATE_PATTERN =
 	/[?&](?:full|answered)=|[?&]state=answered\b/;
+
 const FULL_PATTERN = /r-full/;
 
-startPageInputs();
+readPageInputs();
 
 it("heads a rules page with the game's name and one Back link to the catalogue", () => {
 	for (const game of ["last-card", "ladder", "collect", "flash"]) {
@@ -123,7 +141,7 @@ it("carries every game name for the page script before any table part loads", ()
 	assert.deepEqual(
 		Object.keys(words)
 			.filter((key) => key.startsWith("game."))
-			.sort(compareAsText),
+			.sort(calculateTextOrder),
 		["collect", "flash", "ladder", "last-card"].map((game) => `game.${game}`),
 	);
 });
@@ -249,23 +267,25 @@ it("the opening head reserves table routes before the catalogue can paint", () =
 	}
 });
 
-it("a press on the second length keeps the native selection through click and change", () => {
-	const { handlers, state } = setup("step=3");
-	const input = {
-		name: "length",
-		value: "2",
-		checked: true,
-		closest: () => null,
-	};
-	state.START = "start";
-	state.lengthChoice = { unit: "deals", value: 1 };
-	state.showAreasLine = () => {
-		input.checked = state.lengthChoice.value === Number(input.value);
-	};
-	for (const fn of handlers.click ?? []) fn({ target: input });
-	assert.equal(input.checked, true);
-	for (const fn of handlers.change) fn({ target: input });
-	assert.equal(state.lengthChoice.value, 2);
+it("a press on the second length keeps the native selection through click and change", async (test) => {
+	const { state, dialog } = setup("step=3&game=ladder", test);
+	await Promise.all([loadDecks(readSetupAreas()), applyAnswerIndex()]);
+	applySelectedGame("ladder");
+	showSetup(2);
+	const inputs = dialog.querySelectorAll(".length-choices input");
+	const first = inputs[0],
+		second = inputs[1];
+	first.checked = true;
+	second.checked = false;
+	await first.fire("change");
+	assert.equal(state.lengthChoice.value, 5);
+	first.checked = false;
+	second.checked = true;
+	await second.fire("click");
+	assert.equal(second.checked, true);
+	await second.fire("change");
+	assert.equal(state.lengthChoice.value, 10);
+	assert.equal(second.checked, true);
 });
 
 for (const [query, saved] of [
@@ -285,8 +305,8 @@ for (const [query, saved] of [
 			query +
 			(saved ? " persists" : " isolates") +
 			" its settings",
-		() => {
-			const { state, storage } = setup(query);
+		(test) => {
+			const { state, storage } = setup(query, test);
 			state.tableSettingsStore.saveSeatNames(["Ada"]);
 			assert.equal(storage.has("cloudforest.settings"), saved);
 			assert.equal(state.tableSettingsStore.read().names[0], "Ada");

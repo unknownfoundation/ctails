@@ -2,9 +2,11 @@
 import { frame } from "../../../../../scripts/shared/testing/fixtures/review-fixture.mjs";
 
 const PLANTED_WIDTH = 3;
+
 const FULL_INTENSITY = 255;
 
 export const sleep = () => undefined;
+
 export const viewsOf = () => [[String(PLANTED_WIDTH), PLANTED_WIDTH, 1]];
 
 export const browser = (_port, { score }) => {
@@ -46,3 +48,6 @@ export const browser = (_port, { score }) => {
 		close: () => undefined,
 	};
 };
+
+export const loadFramePage = ({ page, url, options }) =>
+	page.load(url, options);

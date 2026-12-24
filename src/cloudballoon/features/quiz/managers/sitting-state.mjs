@@ -1,11 +1,13 @@
 // The session owns the active sitting, its draw and current card.
-import { buildSittingOpening } from "../engine/sitting.mjs";
-import { readQuizElement, questionCards } from "../../../adapters/core.mjs";
 import { bindWrappedSelection } from "../../../../shared/sources/bind-wrapped-selection.mjs";
 import {
-	buildQuestionCardCopy,
-	paintQuestionList,
-} from "../views/live-question.mjs";
+	questionCards,
+	readQuizElement,
+} from "../../../adapters/page-elements.mjs";
+import { buildQuestionCardCopy } from "../adapters/quiz-elements.mjs";
+import { buildSittingOpening } from "../engine/sitting.mjs";
+import { paintQuestionList } from "../views/live-question.mjs";
+
 export const sittingState = {
 	sitting: null,
 	liveCard: null,
@@ -15,69 +17,75 @@ export const sittingState = {
 	reviewSittingId: null,
 };
 
-export const hasActiveSitting = () => Boolean(sittingState.sitting);
-export const isReviewClockHeld = () => Boolean(sittingState.isReviewClockHeld);
-
 export let list, shell;
+
 let lastAcceptedParts = [];
+
 let arePartsReady = false;
+
+export const hasActiveSitting = () => Boolean(sittingState.sitting);
+
+export const isReviewClockHeld = () => Boolean(sittingState.isReviewClockHeld);
 
 export const readActiveQuizParts = () =>
 	arePartsReady ? lastAcceptedParts : [];
+
 export const readServicesInPlay = () =>
 	Object.assign({}, ...lastAcceptedParts.map((part) => part.services));
+
 export const buildInputTag = () => ({
 	sittingId: sittingState.sitting.sittingId,
 	round: sittingState.sitting.round,
 	id: sittingState.sitting.order[sittingState.sitting.index],
 });
-export function bindQuestionList() {
+
+export const bindQuestionList = () => {
 	list = readQuizElement(".questions");
 	bindWrappedSelection(document, window, list);
 	shell = buildQuestionCardCopy(questionCards[0]);
 	paintQuestionList(list);
-}
+};
 
-export function applySitting(sitting) {
+export const applySitting = (sitting) => {
 	sittingState.sitting = sitting;
-}
+};
 
-export function applyLiveCard(card) {
+export const applyLiveCard = (card) => {
 	sittingState.liveCard = card;
-}
+};
 
-export function applySittingRandom(random) {
+export const applySittingRandom = (random) => {
 	sittingState.random = random;
-}
+};
 
-export function applyQuizParts(parts) {
+export const applyQuizParts = (parts) => {
 	lastAcceptedParts = parts;
 	arePartsReady = true;
-}
+};
 
-export function clearQuizParts() {
+export const clearQuizParts = () => {
 	arePartsReady = false;
-}
+};
 
-export function stopSitting() {
+export const stopSitting = () => {
 	sittingState.sitting = null;
 	sittingState.liveCard = null;
 	clearQuizParts();
-}
+};
 
-export function applyNextSittingId() {
+export const applyNextSittingId = () => {
 	return ++sittingState.sittingNumber;
-}
+};
 
-export function startReviewClockHold() {
+export const startReviewClockHold = () => {
 	sittingState.isReviewClockHeld = true;
-}
+};
 
-export function stopReviewClockHold() {
+export const stopReviewClockHold = () => {
 	sittingState.isReviewClockHeld = false;
-}
+};
 
-export function startReviewSitting(options) {
+export const startReviewSitting = (options) => {
 	applySitting(buildSittingOpening(options).state);
 	sittingState.reviewSittingId = sittingState.sitting.sittingId;
-}
+};

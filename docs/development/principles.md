@@ -23,4 +23,4 @@ Choose the concern of the work.
 - [Glossary](glossary.md)
 - [Build](build.md)
 - [Commands](commands.md)
-- [Page Composition](../family/composition.md)
+- [Family Contract](contract.md)

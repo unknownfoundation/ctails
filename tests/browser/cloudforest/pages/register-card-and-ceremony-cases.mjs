@@ -31,10 +31,7 @@ const checkOpenTableWithSeatsCaseFlashSeatsWidth = async ({
 		assert.equal(grid.columns, modelled.columns);
 		assert.ok(
 			near(grid.cardWidth, modelled.cardWidth) &&
-				near(
-					grid.width,
-					grid.columns * grid.cardWidth + (grid.columns - 1) * 6,
-				),
+				near(grid.width, modelled.boardWidth),
 			JSON.stringify(grid),
 		);
 		assert.ok(
@@ -200,7 +197,7 @@ const registerLaysWideCountColumnsDesktopCases = ({
 	});
 };
 
-const registerKeepsWinnerSCheerFinalCases = ({
+const registerKeepsWinnerCheerCases = ({
 	caseEnd,
 	open,
 	caseDesktop,
@@ -230,6 +227,13 @@ const registerKeepsWinnerSCheerFinalCases = ({
 					.sort((a, b) => a - b);
 				return {
 					start,
+					cheeringPlaces: beats
+						.filter((animation) => animation.animationName === "award-cheer")
+						.map((animation) =>
+							Number(
+								animation.effect.target.closest(".end-seat").dataset.place,
+							),
+						),
 					finish: Math.round(
 						Math.max(
 							...animations.map(
@@ -245,6 +249,14 @@ const registerKeepsWinnerSCheerFinalCases = ({
 				`${query} beat starts`,
 			);
 			assert.equal(score.finish, finish, query);
+			assert.ok(
+				score.cheeringPlaces.length > 0,
+				"the ceremony includes a winner cheering",
+			);
+			assert.ok(
+				score.cheeringPlaces.every((place) => place === 1),
+				"only first-place seats cheer",
+			);
 		}
 		await open(`${caseEnd}&ceremony=1`, casePhone);
 		const phone = await read(
@@ -438,7 +450,7 @@ export const registerCardAndCeremonyCases = ({
 		liveBindings,
 	});
 
-	registerKeepsWinnerSCheerFinalCases({
+	registerKeepsWinnerCheerCases({
 		caseEnd,
 		open,
 		caseDesktop,

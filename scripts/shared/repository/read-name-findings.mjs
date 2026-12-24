@@ -1,12 +1,20 @@
 // Candidate naming conflicts expose their source names and the documented rule.
 import { SETTING_UNITS } from "../../../src/shared/build/schema.mjs";
+
 const TABLE_ROW = /^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|(?:\s*([^|]*?)\s*\|)?/;
+
 const STEM_SUFFIX = /(?:\.(?:tokens|schema|motion))?\.[a-z0-9]+$/i;
+
 const WORD_SEPARATOR = /[^a-z]+/;
+
 const SECTION_START = /^## /m;
+
 const UPPER_CASE = /^[A-Z][A-Z0-9_]*$/;
+
 const PLURAL_WORD_LENGTH = 3;
+
 const PREDICATES = ["is", "has", "should"];
+
 const OWNED_WORD_KIND = new Set([
 	"file",
 	"export",
@@ -16,7 +24,9 @@ const OWNED_WORD_KIND = new Set([
 	"custom-property",
 	"method",
 ]);
+
 const BINDING_KINDS = new Set(["binding", "export", "method"]);
+
 const FAMILY_SCALE = "src/shared/tokens/scale.tokens.mjs";
 
 const listWords = (name) =>
@@ -42,63 +52,6 @@ const readTable = (source) =>
 
 const readSection = (text, heading) =>
 	text.split(heading)[1]?.split(SECTION_START)[0] ?? "";
-
-export const readNameRules = (names, glossary) => {
-	const verbs = new Set(
-		readTable(readSection(names, "## Generic verbs\n"))
-			.map(([verb]) => verb)
-			.filter((verb) => verb !== "Verb"),
-	);
-	const roleVerbs = new Map(
-		readTable(readSection(names, "## Verbs by role\n"))
-			.filter(([role]) => role !== "Role")
-			.map(([role, words]) => [role.toLowerCase(), new Set(listWords(words))]),
-	);
-	const shortForms = new Set([
-		...readTable(readSection(names, "### Allowed short forms\n"))
-			.filter(([form]) => form !== "Form")
-			.map(([form]) => form),
-		...SETTING_UNITS.flatMap(listWords),
-	]);
-	const clippedForms = new Map(
-		readTable(readSection(names, "## Clipped forms\n"))
-			.filter(([form]) => form !== "Form" && !shortForms.has(form))
-			.map(([form, fullWord]) => [form, fullWord]),
-	);
-	const glossaryRows = readTable(glossary).filter(
-		([term]) => !["Term", "Word", "Verb"].includes(term),
-	);
-	const glossaryWords = new Set(
-		glossaryRows.flatMap(([term]) => listWords(term).map(normalizeWord)),
-	);
-	const qualifiers = readSection(names, "### Generic qualifiers\n").split(
-		"### ",
-	)[0];
-	const grammarWords = new Set([
-		...verbs,
-		...PREDICATES,
-		...shortForms,
-		...listWords(qualifiers),
-		"on",
-		"config",
-		"default",
-	]);
-	const domainVerbs = new Set([
-		...readTable(readSection(glossary, "## Domain action verbs\n"))
-			.map(([verb]) => verb)
-			.filter((verb) => verb !== "Verb"),
-	]);
-	return {
-		verbs,
-		roleVerbs,
-		shortForms,
-		clippedForms,
-		glossaryWords,
-		grammarWords,
-		domainVerbs,
-		glossaryRows,
-	};
-};
 
 const buildFinding = (row, kind, detail) => ({
 	...row,
@@ -159,38 +112,6 @@ const readWordGrammarFindings = (row, names, rules) => {
 		)
 			findings.push(buildFinding(row, "unregistered-word", word));
 	}
-	return findings;
-};
-
-export const readGrammarFindings = (row, rules) => {
-	if (
-		(row.kind === "custom-property" && rules.scaleProperties?.has(row.name)) ||
-		(row.kind === "file" && row.name === "data.js")
-	)
-		return [];
-	const names =
-		row.kind === "file"
-			? listWords(row.name.replace(STEM_SUFFIX, ""))
-			: listWords(row.name);
-	const findings =
-		row.detail === "callable"
-			? readCallableGrammar(row, names[0] ?? row.name, rules)
-			: [];
-	if (BINDING_KINDS.has(row.kind) && !names.length)
-		findings.push(
-			buildFinding(row, "abbreviation", `symbol abbreviation ${row.name}`),
-		);
-	if (
-		BINDING_KINDS.has(row.kind) &&
-		row.detail !== "frozen" &&
-		row.detail !== "class" &&
-		row.detail !== "alias" &&
-		UPPER_CASE.test(row.name)
-	)
-		findings.push(
-			buildFinding(row, "mutable-uppercase", `non-frozen ${row.detail}`),
-		);
-	findings.push(...readWordGrammarFindings(row, names, rules));
 	return findings;
 };
 
@@ -277,6 +198,95 @@ const readVocabularyConflicts = (rows, rules) => {
 	return [...terms].flatMap(([term, meanings]) =>
 		readSynonymCandidates(term, meanings, byWord),
 	);
+};
+
+export const readNameRules = (names, glossary) => {
+	const verbs = new Set(
+		readTable(readSection(names, "## Generic verbs\n"))
+			.map(([verb]) => verb)
+			.filter((verb) => verb !== "Verb"),
+	);
+	const roleVerbs = new Map(
+		readTable(readSection(names, "## Verbs by role\n"))
+			.filter(([role]) => role !== "Role")
+			.map(([role, words]) => [role.toLowerCase(), new Set(listWords(words))]),
+	);
+	const shortForms = new Set([
+		...readTable(readSection(names, "### Allowed short forms\n"))
+			.filter(([form]) => form !== "Form")
+			.map(([form]) => form),
+		...SETTING_UNITS.flatMap(listWords),
+	]);
+	const clippedForms = new Map(
+		readTable(readSection(names, "## Clipped forms\n"))
+			.filter(([form]) => form !== "Form" && !shortForms.has(form))
+			.map(([form, fullWord]) => [form, fullWord]),
+	);
+	const glossaryRows = readTable(glossary).filter(
+		([term]) => !["Term", "Word", "Verb"].includes(term),
+	);
+	const glossaryWords = new Set(
+		glossaryRows.flatMap(([term]) => listWords(term).map(normalizeWord)),
+	);
+	const qualifiers = readSection(names, "### Generic qualifiers\n").split(
+		"### ",
+	)[0];
+	const grammarWords = new Set([
+		...verbs,
+		...PREDICATES,
+		...shortForms,
+		...listWords(qualifiers),
+		"on",
+		"config",
+		"default",
+	]);
+	const domainVerbs = new Set([
+		...readTable(readSection(glossary, "## Domain action verbs\n"))
+			.map(([verb]) => verb)
+			.filter((verb) => verb !== "Verb"),
+	]);
+	return {
+		verbs,
+		roleVerbs,
+		shortForms,
+		clippedForms,
+		glossaryWords,
+		grammarWords,
+		domainVerbs,
+		glossaryRows,
+	};
+};
+
+export const readGrammarFindings = (row, rules) => {
+	if (
+		(row.kind === "custom-property" && rules.scaleProperties?.has(row.name)) ||
+		(row.kind === "file" && row.name === "data.js")
+	)
+		return [];
+	const names =
+		row.kind === "file"
+			? listWords(row.name.replace(STEM_SUFFIX, ""))
+			: listWords(row.name);
+	const findings =
+		row.detail === "callable"
+			? readCallableGrammar(row, names[0] ?? row.name, rules)
+			: [];
+	if (BINDING_KINDS.has(row.kind) && !names.length)
+		findings.push(
+			buildFinding(row, "abbreviation", `symbol abbreviation ${row.name}`),
+		);
+	if (
+		BINDING_KINDS.has(row.kind) &&
+		row.detail !== "frozen" &&
+		row.detail !== "class" &&
+		row.detail !== "alias" &&
+		UPPER_CASE.test(row.name)
+	)
+		findings.push(
+			buildFinding(row, "mutable-uppercase", `non-frozen ${row.detail}`),
+		);
+	findings.push(...readWordGrammarFindings(row, names, rules));
+	return findings;
 };
 
 export const readNameFindings = (rows, rules) => {

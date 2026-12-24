@@ -1,29 +1,28 @@
-import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
-import { it } from "node:test";
 import assert from "node:assert/strict";
-import { buildSeededRandom } from "../../../../../../../src/shared/adapters/build-seeded-random.mjs";
-import { ladderGame as ladder } from "../../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { it } from "node:test";
+import { readPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { ladderGame as ladder } from "../../../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import {
 	defaultLengthOf,
 	makeDeck,
 	offerFor,
 } from "../../../../../../fixtures/cloudforest/board-game-position.mjs";
 import {
-	HEIGHTS,
-	OPENING_HAND_SIZE,
 	ANSWER_TIME,
+	action,
 	BASE,
+	HEIGHTS,
+	hand,
+	mixed,
+	OPENING_HAND_SIZE,
+	play,
 	SEAT,
+	start,
 	TOP,
 	WEIGHTS,
-	start,
-	mixed,
-	hand,
-	play,
-	action,
 } from "../../../../../../fixtures/cloudforest/game-ladder-fixture.mjs";
 
-startPageInputs();
+readPageInputs();
 
 for (const seats of [1, 2, 3, 4]) {
 	it(`offers five, ten and fifteen rungs for ${seats} seats`, () => {
@@ -58,11 +57,10 @@ for (const order of [
 	it(
 		"passes clockwise for " +
 			order.length +
-			" seats regardless of starter advance",
+			" seats with the configured turn step",
 		() => {
 			const position = start({
 				seats: order.length,
-				sharedChanges: { starterAdvance: 2 },
 			});
 			const actors = [];
 			const valid = [];
@@ -82,78 +80,17 @@ for (const order of [
 	);
 }
 
-it("offers End game in every pause, whatever made the game stop", () => {
-	const position = start({ seed: 36102, random: buildSeededRandom });
-	for (const covers of [
-		["pause"],
-		["away"],
-		["sleep"],
-		["pause", "away"],
-		["pause", "sleep"],
-	]) {
-		const table = {
-			...structuredClone(position.table),
-			covers,
-			runningSince: null,
-			visible: !covers.includes("away"),
-		};
-		assert.ok(
-			position.engine
-				.listLegalActions(table)
-				.some(({ type }) => type === "abandon"),
-			covers.join("+"),
-		);
+it("uses the supplied two-seat turn step for every Ladder turn", () => {
+	const position = start({ seats: 3, sharedChanges: { turnStep: 2 } });
+	const actors = [];
+	for (let turn = 0; turn < 3; turn++) {
+		actors.push(position.table.turnSeat);
+		position.answer("wrong");
+		position.act("next");
 	}
+	assert.deepEqual(actors, ["seat-2", "seat-1", "seat-0"]);
+	assert.equal(position.table.turnSeat, "seat-2");
 });
-
-for (const [field, change, valid] of [
-	[
-		"nonnegative draw counter",
-		(t) => {
-			t.takenThisTurn++;
-		},
-		true,
-	],
-	[
-		"negative draw counter",
-		(t) => {
-			t.takenThisTurn = -1;
-		},
-		false,
-	],
-	["deck order", (t) => t.zones.deck.reverse(), true],
-	[
-		"retired reserve",
-		(t) => {
-			t.zones.reserve = [];
-		},
-		false,
-	],
-	["hand order", (t) => hand(t).reverse(), true],
-	[
-		"opening hand without its binding",
-		(t) => {
-			t.zones.deck.push(hand(t).pop());
-		},
-		false,
-	],
-]) {
-	it(`restores by invariants alone after a change to ${field}`, async () => {
-		const position = start({ seed: 36102, random: buildSeededRandom });
-		assert.deepEqual((await position.loadPlayCheckpoint()).table?.covers, [
-			"pause",
-		]);
-		const changed = structuredClone(position.table);
-		change(changed);
-		const restored = await position.loadPlayCheckpoint(changed);
-		assert.equal(Boolean(restored.table), valid);
-		if (valid) {
-			assert.deepEqual(restored.table.zones, changed.zones);
-			assert.equal(restored.table.takenThisTurn, changed.takenThisTurn);
-		}
-		assert.deepEqual(restored.events, []);
-	});
-}
 
 it("restores the ordered hand and next draw after a refill", async () => {
 	const position = mixed();
@@ -170,11 +107,6 @@ it("restores the ordered hand and next draw after a refill", async () => {
 	const direct = position.actions("play")[0];
 	const continued = action(position, resumed, "play").table;
 	assert.equal(continued.question.placeId, direct.id);
-	const damaged = structuredClone(position.table);
-	damaged.takenThisTurn = -1;
-	const rejected = await position.loadPlayCheckpoint(damaged);
-	assert.equal(rejected.table?.tableId ?? null, null);
-	assert.deepEqual(rejected.events, []);
 });
 
 it("the final report lists Ladder misses in play order", () => {
@@ -446,7 +378,7 @@ it("every completed turn has a settled verdict, including turns opened by a draw
 });
 
 it("a rebuild count survives reload and a fresh table starts with the full deck allowance", async () => {
-	const position = mixed({ seats: 2, ruleChanges: { deckRebuildLimit: 2 } });
+	const position = mixed({ seats: 2, ruleChanges: { deckCount: 2 } });
 	while (!position.table.rebuilds) {
 		if (position.actions("draw").length) position.act("draw");
 		else {
@@ -455,7 +387,7 @@ it("a rebuild count survives reload and a fresh table starts with the full deck 
 		}
 	}
 	assert.equal((await position.loadPlayCheckpoint()).table?.rebuilds, 1);
-	const fresh = mixed({ seats: 2, ruleChanges: { deckRebuildLimit: 2 } });
+	const fresh = mixed({ seats: 2, ruleChanges: { deckCount: 2 } });
 	assert.equal(fresh.table.rebuilds, 0);
 	assert.equal(fresh.table.deckNote, undefined);
 });

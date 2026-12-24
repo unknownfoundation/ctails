@@ -55,8 +55,8 @@ it("reads declared data paths and the installed site registry's part settings", 
 	const root = buildCheckFixtureTree({
 		"src/nimbus/build/config.mjs": { parts: { areaRecords: true } },
 		"src/cirrus/build/config.mjs": {},
-		"data/nimbus/source.json": [],
-		"data/nimbus/content/record.json": {},
+		"src/nimbus/config/records/index.mjs": [],
+		"src/nimbus/config/records/content/record.mjs": {},
 	});
 	writeFixtureSiteRegistry(root);
 	const { hasFeature } = buildProductFeatureReader(root, PRODUCT_FEATURES);

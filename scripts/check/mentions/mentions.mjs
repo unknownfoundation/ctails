@@ -2,6 +2,7 @@
 // Usage: [<site>] [--root=<folder>]
 
 import { basename, join } from "node:path";
+import { tokenizer } from "acorn";
 import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { SHARED_PATHS } from "../../shared/config/command-paths.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
@@ -29,9 +30,13 @@ import {
 import { MENTIONS } from "./settings.mjs";
 
 const JAVASCRIPT_EXTENSION = /\.m?js$/;
+
 const PRODUCT_DATA_PATH = /^data\/[^/]+\//;
+
 const SOURCE_EXTENSION = /\.(?:m?js|py|css|html|svg|json|ya?ml)$/;
+
 const SETTINGS_AND_TEXT_EXTENSION = /\.(?:toml|txt)$/;
+
 const AUTHORED_CODE_PATH = /^(?:src|tests|scripts)\//;
 
 const { quotedTextLength: QUOTED_TEXT_LENGTH } = MENTIONS;
@@ -127,10 +132,13 @@ const hasSourceProse = (path) =>
 		path.startsWith(COMMAND_PATHS.cloudforestContentPrefix) ||
 		path.endsWith(SHARED_PATHS.schemaSuffix));
 
-const readMachineFindings = (text, { prose, location, machineNameChecks }) => {
+const readMachineFindings = (
+	text,
+	{ pathText, prose, location, machineNameChecks },
+) => {
 	const findings = [];
 	if (
-		hasMachinePath(text) &&
+		hasMachinePath(pathText) &&
 		!(hasAbsolutePath(prose) && hasMachinePath(prose))
 	)
 		findings.push(`${location}: an absolute path or home path`);
@@ -150,13 +158,37 @@ const readFileFindings = (
 	const sourceProse = hasSourceProse(path)
 		? readProseLines(file, source, path)
 		: undefined;
+	let pathText = source;
+	try {
+		pathText =
+			JAVASCRIPT_EXTENSION.test(file) && hasMachinePath(source)
+				? [...tokenizer(source, { ecmaVersion: "latest" })]
+						.filter((token) => token.type.label === "regexp")
+						.reduce(
+							(text, { start, end }) =>
+								text.slice(0, start) +
+								" ".repeat(end - start) +
+								text.slice(end),
+							source,
+						)
+				: source;
+	} catch (error) {
+		if (!(error instanceof SyntaxError)) throw error;
+		// A malformed script still has readable path text and must not hide other findings.
+	}
+	const pathLines = pathText.split("\n");
 
 	for (const [index, text] of source.split("\n").entries()) {
 		const line = index + 1;
 		const location = `${path}:${line}`;
 		const prose = isDocument ? text : (sourceProse?.proseLines.get(line) ?? "");
 		findings.push(
-			...readMachineFindings(text, { prose, location, machineNameChecks }),
+			...readMachineFindings(text, {
+				pathText: pathLines[index],
+				prose,
+				location,
+				machineNameChecks,
+			}),
 		);
 		if (sourceProse)
 			findings.push(...readWorkingFolderFindings(location, text, prose));

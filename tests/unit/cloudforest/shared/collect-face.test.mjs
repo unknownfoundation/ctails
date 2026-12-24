@@ -1,15 +1,21 @@
 // The list draw names its matched row without changing the order of the target services.
 
-import { readTableProofSource as readOwnedSource } from "../../../support/cloudforest/read-table-page-source.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { renderCollectAim } from "../../../../src/cloudforest/shared/collect-face.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
+import { readSiteWord } from "../../../../src/cloudforest/build/content/locales.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import {
+	renderCollectFace as collectFace,
+	renderCollectAim,
+} from "../../../../src/cloudforest/shared/collect-face.mjs";
+import { formatSuitWord } from "../../../../src/cloudforest/shared/suit-words.mjs";
+import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
+import { readTableProofSource as readOwnedSource } from "../../../support/cloudforest/read-table-page-source.mjs";
 
 const SPAN_CLASS_CORNER_FIELD_PATTERN =
 	/<span class="corner">(.*?)<\/span><span class="field">/;
+
 const CLASS_RANK_PATTERN = /^<b class="rank"[^>]*>★<\/b>$/;
 
 it("preserves service order and marks only the matched list entry", () => {
@@ -24,8 +30,32 @@ it("preserves service order and marks only the matched list entry", () => {
 	);
 });
 
+it("keeps a blank-named Collect service's icon, rank and suit, and its matched status", () => {
+	readPageInputs();
+	const entry = { service: "", tile: "<svg/>" };
+	const formatWord = (key, values) =>
+		readSiteWord(key).replace(
+			/\{(\w+)\}/g,
+			(match, slot) => values?.[slot] ?? match,
+		);
+	const face = collectFace(
+		{ id: "p", kind: "number", rank: "4", suit: "cone", service: "amazon-s3" },
+		{ service: entry, formatWord, formatSuitWord, escape: String },
+	);
+	assert.ok(face.includes('aria-label="4 Cone"'));
+	assert.ok(face.includes("<svg/>"));
+	assert.equal(
+		renderCollectAim(["amazon-s3", "amazon-s3"], [false, true], {
+			service: () => entry,
+			formatWord,
+			escape: String,
+		}),
+		'<li><svg/><span class="visually-hidden">Open</span></li><li data-matched><svg/><span class="visually-hidden">Filled</span></li>',
+	);
+});
+
 {
-	startPageInputs();
+	readPageInputs();
 
 	const app = new URL("../../../../src/cloudforest/", import.meta.url);
 
@@ -47,7 +77,7 @@ it("preserves service order and marks only the matched list entry", () => {
 			{ id: "j1", rank: "joker", kind: "joker", artId: "moth" },
 			{
 				deck: { playSuits: ["cone", "leaf"] },
-				rule: {},
+				effect: null,
 				formatWord: word,
 				formatSuitWord: () => "card.jokerArt.moth",
 				escape: formatHtmlText,

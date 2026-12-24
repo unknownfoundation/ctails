@@ -33,7 +33,15 @@ it("sets the open reading as the blocking dialog and clears ownership when it cl
 		nodes: { "#dialog-about": dialog, ".about-open": trigger },
 		documentElement: { classList: { add: (name) => calls.push(name) } },
 	});
+	Object.assign(trigger, {
+		ownerDocument: document,
+		toggleAttribute: () => undefined,
+		focus: () => undefined,
+		removeAttribute: () => undefined,
+	});
 	const home = {
+		ownerDocument: document,
+		toggleAttribute: () => undefined,
 		matches: () => false,
 		focus: () => undefined,
 		setAttribute: () => undefined,

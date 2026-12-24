@@ -1,25 +1,24 @@
 // Cloud Forest contract cases for content.
-import { startPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
-import { describe, it } from "node:test";
+
 import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import {
-	readForest,
 	configuredSeats,
-	findAskedSeat as asked,
-	findPlayedCard as played,
+	readForest,
 	findTableCard as tableCard,
 	buildAssembledCard as wholeCard,
 } from "../../../../../src/cloudforest/build/content/content.mjs";
-import { tableSetup } from "../../../../support/cloudforest/build-markup.mjs";
+import { readPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
-	parseHtml,
 	listMarkupNodes,
+	parseHtml,
 } from "../../../../../src/shared/build/html.mjs";
-import { compareAsText } from "../../../../support/compare-as-text.mjs";
+import { tableSetup } from "../../../../support/cloudforest/build-markup.mjs";
+import { calculateTextOrder } from "../../../../../scripts/shared/repository/calculate-text-order.mjs";
 
 const AMAZON_AWS_PATTERN = /^(?:Amazon|AWS) /;
 
-startPageInputs();
+readPageInputs();
 describe("Forest content", () => {
 	it("the sample table names its areas, asks the next seat and joins a played card to its rank and service", () => {
 		const chips = [...listMarkupNodes(parseHtml(tableSetup()))].filter(
@@ -36,10 +35,13 @@ describe("Forest content", () => {
 			[...listMarkupNodes(all)].some((node) => node.attributes?.class === "n"),
 			false,
 		);
-		assert.equal(asked(), configuredSeats[1]);
-		const queen = wholeCard(tableCard(played("queen")));
+		assert.equal(configuredSeats[1].at, "left");
+		const played = configuredSeats
+			.flatMap((seat) => seat.hand)
+			.find((card) => card.play === "queen");
+		const queen = wholeCard(tableCard(played.card));
 		assert.equal(queen.id, "s3-what-q");
-		assert.equal(queen.svc.id, "amazon-s3");
+		assert.equal(queen.service, "amazon-s3");
 		assert.equal(queen.height, "court");
 	});
 	it("dealt records retain their area, rank, clue and strip rules when read with their printed faces", () => {
@@ -64,7 +66,7 @@ describe("Forest content", () => {
 		assert.ok(names.every((name) => [...name].length <= nameLimit));
 		assert.ok(names.includes("Closure"));
 		assert.deepEqual(
-			[...new Set(cards.map((card) => card.kind))].sort(compareAsText),
+			[...new Set(cards.map((card) => card.kind))].sort(calculateTextOrder),
 			["how", "what", "when", "which"],
 		);
 		assert.ok(cards.some((card) => card.rank === "A"));

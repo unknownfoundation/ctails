@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { question } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
 import {
-	buildCardKey,
+	listQuestionCardKeys,
 	buildQuestionEvidence,
 	buildAnswerLinks,
 	buildMissedPicks,
@@ -14,6 +14,7 @@ import {
 
 const SOURCES_MISSING_EVIDENCE_POINTER_PATTERN =
 	/sources: missing evidence pointer choice/;
+
 const SOURCES_NO_REGISTERED_CARD_PATTERN =
 	/sources: no registered card A\/first/;
 
@@ -33,13 +34,9 @@ it("Every choice shows its evidence and only picked wrong choices show their dif
 			checked_on: null,
 		});
 	});
-	const before = buildQuestionEvidence(record);
-	assert.deepEqual(before.choices[0], {
-		id: "a",
-		text: record.choices[0].text,
-		facts: record.choices[0].facts,
-	});
 	const after = buildQuestionEvidence(record, ["a", "b"]);
+	assert.equal(after.choices[0].id, "a");
+	assert.equal(after.choices[0].text, record.choices[0].text);
 	assert.deepEqual(
 		after.choices.map((choice) => choice.mark),
 		["picked-wrong", "picked-right", "omitted-right"],
@@ -58,8 +55,14 @@ it("Every choice shows its evidence and only picked wrong choices show their dif
 });
 
 it("uses the term namespace and the service namespace for their respective cards", () => {
-	assert.equal(buildCardKey({ area: "A", term: "t" }), "terms/A/t");
-	assert.equal(buildCardKey({ area: "A", service: "s" }), "A/s");
+	assert.deepEqual(
+		listQuestionCardKeys({
+			area: "A",
+			services: ["s"],
+			thread: [{ card: { area: "A", term: "t" } }],
+		}),
+		["A/s", "terms/A/t"],
+	);
 });
 
 const citedLine = (pointer, service, pages = []) => ({
@@ -67,12 +70,13 @@ const citedLine = (pointer, service, pages = []) => ({
 	card: { area: "A", service },
 	pages,
 });
+
 const sourceCards = {
 	"A/first": { href: "/first", name: "First", reportName: "First service" },
 	"A/second": { href: "/second", name: "Second", reportName: "Second service" },
 };
 
-function sourceChoice(record, index, pages) {
+const sourceChoice = (record, index, pages) => {
 	record.choices[index].statement = { pointer: "choice", text: "Evidence" };
 	record.thread = [citedLine("choice", "first", pages)];
 	return {
@@ -81,7 +85,7 @@ function sourceChoice(record, index, pages) {
 		explanation: "statement",
 		services: sourceCards,
 	};
-}
+};
 
 it("chooses the AWS page cited by more of the deciding uses", () => {
 	const record = question("sources");

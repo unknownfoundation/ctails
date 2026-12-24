@@ -5,16 +5,22 @@ import { elementDescendants as elements } from "../../support/cloudsunset/elemen
 import { readSunsetFile } from "../../support/cloudsunset/read-sunset-file.mjs";
 
 const DIALOG_SHEET_READING_PATTERN = /\bdialog-sheet-reading\b/;
+
 const AWS_AMAZON_COM_AMAZONAWS_PATTERN =
 	/(?:^|\.)(?:aws\.amazon\.com|amazonaws\.com)$/;
+
 const EACH_PRODUCT_LISTS_FONTS_PATTERN =
 	/Each product lists the fonts|The passages this page quotes/i;
+
 const AWS_PUBLISHES_DOCUMENTATION_UNDER_PATTERN =
 	/AWS publishes its documentation under/i;
 
 const page = parseHtml(readSunsetFile("../../dist/cloudsunset/index.html"));
+
 const all = elements(page);
+
 const byId = (id) => all.find((node) => node.attributes.id === id);
+
 const about = byId("about");
 
 describe("Cloud Sunset family reading sheet", () => {

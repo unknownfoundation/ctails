@@ -13,7 +13,9 @@ import {
 const SRC_PATTERN = /\bsrc="([^"]*)"/;
 
 const DIST = fileURLToPath(new URL("../../../../dist/", import.meta.url));
+
 const FINGERPRINTED_SCRIPT = /\.[0-9a-f]{16}\.js$/;
+
 const SCRIPT_TAG = /<script([^>]*)>([\s\S]*?)<\/script>/g;
 
 const listFiles = (folder) =>
@@ -22,6 +24,7 @@ const listFiles = (folder) =>
 			? listFiles(join(folder, entry.name))
 			: [join(folder, entry.name)],
 	);
+
 const listPages = (product) =>
 	listFiles(join(DIST, product)).filter((file) => file.endsWith(".html"));
 

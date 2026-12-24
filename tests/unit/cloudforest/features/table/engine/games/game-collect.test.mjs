@@ -2,31 +2,26 @@
 // to the pile and the seat presses the deck for its top card; a wrong or late answer keeps the card for another question.
 // A seat finishes when its hand fills its list of different services; a joker fills any one missing place.
 import assert from "node:assert/strict";
-import { it } from "node:test";
-import {
-	savedCollect,
-	savedEngine,
-} from "../../../../../../fixtures/cloudforest/saved-collect-position.mjs";
+import { describe, it } from "node:test";
+import { calculateTextOrder } from "../../../../../../../scripts/shared/repository/calculate-text-order.mjs";
 import {
 	collectGame as collect,
 	calculateCollectProgress as collectProgress,
 	buildCollectStandings as collectStandings,
 } from "../../../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { tableSceneFor } from "../../../../../../fixtures/cloudforest/scene-fixture.mjs";
-import { makeSeats } from "../../../../../../fixtures/cloudforest/table-fixtures.mjs";
-import { hand } from "../../../../../../fixtures/cloudforest/sheet-table.mjs";
-
 import {
-	SEED,
-	CLOCK_START,
-	ANSWER_SECONDS,
-	services,
-	records,
-	settings,
+	playCollectToDraw,
+	prepareCollectListBeforeDraw,
+} from "../../../../../../fixtures/cloudforest/collect-finishing-fixture.mjs";
+import {
 	game,
 	playAndAnswer,
 } from "../../../../../../fixtures/cloudforest/game-collect-fixture.mjs";
-import { compareAsText } from "../../../../../../support/compare-as-text.mjs";
+import { tableSceneFor } from "../../../../../../fixtures/cloudforest/scene-fixture.mjs";
+import {
+	hand,
+	game as sheetGame,
+} from "../../../../../../fixtures/cloudforest/sheet-table.mjs";
 
 it("admits a question about another service and a place without a service", () => {
 	assert.equal(
@@ -40,241 +35,6 @@ it("admits a question about another service and a place without a service", () =
 	assert.equal(collect.acceptsQuestion({}, {}), true);
 });
 
-it("emits a deal receipt for every card placed in a player's opening hand", () => {
-	const { table, events } = game();
-	const dealt = events.filter(({ type }) => type === "cardDealt");
-	for (const { id } of table.seats)
-		assert.deepEqual(
-			dealt.filter(({ seat }) => seat === id).map((event) => event.id),
-			table.zones[`hand:${id}`],
-		);
-});
-
-it("refuses a checkpoint whose Collect list is missing or malformed", () => {
-	const { table } = game();
-	const input = { askable: () => true, offer: { pool: records } };
-	const seat = table.turnSeat;
-	assert.equal(collect.isGamePositionValid(table, input), true);
-	for (const changed of [
-		undefined,
-		{ aims: null },
-		{ aims: table.collect.aims, extra: true },
-		{ targets: table.collect.aims },
-		{ aims: { ...table.collect.aims, [seat]: "mistake" } },
-		{ aims: { ...table.collect.aims, [seat]: [] } },
-	])
-		assert.equal(
-			collect.isGamePositionValid({ ...table, collect: changed }, input),
-			false,
-		);
-});
-
-it("refuses a new opening when both lists would need a sixth spare per seat", () => {
-	const draft = {
-		game: "collect",
-		seats: makeSeats(2),
-		way: "aloud",
-		areas: ["one"],
-		services: 3,
-		answerSeconds: ANSWER_SECONDS,
-	};
-	assert.deepEqual(
-		savedEngine().start(draft, {
-			seed: SEED,
-			tableId: "new-collect",
-			now: CLOCK_START,
-		}),
-		{ table: null, events: [] },
-	);
-});
-
-it("refuses the same saved deal when one physical card is missing", () => {
-	const saved = savedCollect();
-	delete saved.cardPlaces[saved.zones.deck.pop()];
-	assert.equal(savedEngine().isCheckpointValid(saved), false);
-});
-
-it("defaults to four services and keeps the selected kit in a saved table", () => {
-	assert.equal(Object.values(game().table.collect.aims)[0].length, 4);
-	for (const [areaServices, simple] of [
-		[3, 1],
-		[4, 2],
-		[5, 3],
-	])
-		for (const size of [2, 3, 4]) {
-			const match = game({ size, services: areaServices });
-			const { table } = match;
-			assert.deepEqual(table.rules.game.targetKitByType, {
-				simple,
-				middle: 1,
-				hard: 1,
-			});
-			for (const { id } of table.seats) {
-				const list = table.collect.aims[id];
-				const opening = hand(table, id).map((card) => table.cardPlaces[card]);
-				assert.equal(new Set(list).size, areaServices);
-				assert.equal(opening.length, 6);
-				assert.ok(
-					opening.every(
-						(place) => place.kind !== "joker" && !list.includes(place.service),
-					),
-				);
-			}
-			assert.equal(match.engine.isCheckpointValid(table), true);
-			const fault = structuredClone(table);
-			fault.collect.aims[fault.turnSeat][1] =
-				fault.collect.aims[fault.turnSeat][0];
-			assert.equal(match.engine.isCheckpointValid(fault), false);
-		}
-});
-
-it("deals every seat a list of four different services and a hand at random from one shuffled deck of every list's cards and the jokers", () => {
-	const match = game({ size: 2 });
-	const { table } = match;
-	const {
-		fixedListEntries,
-		handSize,
-		entryCopies,
-		spareCardsPerSeat,
-		jokerCount,
-	} = table.rules.game;
-	const all = Object.keys(table.cardPlaces).map((id) => table.cardPlaces[id]);
-	assert.equal(
-		all.length,
-		table.seats.length * (fixedListEntries * entryCopies + spareCardsPerSeat) +
-			jokerCount,
-	);
-	const listed = new Set(
-		table.seats.flatMap(({ id }) => table.collect.aims[id]),
-	);
-	assert.equal(
-		all.filter((place) => place.kind !== "joker" && !listed.has(place.service))
-			.length,
-		table.seats.length * spareCardsPerSeat,
-		"every seat brings its spare cards",
-	);
-	assert.equal(
-		all.filter((place) => place.kind === "joker").length,
-		jokerCount,
-	);
-	for (const { id } of table.seats) {
-		const list = table.collect.aims[id];
-		assert.equal(list.length, fixedListEntries);
-		assert.equal(
-			new Set(list).size,
-			fixedListEntries,
-			"a list holds different services",
-		);
-		assert.equal(hand(table, id).length, handSize);
-		assert.equal(match.engine.isCheckpointValid(table), true);
-		for (const service of list)
-			assert.equal(
-				all.filter((place) => place.service === service).length,
-				entryCopies,
-				service,
-			);
-	}
-});
-
-it("uses the five-spare deck when overlapping lists leave enough eligible cards", () => {
-	const cards = records.filter((record) =>
-		services.slice(0, 7).includes(record.service),
-	);
-	const match = game({ size: 2, cards });
-	const { table } = match;
-	assert.equal(new Set(Object.values(table.collect.aims).flat()).size, 7);
-	assert.deepEqual(
-		table.seats.map(({ id }) => hand(table, id).length),
-		[6, 6],
-	);
-	assert.equal(table.zones.deck.length, 18);
-	assert.equal(match.engine.isCheckpointValid(table), true);
-});
-
-for (const size of [2, 3, 4]) {
-	it(
-		"opens " +
-			size +
-			" seats with six cards, no matched places and no jokers across 40 seeds",
-		() => {
-			const selections = [
-				records,
-				records.filter((record) =>
-					services.slice(0, 5).includes(record.service),
-				),
-			];
-			for (const cards of selections)
-				for (let seed = 1; seed <= 40; seed++) {
-					const match = game({ size, cards, seed });
-					const { table } = match;
-					for (const { id } of table.seats) {
-						const places = hand(table, id).map(
-							(card) => table.cardPlaces[card],
-						);
-						assert.equal(places.length, 6);
-						assert.deepEqual(
-							collectProgress(table.collect.aims[id], places),
-							[false, false, false, false],
-							`seed ${seed}, seat ${id}`,
-						);
-						assert.ok(
-							places.every((place) => place.kind !== "joker"),
-							`seed ${seed}, seat ${id}`,
-						);
-					}
-					assert.equal(match.engine.isCheckpointValid(table), true);
-				}
-		},
-	);
-}
-
-it("passes over forbidden cards in order and leaves the plain shuffled deal available", () => {
-	const restricted = game().table;
-	const plain = game({
-		rule: { ...settings, restrictOpeningHand: false },
-	}).table;
-	const deck = [
-		...plain.seats.flatMap(({ id }) => hand(plain, id)),
-		...plain.zones.deck,
-	];
-	for (const { id } of restricted.seats) {
-		const expected = [];
-		while (expected.length < 6) {
-			const eligible = deck.findIndex((card) => {
-				const place = plain.cardPlaces[card];
-				return (
-					place.kind !== "joker" &&
-					!restricted.collect.aims[id].includes(place.service)
-				);
-			});
-			assert.ok(eligible >= 0);
-			expected.push(...deck.splice(eligible, 1));
-		}
-		assert.deepEqual(hand(restricted, id), expected);
-	}
-	assert.deepEqual(restricted.zones.deck, deck);
-	assert.deepEqual(restricted.cardPlaces, plain.cardPlaces);
-	assert.ok(
-		plain.seats.some(({ id }) =>
-			hand(plain, id).some(
-				(card) =>
-					plain.cardPlaces[card].kind === "joker" ||
-					plain.collect.aims[id].includes(plain.cardPlaces[card].service),
-			),
-		),
-	);
-});
-
-it("restores a saved Collect hand dealt before the restriction was added", () => {
-	const { restrictOpeningHand, ...previous } = settings;
-	const match = game({ rule: previous, services: 5 });
-	const opening = structuredClone(match.table);
-	assert.equal(game().engine.isCheckpointValid(opening), true);
-	const changed = structuredClone(opening);
-	changed.rules.game.restrictOpeningHand = restrictOpeningHand;
-	assert.equal(game().engine.isCheckpointValid(changed), false);
-});
-
 it("offers the mover every card of its own hand to play, and no other source", () => {
 	const match = game();
 	const { table } = match;
@@ -285,15 +45,58 @@ it("offers the mover every card of its own hand to play, and no other source", (
 			.actions()
 			.map((action) => action.type)
 			.filter((type) => !covers.has(type)),
-		Array(table.rules.game.handSize).fill("play"),
+		Array(6).fill("play"),
 	);
 	assert.deepEqual(
 		match
 			.actions("play")
 			.map((action) => action.id)
 			.sort(),
-		[...hand(table, table.turnSeat)].sort(compareAsText),
+		[...hand(table, table.turnSeat)].sort(calculateTextOrder),
 	);
+});
+
+it("only offers cards that can be given up without reducing filled list places", () => {
+	const match = game();
+	const { table } = match;
+	const seat = table.turnSeat;
+	const held = hand(table, seat);
+	const deck = table.zones.deck;
+	const service = table.collect.aims[seat][0];
+	const needed = deck.find((id) => table.cardPlaces[id].service === service);
+	const spare = held[0];
+	deck[deck.indexOf(needed)] = spare;
+	held[0] = needed;
+	assert.equal(match.engine.isCheckpointValid(table), true);
+	assert.deepEqual(
+		match.actions("play").map(({ id }) => id),
+		held.slice(1),
+	);
+	match.move("play", { id: held[1] });
+	assert.equal(match.table.question.placeId, held[1]);
+});
+
+it("offers both copies of a service whose list place is already filled", () => {
+	const match = game({ seed: 0 });
+	for (const id of ["place-1", "place-0", "place-2", "place-3", "place-4"]) {
+		match.move("play", { id });
+		match.answer("right");
+		match.move("next");
+		match.move("draw");
+	}
+	const { table } = match;
+	assert.equal(table.phase, "ready");
+	assert.equal(table.turnSeat, "seat-1");
+	assert.ok(table.collect.aims["seat-1"].includes("pine"));
+	assert.equal(table.cardPlaces["place-11"].service, "pine");
+	assert.equal(table.cardPlaces["place-15"].service, "pine");
+	assert.equal(match.engine.isCheckpointValid(table), true);
+	assert.deepEqual(
+		match.actions("play").map(({ id }) => id),
+		["place-9", "place-10", "place-12", "place-13", "place-11", "place-15"],
+	);
+	match.move("play", { id: "place-11" });
+	assert.equal(match.table.question.placeId, "place-11");
 });
 
 it("keeps a played card in the hand while its question about another service is open", () => {
@@ -317,6 +120,8 @@ it("sends a card answered right to the pile, owes the deck's top with the arrow 
 	assert.equal(table.phase, "owing");
 	assert.ok(!hand(table, readTableTurnSeat).includes(played));
 	assert.equal(table.zones.pile.at(-1), played);
+	assert.ok(!hand(table, readTableTurnSeat).includes(top));
+	assert.equal(match.engine.isCheckpointValid(table), true);
 	assert.equal(
 		hand(table, readTableTurnSeat).length,
 		table.rules.game.handSize - 1,
@@ -340,6 +145,8 @@ it("sends a card answered right to the pile, owes the deck's top with the arrow 
 		table.rules.game.handSize,
 	);
 	assert.notEqual(table.turnSeat, readTableTurnSeat);
+	assert.equal(hand(table, readTableTurnSeat).at(-1), top);
+	assert.equal(match.engine.isCheckpointValid(table), true);
 });
 
 for (const outcome of ["wrong", "late"]) {
@@ -358,6 +165,12 @@ for (const outcome of ["wrong", "late"]) {
 			assert.deepEqual(hand(table, readTableTurnSeat), held);
 			assert.deepEqual(table.zones.deck, rest);
 			assert.deepEqual(table.zones.pile, [top]);
+			assert.ok(
+				match.events.some(
+					(event) => event.type === "discarded" && event.id === top,
+				),
+			);
+			assert.equal(match.engine.isCheckpointValid(table), true);
 			assert.notEqual(table.turnSeat, readTableTurnSeat);
 		},
 	);
@@ -445,7 +258,7 @@ for (const outcome of ["right", "wrong"]) {
 	it(
 		"ends at a table that always answers " +
 			outcome +
-			", by a list met or by the last deck running out",
+			", by its expected ending reason",
 		() => {
 			const match = game({ size: 2 });
 			let turns = 0;
@@ -457,21 +270,53 @@ for (const outcome of ["right", "wrong"]) {
 			// a table that never answers right fills no list, so only the decks can end it
 			if (outcome === "wrong")
 				assert.equal(match.table.endReason, "decks-spent");
-			else
-				assert.ok(
-					["list-met", "decks-spent"].includes(match.table.endReason),
-					String(match.table.endReason),
-				);
+			else assert.equal(match.table.endReason, "list-met");
 			assert.equal(match.table.report.places.length, 2);
 		},
 	);
 }
 
-it("refuses a table whose hand lost a card outside the deck's owed press", () => {
-	const match = game();
-	const { table } = match;
-	const broken = structuredClone(table);
-	broken.zones.pile.push(broken.zones[`hand:${broken.turnSeat}`].pop());
-	assert.equal(match.engine.isCheckpointValid(table), true);
-	assert.equal(match.engine.isCheckpointValid(broken), false);
+describe("The Collect draw after a right answer", () => {
+	it("the card answered right goes into the rebuilt deck after the last deck card leaves, and the turn passes", () => {
+		const match = sheetGame({ id: "collect", seats: 3 });
+		const { zones } = match.table;
+		zones.pile.push(...zones.deck.splice(1));
+		const top = zones.deck[0];
+		const readTableTurnSeat = match.table.turnSeat;
+		const played = match.actions("play")[0];
+		match.press(played);
+		match.answer("right");
+		match.choose("next");
+		match.choose("draw");
+		const table = match.table;
+		assert.notEqual(table.turnSeat, readTableTurnSeat);
+		assert.equal(table.rebuilds, 1);
+		assert.ok(table.zones.deck.includes(played.id));
+		assert.deepEqual(table.zones.pile, []);
+		assert.ok(table.zones[`hand:${readTableTurnSeat}`].includes(top));
+		assert.equal(match.engine.isCheckpointValid(table), true);
+	});
+});
+
+it("Collect passes a winning turn at once to the first remaining seat of the finishing round", () => {
+	const match = sheetGame({ id: "collect", seats: 4 });
+	const table = match.table,
+		readTableTurnSeat = table.turnSeat;
+	const ids = table.seats.map((s) => s.id);
+	const start = ids.indexOf(readTableTurnSeat);
+	const order = [...ids.slice(start), ...ids.slice(0, start)];
+	const { list, deck, listed } = prepareCollectListBeforeDraw(table);
+	const finalService = deck.findIndex(
+		(id) => table.cardPlaces[id].service === list.at(-1),
+	);
+	[deck[0], deck[finalService]] = [deck[finalService], deck[0]];
+	playCollectToDraw(match, listed);
+	match.choose("draw");
+	const passed = match.table;
+	assert.equal(passed.turnSeat, order[1]);
+	assert.deepEqual(passed.finishingRound, {
+		reached: [readTableTurnSeat],
+		toPlay: order.slice(1),
+	});
+	assert.equal(match.engine.isCheckpointValid(passed), true);
 });

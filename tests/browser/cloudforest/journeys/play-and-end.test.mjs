@@ -1,43 +1,42 @@
 // Usage:
 
-import { readPageRegistry } from "../../../../src/shared/build/read-page-registry.mjs";
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 import assert from "node:assert/strict";
-import { test } from "../../shared/support/register-case.mjs";
-
-import { openTablePreview } from "../support/table-preview.mjs";
-import { forestIndex, forestOrigin } from "../support/table-page.mjs";
-
-import { sleep } from "../../shared/support/browser-session.mjs";
-
+import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 import {
 	forest,
 	ruleBook,
 } from "../../../../src/cloudforest/build/content/page-data.mjs";
-
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { readPageRegistry } from "../../../../src/shared/build/read-page-registry.mjs";
+import { sleep } from "../../shared/support/browser-session.mjs";
+import { test } from "../../shared/support/register-case.mjs";
+import { forestIndex, forestOrigin } from "../support/table-page.mjs";
+import { openTablePreview } from "../support/table-preview.mjs";
+import { registerActingSeatAndResultJourneys } from "./register-acting-seat-and-result-journeys.mjs";
+import { registerAnswerFocusJourneys } from "./register-answer-focus-journeys.mjs";
 import { registerEndConfirmationJourneys } from "./register-end-confirmation-journeys.mjs";
 import { registerExitRouteJourneys } from "./register-exit-route-journeys.mjs";
 import { registerLadderRestartJourneys } from "./register-ladder-restart-journeys.mjs";
 import { registerQuestionAndPodiumJourneys } from "./register-question-and-podium-journeys.mjs";
-import { registerAnswerFocusJourneys } from "./register-answer-focus-journeys.mjs";
-import { registerActingSeatAndResultJourneys } from "./register-acting-seat-and-result-journeys.mjs";
 import { registerSetupAndPlaceholderJourneys } from "./register-setup-and-placeholder-journeys.mjs";
 
 const OPENS_NEW_TAB_PATTERN = /opens a new tab/;
 
-startPageInputs();
+readPageInputs();
 
 const app = new URL("../../../../src/cloudforest/", import.meta.url);
 
 const states = readPageRegistry(
 	resolveSourceUrl(new URL("page-registry.mjs", app)),
 ).states;
+
 // the pause window holds Play on, so the table's own tools stand hidden behind its cover
 const PLAY_ON = "#cover [data-go=resume]";
+
 const longestChoices =
 	Math.max(...forest.cards.map((card) => card.right.length)) +
 	ruleBook.shared.wrongChoiceCount;
+
 const questionAddresses = {
 	"?state=picked": ["confirm", longestChoices],
 	"?state=right": ["next", 0, "right"],
@@ -54,6 +53,7 @@ const questionAddresses = {
 	"?game=flash&state=question": ["show"],
 	"?game=flash&state=shown": ["mark"],
 };
+
 const previewSession = { page: undefined };
 
 const open = async ({
@@ -111,6 +111,7 @@ const open = async ({
 		`${query} loader failed`,
 	);
 };
+
 const enter = async (selector, index = 0, successor) => {
 	// A control is closed while a move runs (the deal included); wait for it to open before pressing it.
 	const observedOpen = `[...document.querySelectorAll(${JSON.stringify(selector)})].filter(e=>e.checkVisibility({visibilityProperty:true}) && !e.disabled && e.getAttribute('aria-disabled')!=='true' && !e.closest('[inert]'))[${index}]!==undefined`;
@@ -222,7 +223,7 @@ const startFromSetup = async (game, width, { aloud = false } = {}) => {
 	await enter(
 		"#start",
 		0,
-		`document.querySelector('#table').dataset.engine===${JSON.stringify(game)} && !document.querySelector('#set').open`,
+		`document.querySelector('#table').dataset.game===${JSON.stringify(game)} && !document.querySelector('#set').open`,
 	);
 	assert.equal(
 		await previewSession.page.js("document.activeElement.id"),

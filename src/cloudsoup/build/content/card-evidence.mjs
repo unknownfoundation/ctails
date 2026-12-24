@@ -5,25 +5,6 @@ import {
 	listStatementAddresses,
 } from "./sources.mjs";
 
-function listRecordAddresses(record) {
-	if (record.lines) return listStatementAddresses(record.lines);
-	const statements = record.items.flatMap((item) => [
-		...item.lines,
-		...(item.options ?? []).flatMap((option) => option.lines),
-	]);
-	return [
-		...listStatementAddresses(statements),
-		...(record.table ? listComparisonAddresses(record.table) : []),
-	];
-}
-
-function listPanelAddresses({ records, comparison }) {
-	return [
-		...records.flatMap(listRecordAddresses),
-		...(comparison ? listComparisonAddresses(comparison.table) : []),
-	];
-}
-
 const listHeadingAddresses = (card) => [
 	...listStatementAddresses(card.definitions),
 	...listStatementAddresses(card.pictures),
@@ -32,7 +13,37 @@ const listHeadingAddresses = (card) => [
 const listNumberAddresses = (card) =>
 	listEvidenceAddresses(card.numbers.flatMap((figure) => figure.quotes));
 
-export function listCardEvidenceAddresses({ card, uses, otherPanels, cost }) {
+export const listSectionStatements = (record) => {
+	return (
+		record.lines ??
+		record.items.flatMap((item) => [
+			...item.lines,
+			...item.options.flatMap((option) => option.lines),
+		])
+	);
+};
+
+const listRecordAddresses = (record) => {
+	const statements = listSectionStatements(record);
+	return [
+		...listStatementAddresses(statements),
+		...(record.table ? listComparisonAddresses(record.table) : []),
+	];
+};
+
+const listPanelAddresses = ({ records, comparison }) => {
+	return [
+		...records.flatMap(listRecordAddresses),
+		...(comparison ? listComparisonAddresses(comparison.table) : []),
+	];
+};
+
+export const listCardEvidenceAddresses = ({
+	card,
+	uses,
+	otherPanels,
+	cost,
+}) => {
 	return [
 		...listHeadingAddresses(card),
 		...uses.flatMap(listRecordAddresses),
@@ -40,4 +51,4 @@ export function listCardEvidenceAddresses({ card, uses, otherPanels, cost }) {
 		...listNumberAddresses(card),
 		...(cost ? listPanelAddresses(cost) : []),
 	];
-}
+};

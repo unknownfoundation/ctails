@@ -1,38 +1,38 @@
 // The built Soup page: script failure, search headings, font credit, titles, comparison cells and the ways between pages.
+import referenceIndex from "../../../src/cloudsoup/config/records/index.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { probeBundleFallback } from "../../support/shared/probe-bundle-fallback.mjs";
 import { PART_DELIVERY } from "../../../scripts/shared/config/part-delivery.mjs";
 import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
 import { readPart } from "../../../scripts/shared/delivery/write-parts.mjs";
-import { reference } from "../../../src/cloudsoup/build/templates/presentation.mjs";
+import { areas as AREAS } from "../../../src/cloudsoup/build/content/read-reference.mjs";
 import {
-	areas as AREAS,
-	bundledAssets as ASSETS,
-	cardById as byId,
-	siteIdentity as SITE,
-} from "../../../src/cloudsoup/build/content/read-reference.mjs";
-import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
+	reference,
+	readPageInputs,
+} from "../../../src/cloudsoup/build/templates/presentation.mjs";
 import {
 	listMarkupNodes,
 	parseHtml,
 	readTextContent,
 } from "../../../src/shared/build/html.mjs";
-import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
+import {
+	areaPath,
+	cardPath,
+	FIELD,
+	HOME,
+	registry,
+} from "../../fixtures/cloudsoup/built-pages-fixture.mjs";
 import {
 	built,
 	cardArticle,
 	DIST,
 } from "../../support/cloudsoup/page-records.mjs";
+import { probeBundleFallback } from "../../support/shared/probe-bundle-fallback.mjs";
 
-import {
-	FIELD,
-	registry,
-	areaPath,
-	cardPath,
-	HOME,
-} from "../../fixtures/cloudsoup/built-pages-fixture.mjs";
+readPageInputs();
+
+const { assets: ASSETS } = referenceIndex;
 
 const checkTableTablesRowTableRows = ({ tables, rendered, stepState }) => {
 	for (const table of tables)
@@ -51,13 +51,16 @@ const checkTableTablesRowTableRows = ({ tables, rendered, stepState }) => {
 			}
 };
 
-const CLASS_SOUP_SERVICE_PATTERN = /class="soup-service"/;
 const EFS_STANDARD_PATTERN = /EFS Standard/;
+
 const HREF_AMAZON_EFS_STANDARD_PATTERN = /href="#amazon-efs_2f_efs-standard"/;
+
 const ID_AMAZON_DYNAMODB_SETTINGS_PATTERN =
 	/id="amazon-dynamodb--settings"[^>]*><div class="section-head"><h3[^>]*><span data-label="panel.settings">Settings<\/span>/;
+
 const ID_AWS_BACKUP_OTHER_PATTERN =
 	/id="aws-backup--other-settings"[^>]*><div class="section-head"><h3[^>]*><span data-label="panel.otherSettings">Other settings<\/span>/;
+
 const LI_CLASS_SIDE_AREA_PATTERN =
 	/<li class="side-area is-current" data-area="storage".*?<\/a>/s;
 
@@ -97,8 +100,27 @@ it("ships the cross-product-built heading id for each search result group", () =
 		},
 		PART_DELIVERY,
 	);
-	for (const area of content.areas)
-		assert.equal(area.headingId, buildDomId(`results-${area.id}`));
+	assert.deepEqual(
+		content.areas.map(({ headingId }) => headingId),
+		[
+			"results-compute",
+			"results-containers",
+			"results-storage",
+			"results-databases",
+			"results-networking",
+			"results-identity",
+			"results-security",
+			"results-analytics",
+			"results-application-integration",
+			"results-machine-learning",
+			"results-generative-ai",
+			"results-developer-tools",
+			"results-management",
+			"results-migration",
+			"results-cost",
+			"results-business-applications",
+		],
+	);
 });
 
 it("credits the source of the fonts beside their licence", () => {
@@ -122,7 +144,8 @@ it("credits the source of the fonts beside their licence", () => {
 			assert.ok(
 				elements.some(
 					(node) =>
-						node.attributes?.["data-field"] === font.credit.ref &&
+						node.type === "element" &&
+						node.attributes["data-field"] === font.credit.ref &&
 						readTextContent(node) === font.credit.text,
 				),
 				font.id,
@@ -131,35 +154,25 @@ it("credits the source of the fonts beside their licence", () => {
 	}
 });
 
-it("builds Business applications with four groups and five full cards", () => {
-	assert.equal(BUSINESS.form, "full");
-	assert.equal(BUSINESS.services.length, 5);
-	const html = built(areaPath(BUSINESS.id));
-	assert.equal([...html.matchAll(/class="overview-group"/g)].length, 4);
-	for (const card of BUSINESS.services)
-		assert.match(
-			built(cardPath(BUSINESS.id, card.id)),
-			CLASS_SOUP_SERVICE_PATTERN,
-		);
-});
-
 it("uses the site name from the index in the title on all pages", () => {
 	for (const path of Object.keys(registry.pages))
-		assert.ok(
-			built(path).includes(` · ${formatHtmlText(SITE.name.text)}</title>`),
-			path,
-		);
+		assert.ok(built(path).includes(" · Cloud Soup</title>"), path);
 });
 
 it("marks each yes or no with the exact text field of its comparison cell", () => {
 	let flags = 0;
-	for (const area of AREAS)
-		for (const card of area.services) {
+	for (const { id } of AREAS)
+		for (const card of JSON.parse(
+			readFileSync(
+				new URL(`../../../data/cloudsoup/cards/${id}.json`, import.meta.url),
+				"utf8",
+			),
+		)) {
 			const tables = card.panels.parts.flatMap((section) =>
 				section.table ? [section.table] : [],
 			);
 			if (!tables.length) continue;
-			const article = cardArticle(built(cardPath(area.id, card.id)), card);
+			const article = cardArticle(built(cardPath(id, card.id)), card);
 			const rendered = [...listMarkupNodes(article)]
 				.filter(
 					(node) => node.name === "td" && node.attributes.class === "yes-no",
@@ -186,32 +199,59 @@ it("marks each yes or no with the exact text field of its comparison cell", () =
 });
 
 it("names the default type in each section and keeps its row", () => {
-	for (const area of AREAS)
-		for (const record of area.services) {
-			const defaults = record.panels.parts.filter((group) => group.defaultType);
-			if (!defaults.length) continue;
-			const article = cardArticle(built(cardPath(area.id, record.id)), record);
-			for (const group of defaults) {
-				const row = [...listMarkupNodes(article)].find(
-					(node) => node.attributes?.id === buildDomId(group.defaultType),
-				);
-				assert.ok(row, group.defaultType);
-				const type = group.items.find((item) => item.id === group.defaultType);
-				assert.ok(readTextContent(row).includes(type.name.text), group.id);
-				const section = [...listMarkupNodes(article)].find(
-					(node) => node.attributes?.id === buildDomId(record.id, group.id),
-				);
-				const [label, ...others] = [...listMarkupNodes(section)].filter(
-					(node) => node.attributes?.["data-label"] === "panel.default",
-				);
-				assert.ok(label && !others.length, group.id);
-				assert.equal(
-					readTextContent(label.parent).trim(),
-					`Default ${type.name.text}`,
-					group.id,
-				);
-			}
-		}
+	for (const [area, card, sectionId, rowId, name] of [
+		[
+			"management",
+			"aws-systems-manager",
+			"aws-systems-manager--parameter-tiers",
+			"aws-systems-manager_2f_standard",
+			"Standard",
+		],
+		[
+			"application-integration",
+			"aws-step-functions",
+			"aws-step-functions--workflow-types",
+			"aws-step-functions_2f_standard-workflow",
+			"Standard Workflows",
+		],
+		[
+			"databases",
+			"amazon-dynamodb",
+			"amazon-dynamodb--throughput-modes",
+			"amazon-dynamodb_2f_on-demand",
+			"On-demand",
+		],
+		[
+			"storage",
+			"amazon-efs",
+			"amazon-efs--performance-modes",
+			"amazon-efs_2f_general-purpose",
+			"General Purpose",
+		],
+		[
+			"storage",
+			"amazon-efs",
+			"amazon-efs--throughput-modes",
+			"amazon-efs_2f_elastic",
+			"Elastic",
+		],
+	]) {
+		const article = cardArticle(built(cardPath(area, card)), { id: card });
+		const row = [...listMarkupNodes(article)].find(
+			(node) => node.attributes?.id === rowId,
+		);
+		assert.ok(row);
+		assert.ok(readTextContent(row).includes(name));
+		const section = [...listMarkupNodes(article)].find(
+			(node) => node.attributes?.id === sectionId,
+		);
+		assert.ok(section);
+		const labels = [...listMarkupNodes(section)].filter(
+			(node) => node.attributes?.["data-label"] === "panel.default",
+		);
+		assert.equal(labels.length, 1);
+		assert.equal(readTextContent(labels[0].parent).trim(), `Default ${name}`);
+	}
 });
 
 describe("the ways to a page", () => {
@@ -262,20 +302,30 @@ describe("a card's page", () => {
 
 	it("uses a double hyphen for each slash in a card’s part fragment", () => {
 		const lost = [];
-		for (const area of AREAS) {
-			for (const card of area.services) {
-				const html = built(cardPath(area.id, card.id));
+		let checked = 0;
+		for (const { id } of AREAS) {
+			for (const card of JSON.parse(
+				readFileSync(
+					new URL(`../../../data/cloudsoup/cards/${id}.json`, import.meta.url),
+					"utf8",
+				),
+			)) {
+				const html = built(cardPath(id, card.id));
 				const ids = new Set(
 					[...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]),
 				);
 				const parts = card.panels.parts.flatMap((section) =>
 					section.items.flatMap((item) => [item, ...item.options]),
 				);
-				for (const part of parts)
-					if (part.legacyId && !ids.has(part.legacyId))
-						lost.push(part.legacyId);
+				for (const part of parts) {
+					if (!part.legacyId) continue;
+					checked++;
+					assert.equal(part.legacyId, part.id.replaceAll("/", "--"));
+					if (!ids.has(part.legacyId)) lost.push(part.legacyId);
+				}
 			}
 		}
+		assert.ok(checked > 0);
 		assert.deepEqual(lost, []);
 	});
 
@@ -357,7 +407,10 @@ describe("Previous and Next", () => {
 	});
 
 	it("gives the first view no Previous and the last service no Next", () => {
-		assert.equal(steps(areaPath(AREAS[0].id))[0], null);
+		assert.deepEqual(steps(cardPath("compute", "aws-amplify")), [
+			null,
+			"../aws-elastic-beanstalk/index.html",
+		]);
 		assert.equal(
 			steps(
 				AREAS.flatMap((area) =>
@@ -375,15 +428,28 @@ describe("Previous and Next", () => {
 			html.indexOf('id="prev"'),
 			html.indexOf("</a>", html.indexOf('id="prev"')),
 		);
-		const last = byId.get(
-			AREAS.find(
-				(selectedArea) => selectedArea.id === "containers",
-			).services.at(-1).id,
-		);
+		const last = AREAS.find(
+			(selectedArea) => selectedArea.id === "containers",
+		).services.at(-1);
 		assert.ok(
 			prev.includes(FIELD(last.shortName.ref)) &&
 				prev.includes(FIELD("cloudsoup/areas/containers.json#name")),
 			prev,
 		);
 	});
+});
+
+it("a Storage area and an EFS card title name their complete reading location", () => {
+	for (const [path, title] of [
+		[areaPath("storage"), "Storage · Cloud Soup"],
+		[
+			cardPath("storage", "amazon-efs"),
+			"Amazon Elastic File System · Storage · Cloud Soup",
+		],
+	]) {
+		const element = [...listMarkupNodes(parseHtml(built(path)))].find(
+			(node) => node.name === "title",
+		);
+		assert.equal(readTextContent(element), title);
+	}
 });

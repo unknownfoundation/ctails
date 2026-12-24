@@ -13,7 +13,7 @@ import {
 	paintPeckRest,
 } from "../views/scene-state.mjs";
 
-export function bindHeronReplay(readFootHeron, browser) {
+export const bindHeronReplay = (readFootHeron, browser) => {
 	const bird = readHeroHeron(browser);
 	bindDrawingEnd(bird, ({ animationName }) => {
 		if (animationName === "fly-up") paintBirdGone(bird);
@@ -45,4 +45,4 @@ export function bindHeronReplay(readFootHeron, browser) {
 		}
 		return true;
 	};
-}
+};

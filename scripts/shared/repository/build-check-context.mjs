@@ -1,4 +1,5 @@
 // A common context lets standalone checks and planted copies use the same reporting and file rules.
+import { CODE_ROLES } from "./code-roles.mjs";
 import { realpathSync, statSync, existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import {
@@ -20,15 +21,7 @@ import { listFileEntries } from "./source-entries.mjs";
 import { buildCheckFileReader } from "./build-check-file-reader.mjs";
 import { formatCheckSummary } from "./command-metadata.mjs";
 import { calculateTextOrder } from "./calculate-text-order.mjs";
-
-const readRepository = (root, settings) => {
-	const checkFiles = buildCheckFileReader(root, settings.reader);
-	return {
-		checkFiles,
-		sources: buildSourceFileReader(root),
-		discoveredProducts: listCheckProducts(root, settings.discovery, checkFiles),
-	};
-};
+import { PRODUCT_FEATURES } from "../config/product-features.mjs";
 
 const physicalFiles = {
 	hasPath: existsSync,
@@ -39,66 +32,56 @@ const physicalFiles = {
 	temporaryFolder: tmpdir,
 };
 
-export const buildCheckContext = (
-	args,
-	settings,
-	{ readSources = readRepository, fileSystem = physicalFiles } = {},
-) => {
-	const rootArg = args.find((argument) =>
-		argument.startsWith(settings.rootFlag),
-	);
-	const root = rootArg
-		? resolve(rootArg.slice(settings.rootFlag.length))
-		: settings.root;
-	const selectedProduct = args.find((argument) => !argument.startsWith("--"));
-	const { checkFiles, sources, discoveredProducts } = readSources(
-		root,
-		settings,
-	);
-	const files = buildCheckFileOperations(root, checkFiles, {
-		sources,
-		settings,
-		fileSystem,
-	});
-	const selectedProducts = discoveredProducts.filter(
-		(product) => !selectedProduct || product === selectedProduct,
-	);
-
+const readRepository = (root, settings) => {
+	const checkFiles = buildCheckFileReader(root, settings.reader);
 	return {
-		...files,
-		root,
-		layout: settings.layout,
-		distFolder: settings.distFolder,
-		sourceFolder: settings.sourceFolder,
-		builtFlags: {
-			dry: args.includes("--dry"),
-			reviewBuild: args.includes("--review-build"),
-		},
-		selectedProduct,
-		discoveredProducts,
-		selectedProducts,
 		checkFiles,
-		evidence: settings.evidence,
-		formatCheckSummary,
-		findBuiltDocuments: (findings) =>
-			findBuiltDocuments({
-				files,
-				findings,
-				root,
-				selectedProducts,
-				selectedProduct,
-				settings,
-			}),
-		buildCheckReport: (check, findings, reads) =>
-			buildCheckReport(check, findings, {
-				reads,
-				reportContext: {
-					selectedProduct,
-					sources,
-					authoredRoots: settings.authoredRoots,
-				},
-			}),
+		sources: buildSourceFileReader(root),
+		discoveredProducts: listCheckProducts(root, settings.discovery, checkFiles),
 	};
+};
+
+const buildCheckReport = (
+	check,
+	findings,
+	{ reads, reportContext: { selectedProduct, sources, authoredRoots } },
+) => {
+	return formatCheckSummary(check, Array.from(findings), {
+		reads,
+		reportOptions: {
+			scope: selectedProduct,
+			sourceFiles: sources.countReads(authoredRoots),
+		},
+	});
+};
+
+export const readProductCodePaths = (
+	productSourceFolder,
+	pick,
+	{ checkFiles, sources, listCheckFiles, nonCodeEntry },
+) => {
+	const recordFolder = join(
+		productSourceFolder,
+		PRODUCT_FEATURES.sourceFiles.convertedRecords,
+	);
+	const entryFiles = checkFiles
+		.entries(productSourceFolder)
+		.filter((entry) => entry.isFile() && entry.name !== nonCodeEntry)
+		.map((entry) => join(productSourceFolder, entry.name))
+		.filter((path) => pick(basename(path), path));
+
+	for (const file of entryFiles) sources.recordRead(file);
+
+	return [
+		...entryFiles,
+		...CODE_ROLES.flatMap((folder) =>
+			listCheckFiles(
+				join(productSourceFolder, folder),
+				(name, path) =>
+					!path.startsWith(recordFolder + sep) && pick(name, path),
+			),
+		),
+	].sort(calculateTextOrder);
 };
 
 const buildCheckFileOperations = (
@@ -228,41 +211,6 @@ const buildCheckFileOperations = (
 	};
 };
 
-export const readProductCodePaths = (
-	productSourceFolder,
-	pick,
-	{ checkFiles, sources, listCheckFiles, nonCodeEntry },
-) => {
-	const entryFiles = checkFiles
-		.entries(productSourceFolder)
-		.filter((entry) => entry.isFile() && entry.name !== nonCodeEntry)
-		.map((entry) => join(productSourceFolder, entry.name))
-		.filter((path) => pick(basename(path), path));
-
-	for (const file of entryFiles) sources.recordRead(file);
-
-	return [
-		...entryFiles,
-		...sources.codeRoles.flatMap((folder) =>
-			listCheckFiles(join(productSourceFolder, folder), pick),
-		),
-	].sort(calculateTextOrder);
-};
-
-const buildCheckReport = (
-	check,
-	findings,
-	{ reads, reportContext: { selectedProduct, sources, authoredRoots } },
-) => {
-	return formatCheckSummary(check, Array.from(findings), {
-		reads,
-		reportOptions: {
-			scope: selectedProduct,
-			sourceFiles: sources.countReads(authoredRoots),
-		},
-	});
-};
-
 // The assembled landing page belongs to a full check.
 export const findBuiltDocuments = ({
 	files: { listGeneratedFiles, resolveRelativePath, hasPath },
@@ -292,4 +240,66 @@ export const findBuiltDocuments = ({
 	if (!selectedProduct && hasPath(home)) pages.push(home);
 
 	return pages;
+};
+
+export const buildCheckContext = (
+	args,
+	settings,
+	{ readSources = readRepository, fileSystem = physicalFiles } = {},
+) => {
+	const rootArg = args.find((argument) =>
+		argument.startsWith(settings.rootFlag),
+	);
+	const root = rootArg
+		? resolve(rootArg.slice(settings.rootFlag.length))
+		: settings.root;
+	const selectedProduct = args.find((argument) => !argument.startsWith("--"));
+	const { checkFiles, sources, discoveredProducts } = readSources(
+		root,
+		settings,
+	);
+	const files = buildCheckFileOperations(root, checkFiles, {
+		sources,
+		settings,
+		fileSystem,
+	});
+	const selectedProducts = discoveredProducts.filter(
+		(product) => !selectedProduct || product === selectedProduct,
+	);
+
+	return {
+		...files,
+		root,
+		layout: settings.layout,
+		distFolder: settings.distFolder,
+		sourceFolder: settings.sourceFolder,
+		builtFlags: {
+			dry: args.includes("--dry"),
+			reviewBuild: args.includes("--review-build"),
+		},
+		selectedProduct,
+		discoveredProducts,
+		selectedProducts,
+		checkFiles,
+		evidence: settings.evidence,
+		formatCheckSummary,
+		findBuiltDocuments: (findings) =>
+			findBuiltDocuments({
+				files,
+				findings,
+				root,
+				selectedProducts,
+				selectedProduct,
+				settings,
+			}),
+		buildCheckReport: (check, findings, reads) =>
+			buildCheckReport(check, findings, {
+				reads,
+				reportContext: {
+					selectedProduct,
+					sources,
+					authoredRoots: settings.authoredRoots,
+				},
+			}),
+	};
 };

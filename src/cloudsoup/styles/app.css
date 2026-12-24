@@ -2,7 +2,7 @@
 @import "../../shared/navigation/wordmarks.css";
 @import "../../shared/navigation/site-bar.tokens.mjs";
 @import "../../shared/navigation/site-bar.css";
-@import "../../shared/tokens/palettes.tokens.mjs";
+@import "../../shared/tokens/soup-palette.tokens.mjs";
 @import "../../shared/tokens/balloon-palette.tokens.mjs";
 @import "../../shared/tokens/forest-palette.tokens.mjs";
 @import "../../shared/tokens/sunset-palette.tokens.mjs";
@@ -10,6 +10,7 @@
 @import "../../shared/tokens/components.tokens.mjs";
 @import "../../shared/tokens/navigation.tokens.mjs";
 @import "../../shared/tokens/interaction.tokens.mjs";
+@import "../../shared/tokens/sound.tokens.mjs";
 @import "../../shared/styles/surfaces.css";
 @import "../../shared/controls/verdict-mark.css";
 @import "../../shared/windows/notice.css";
@@ -28,7 +29,6 @@
 @import "../../shared/controls/press.css";
 @import "../../shared/navigation/foot.tokens.mjs";
 @import "../../shared/navigation/foot.css";
-@import "../../shared/navigation/skip-link.css";
 @import "../../shared/styles/scrollbars.css";
 @import "./tokens.mjs";
 @import "./reference.tokens.mjs";
@@ -36,6 +36,7 @@
 @import "../features/reference/views/panel.tokens.mjs";
 @import "../features/reference/views/comparison-table.tokens.mjs";
 @import "./layout.css";
+@import "../../shared/keyboard/quiet-focus.css";
 @import "../shared/service-icon.css";
 @import "./controls.css";
 @import "../features/drawer-and-search-layer/phone-head.css";

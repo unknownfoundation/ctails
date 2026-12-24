@@ -27,7 +27,6 @@ import {
 	ROOT,
 	resolveSourceUrl,
 } from "../../../scripts/shared/testing/roots.mjs";
-
 import { readSiteBuild } from "../../../src/shared/build/places.mjs";
 import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import { markupWindow } from "../../fixtures/cloudsoup/markup-window.mjs";
@@ -47,6 +46,43 @@ const checkWindowScrollYLocalFragmentTargetPage = ({
 		record("native fragment scroll");
 		for (const change of events.get("hashchange")) change();
 	} else record("document navigation");
+};
+
+const pageScriptText = (file) => {
+	const builtScript = readFileSync(DIST + file, "utf8");
+	return readLogicalScriptAddress(file) === mainScript.out
+		? withNoticeBinding(mainBundle)
+		: builtScript;
+};
+
+const startPage = ({
+	page,
+	state,
+	isNarrow,
+	navigationType = "navigate",
+	searchIndex = part.content,
+}) => {
+	const environment = markupWindow({
+		html: built(page),
+		state: page + state,
+		isNarrow,
+		navigationType,
+		searchIndex,
+	});
+	const { document, window } = environment;
+	for (const tag of document.querySelectorAll("script")) {
+		const src = tag.getAttribute("src");
+		const file = src ? new URL(src, window.location).pathname.slice(1) : null;
+		const script = file
+			? (scripts.get(file) ??
+				new Script(pageScriptText(file), {
+					filename: file,
+				}))
+			: new Script(tag.textContent, { filename: page });
+		if (file) scripts.set(file, script);
+		script.runInNewContext(window);
+	}
+	return environment;
 };
 
 const prepareWindowDocumentEventsPendingStartPage = async ({
@@ -133,14 +169,23 @@ const checkStateIncludesQAssertEqual = ({
 };
 
 const CARD_PAGE = "cloudsoup/storage/amazon-s3/index.html";
+
 const AREA_PAGE = "cloudsoup/storage/index.html";
+
 const PHONE_VIEW_WIDTH = 360;
+
 const DESKTOP_VIEW_WIDTH = 1440;
+
 const VISIBLE_SECTION_BOUNDS = { top: 10, bottom: 200 };
+
 const BELOW_VIEW_SECTION_BOUNDS = { top: 900, bottom: 1200 };
+
 const TARGET_PAGE_TOP = 160;
+
 const TARGET_HEIGHT = 72;
+
 const STARTING_SCROLL = 640;
+
 const EXPECTED_SECTION_TRACE = [
 	{ scroll: 640, top: -480, bottom: -408, behavior: "before click" },
 	{ scroll: 160, top: 0, bottom: 72, behavior: "smooth" },
@@ -150,12 +195,15 @@ const EXPECTED_SECTION_TRACE = [
 const registry = readPageRegistry(
 	resolveSourceUrl("src/cloudsoup/page-registry.mjs"),
 );
+
 const scripts = new Map();
+
 const mainScript = readSiteBuild(
 	"cloudsoup",
 	undefined,
 	REPOSITORY_LAYOUT.distributionFolder,
 ).scripts;
+
 const mainBundle = buildProductPageBundle(ROOT, "cloudsoup", {
 	script: mainScript,
 	buildOptions: {
@@ -164,6 +212,7 @@ const mainBundle = buildProductPageBundle(ROOT, "cloudsoup", {
 		options: { minify: false },
 	},
 }).text;
+
 const part = readPart(
 	{
 		name: "search-index",
@@ -174,43 +223,6 @@ const part = readPart(
 	},
 	PART_DELIVERY,
 );
-
-function pageScriptText(file) {
-	const builtScript = readFileSync(DIST + file, "utf8");
-	return readLogicalScriptAddress(file) === mainScript.out
-		? withNoticeBinding(mainBundle)
-		: builtScript;
-}
-
-function startPage({
-	page,
-	state,
-	isNarrow,
-	navigationType = "navigate",
-	searchIndex = part.content,
-}) {
-	const environment = markupWindow({
-		html: built(page),
-		state: page + state,
-		isNarrow,
-		navigationType,
-		searchIndex,
-	});
-	const { document, window } = environment;
-	for (const tag of document.querySelectorAll("script")) {
-		const src = tag.getAttribute("src");
-		const file = src ? new URL(src, window.location).pathname.slice(1) : null;
-		const script = file
-			? (scripts.get(file) ??
-				new Script(pageScriptText(file), {
-					filename: file,
-				}))
-			: new Script(tag.textContent, { filename: page });
-		if (file) scripts.set(file, script);
-		script.runInNewContext(window);
-	}
-	return environment;
-}
 
 registerSearchAndAddressCases({
 	startPage,
@@ -259,7 +271,6 @@ it("ships one family decoder for target resolution, the current tab and About", 
 	assert.deepEqual(callers.sort(), [
 		"src/cloudsoup/adapters/reference-page.mjs",
 		"src/cloudsoup/features/about/about-manager.mjs",
-		"src/cloudsoup/features/reference/adapters/reading-layout.mjs",
 	]);
 	const script = readFileSync(findScriptAddress(DIST + mainScript.out), "utf8");
 	const decoded = [
@@ -331,7 +342,7 @@ it("keeps a direct service destination keyboard-reachable from the phone drawer"
 	);
 });
 
-async function scrollsOf(navigationType, state = "") {
+const scrollsOf = async (navigationType, state = "") => {
 	const { window, events, pending } = startPage({
 		page: CARD_PAGE,
 		state,
@@ -341,7 +352,7 @@ async function scrollsOf(navigationType, state = "") {
 	for (const load of events.get("load") ?? []) load();
 	await Promise.all(pending);
 	return window.scrolls;
-}
+};
 
 it("the browser alone places a new page and restores one the reader comes back to", async () => {
 	assert.deepEqual(await scrollsOf("navigate"), []);

@@ -2,6 +2,7 @@
 import { resolveFieldPath } from "../../shared/records/record-references.mjs";
 
 const QUIZ_FIELDS = ["band", "choice_kind", "difficulty", "family"];
+
 const RETIREMENT_FIELDS = [
 	"category",
 	"icon_absence_reason",
@@ -11,12 +12,15 @@ const RETIREMENT_FIELDS = [
 	"stands_on",
 	"status",
 ];
+
 const COMPARISONS = [
 	"groups",
 	"services[].parts.component_groups",
 	"services[].parts.type_groups",
 ];
+
 const ASSET_LICENCE = "properties.assets.items.properties.licence.enum";
+
 const REGISTER_FIELD = "items.properties.record.properties.";
 
 const resolveProjectionIdentity = ({ schema, field, alternative }) =>

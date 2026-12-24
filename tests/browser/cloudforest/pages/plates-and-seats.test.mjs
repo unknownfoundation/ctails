@@ -1,58 +1,69 @@
-// The owners’ Forest cases observed in the two published layouts.
+// Forest plate, hand and window presentation at both published widths.
 
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { test } from "../../shared/support/register-case.mjs";
-
-import { openTablePreview } from "../support/table-preview.mjs";
-import { openTable } from "../support/table-page.mjs";
-
-import { loadPreviewPage } from "../../shared/support/load-preview-page.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import { sleep } from "../../shared/support/browser-session.mjs";
-
-import { registerSuitHandAndPlateRemarks } from "./register-suit-hand-and-plate-remarks.mjs";
-import { registerClockPauseAndAnswerRemarks } from "./register-clock-pause-and-answer-remarks.mjs";
-import { registerNamesPodiumAndOwlRemarks } from "./register-names-podium-and-owl-remarks.mjs";
-
+import { loadPreviewPage } from "../../shared/support/load-preview-page.mjs";
+import { test } from "../../shared/support/register-case.mjs";
+import { openTable } from "../support/table-page.mjs";
+import { openTablePreview } from "../support/table-preview.mjs";
+import { registerClockPauseAndAnswerCases } from "./register-clock-pause-and-answer-cases.mjs";
+import { registerNamesPodiumAndOwlCases } from "./register-names-podium-and-owl-cases.mjs";
 import { registerSeatLayoutCases } from "./register-seat-layout-cases.mjs";
+import { registerSuitHandAndPlateCases } from "./register-suit-hand-and-plate-cases.mjs";
 import { registerTableFinishCases } from "./register-table-finish-cases.mjs";
 import { registerTurnPlateCases } from "./register-turn-plate-cases.mjs";
 
 const INITIAL_CAPITAL_PATTERN = /^[A-Z]/;
+
 const RUNG_PATTERN = /\||Rung \d/i;
+
 const HOW_WORKS_WHAT_WHICH_PATTERN =
 	/How it works|What it is|Which to pick|When to use/i;
+
 const FIRST_PLACE_PATTERN = /1st/;
+
 const PLACE_LEADER_LEADS_PATTERN = /place|leader|leads/;
+
 const THEN_START_PATTERN = /then Start\./;
+
 const WHITESPACE_PATTERN = /\s+/;
+
 const DEAD_YAK_SHAVE_NULL_PATTERN = /^(?:Dead\b|Yak Shave$|Null$)/i;
+
 const COMMA_PATTERN = /,/;
 
-startPageInputs();
+readPageInputs();
 
 const games = ["last-card", "ladder", "collect", "flash"];
+
 const ready = ["choose", "choose", "ready", "pick"];
+
 const question = ["played", "question", "question", "question"];
+
 const verdict = ["special-miss", "up", "wrong", "late"];
+
 const address = (game, state) => `?game=${game}&state=${state}`;
+
 const table = "?state=choose";
+
 const WINDOW_PAINT_TIME = 900;
+
 const liveBindings = { page: undefined };
 
 const read = (measure, ...args) => {
 	return liveBindings.page.js(`(${measure})(...${JSON.stringify(args)})`);
 };
 
-const remark = ({ id, title, query, check }) => {
+const registerCase = ({ id, title, query, check }) => {
 	const createPlatesSeatsWidthCase =
 		({ width }) =>
 		async () => {
 			await openTable({ page: liveBindings.page, query, width });
 			await liveBindings.page.settle();
-			const frames = process.env.FOREST_REMARK_FRAMES;
+			const frames = process.env.FOREST_LAYOUT_FRAMES;
 			if (frames)
 				writeFileSync(
 					join(frames, `${id}-${width}.png`),
@@ -66,7 +77,7 @@ const remark = ({ id, title, query, check }) => {
 };
 
 const owlAndSpeech = () => {
-	const owl = document.querySelector(".creature-owl");
+	const owl = document.querySelector(".critter-owl");
 	const speech = document.querySelector(".table-speech");
 	const a = owl.getBoundingClientRect(),
 		b = speech.getBoundingClientRect();
@@ -168,13 +179,13 @@ const windowPaintSample = (windowSelector) => {
 	return { points, counts };
 };
 
-test.describe("Forest owners’ remarks", () => {
+test.describe("Forest plates, hands, clocks and windows", () => {
 	openTablePreview((preview) => {
 		liveBindings.page = preview;
 	});
 
-	registerSuitHandAndPlateRemarks({
-		remark,
+	registerSuitHandAndPlateCases({
+		registerCase,
 		read,
 		table,
 		owlAndSpeech,
@@ -185,8 +196,8 @@ test.describe("Forest owners’ remarks", () => {
 		portraitLights,
 		liveBindings: liveBindings,
 	});
-	registerClockPauseAndAnswerRemarks({
-		remark,
+	registerClockPauseAndAnswerCases({
+		registerCase,
 		table,
 		read,
 		clockAnimations,
@@ -196,8 +207,8 @@ test.describe("Forest owners’ remarks", () => {
 		verdict,
 		liveBindings: liveBindings,
 	});
-	registerNamesPodiumAndOwlRemarks({
-		remark,
+	registerNamesPodiumAndOwlCases({
+		registerCase,
 		read,
 		whitespacePattern: WHITESPACE_PATTERN,
 		deadYakShaveNullPattern: DEAD_YAK_SHAVE_NULL_PATTERN,
@@ -210,6 +221,7 @@ test.describe("Forest owners’ remarks", () => {
 
 // Open the owl's speech through its own button and inspect the portrait and address at phone width.
 const PHONE = 360;
+
 const BUBBLE = ".table-speech .owl-line";
 
 test("the owl addresses the acting seat with a portrait and capitalised words at 360", async () => {
@@ -220,9 +232,7 @@ test("the owl addresses the acting seat with a portrait and capitalised words at
 			query: "?game=collect&state=ready",
 			width: PHONE,
 		});
-		assert.ok(
-			await activePage.press("document.querySelector('.creature-owl')"),
-		);
+		assert.ok(await activePage.press("document.querySelector('.critter-owl')"));
 		const measured = await activePage.js(`(() => {
       const line=document.querySelector(${JSON.stringify(BUBBLE)});
       const portrait=line.firstElementChild;
@@ -244,7 +254,7 @@ test("the owl addresses the acting seat with a portrait and capitalised words at
 				measured.opens,
 			JSON.stringify(measured),
 		);
-		const folder = process.env.FOREST_ROUND_TWO_FRAMES;
+		const folder = process.env.FOREST_OWL_FRAMES;
 		if (folder) {
 			mkdirSync(folder, { recursive: true });
 			writeFileSync(
@@ -261,12 +271,18 @@ test("the owl addresses the acting seat with a portrait and capitalised words at
 // Usage:
 // A seat's place mark on its portrait is drawn only when the seats' places differ.
 const WIDTHS = [360, 1440];
+
 const EQUAL_PLACES = "?state=choose";
+
 const DIFFERENT_PLACES = "?state=right";
+
 const SETUP_OF_FOUR = "?step=3&game=last-card&seats=4";
+
 const START_SETTLE = 600;
+
 const MARKS =
 	"[...document.querySelectorAll('.seat .place-mark')].filter(mark=>mark.checkVisibility()).length";
+
 const seats =
 	"[...document.querySelectorAll('.seat')].filter(seat=>seat.checkVisibility()).length";
 
@@ -302,7 +318,7 @@ test.describe("The place mark on a seat's portrait", () => {
 			await sleep(START_SETTLE);
 			assert.equal(
 				await liveBindings.page.js(
-					"document.querySelector('#table').dataset.engine",
+					"document.querySelector('#table').dataset.game",
 				),
 				"last-card",
 			);
@@ -325,9 +341,11 @@ test.describe("The place mark on a seat's portrait", () => {
 		);
 	}
 });
+
 registerSeatLayoutCases({
 	liveBindings: liveBindings,
 });
+
 registerTableFinishCases({
 	howWorksWhatWhichPattern: HOW_WORKS_WHAT_WHICH_PATTERN,
 	placeLeaderLeadsPattern: PLACE_LEADER_LEADS_PATTERN,
@@ -337,6 +355,7 @@ registerTableFinishCases({
 	firstPlacePattern: FIRST_PLACE_PATTERN,
 	liveBindings: liveBindings,
 });
+
 registerTurnPlateCases({
 	widths: WIDTHS,
 	liveBindings: liveBindings,

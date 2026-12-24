@@ -100,26 +100,41 @@
 	border: var(--line) solid currentColor;
 	border-radius: var(--radius-round);
 }
-[role="checkbox"] > .choice-face > .choice-mark {
+:is(
+	[role="checkbox"] > .choice-face > .choice-mark,
+	.choice-mark[role="checkbox"]
+) {
 	border-radius: var(--space-1);
 }
-[aria-checked="true"] > .choice-face > .choice-mark {
-	background: currentColor;
+:is(
+	[aria-checked="true"] > .choice-face > .choice-mark,
+	.choice-mark[aria-checked="true"]
+) {
+	background: var(--choice-mark-fill, currentColor);
 }
-[aria-checked="true"] > .choice-face > .choice-mark::after {
+:is(
+	[aria-checked="true"] > .choice-face > .choice-mark,
+	.choice-mark[aria-checked="true"]
+)::after {
 	content: "";
 	display: block;
 }
-[role="radio"][aria-checked="true"] > .choice-face > .choice-mark::after {
+:is(
+	[role="radio"][aria-checked="true"] > .choice-face > .choice-mark,
+	.choice-mark[role="radio"][aria-checked="true"]
+)::after {
 	inline-size: 50%;
 	block-size: 50%;
 	border-radius: var(--radius-round);
-	background: var(--_mark-ground);
+	background: var(--choice-mark-ink, var(--_mark-ground));
 }
-[role="checkbox"][aria-checked="true"] > .choice-face > .choice-mark::after {
+:is(
+	[role="checkbox"][aria-checked="true"] > .choice-face > .choice-mark,
+	.choice-mark[role="checkbox"][aria-checked="true"]
+)::after {
 	inline-size: 30%;
 	block-size: 60%;
-	border: solid var(--_mark-ground);
+	border: solid var(--choice-mark-ink, var(--_mark-ground));
 	border-width: 0 var(--line) var(--line) 0;
 	transform: translateY(-10%) rotate(var(--tick-turn));
 }
@@ -139,9 +154,33 @@
 	transform: translateY(var(--control-press-depth));
 }
 .choice:focus-visible,
+.choice:has(> .choice-face > button.choice-mark:focus-visible),
 .choice.is-focus {
 	outline: var(--line) solid var(--local-focus);
 	outline-offset: var(--ring-gap);
+}
+/* The mark itself can be a button when the answer text must stay selectable. */
+button.choice-mark {
+	padding: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+button.choice-mark:focus-visible {
+	outline: none;
+}
+button.choice-mark:disabled {
+	cursor: not-allowed;
+}
+@media (--condition-forced-colors) {
+	.choice:has(button.choice-mark[aria-checked="true"]) {
+		border: var(--line) solid Highlight;
+	}
+}
+.pick-count {
+	margin: 0 0 var(--heading-gap);
+	color: var(--local-soft);
+	font: var(--type-secondary);
 }
 /* biome-ignore lint/suspicious/noDuplicateSelectors: Merging the picked state changes the built stylesheet and needs browser verification. */
 .choice[data-state="picked"] .choice-face {
@@ -199,32 +238,25 @@
 }
 /* A choice that cannot be pressed because the picks are made looks as an unavailable choice does: flat, muted,
    in a quiet solid outline, its words struck through; its name says why. */
-.choice.is-capped {
+:is(.choice.is-capped, .choice:has(> .choice-face > .choice-mark:disabled)) {
 	cursor: not-allowed;
 }
-.choice.is-capped::before {
+:is(
+	.choice.is-capped,
+	.choice:has(> .choice-face > .choice-mark:disabled)
+)::before {
 	opacity: 0;
 }
-.choice.is-capped .choice-face {
+:is(.choice.is-capped, .choice:has(> .choice-face > .choice-mark:disabled))
+	.choice-face {
 	background: var(--local-well);
-	color: var(--local-soft);
-	font-weight: var(--text-weight);
+	color: var(--choice-disabled-ink, var(--local-soft));
+	font-weight: var(--choice-disabled-weight, var(--text-weight));
 	transform: translateY(var(--control-press-depth));
 	outline: var(--surface-hair) solid var(--local-soft);
 	outline-offset: calc(var(--surface-hair) * -1);
 }
-.choice.is-capped .choice-text > span:first-child {
+.choice.is-capped .choice-text > span:first-child,
+.choice:has(> .choice-face > .choice-mark:disabled) .choice-text {
 	text-decoration: line-through;
-}
-.rule-line {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: var(--space-1) var(--space-3);
-	margin: 0;
-	font-weight: var(--label-weight);
-}
-.rule-line .count {
-	font-weight: var(--text-weight);
-	color: var(--local-soft);
 }

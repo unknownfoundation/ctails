@@ -134,7 +134,7 @@ const buildSoundSwitchUsesFamilyControlCases = ({
 		},
 	},
 	{
-		name: "Buttons, Marks and the search Field carry an ink rim and block",
+		name: "Buttons and the search Field carry an ink block and Marks keep a quiet rim",
 		async run() {
 			await visit(caseCard);
 			const controls = await page.read(() => {
@@ -166,11 +166,12 @@ const buildSoundSwitchUsesFamilyControlCases = ({
 				assert.ok(
 					control.shadow.includes(caseInk) &&
 						control.height >= caseControlSize.button &&
-						control.leading >= caseControlSize.leading,
+						control.leading === caseControlSize.leading,
 				);
 			}
-			assert.equal(controls.mark[0], "3px");
+			assert.equal(controls.mark[0], "0px");
 			assert.equal(controls.field[0], "3px");
+			assert.equal(controls.mark[1], `${caseInk} 0px 0px 0px 1px inset`);
 			assert.ok(
 				controls.mark[1].includes(caseInk) &&
 					controls.field[1].includes(caseInk),

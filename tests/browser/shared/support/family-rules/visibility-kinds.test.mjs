@@ -4,8 +4,11 @@ import { describe, it } from "node:test";
 import { groupFindingKinds, formatFindingKind } from "./kinds.mjs";
 
 const PHONE = { width: 360, height: 740 };
+
 const DESKTOP = { width: 1440, height: 900 };
+
 const BAR_LINK = "html > body > nav > ul > li:nth-of-type(2) > a";
+
 const OUTBOUND = {
 	outbound: "file:///build/cloudballoon/index.html",
 	target: "",

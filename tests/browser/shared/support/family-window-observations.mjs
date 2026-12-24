@@ -8,12 +8,19 @@ const FOREST_QUESTION = [
 	"index.html?state=picked",
 	".question-window",
 ];
+
 const SOUP_SHADOW = [42, 132, 222];
+
 const BALLOON_SHADOW = [31, 53, 102];
+
 const FOREST_SHADOW = [138, 90, 51];
+
 const SUNSET_SHADOW = [242, 122, 93];
+
 const WOOD_SHADOW = [63, 35, 18];
-const DESKTOP_WOOD_SHADOW = [13, 7, 4];
+
+const DESKTOP_WOOD_SHADOW = [52, 28, 16];
+
 const ABOUT_WINDOWS = [
 	[["cloudsoup", "storage/index.html?dialog=about", "#about"], SOUP_SHADOW],
 	[
@@ -23,7 +30,9 @@ const ABOUT_WINDOWS = [
 	[["cloudforest", "index.html?dialog=about", "#about"], FOREST_SHADOW],
 	[["cloudsunset", "index.html?dialog=about", "#about"], SUNSET_SHADOW],
 ];
+
 const SHADOW_WINDOWS = [...ABOUT_WINDOWS, [FOREST_QUESTION, WOOD_SHADOW]];
+
 const WINDOWS = [
 	["cloudforest", "index.html?screen=end", "#end", ["New game", "Play again"]],
 	[
@@ -39,27 +48,45 @@ const WINDOWS = [
 		["Resume quiz"],
 	],
 ];
+
 const SETUPS = [
 	["cloudballoon", "index.html?state=setup", "#dialog-set"],
 	["cloudballoon", "index.html?state=setup&load=failed", "#dialog-set"],
 	["cloudforest", "index.html?step=2", ".set"],
 	["cloudforest", "index.html?step=3", ".set"],
 ];
+
 export const TOLERANCE = 1;
+
 const WINDOW_ACTIONS_WIDTH = 328;
+
 const ACTION_GAP = 12;
+
+const FOREST_SHADOW_OFFSET = 12;
+const SOUP_BALLOON_SUNSET_SHADOW_OFFSET = 8;
+
 const MIN_SHADOW_CONTRAST = 1.15;
+
 const MIN_SHADOW_SAMPLES = 3;
+
 const SAMPLE_SHARES = [0.25, 0.5, 0.75];
-const SAMPLE_OFFSET = 5;
+
 const MAX_CHANNEL = 255;
+
 const CHANNEL_BREAK = 0.04045;
+
 const LINEAR_CHANNEL = 12.92;
+
 const EXPONENT = 2.4;
+
 const CONTRAST_OFFSET = 0.05;
+
 const CHANNEL_OFFSET = 0.055;
+
 const CHANNEL_SCALE = 1.055;
+
 const CHANNEL_WEIGHTS = [0.2126, 0.7152, 0.0722];
+
 const actionBoxes = (selector) => {
 	const parent = [...document.querySelectorAll(selector)].find((element) =>
 		element.checkVisibility(),
@@ -120,6 +147,7 @@ const actionBoxes = (selector) => {
 			}),
 	};
 };
+
 const assertRow = (boxes, setup = false) => {
 	assert.ok(boxes, "the window has a family action row");
 	const { row, actions, window, inset } = boxes;
@@ -163,6 +191,7 @@ const assertRow = (boxes, setup = false) => {
 			JSON.stringify(boxes),
 		);
 };
+
 const contrast = (first, second) => {
 	const luminance = (color) =>
 		color
@@ -380,18 +409,23 @@ const registerWindowFooters = (view, current, open) => {
 					selector === FOREST_QUESTION[2] && view.width === VIEWS[1].width
 						? DESKTOP_WOOD_SHADOW
 						: shade;
+				const offset =
+					site === "cloudforest"
+						? FOREST_SHADOW_OFFSET
+						: SOUP_BALLOON_SUNSET_SHADOW_OFFSET;
+				const sampleOffset = Math.floor(offset / 2);
 				await open(site, address, view);
 				await tab.settle();
 				const { shadow, points, fillsPhone } = await tab.js(`(() => {
           const sheet = document.querySelector(${JSON.stringify(selector)});
           const { left, right, top, bottom } = sheet.getBoundingClientRect();
           const points = ${JSON.stringify(SAMPLE_SHARES)}.flatMap(share => [
-            [Math.ceil(right + ${SAMPLE_OFFSET}), Math.round(top + (bottom - top) * share)],
-            [Math.round(left + (right - left) * share), Math.ceil(bottom + ${SAMPLE_OFFSET})],
+            [Math.ceil(right + ${sampleOffset}), Math.round(top + (bottom - top) * share)],
+            [Math.round(left + (right - left) * share), Math.ceil(bottom + ${sampleOffset})],
           ]).filter(([x, y]) => x >= 0 && x < innerWidth && y >= 0 && y < innerHeight);
           return { shadow: getComputedStyle(sheet).boxShadow, points, fillsPhone: right === innerWidth && bottom === innerHeight };
         })()`);
-				const approvedShadow = `rgb(${approved.join(", ")}) 12px 12px 0px 0px`;
+				const approvedShadow = `rgb(${approved.join(", ")}) ${offset}px ${offset}px 0px 0px`;
 				assert.equal(shadow, approvedShadow, site);
 				if (view === VIEWS[0]) {
 					assert.equal(fillsPhone, true, site);

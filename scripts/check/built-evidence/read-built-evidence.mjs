@@ -21,9 +21,12 @@ import {
 } from "../texts/read-records.mjs";
 import { readPart } from "../../shared/delivery/write-parts.mjs";
 import { resolveParts } from "../../../src/shared/build/resolve-parts.mjs";
+import { buildPartOutputPath } from "../../../src/shared/build/places.mjs";
+import { FAMILY_GLOBAL_NAME } from "../../../src/shared/consts/family-global.mjs";
 import { calculateFirstLoadWeight } from "../../shared/delivery/first-load-weight.mjs";
 
 const BUILT_FILE = /\.(html|css|js|svg)$/;
+
 const BINARY_DELIVERY =
 	/\.(?:avif|gif|ico|jpe?g|png|webp|woff2?|otf|ttf|eot)$/i;
 
@@ -91,57 +94,6 @@ const readBuiltScope = ({
 	);
 
 	return readList(scope, checkContext);
-};
-
-export const readDist = (
-	product,
-	checkContext,
-	{ assembled, reviewBuild } = {},
-) => {
-	const {
-		root: repositoryRoot,
-		distFolder,
-		listGeneratedFiles,
-		resolveRelativePath,
-		readFileText,
-		readFirstLoad = calculateFirstLoadWeight,
-	} = checkContext;
-	const dist = assembled ?? join(repositoryRoot, distFolder);
-	const folder = join(dist, product);
-	const paths = listGeneratedFiles(
-		folder,
-		(name) => BUILT_FILE.test(name) && !isReviewCase(name, reviewBuild),
-	);
-	// Read shared resources through the selected product’s actual dependencies.
-	const dependencies = new Map();
-	const sharedPaths = new Set(
-		paths
-			.filter((file) => file.endsWith(".html"))
-			.flatMap((page) => [
-				...readFirstLoad(page, { dist, dependencies }).sizes.keys(),
-			])
-			.filter(
-				(file) =>
-					BUILT_FILE.test(file) &&
-					!isReviewCase(basename(file), reviewBuild) &&
-					!paths.includes(file),
-			),
-	);
-	const files = [...paths, ...sharedPaths].map((file) => ({
-		path: resolveRelativePath(file),
-		file: resolveRelativePath(
-			join(repositoryRoot, distFolder, relative(dist, file)),
-		),
-		kind: readFileExtension(file),
-		text: readFileText(file),
-	}));
-
-	return {
-		pages: files
-			.filter((file) => file.kind === "html")
-			.map((file) => ({ ...file, tree: parseHtml(file.text) })),
-		assets: files.filter((file) => file.kind !== "html"),
-	};
 };
 
 // Delivery laws hold all published text, including deferred and unreferenced files.
@@ -221,6 +173,70 @@ const readDelivery = (asked, findings, { reviewBuild, checkContext }) => {
 	return groups;
 };
 
+const listHeldProducts = ({
+	dry,
+	selectedProduct,
+	discoveredProducts,
+	listed,
+}) => {
+	if (dry) return selectedProduct ? [selectedProduct] : discoveredProducts;
+
+	return listed.filter(
+		(product) => !selectedProduct || product === selectedProduct,
+	);
+};
+
+export const readDist = (
+	product,
+	checkContext,
+	{ assembled, reviewBuild } = {},
+) => {
+	const {
+		root: repositoryRoot,
+		distFolder,
+		listGeneratedFiles,
+		resolveRelativePath,
+		readFileText,
+		readFirstLoad = calculateFirstLoadWeight,
+	} = checkContext;
+	const dist = assembled ?? join(repositoryRoot, distFolder);
+	const folder = join(dist, product);
+	const paths = listGeneratedFiles(
+		folder,
+		(name) => BUILT_FILE.test(name) && !isReviewCase(name, reviewBuild),
+	);
+	// Read shared resources through the selected product’s actual dependencies.
+	const dependencies = new Map();
+	const sharedPaths = new Set(
+		paths
+			.filter((file) => file.endsWith(".html"))
+			.flatMap((page) => [
+				...readFirstLoad(page, { dist, dependencies }).sizes.keys(),
+			])
+			.filter(
+				(file) =>
+					BUILT_FILE.test(file) &&
+					!isReviewCase(basename(file), reviewBuild) &&
+					!paths.includes(file),
+			),
+	);
+	const files = [...paths, ...sharedPaths].map((file) => ({
+		path: resolveRelativePath(file),
+		file: resolveRelativePath(
+			join(repositoryRoot, distFolder, relative(dist, file)),
+		),
+		kind: readFileExtension(file),
+		text: readFileText(file),
+	}));
+
+	return {
+		pages: files
+			.filter((file) => file.kind === "html")
+			.map((file) => ({ ...file, tree: parseHtml(file.text) })),
+		assets: files.filter((file) => file.kind !== "html"),
+	};
+};
+
 // A part’s source location can differ from its published address.
 export const readParts = (
 	product,
@@ -265,7 +281,7 @@ export const readParts = (
 		);
 		for (const { name } of parts.files) {
 			const path = resolveRelativePath(
-				join(repositoryRoot, distFolder, parts.out, `${name}.js`),
+				buildPartOutputPath(join(repositoryRoot, distFolder), parts.out, name),
 			);
 			try {
 				const file =
@@ -285,7 +301,7 @@ export const readParts = (
 				const delivered = file.file ?? file.path;
 				registrations.set(
 					delivered,
-					`window.CTales.parts.register(${JSON.stringify(name)},${JSON.stringify(content)});`,
+					`window.${FAMILY_GLOBAL_NAME}.parts.register(${JSON.stringify(name)},${JSON.stringify(content)});`,
 				);
 				documents.push(
 					...fragments.map(({ at, html }) => ({
@@ -304,6 +320,56 @@ export const readParts = (
 	}
 
 	return { documents, count, registrations };
+};
+
+const readHeldResult = (
+	product,
+	{
+		reviewBuild,
+		readContext,
+		partMarkup,
+		findings,
+		checkContext,
+		checkPages,
+		settingsByProduct,
+		resolvePartSettings,
+	},
+) => {
+	const dist = readDist(product, checkContext, { reviewBuild });
+	const pages = dist.pages.length;
+	let partsRead = 0;
+
+	if (!dist.pages.length)
+		findings.push(`${product}: no built page (build the site)`);
+
+	let result;
+
+	try {
+		const sources = readContext(product);
+		if (partMarkup) {
+			const parts = readParts(product, dist.assets, {
+				markup: partMarkup,
+				buildSettings: settingsByProduct.get(product),
+				resolvePartSettings,
+				partChecks: {
+					context: sources,
+					findings,
+					checkContext,
+				},
+			});
+			partsRead += parts.count;
+			dist.pages.push(...parts.documents);
+		}
+		result = checkPages({ site: product, ...dist, context: sources });
+	} catch (error) {
+		findings.push(
+			`${product}: the check could not read what it holds the site to (${error.message})`,
+		);
+
+		return { pages, partsRead, didRead: false };
+	}
+
+	return { result, pages, partsRead, didRead: true };
 };
 
 // A plant proves the exact findings that make it a useful control.
@@ -362,6 +428,29 @@ export const checkPlants = (plants, checkPages) => {
 	return failures;
 };
 
+const checkWholeDelivery = (
+	allSitesJudge,
+	{ asked, findings, reviewBuild, checkContext },
+) => {
+	let deliveredFiles = 0;
+
+	if (allSitesJudge) {
+		findings.push(
+			...checkPlants(allSitesJudge.plants, allSitesJudge.checkPages),
+		);
+		for (const [product, documents] of readDelivery(asked, findings, {
+			reviewBuild,
+			checkContext,
+		})) {
+			const result = allSitesJudge.checkPages({ site: product, ...documents });
+			findings.push(...result.findings);
+			deliveredFiles += result.counts["delivery files"];
+		}
+	}
+
+	return deliveredFiles;
+};
+
 // Read product records only for the sites the check holds.
 export const readBuiltCheckContext = (product, checkContext) => {
 	const {
@@ -377,7 +466,10 @@ export const readBuiltCheckContext = (product, checkContext) => {
 	const recordEvidence = { root: repositoryRoot, evidence, ...recordReaders };
 	const readWordTree = (folder) =>
 		Object.fromEntries(
-			listCheckFiles(folder, isSourceRecordFile).map((file) => [
+			listCheckFiles(
+				folder,
+				(file) => isSourceRecordFile(file) && !file.endsWith(".schema.json"),
+			).map((file) => [
 				resolveLocaleNamespace(file),
 				readSourceRecord(readFileText(file)),
 			]),
@@ -468,19 +560,6 @@ export const readBuiltCheckContext = (product, checkContext) => {
 					}),
 				),
 	};
-};
-
-const listHeldProducts = ({
-	dry,
-	selectedProduct,
-	discoveredProducts,
-	listed,
-}) => {
-	if (dry) return selectedProduct ? [selectedProduct] : discoveredProducts;
-
-	return listed.filter(
-		(product) => !selectedProduct || product === selectedProduct,
-	);
 };
 
 // Some findings need every site’s result, such as a policy row with no reader.
@@ -606,77 +685,4 @@ export const runBuilt = ({
 		]),
 		...(allSitesJudge ? [[deliveredFiles, "delivery files"]] : []),
 	]);
-};
-
-const readHeldResult = (
-	product,
-	{
-		reviewBuild,
-		readContext,
-		partMarkup,
-		findings,
-		checkContext,
-		checkPages,
-		settingsByProduct,
-		resolvePartSettings,
-	},
-) => {
-	const dist = readDist(product, checkContext, { reviewBuild });
-	const pages = dist.pages.length;
-	let partsRead = 0;
-
-	if (!dist.pages.length)
-		findings.push(`${product}: no built page (build the site)`);
-
-	let result;
-
-	try {
-		const sources = readContext(product);
-		if (partMarkup) {
-			const parts = readParts(product, dist.assets, {
-				markup: partMarkup,
-				buildSettings: settingsByProduct.get(product),
-				resolvePartSettings,
-				partChecks: {
-					context: sources,
-					findings,
-					checkContext,
-				},
-			});
-			partsRead += parts.count;
-			dist.pages.push(...parts.documents);
-		}
-		result = checkPages({ site: product, ...dist, context: sources });
-	} catch (error) {
-		findings.push(
-			`${product}: the check could not read what it holds the site to (${error.message})`,
-		);
-
-		return { pages, partsRead, didRead: false };
-	}
-
-	return { result, pages, partsRead, didRead: true };
-};
-
-const checkWholeDelivery = (
-	allSitesJudge,
-	{ asked, findings, reviewBuild, checkContext },
-) => {
-	let deliveredFiles = 0;
-
-	if (allSitesJudge) {
-		findings.push(
-			...checkPlants(allSitesJudge.plants, allSitesJudge.checkPages),
-		);
-		for (const [product, documents] of readDelivery(asked, findings, {
-			reviewBuild,
-			checkContext,
-		})) {
-			const result = allSitesJudge.checkPages({ site: product, ...documents });
-			findings.push(...result.findings);
-			deliveredFiles += result.counts["delivery files"];
-		}
-	}
-
-	return deliveredFiles;
 };

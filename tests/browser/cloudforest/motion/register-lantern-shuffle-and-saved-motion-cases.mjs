@@ -177,6 +177,7 @@ const registerKeepsPlayedCardDiscardsDeckCases = ({
 		const match = reviewPosition(
 			collect,
 			new URLSearchParams("answers=aloud&seats=2"),
+			{},
 		);
 		const { table } = match;
 		const play = match.actions("play")[0];
@@ -355,7 +356,11 @@ const registerStaleSavedGameGivesSingleCases = ({
 			query: "?state=must-take",
 			width: 1440,
 		});
-		const { table } = reviewPosition(collect, new URLSearchParams("seats=2"));
+		const { table } = reviewPosition(
+			collect,
+			new URLSearchParams("seats=2"),
+			{},
+		);
 		table.fingerprint = "another-build";
 		await savedOpening({ activePage: liveBindings.page, table });
 		await until(

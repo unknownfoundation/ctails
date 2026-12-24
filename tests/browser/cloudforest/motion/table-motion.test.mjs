@@ -1,37 +1,37 @@
 // Exercise the table as it is presented to a player.
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
-import assert from "node:assert/strict";
-import { test } from "../../shared/support/register-case.mjs";
-import { openTablePreview } from "../support/table-preview.mjs";
-import { sleep } from "../../shared/support/browser-session.mjs";
 
-import { forestIndex, openTable } from "../support/table-page.mjs";
+import assert from "node:assert/strict";
+import {
+	CURRENT_GAME_KEY,
+	findCheckpointKey,
+} from "../../../../src/cloudforest/adapters/checkpoint-keys.mjs";
 import {
 	forest,
 	ruleBook,
 } from "../../../../src/cloudforest/build/content/page-data.mjs";
-import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import { buildReviewPosition as reviewPosition } from "../../../../src/cloudforest/build/review-states/review-position.mjs";
-
-import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import {
-	findCheckpointKey,
-	CURRENT_GAME_KEY,
-} from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../../src/cloudforest/config/checkpoint.mjs";
 import { buildSeatsForTable } from "../../../../src/cloudforest/engine/table-seats.mjs";
+import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
-
+import { sleep } from "../../shared/support/browser-session.mjs";
+import { test } from "../../shared/support/register-case.mjs";
+import { forestIndex, openTable } from "../support/table-page.mjs";
+import { openTablePreview } from "../support/table-preview.mjs";
 import { registerDealAndPileMotionCases } from "./register-deal-and-pile-motion-cases.mjs";
-import { registerLastCardFlightCases } from "./register-last-card-flight-cases.mjs";
 import { registerLanternShuffleAndSavedMotionCases } from "./register-lantern-shuffle-and-saved-motion-cases.mjs";
+import { registerLastCardFlightCases } from "./register-last-card-flight-cases.mjs";
 
 const FOLLOW_CONE_PATTERN = /Follow Cone$/;
 
-startPageInputs();
+readPageInputs();
 
 const openingFor = (rank) => {
 	const area = "storage";
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		game: lastCardGame,
 		rule: ruleBook.games["last-card"],
 		shared: ruleBook.shared,
@@ -140,6 +140,7 @@ const until = async (activePage, expression, { navigating = false } = {}) => {
 	}
 	assert.fail(expression);
 };
+
 const savedOpening = async ({ activePage, table, width = 1440, height }) => {
 	const key = findCheckpointKey(table.game);
 	const injection = await activePage.send(
@@ -169,6 +170,7 @@ const savedOpening = async ({ activePage, table, width = 1440, height }) => {
 		);
 	}
 };
+
 const focusKeyboard = async (activePage, selector) => {
 	const button = `document.querySelector(${JSON.stringify(selector)})`;
 	await until(
@@ -203,7 +205,9 @@ const resumeSaved = async (activePage) => {
 };
 
 const resumeButton = "document.querySelector('#cover [data-go=resume]')";
+
 const drawButton = "document.querySelector('#draw-card')";
+
 const snapshot =
 	"JSON.parse(localStorage.getItem(localStorage.getItem('cloudforest.current-table-key')))";
 
@@ -249,19 +253,29 @@ test.describe("The Forest table in motion", () => {
 // Usage:
 // The deck on the table is a picture of the stock, not a control: a press on it shows nothing and changes nothing.
 const DESKTOP_WIDTH = 1440;
+
 const PHONE_WIDTH = 360;
+
 const FLIGHT_WAIT = 150;
+
 const LAST_CARD_TABLE = "?state=choose";
+
 const HANDS =
 	"[...document.querySelectorAll('.seat')].map(seat=>[...seat.querySelectorAll('.hand > li')].map(li=>li.dataset.card))";
+
 const LADDER_SETUP = "?step=3&game=ladder&seats=2&areas=storage";
+
 const FLIGHT_TRIES = 100;
+
 const FLIGHT_STEP = 30;
+
 const FLIGHT_CENTRES =
 	"[...document.querySelectorAll('.dealing-card')].map(flight=>{const box=flight.getBoundingClientRect();return [box.left+box.width/2,box.top+box.height/2];})";
+
 const FLIGHTS = "document.querySelectorAll('.dealing-card').length";
 
 let page;
+
 test.describe("The deck on the table", () => {
 	openTablePreview((preview) => {
 		page = preview;

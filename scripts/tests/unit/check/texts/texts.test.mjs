@@ -9,18 +9,27 @@ import {
 
 const TEXT_PLANT_FINDING_SUMMARY_PATTERN =
 	/^texts: \d+ planted pages read, 0 sites held, 0 pages read, 0 parts read, 0 text nodes read, 0 marked elements read, 0 computed dates read, 1 finding$/;
+
 const SOUP_CLEAN_TEXT_SUMMARY_PATTERN =
 	/^texts: \d+ planted pages read, 1 sites held, 1 pages read, 0 parts read, 3 text nodes read, 2 marked elements read, 0 computed dates read, 0 findings in cloudsoup$/;
+
 const TRAILING_2_FINDINGS_IN_CLOUDSOUP_PATTERN = /2 findings in cloudsoup$/;
+
 const UNMARKED_FOREST_DOT_PATTERN =
 	/cloudforest\/index\.html:1: the text "·" lies in no element marked/;
+
 const FOREST_TEXT_FINDING_SUMMARY_PATTERN =
 	/1 pages read, 0 parts read, 3 text nodes read, 1 marked elements read, 0 computed dates read, 1 finding in cloudforest$/;
+
 const EXPECTED_1_SITES_HELD_PAGES_READ_PATTERN = /1 sites held, 1 pages read/;
+
 const TRAILING_0_FINDINGS_IN_CLOUDSOUP_PATTERN = /0 findings in cloudsoup$/;
+
 const CLOUDSUNSET_INDEX_HTML_OTHER_PRODUCT_PROSE_PATTERN =
 	/cloudsunset\/index\.html.*Other product prose/;
+
 const EXPECTED_1_SITES_HELD_2_PAGES_READ_PATTERN = /1 sites held, 2 pages read/;
+
 const REVIEW_CASES_HTML_UNMARKED_CASE_PATTERN =
 	/review-cases\.html:.*Unmarked review case/;
 
@@ -164,6 +173,7 @@ describe("texts check", () => {
 		);
 	});
 });
+
 it("ignores unmarked prose in another product when selecting one product", () => {
 	const root = buildTreeWithRecords(
 		'<h1 data-label="a.b">Title</h1><i class="sep">·</i>',

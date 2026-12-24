@@ -1,13 +1,12 @@
-import { registerPlantBrowser } from "./plant-browser.mjs";
 // Run the appearance rules (G10 to G18) through the same browser collector that opens registered addresses.
 // Usage:
+import { registerPlantBrowser } from "./plant-browser.mjs";
 
 import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-
 import { measureVisibility } from "../support/family-rules/measure.mjs";
 import { findVisibilityFindings } from "../support/family-rules/rules.mjs";
 
@@ -227,12 +226,6 @@ const registerKeepsSourceChipsShorterThanCases = () => {
 		);
 	});
 
-	test("keeps a sibling source mark on the line of the heading’s last rendered word", async () => {
-		const rule = "G17";
-		const title = `<div><h2>Simple <strong>Storage</strong></h2><span><a id="mark" class="section-source" href="#facts">${MARK}</a></span></div>`;
-		assert.deepEqual(await findings(rule, title, "h2 { display:inline; }"), []);
-		assert.deepEqual(await findings(rule, title), ["#mark"]);
-	});
 	test("distinguishes painted inline fragments that meet from fragments with a gap", async () => {
 		const markup = '<p><a id="paint" href="#paint">Each word wraps</a></p>';
 		const rules =
@@ -351,13 +344,14 @@ const registerIgnoresClippedZeroAreaOffCases = () => {
 };
 
 const VIEW = { width: 360, height: 740, mobile: true };
+
 // the debugging port is the caller's to move, so this file never meets the visibility gate's file on one port
 const PORT = Number(
 	process.env.APPEARANCE_BROWSER_PORT ?? process.env.LOOK_BROWSER_PORT ?? 9728,
 );
+
 const SHADOW = "#123456";
-const MARK =
-	'<svg width="12" height="12" aria-hidden="true"><rect width="12" height="12"/></svg>';
+
 const SHEET = `<dialog open class="dialog-sheet" id="sheet"><h2>Set up</h2>
   <fieldset><legend>Length</legend>
     <label><input name="length" type="radio" checked><span>Short</span></label>
@@ -365,12 +359,13 @@ const SHEET = `<dialog open class="dialog-sheet" id="sheet"><h2>Set up</h2>
   </fieldset>
   <footer class="dialog-sheet-actions"><button class="quiet-button">Back</button><button>Start</button></footer>
 </dialog>`;
+
 const STYLES = `
   :root { --target: 40px; --window-row-gap: 16px; --shadow: ${SHADOW}; }
   * { box-sizing: border-box; }
   body { font: 16px/24px sans-serif; }
   button { width: 72px; height: 40px; border: 1px solid; border-radius: 8px; background: white; }
-  .source-link, .section-source { display: inline-flex; align-items: center; height: 30px; background: white; }
+  .source-link { display: inline-flex; align-items: center; height: 30px; background: white; }
   .dialog-sheet { width: 300px; display: grid; gap: var(--window-row-gap); padding: 12px; border: 1px solid;
     box-shadow: 3px 4px 0 var(--shadow); }
   h2, fieldset { margin: 0; }

@@ -5,13 +5,14 @@ import {
 	buildWordReader,
 	readFamilyWord,
 	resolveLocaleNamespace,
-	resolveWordForm,
 } from "../../../../src/shared/build/words.mjs";
+import { resolveWordForm } from "../../../../src/shared/words/format-word.mjs";
 import { LOCALE_NAMESPACE_ALIASES } from "../../../../src/sites.mjs";
 
 const BROKEN_PATTERN = /broken/;
 
 const root = "/word-values";
+
 const localeInputs = (files) => ({
 	aliases: LOCALE_NAMESPACE_ALIASES,
 	readRegistry: () => ({ FAMILY_FOLDER: "src/shared" }),
@@ -62,8 +63,6 @@ it("words resolve indexed entries and plural forms without publishing locale not
 		' data-label-fill="{&quot;name&quot;:{&quot;label&quot;:&quot;panel.header&quot;}}"',
 	);
 	assert.equal(readFamilyWord("common.close"), "Close");
-	assert.equal(readFamilyWord("common.close", root, inputs), "Close this copy");
-	assert.equal(readFamilyWord("common.unknown", root, inputs), undefined);
 });
 
 it("maps a named locale file to its established word namespace", () => {

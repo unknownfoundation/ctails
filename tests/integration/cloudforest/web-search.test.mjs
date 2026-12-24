@@ -1,18 +1,20 @@
 // Check the table clock, seat plates, clouds, windows and pause owl in the built game.
-import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
-import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
-import { BUNDLE_SETTINGS } from "../../../scripts/shared/config/bundles.mjs";
-import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
+
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
-import { parse as parseScript } from "acorn";
-import { ROOT } from "../../../scripts/shared/testing/roots.mjs";
-import { readSiteBuild } from "../../../src/shared/build/places.mjs";
 import { buildProductPageBundle } from "../../../scripts/shared/browser-bundles/build-product-page-bundle.mjs";
+import { BUNDLE_SETTINGS } from "../../../scripts/shared/config/bundles.mjs";
+import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
+import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
+import { ROOT } from "../../../scripts/shared/testing/roots.mjs";
+import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
+import { readSiteBuild } from "../../../src/shared/build/places.mjs";
+import { ladderGame } from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { createBoardRuntime } from "../../fixtures/cloudforest/create-board-runtime.mjs";
 
 const readBoardMarkup = () => {
 	let markup;
@@ -31,31 +33,34 @@ const readBoardMarkup = () => {
 };
 
 const COVER_PATTERN = /^\.cover$/;
+
 const SELECTORS_PATTERN = /,(?![^()]*\))/;
-const TABLE_DATA_ENGINE_COLLECT_PATTERN =
-	/^\.table\[data-engine=(?:collect|"collect"|'collect')\]\s+\.plate$/;
+
+const TABLE_DATA_GAME_COLLECT_PATTERN =
+	/^\.table\[data-game=(?:collect|"collect"|'collect')\]\s+\.plate$/;
+
 const QUESTION_WINDOW_OPEN_PATTERN = /^\.question-window\[open\]$/;
+
 const NAME_SUIT_PATTERN = /^\.name-suit$/;
-const RULES_EL_PATTERN = /\brulesEl\b/;
 
 const build = process.env.FOREST_TEST_BUILD
 	? join(process.env.FOREST_TEST_BUILD, "cloudforest")
 	: fileURLToPath(new URL("../../../dist/cloudforest", import.meta.url));
+
 const read = (file) =>
 	readFileSync(findScriptAddress(join(build, file)), "utf8");
+
 const script = read("board.js");
+
 const sheets = read("table.css");
-const tokens = read("cloudforest.css");
+
 const data = JSON.parse(
 	read("index.html").match(
 		/<script type="application\/json" id="game-data">([^<]+)<\/script>/,
 	)[1],
 );
 
-let readableBoard;
-
-function verifiedReadableBoard() {
-	if (readableBoard) return readableBoard;
+const assertBuiltBoard = () => {
 	const { scripts } = readSiteBuild(
 		"cloudforest",
 		ROOT,
@@ -72,53 +77,9 @@ function verifiedReadableBoard() {
 		minified.text === script,
 		"the rebuilt board must match the shipped bytes",
 	);
-	readableBoard = buildProductPageBundle(ROOT, "cloudforest", {
-		script: scripts,
-		buildOptions: {
-			environment: process.env,
-			bundle: BUNDLE_SETTINGS,
-			options: {
-				minify: false,
-			},
-		},
-	}).text;
-	return readableBoard;
-}
+};
 
-function builtFunctions(names) {
-	const readable = verifiedReadableBoard();
-	const tree = parseScript(readable, {
-		sourceType: "script",
-		ecmaVersion: "latest",
-	});
-	const body = tree.body.find(
-		(node) =>
-			node.type === "ExpressionStatement" &&
-			node.expression.type === "CallExpression",
-	).expression.callee.body.body;
-	return names
-		.map((name) => {
-			const declarations = body.flatMap((node) => {
-				if (node.type === "FunctionDeclaration" && node.id.name === name) {
-					return [readable.slice(node.start, node.end)];
-				}
-				if (node.type === "VariableDeclaration") {
-					return node.declarations
-						.filter((entry) => entry.id.name === name)
-						.map(
-							(entry) =>
-								`${node.kind} ${readable.slice(entry.start, entry.end)};`,
-						);
-				}
-				return [];
-			});
-			assert.equal(declarations.length, 1, name);
-			return declarations[0];
-		})
-		.join("\n");
-}
-
-function declaration(selector, property) {
+const declaration = (selector, property) => {
 	const named = new RegExp(String.raw`(?:^|;)\s*${property}:\s*([^;]+)`);
 	for (const [, selectors, body] of sheets.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
 		if (
@@ -130,95 +91,25 @@ function declaration(selector, property) {
 		const value = named.exec(body)?.[1];
 		if (value !== undefined) return value.trim();
 	}
-}
-
-function recordingHeading(readings) {
-	let textContent = "";
-	return {
-		get textContent() {
-			return textContent;
-		},
-		set textContent(value) {
-			textContent = value;
-			readings.push(value);
-		},
-	};
-}
-
-function assertPauseOwlWake() {
-	const art = { dataset: {} };
-	const speech = { textContent: "" };
-	const timers = [];
-	const window = {
-		clearTimeout: () => undefined,
-		setTimeout(callback, delay) {
-			timers.push({ callback, delay });
-		},
-	};
-	const ms = (token) =>
-		Number(tokens.match(new RegExp(`${token}:\\s*([\\d.]+)s`))?.[1]) * 1000;
-	const wake = runInNewContext(
-		`${builtFunctions([
-			"clearPageTask",
-			"schedulePageTask",
-			"readPauseArt",
-			"paintClearedPauseOwl",
-			"paintPauseOwl",
-			"hidePauseOwl",
-			"stopPauseOwl",
-			"schedulePausePeek",
-			"showPauseOwl",
-		])}\n() => showPauseOwl('wake')`,
-		{
-			gameData: data,
-			window,
-			readMilliseconds: ms,
-			pauseCover: {},
-			PAUSE_ART: ".pause-art",
-			PAUSE_BUBBLE: ".pause-bubble",
-			pauseLines: {},
-			owlSleep: 0,
-			owlPeek: 0,
-			pauseRandom: () => 0,
-			selectNextOwlLine: () => 0,
-			calculateOwlPeekDelay: () => 20000,
-			soundOn: false,
-			findElement: (selector) => (selector === ".pause-art" ? art : speech),
-		},
-	);
-	wake();
-	assert.equal(timers[0].delay, 3000);
-	assert.equal(data.pauseOwlLookMilliseconds, timers[0].delay);
-	assert.equal(art.dataset.owlMood, "wake");
-	timers[0].callback();
-	assert.equal(art.dataset.owlMood, undefined);
-	assert.equal(speech.textContent, "");
-}
+};
 
 describe("The Forest web search in built files", () => {
-	it("writes hours, minutes and advancing seconds in the heading", () => {
+	it("writes hours, minutes and advancing seconds in the heading", async () => {
+		assertBuiltBoard();
+		let now = 0;
+		const { runtime } = createBoardRuntime({
+			game: ladderGame,
+			now: () => now,
+		});
+		await runtime.start();
+		const title = runtime.page.querySelector(".title .game-elapsed");
+		const pause = runtime.page.querySelector(".pause-clock .game-elapsed");
 		const readings = [];
-		const title = recordingHeading(readings);
-		const pause = { textContent: "" };
-		const paint = runInNewContext(
-			`${builtFunctions([
-				"MILLISECONDS_PER_SECOND",
-				"SECONDS_PER_MINUTE",
-				"SECONDS_PER_HOUR",
-				"SECOND_FIGURE_COUNT",
-				"buildElapsedClock",
-				"paintTableClock",
-				"paintElapsedClocks",
-				"paintElapsed",
-			])}\npaintTableClock`,
-			{
-				table: {},
-				findElement: (selector) =>
-					selector.startsWith(".title") ? title : pause,
-			},
-		);
-		for (const activeMs of [1859999, 1860000, 1919999, 3600000, 360000000])
-			paint({ activeMs });
+		for (const activeMs of [1859999, 1860000, 1919999, 3600000, 360000000]) {
+			now = activeMs;
+			await runtime.applyPlayAction({ type: "clock" });
+			readings.push(title.textContent);
+		}
 		assert.deepEqual(readings, [
 			"00:30:59",
 			"00:31:00",
@@ -236,10 +127,7 @@ describe("The Forest web search in built files", () => {
 
 	it("sets equal, wider block padding on a Collect seat plate", () => {
 		assert.equal(
-			declaration(
-				new RegExp(TABLE_DATA_ENGINE_COLLECT_PATTERN),
-				"padding-block",
-			),
+			declaration(new RegExp(TABLE_DATA_GAME_COLLECT_PATTERN), "padding-block"),
 			"var(--space-2)",
 		);
 	});
@@ -288,12 +176,33 @@ describe("The Forest web search in built files", () => {
 			"var(--layer-sheet)",
 			"var(--layer-sheet)",
 		]);
-		// the rules are a page of their own, not a window over the table
-		assert.doesNotMatch(verifiedReadableBoard(), RULES_EL_PATTERN);
+		// Rules open on their own page.
+		assert.ok(
+			[...listMarkupNodes(parseHtml(read("rules-ladder.html")))].some((node) =>
+				node.attributes?.class?.split(" ").includes("rules-page"),
+			),
+		);
+		assert.ok(
+			[...listMarkupNodes(parseHtml(readBoardMarkup()))].every(
+				(node) => !node.attributes?.class?.split(" ").includes("rules-page"),
+			),
+		);
 	});
 
-	it(
-		"uses the configured three-second wake and then returns the owl to sleep",
-		assertPauseOwlWake,
-	);
+	it("uses the configured three-second wake and then returns the owl to sleep", async () => {
+		assertBuiltBoard();
+		const { runtime } = createBoardRuntime({ game: ladderGame });
+		await runtime.start();
+		await runtime.applyPlayAction({ type: "pause" });
+		const art = runtime.page.querySelector(".pause-art");
+		const speech = art.querySelector(".pause-bubble");
+		await art.querySelector(".pause-owl").fire("click");
+		const wake = runtime.scheduled.at(-1);
+		assert.equal(wake.delay, 3000);
+		assert.equal(data.pauseOwlLookMilliseconds, wake.delay);
+		assert.equal(art.dataset.owlMood, "wake");
+		wake.callback();
+		assert.equal(art.dataset.owlMood, undefined);
+		assert.equal(speech.textContent, "");
+	});
 });

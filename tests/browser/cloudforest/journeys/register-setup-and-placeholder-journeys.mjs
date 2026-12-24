@@ -1,16 +1,16 @@
-import { findScriptAddress } from "../../../../scripts/shared/delivery/script-addresses.mjs";
 import assert from "node:assert/strict";
-import { test } from "../../shared/support/register-case.mjs";
-import { gunzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { gunzipSync } from "node:zlib";
+import { findScriptAddress } from "../../../../scripts/shared/delivery/script-addresses.mjs";
+import { findCheckpointKey } from "../../../../src/cloudforest/adapters/checkpoint-keys.mjs";
+import { sleep } from "../../shared/support/browser-session.mjs";
+import { test } from "../../shared/support/register-case.mjs";
 import {
 	forestBuildIndex,
 	forestIndex,
 	forestOrigin,
 } from "../support/table-page.mjs";
-import { sleep } from "../../shared/support/browser-session.mjs";
-import { findCheckpointKey } from "../../../../src/cloudforest/engine/checkpoint-keys.mjs";
 
 export const registerSetupAndPlaceholderJourneys = ({ open, liveBindings }) => {
 	test("gives each unselected setup option a visible edge in forced colours", async () => {
@@ -107,7 +107,7 @@ export const registerSetupAndPlaceholderJourneys = ({ open, liveBindings }) => {
 					let i = 0;
 					i < 100 &&
 					!(await liveBindings.page.js(
-						"document.querySelector('#table').dataset.engine",
+						"document.querySelector('#table').dataset.game",
 					));
 					i++
 				)

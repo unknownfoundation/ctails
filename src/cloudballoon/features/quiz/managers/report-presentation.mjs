@@ -1,29 +1,35 @@
 // The report brings the sitting's results, screen, focus and flight together when a sitting ends.
-import { buildMissedAnswersView } from "./missed-answers-presentation.mjs";
-import { list, readServicesInPlay, sittingState } from "./sitting-state.mjs";
-import {
-	readQuizElement,
-	end,
-	readDurationMilliseconds,
-	writeWord,
-	formatWord,
-	sound,
-	world,
-} from "../../../adapters/core.mjs";
-import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
+
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { stopClock } from "./answer-timer.mjs";
-import { flight, showCurrentScore } from "./quiz-flight.mjs";
-import { paintReport, paintReportHeading } from "../views/report-markup.mjs";
+import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
+import {
+	end,
+	focusQuizHeading,
+	scrollQuizToTop,
+	readQuizElement,
+	world,
+} from "../../../adapters/page-elements.mjs";
+import { formatWord, writeWord } from "../../../adapters/script-words.mjs";
+import { sound } from "../../../adapters/sound-cues.mjs";
+import { readDurationMilliseconds } from "../../../adapters/token-reads.mjs";
 import { paintQuestionList } from "../views/live-question.mjs";
+import { paintReport, paintReportHeading } from "../views/report-markup.mjs";
 import { paintQuizScreen } from "../views/screen.mjs";
-function showReportCards(result) {
+import { stopClock } from "./answer-timer.mjs";
+import { buildMissedAnswersView } from "./missed-answers-presentation.mjs";
+import {
+	flight,
+	resolveReportFlightScreen,
+	showCurrentScore,
+} from "./quiz-flight.mjs";
+import { list, readServicesInPlay, sittingState } from "./sitting-state.mjs";
+
+const showReportCards = (result) => {
 	const view = buildMissedAnswersView({
 		result,
 		questions: sittingState.sitting.questions,
 		services: readServicesInPlay(),
 		formatWord,
-		word: formatWord,
 		render: renderSourceLinks,
 		escape: formatHtmlText,
 	});
@@ -36,11 +42,12 @@ function showReportCards(result) {
 		},
 		writeWord,
 	);
-}
-export function showEnd(result, isQuiet) {
+};
+
+export const showEnd = (result, isQuiet) => {
 	stopClock();
 	paintQuestionList(list);
-	const screen = result.summit ? "summit" : "end";
+	const screen = resolveReportFlightScreen();
 	const heading = `${screen}-heading`;
 	paintQuizScreen(world, screen);
 	paintReportHeading(end, heading);
@@ -48,9 +55,9 @@ export function showEnd(result, isQuiet) {
 	showCurrentScore();
 	if (!isQuiet) {
 		flight.startEnding();
-		if (result.summit)
+		if (screen === "summit")
 			sound.play("summit", readDurationMilliseconds("--sound-note"));
-		window.scrollTo({ top: 0 });
-		readQuizElement(`#${heading}`).focus({ preventScroll: true });
+		scrollQuizToTop();
+		focusQuizHeading(readQuizElement(`#${heading}`));
 	}
-}
+};

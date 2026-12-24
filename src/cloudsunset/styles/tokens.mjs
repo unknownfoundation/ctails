@@ -1,12 +1,12 @@
 export default {
 	$description:
-		"Cloud Sunset: the horizon kept, the list raised off its ground. One theme: dusk.\n   Bundled after the shared tokens (src/shared/tokens/scale.tokens.mjs): space (--space-*), type (--type-*, --line-height-*), radius (--radius-*), the target and motion\n   (--duration-*, --easing-*) are the family's steps; this file adds no step of its own, only names from them, the palette and\n   the drawing's own geometry. The register rows' sizes stand in entry-row.tokens.mjs and the scene's geometry in\n   scene.tokens.mjs, both imported after this file. The rules below read tokens only (bare 0, percentages of a box and unitless factors\n   excepted). The manner is the family's (docs/family/manner.md): flat fills, five forms, depth by overlap, a flat shadow\n   down-right, round by default, one joke. A gradient here is only ever hard stops: flat bands.",
+		"Cloud Sunset: the horizon kept, the list raised off its ground. One theme: dusk.\n   Bundled after the shared tokens (src/shared/tokens/scale.tokens.mjs): space (--space-*), type (--type-*, --line-height-*), radius (--radius-*), the target and motion\n   (--duration-*, --easing-*) are the family's steps; this file adds no step of its own, only names from them, the palette and\n   the drawing's own geometry. The register rows' sizes stand in entry-row.tokens.mjs and the scene's geometry in\n   scene.tokens.mjs, both imported after this file. The rules below read tokens only (bare 0, percentages of a box and unitless factors\n   excepted). The manner is the family's: flat fills, five forms, depth by overlap, a flat shadow\n   down-right, round by default, one joke. A gradient here is only ever hard stops: flat bands.",
 	items: [
 		{
 			selector: ":root",
 			tokens: [
 				{
-					$comment: "the palette: docs/family/manner.md, Cloud Sunset",
+					$comment: "the dusk palette keeps the horizon and list distinct",
 				},
 				{
 					name: "--dusk",
@@ -245,11 +245,6 @@ export default {
 					$value: "600",
 				},
 				{
-					name: "--type-title-size",
-					$value: "var(--type-6)",
-					$description: "the page's name: 48 on a phone, 64 wide",
-				},
-				{
 					name: "--type-figure-size",
 					$value: "var(--type-3)",
 					$description: "a count in the bar: 22 on a phone, 36 wide",
@@ -311,24 +306,24 @@ export default {
 					$description: "a flat shadow, down and right",
 				},
 				{
+					name: "--sheet-shadow-offset",
+					$value: "var(--shadow-off) var(--shadow-off) 0 0",
+				},
+				{
+					name: "--sheet-corner",
+					$value: "var(--radius-3) var(--radius-3) 0 var(--radius-3)",
+				},
+				{
 					name: "--button-offset",
 					$value: "var(--space-1)",
 				},
 				{
 					name: "--icon-box",
-					$value: "calc(var(--register-icon-size) + 2 * var(--icon-padding))",
+					$value: "var(--service-small-frame)",
 				},
 				{
-					name: "--icon-padding",
-					$value: "3px",
-				},
-				{
-					name: "--icon-corner",
+					name: "--service-frame-corner",
 					$value: "6px",
-				},
-				{
-					name: "--register-icon-size",
-					$value: "var(--space-5)",
 				},
 				{
 					name: "--row-knob",
@@ -409,6 +404,30 @@ export default {
 					$description:
 						"Clearance above the Next to go plate and from its bottom to the stage",
 				},
+				{
+					name: "--out-mark",
+					$value: "var(--space-4)",
+				},
+				{
+					name: "--out-drop",
+					$value: "-0.125em",
+					$description:
+						"the leaving mark on the text's baseline, as the system's",
+				},
+			],
+		},
+		{
+			selector: ":root",
+			media: "(--condition-small-screen)",
+			tokens: [{ name: "--gutter", $value: "var(--space-6)" }],
+		},
+		{
+			selector: ":root",
+			media: "(--condition-desktop)",
+			tokens: [
+				{ name: "--gutter", $value: "var(--space-7)" },
+				{ name: "--type-figure-size", $value: "var(--type-5)" },
+				{ name: "--type-lede-size", $value: "var(--type-2)" },
 			],
 		},
 	],

@@ -1,19 +1,21 @@
-import { registry as readSiteRegistry } from "../../../scripts/shared/testing/roots.mjs";
-import { part } from "../../support/cloudforest/built-board.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
-import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
-import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { registry as readSiteRegistry } from "../../../scripts/shared/testing/roots.mjs";
 import { ruleBook } from "../../../src/cloudforest/build/content/page-data.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
 import {
 	makeDeck,
 	startBoardGame,
 } from "../../fixtures/cloudforest/board-game-position.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { storeFixture } from "../../fixtures/cloudforest/table-fixtures.mjs";
+import { part } from "../../support/cloudforest/built-board.mjs";
 
 const registerFlashEndsFirstPlaceSeatsCases = ({
 	renderEnding,
@@ -62,15 +64,12 @@ const registerFlashEndsFirstPlaceSeatsCases = ({
 					variant: 0,
 				});
 				// the heading names the winners; the line under it says only how the game ended, whoever shares first place
-				const parts = nodes.get(".end-owl").children;
-				const owl = parts
-					.map((recordPart) => recordPart.alt ?? recordPart.textContent)
-					.join("");
+				const owl = nodes.get(".end-owl");
+				assert.equal(owl.querySelectorAll("img").length, 0);
 				assert.equal(
-					parts.filter((recordPart) => recordPart.tag === "img").length,
-					0,
+					owl.textContent,
+					ruleBook.shared.owlVariants["ended.board-empty"][0],
 				);
-				assert.equal(owl, ruleBook.shared.owlVariants["ended.board-empty"][0]);
 			},
 		);
 	}
@@ -106,7 +105,7 @@ const registerFlashEndsFirstPlaceSeatsCases = ({
 		});
 	}
 
-	function threeSeatEnding() {
+	const threeSeatEnding = () => {
 		const review = part("review-last-card");
 		const stored = review.positions["?screen=end&seats=3"];
 		const table = Object.fromEntries(
@@ -117,7 +116,7 @@ const registerFlashEndsFirstPlaceSeatsCases = ({
 		);
 		const names = Object.fromEntries(table.seats.map(({ id }) => [id, id]));
 		return { table, names };
-	}
+	};
 	return { threeSeatEnding };
 };
 
@@ -150,9 +149,9 @@ const registerThreeSeatReviewEndingShowsCases = ({
 				pointers: card.rests_on,
 			});
 			assert.ok(table.answerCounts[row.dataset.seat].missedAnswers > 0);
-			const links = [...listMarkupNodes(parseHtml(row.children.at(-1)))].filter(
-				(node) => node.name === "a",
-			);
+			const links = [
+				...listMarkupNodes(parseHtml(row.children.at(-1).outerHTML)),
+			].filter((node) => node.name === "a");
 			assert.ok(links.length > 1);
 			assert.ok(
 				links.every(

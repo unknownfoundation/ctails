@@ -1,29 +1,22 @@
+import { ABOUT_SHEET_ID } from "../../../shared/consts/window-state.mjs";
 import { bindReadingSheet } from "../../../shared/windows/bind-reading-sheet.mjs";
 
-export function buildAboutSheetControls(
-	{ findElement, pageDocument },
+export const buildAboutSheetControls = (
+	{ readReferenceElement, pageDocument },
 	trigger,
-) {
-	const dialog = findElement("#about");
-	let isClosingForAddress = false;
+) => {
+	const dialog = readReferenceElement(`#${ABOUT_SHEET_ID}`);
 	return {
-		bind: (onOpen, onClose) =>
+		bind: (onOpen, onClose, focusOpener) =>
 			bindReadingSheet({
 				dialog,
 				trigger,
 				onOpen,
 				onClose,
-				// The address being followed owns the focus; the opener must not take it back.
-				focusOpener(opener) {
-					if (isClosingForAddress) isClosingForAddress = false;
-					else opener.focus();
-				},
+				focusOpener,
 			}),
-		hide() {
-			if (!dialog.open) return;
-			isClosingForAddress = true;
-			dialog.close();
-		},
+		close: () => dialog.close(),
+		focusOpener: (opener) => opener.focus(),
 		readTarget(id) {
 			const target = pageDocument.getElementById(id);
 			return target && dialog.contains(target) ? target : null;
@@ -31,4 +24,4 @@ export function buildAboutSheetControls(
 		scrollToTarget: (target) => target.scrollIntoView({ block: "center" }),
 		isOpen: () => dialog.open,
 	};
-}
+};

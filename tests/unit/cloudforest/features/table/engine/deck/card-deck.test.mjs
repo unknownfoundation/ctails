@@ -1,27 +1,27 @@
 // The count changes on the empty deck boundary and the followed card stays on the pile.
 
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { calculateTextOrder } from "../../../../../../../scripts/shared/repository/calculate-text-order.mjs";
+import { config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { resolveSelectedOffer } from "../../../../../../../src/cloudforest/engine/offer.mjs";
 import {
 	cards as ruleBookFixtureCards,
+	draft as ruleBookFixtureDraft,
 	inputs as ruleBookFixtureInputs,
 	ruleBook as ruleBookFixtureRuleBook,
 	tableFor as ruleBookFixtureTableFor,
-	draft as ruleBookFixtureDraft,
 } from "../../../../../../fixtures/cloudforest/rule-book-fixture.mjs";
-import assert from "node:assert/strict";
-import { describe, it } from "node:test";
 import { game } from "../../../../../../fixtures/cloudforest/sheet-table.mjs";
-import { resolveSelectedOffer } from "../../../../../../../src/cloudforest/engine/offer.mjs";
-import { config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import { compareAsText } from "../../../../../../support/compare-as-text.mjs";
 
 describe("The physical deck", () => {
 	for (const limit of [1, 2, 3])
 		it(`${limit} decks count the live deck, including a one-card deck`, async () => {
 			const { countDecksLeft: decksLeft } = await import(
-				"../../../../../../../src/cloudforest/features/table/engine/deck/card-deck.mjs"
+				"../../../../../../../src/cloudforest/engine/count-decks-left.mjs"
 			);
 			const { table } = game({ id: "ladder", seats: 1, length: 5 });
-			table.rules.game.deckRebuildLimit = limit;
+			table.rules.game.deckCount = limit;
 			for (let laid = 0; laid < limit; laid++) {
 				table.rebuilds = laid;
 				table.zones.deck = ["last"];
@@ -51,7 +51,7 @@ describe("The physical deck", () => {
 				assert.equal(match.table.endReason, gather ? null : "decks-spent");
 				assert.deepEqual(match.table.zones.pile, [ordinary.id]);
 				assert.deepEqual(
-					[...match.table.zones.deck].sort(compareAsText),
+					[...match.table.zones.deck].sort(calculateTextOrder),
 					available.sort(),
 				);
 				assert.equal(match.table.rebuilds, Number(gather));

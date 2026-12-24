@@ -1,22 +1,26 @@
 // Exercise prepared ranks through printed faces.
-import { startPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
+
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import deck from "../../../../../src/cloudforest/config/deck.mjs";
-import { buildRankFactsFromBands as ranksFromBands } from "../../../../../src/cloudforest/engine/deck/deck-vocabulary.mjs";
 import { readForest } from "../../../../../src/cloudforest/build/content/content.mjs";
 import { buildPrintedCard as printedCard } from "../../../../../src/cloudforest/build/content/page-data.mjs";
+import { readPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
+import deck from "../../../../../src/cloudforest/config/deck.mjs";
+import { buildRankFactsFromBands as ranksFromBands } from "../../../../../src/cloudforest/engine/card-facts.mjs";
+import { buildAreaCardRecords } from "../../../../fixtures/cloudforest/area-card-records.mjs";
 import { card as paintCard } from "../../../../support/cloudforest/build-markup.mjs";
-import { buildAreaCardRecords } from "../../../../../src/cloudforest/build/content/game-data.mjs";
 
 const RANK_BANDS_ASSIGNMENT_PATTERN = /rank.bands|rank assignment/i;
+
 const DATA_BAND_HALF_PATTERN = /data-band="half"/;
+
 const RANK_BANDS_MUST_ASSIGN_PATTERN =
 	/Rank bands must assign each known rank once/;
 
-startPageInputs();
+readPageInputs();
 
 const DECK = readForest();
+
 const BANDS = [
 	{ band: "low", ranks: ["2", "3", "4", "5"] },
 	{ band: "middle", ranks: ["6", "7", "8", "9", "10"] },

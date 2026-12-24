@@ -1,13 +1,14 @@
 // The deck badge follows the undealt cards.
-import { tableScene } from "./table-painting.mjs";
-import { table, findElement } from "../../../board-page.mjs";
-import { formatWord } from "../../../adapters/script-words.mjs";
-import { paintDeckStatus } from "../views/deck-status.mjs";
 
-export function paintDecks(tablePosition) {
+import { findElement, table } from "../../../adapters/board-page.mjs";
+import { formatWord } from "../../../shared/script-word-book.mjs";
+import { paintDeckStatus } from "../views/deck-status.mjs";
+import { tableScene } from "./table-painting.mjs";
+
+export const applyDecks = (tablePosition) => {
 	const { decksLeft, isLastDeck, deck } = tableScene;
 	const cardsLeft = deck.count;
-	const counted = decksLeft !== undefined && cardsLeft > 0;
+	const counted = decksLeft !== undefined && deck.shown;
 	paintDeckStatus({
 		table,
 		findElement,
@@ -15,7 +16,7 @@ export function paintDecks(tablePosition) {
 		readLabels: () => ({
 			count: formatWord("clock.decksOf", {
 				count: decksLeft,
-				total: tablePosition.rules.game.deckRebuildLimit,
+				total: tablePosition.rules.game.deckCount,
 			}),
 			description: isLastDeck
 				? formatWord("clock.lastDeck")
@@ -26,4 +27,4 @@ export function paintDecks(tablePosition) {
 				formatWord("heap.cardsLeft", { count: cardsLeft }, cardsLeft),
 		}),
 	});
-}
+};

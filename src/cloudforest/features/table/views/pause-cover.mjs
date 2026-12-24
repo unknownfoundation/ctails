@@ -1,40 +1,46 @@
-import { PAUSE_ART, PAUSE_END } from "../consts/table-markup.mjs";
+import { WINDOW_OPEN_ATTRIBUTE } from "../../../../shared/consts/window-state.mjs";
+import {
+	PAUSE_ART,
+	PAUSE_BUBBLE_CLASS,
+	PAUSE_END,
+	PAUSE_REASON_CLASS,
+} from "../consts/table-markup.mjs";
 
-const PAUSE_BUBBLE = ".pause-bubble";
+const PAUSE_BUBBLE = `.${PAUSE_BUBBLE_CLASS}`;
 
-export function paintEndControl(cover, findElement, disabled) {
+export const paintEndControl = (cover, findElement, disabled) => {
 	findElement(PAUSE_END, cover).disabled = disabled;
-}
+};
 
-export function paintPauseReason({ cover, findElement, message, readWord }) {
-	const context = findElement(".pause-reason", cover);
+export const paintPauseReason = ({ cover, findElement, message, readWord }) => {
+	const context = findElement(`.${PAUSE_REASON_CLASS}`, cover);
 	context.hidden = !message;
 	if (message) {
 		context.dataset.label = message;
 		context.textContent = readWord(message);
 	}
-}
+};
 
-export function paintPauseWindow(table, cover, shown) {
+export const paintPauseWindow = (table, cover, shown) => {
 	if (shown) {
 		table.setAttribute("data-pause-window", "");
-		cover.setAttribute("data-window-open", "");
+		cover.setAttribute(WINDOW_OPEN_ATTRIBUTE, "");
 	} else {
 		table.removeAttribute("data-pause-window");
-		cover.removeAttribute("data-window-open");
+		cover.removeAttribute(WINDOW_OPEN_ATTRIBUTE);
 	}
-}
+};
 
-export function paintClearedPauseOwl(cover, findElement) {
+export const paintClearedPauseOwl = (cover, findElement) => {
 	const art = findElement(PAUSE_ART, cover);
 	delete art.dataset.owlMood;
 	findElement(PAUSE_BUBBLE, art).textContent = "";
-}
+};
 
-export function paintPauseOwl({ art, findElement, mood, line }) {
+export const paintPauseOwl = ({ art, findElement, mood, line }) => {
 	art.dataset.owlMood = mood;
 	findElement(PAUSE_BUBBLE, art).textContent = line;
-}
+};
 
 export const paintPauseEye = (art, side) =>
 	art.toggleAttribute("data-owl-eye", side);

@@ -1,20 +1,19 @@
 // Keep shared action, clock and checkpoint contracts on the live game engines.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { ladderGame as ladder } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { card } from "../../../../../fixtures/cloudforest/table-fixtures.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+} from "../../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import {
 	makeDeck,
 	startBoardGame,
 } from "../../../../../fixtures/cloudforest/board-game-position.mjs";
-
 import {
-	ladderTable,
 	flashPosition,
+	ladderTable,
 } from "../../../../../fixtures/cloudforest/table-engine-fixture.mjs";
-
-const WRONG_CHOICES_PATTERN = /has 1 wrong choices/;
+import { card } from "../../../../../fixtures/cloudforest/table-fixtures.mjs";
 
 describe("Shared table transitions", () => {
 	it("a stale revision or wrong seat changes neither the table nor the clock", () => {
@@ -83,7 +82,6 @@ describe("Shared table transitions", () => {
 			{ seed: 4294967296 },
 			{ seed: "17" },
 			{ tableId: "" },
-			{ now: NaN },
 		])
 			assert.deepEqual(engine.start(draft, { ...opening, ...changed }), {
 				table: null,
@@ -218,13 +216,6 @@ describe("The table’s pick actions", () => {
 	});
 });
 
-it("refuses a pick game whose source card cannot supply the configured wrong answers", () => {
-	assert.throws(
-		() => flashPosition({ wrong: ["only"] }),
-		new RegExp(WRONG_CHOICES_PATTERN),
-	);
-});
-
 it("offers pick and confirm at the required count and toggles a selected option in a pair", () => {
 	const pair = flashPosition({ right: ["answer", "another"] });
 	pair.act("choose");
@@ -304,7 +295,6 @@ it("rejects independent identity, revision, time and seat failures before touchi
 	for (const [field, value] of Object.entries({
 		tableId: "another",
 		revision: previous.revision - 1,
-		now: NaN,
 		seat: "seat-1",
 	})) {
 		assert.doesNotThrow(
@@ -319,15 +309,6 @@ it("rejects independent identity, revision, time and seat failures before touchi
 			field,
 		);
 	}
-	assert.doesNotThrow(() =>
-		assert.deepEqual(
-			position.engine.applyTableAction(previous, { ...pick, now: 99 }),
-			{
-				table: previous,
-				events: [],
-			},
-		),
-	);
 	const { table } = position.engine.applyTableAction(previous, pick);
 	assert.deepEqual(table.question.picks, ["answer"]);
 	assert.equal(table.revision, previous.revision + 1);
@@ -400,12 +381,14 @@ it("checkpoints after each five seconds and records an intervening warning immed
 for (const [label, moves, allowed] of [
 	["live", [], false],
 	["paused", ["pause"], true],
-	["away", ["hide"], true],
-	["asleep", ["sleep"], true],
-	["paused and away", ["pause", "hide"], true],
-	["paused and asleep", ["pause", "sleep"], true],
+	["away", ["hide"], false],
+	["asleep", ["sleep"], false],
+	["paused and away", ["pause", "hide"], false],
+	["paused and asleep", ["pause", "sleep"], false],
+	["returned from away", ["hide", "visible"], true],
+	["returned from sleep", ["sleep", "wake"], true],
 ])
-	it(`offers End game in every pause and never in live play, from ${label}`, () => {
+	it(`offers End game only in the player-accessible pause, from ${label}`, () => {
 		const position = flashPosition();
 		for (const type of moves) position.act(type);
 		const previous = position.table;

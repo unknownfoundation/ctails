@@ -1,6 +1,8 @@
-import { writeLeftOutReport } from "../../shared/build/select-held-records.mjs";
 // Soup builds static pages from its generated index, area and card records, configuration and locale words.
-
+import { readBarMarkup } from "../../shared/build/render-bar.mjs";
+import { buildFootPresentation } from "../../shared/build/foot.mjs";
+import { formatPartRegistration } from "../../shared/build/packed-parts.mjs";
+import { writeLeftOutReport } from "../../shared/build/left-out-report.mjs";
 import { renderPageWithContentPolicy } from "../../shared/build/content-policy.mjs";
 import { PAGE_CONFIG } from "./config.mjs";
 import {
@@ -31,7 +33,7 @@ import {
 	AREA_FORM_BRIEF,
 	AREA_FORM_EMPTY,
 	AREA_FORM_FULL,
-} from "../engine/area-services.mjs";
+} from "../consts/area-forms.mjs";
 import {
 	listOrderedReferencePages,
 	resolveAdjacentCards,
@@ -44,8 +46,13 @@ import {
 	buildCardPagePath,
 	homePage,
 	OUTPUT_FOLDER,
+	siteFolder,
 } from "./paths.mjs";
-import { reference } from "./templates/presentation.mjs";
+import {
+	reference,
+	buildSearchPayload,
+	readPageInputs,
+} from "./templates/presentation.mjs";
 import {
 	areas,
 	requireReferenceIcons,
@@ -54,16 +61,10 @@ import {
 	homeArea,
 	siteIdentity,
 } from "./content/read-reference.mjs";
-import { buildSearchPayload } from "./content/search-index.mjs";
-
-requireWebSearchRules();
-
-const robotsAgents = readRobotsAgents();
 
 // what a person may want to copy is not the inside of a button or a summary longer than this
-const BUTTON_WORDS_MAX = 40;
-// The System sheet resolves this locale pointer when it draws its own quote example.
-const systemWords = ["quote.awsText"];
+const CONTROL_TEXT_MAX_CHARACTERS = 40;
+
 // The value’s form determines which label gives it context.
 const shownWithTheData = [
 	"credits.atkinson",
@@ -87,6 +88,7 @@ const shownWithTheData = [
 	"credits.assetChecked",
 	"credits.awsGlossary",
 ];
+
 // what must not be left on a page: a sample mark in sight, words of settings or credits, a link to a repository (its
 // name alone as a link's words), a marker of a gap the content fills
 const leftBehind = [
@@ -103,24 +105,24 @@ const leftBehind = [
 	"the path in the console",
 	"the page’s licence",
 ];
-const siteFolder = join(OUTPUT_FOLDER, "cloudsoup");
+
 const pageFile = /\.html$/;
 
 // the main of an area's page in the form its data takes
-function renderAreaMain(area, pagePath) {
+const renderAreaMain = (area, pagePath) => {
 	switch (area.form) {
 		case AREA_FORM_FULL:
 			return reference.renderOverview(area, pagePath);
 		case AREA_FORM_BRIEF:
 			return reference.renderBriefArea(area, pagePath);
 		case AREA_FORM_EMPTY:
-			return reference.renderEmptyArea(area, pagePath);
+			return reference.renderEmptyArea(area);
 		default:
 			throw new Error(
 				`build: the area ${area.id} has the form ${area.form}, which no page draws`,
 			);
 	}
-}
+};
 
 const formatPageTitle = (page) =>
 	renderWord("site.pageTitle", {
@@ -128,7 +130,7 @@ const formatPageTitle = (page) =>
 	});
 
 // Each page supplies its address, view kind, area, optional card and steps, title, optional description and main markup.
-function buildSitePages() {
+const buildSitePages = () => {
 	const views = listOrderedReferencePages(areas);
 	const pages = views.map((view) => {
 		if (view.kind === VIEW_AREA) {
@@ -140,11 +142,12 @@ function buildSitePages() {
 				card: null,
 				title: formatPageTitle(formatHtmlText(view.area.name.text)),
 				main: renderAreaMain(view.area, pagePath),
+				navigationBar: "",
 			};
 		}
 		if (view.kind === VIEW_CARD) {
 			const pagePath = buildCardPagePath(view.area.id, view.card.id);
-			return {
+			const cardPage = {
 				at: pagePath,
 				kind: VIEW_CARD,
 				area: view.area,
@@ -153,19 +156,25 @@ function buildSitePages() {
 					kind: VIEW_CARD,
 					id: view.card.id,
 				}),
-				title: renderWord("site.cardTitle", {
-					fill: {
-						card: formatHtmlText(view.card.name.text),
-						area: formatHtmlText(view.area.name.text),
-						site: formatHtmlText(siteIdentity.name.text),
-					},
-				}),
+				title: view.card.name.text.trim()
+					? renderWord("site.cardTitle", {
+							fill: {
+								card: formatHtmlText(view.card.name.text),
+								area: formatHtmlText(view.area.name.text),
+								site: formatHtmlText(siteIdentity.name.text),
+							},
+						})
+					: formatPageTitle(formatHtmlText(view.area.name.text)),
 				main: reference.renderServiceCard({
 					service: view.card,
 					area: view.area,
 					path: pagePath,
 					group: groupById.get(view.card.group),
 				}),
+			};
+			return {
+				...cardPage,
+				navigationBar: reference.renderCardNavigationBar(cardPage),
 			};
 		}
 		throw new Error(
@@ -181,16 +190,17 @@ function buildSitePages() {
 		title: formatPageTitle(formatHtmlText(homeArea.name.text)),
 		description: renderWord("site.description"),
 		main: renderAreaMain(homeArea, homePage),
+		navigationBar: "",
 	};
 	if (homeArea.form !== AREA_FORM_FULL)
 		throw new Error(
 			`config/site.mjs: area ${siteConfig.area} has no overview of groups for the site's address`,
 		);
 	return [home, ...pages];
-}
+};
 
 // the pages a build wrote before, under the site's folder of dist/, each a path under the built root
-function listBuiltPages(folder) {
+const listBuiltPages = (folder) => {
 	return readdirSync(folder).flatMap((name) => {
 		const path = join(folder, name);
 		if (statSync(path).isDirectory()) return listBuiltPages(path);
@@ -198,7 +208,7 @@ function listBuiltPages(folder) {
 			? [relative(OUTPUT_FOLDER, path).split(sep).join("/")]
 			: [];
 	});
-}
+};
 
 // the words a button or a summary of a page shows, as a reader copies them
 const formatControlText = (html) =>
@@ -208,12 +218,15 @@ const formatControlText = (html) =>
 		.replace(/\s+/g, " ")
 		.trim();
 
-export function renderPages({
+export const renderPages = ({
 	settings: _manifest,
 	argumentsList: _argumentsList,
 	readStamp,
 	pageAssets,
-}) {
+}) => {
+	const { leavingMark } = readPageInputs();
+	requireWebSearchRules();
+	const robotsAgents = readRobotsAgents();
 	requireReferenceIcons(pageAssets.awsIcons);
 	const buildStamp = readStamp();
 	checkFiguresInWords(
@@ -228,9 +241,15 @@ export function renderPages({
 			renderPageWithContentPolicy(
 				renderPage({
 					view,
-					folder: posix.dirname(view.at),
 					buildStamp,
-					pageAssets,
+					leavingMark,
+					navigation: {
+						bar: readBarMarkup(posix.dirname(view.at), pageAssets.bar),
+						foot: buildFootPresentation({
+							templatePath: pageAssets.foot,
+							page: view.at,
+						}),
+					},
 				}),
 			),
 			robotsAgents,
@@ -246,9 +265,9 @@ export function renderPages({
 			/<(?:button|summary)\b[^>]*>([\s\S]*?)<\/(?:button|summary)>/g,
 		)) {
 			const words = formatControlText(inner);
-			if (words.length > BUTTON_WORDS_MAX)
+			if (words.length > CONTROL_TEXT_MAX_CHARACTERS)
 				writeBuildProblem(
-					`${view.at}: a button or summary of more than ${BUTTON_WORDS_MAX} characters: ${words.slice(0, 60)}`,
+					`${view.at}: a button or summary of more than ${CONTROL_TEXT_MAX_CHARACTERS} characters: ${words.slice(0, 60)}`,
 				);
 		}
 		const file = join(OUTPUT_FOLDER, view.at);
@@ -262,7 +281,7 @@ export function renderPages({
 	mkdirSync(partFolder, { recursive: true });
 	writeFileSync(
 		join(partFolder, `${partName}.js`),
-		`window.CTales.parts.register("${partName}",${JSON.stringify(buildSearchPayload())});\n`,
+		formatPartRegistration(partName, buildSearchPayload()),
 	);
 	const optionalWords = [...shownWithTheData];
 	if (!areas.some((area) => area.form === AREA_FORM_EMPTY))
@@ -277,11 +296,11 @@ export function renderPages({
 		optionalWords.push("service.ends");
 	checkShownWords(readOwnWords(), usedWordKeys, {
 		warn: writeBuildProblem,
-		apart: [...optionalWords, ...systemWords],
+		apart: optionalWords,
 	});
 	// Remove output paths absent from the current page set.
 	let removed = 0;
-	for (const old of listBuiltPages(siteFolder))
+	for (const old of listBuiltPages(join(OUTPUT_FOLDER, siteFolder)))
 		if (!written.has(old)) {
 			unlinkSync(join(OUTPUT_FOLDER, old));
 			removed++;
@@ -292,8 +311,8 @@ export function renderPages({
 		? `, ${emptyGroups.length} groups without a card left out (${emptyGroups.join(", ")})`
 		: "";
 	process.stdout.write(
-		`cloudsoup: ${written.size} pages written (the site's address, ${areas.length} areas, ${cards} cards), ${removed} pages of an earlier build removed${omittedGroupSummary}, ${(bytes / 1024).toFixed(1)} KB, ${readBuildProblemCount()} problems\n`,
+		`${siteFolder}: ${written.size} pages written (the site's address, ${areas.length} areas, ${cards} cards), ${removed} pages of an earlier build removed${omittedGroupSummary}, ${(bytes / 1024).toFixed(1)} KB, ${readBuildProblemCount()} problems\n`,
 	);
-	writeLeftOutReport("cloudsoup");
+	writeLeftOutReport(siteFolder);
 	return Number(readBuildProblemCount() > 0);
-}
+};

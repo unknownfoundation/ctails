@@ -2,8 +2,11 @@
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 
 const PACKAGES = "node_modules";
+
 const TARGET = "ES2025";
+
 export const EXACT_PACKAGE_VERSION = /^\d+\.\d+\.\d+$/;
+
 export const TYPE_COMPILER = Object.freeze({
 	packageFolder: PACKAGES,
 	packagePrefix: `${PACKAGES}/`,

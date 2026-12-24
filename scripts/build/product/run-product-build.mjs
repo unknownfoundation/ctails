@@ -2,6 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { readSiteBuild } from "../../../src/shared/build/places.mjs";
+
 const runStageProcess = (args) =>
 	spawnSync(process.execPath, args, { stdio: "inherit" });
 

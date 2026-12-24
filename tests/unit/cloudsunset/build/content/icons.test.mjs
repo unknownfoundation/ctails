@@ -1,20 +1,26 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-	resolveEntryIcons,
-	resolveServiceInitial,
-} from "../../../../../src/cloudsunset/build/content/icons.mjs";
+import { resolveEntryIcons } from "../../../../../src/cloudsunset/build/content/icons.mjs";
 
-test("chooses the first usable ASCII initial after the service prefix", () => {
-	assert.deepEqual(
-		["AWS 123", "Amazon ‘Snowball’", "AWS —"].map(resolveServiceInitial),
-		["1", "S", ""],
-	);
-});
+const missingIconPattern =
+	/old-service: missing service icon Arch_Absent-Example_64\.svg.*assets\/icons\/aws/;
 
 test("leaves a record without artwork for the letter tile", () => {
 	assert.deepEqual(
 		[...resolveEntryIcons([{ id: "old-service", icon: null }])],
 		[],
+	);
+});
+
+test("refuses a named AWS icon absent from the family package", () => {
+	assert.throws(
+		() =>
+			resolveEntryIcons([
+				{
+					id: "old-service",
+					icon: { kind: "package", file: "Arch_Absent-Example_64.svg" },
+				},
+			]),
+		missingIconPattern,
 	);
 });

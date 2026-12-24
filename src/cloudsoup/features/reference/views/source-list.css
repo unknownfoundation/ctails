@@ -33,7 +33,9 @@
 }
 .source-address {
 	overflow-wrap: anywhere;
-	box-decoration-break: clone;
+	@supports (box-decoration-break: clone) {
+		box-decoration-break: clone;
+	}
 	text-decoration: underline;
 	text-decoration-thickness: var(--underline-thickness);
 	text-underline-offset: var(--underline-offset);

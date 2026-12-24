@@ -10,6 +10,7 @@ import { prepareDeliveryBytes } from "../../../../shared/testing/fixtures/delive
 import { listInlineNoteInputs } from "../../../../shared/testing/fixtures/inline-script-values.mjs";
 
 const dist = "/prepared-build/dist";
+
 const prepareGraph = (entries, manifest = {}) => {
 	const files = prepareDeliveryBytes(dist, entries);
 	const read = buildPageResourceGraph(dist, manifest, {
@@ -19,6 +20,7 @@ const prepareGraph = (entries, manifest = {}) => {
 	});
 	return (page) => read(join(dist, page));
 };
+
 const consumedPages = (pages, changedFiles) =>
 	pages
 		.filter(({ graph }) =>
@@ -91,6 +93,7 @@ it("uses the delivered part index and runtime portrait assets of the matching br
 	);
 	assert.deepEqual(result.missing, []);
 });
+
 it("also lists pages whose built loader parts reference a changed runtime image", () => {
 	const quiz = gzipSync(
 		JSON.stringify({ services: { one: { iconSrc: "quiz-icon.svg" } } }),

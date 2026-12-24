@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildAboutSheetControls } from "../../../../../src/cloudsoup/features/about/about-adapter.mjs";
+import { bindAboutSheet } from "../../../../../src/cloudsoup/features/about/about-manager.mjs";
 
 it("returns only addresses inside the sheet", () => {
 	const section = {};
@@ -8,7 +9,7 @@ it("returns only addresses inside the sheet", () => {
 	const sheet = { contains: (target) => target === inside };
 	const targets = { section, about: inside };
 	const page = {
-		findElement: (selector) => (selector === "#about" ? sheet : {}),
+		readReferenceElement: (selector) => (selector === "#about" ? sheet : {}),
 		pageDocument: { getElementById: (id) => targets[id] ?? null },
 	};
 	const about = buildAboutSheetControls(page);
@@ -46,15 +47,18 @@ it("closes the open sheet for an address without taking focus back to its opener
 		addEventListener: () => undefined,
 		focus: () => focused.push("opener"),
 	};
-	const about = buildAboutSheetControls(
-		{ findElement: () => dialog, pageDocument: {} },
-		trigger,
-	);
-	const open = about.bind(
+	const about = bindAboutSheet(
+		{
+			...buildAboutSheetControls(
+				{ readReferenceElement: () => dialog, pageDocument: {} },
+				trigger,
+			),
+			paintOpen: () => undefined,
+			paintOpenerVisible: () => undefined,
+		},
 		() => undefined,
-		() => undefined,
 	);
-	open();
+	about.showFromAddress("", true);
 	assert.equal(dialog.open, true);
 	about.hide();
 	await Promise.resolve();

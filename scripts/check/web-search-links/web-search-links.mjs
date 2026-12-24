@@ -25,6 +25,7 @@ import {
 } from "./read-search-links.mjs";
 
 const SEARCH_LINK_SCAN_EXTENSION = /\.(?:m?js|json|html|css|md|py)$/;
+
 const DESIGN_SYSTEM_DOCUMENT_PATH = /^docs\/[^/]+\/ui-design-system\.html$/;
 
 const readPhysicalSearchConfig = (root) =>
@@ -42,7 +43,7 @@ const readSearchPlacement = async (
 		WEB_SEARCH_MAX_LENGTH: maximumLength,
 	} = await readConfig(root);
 	const wordsRoot = hasPath(join(root, SITE_REGISTRY_PATH)) ? root : undefined;
-	const readWebSearchWord = (key) => readWord(key, wordsRoot) ?? readWord(key);
+	const readWebSearchWord = (key) => readWord(key, wordsRoot);
 	return {
 		search,
 		enabled,

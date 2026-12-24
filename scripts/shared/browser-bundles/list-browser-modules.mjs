@@ -9,8 +9,11 @@ import { buildSourceFileReader } from "../../../src/shared/build/source-files.mj
 import { listSyntaxNodes } from "./list-syntax-nodes.mjs";
 
 const require = createRequire(import.meta.url);
+
 const INERT_CALLS = new Set(["Object.freeze"]);
+
 const INERT_CONSTRUCTORS = new Set(["Map", "Set", "WeakMap", "Intl.Segmenter"]);
+
 const BROWSER_EFFECT_NAMES = new Set([
 	"document",
 	"window",

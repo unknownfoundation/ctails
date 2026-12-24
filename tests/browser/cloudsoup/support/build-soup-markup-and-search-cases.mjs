@@ -47,6 +47,12 @@ export const buildSoupMarkupAndSearchCases = ({
 					),
 					"The scripts-off About text is hidden",
 				);
+				assert.equal(
+					await page.read(() =>
+						document.querySelector("#about [data-do=close]").checkVisibility(),
+					),
+					false,
+				);
 			} finally {
 				await send(tab, "Emulation.setScriptExecutionDisabled", {
 					value: false,

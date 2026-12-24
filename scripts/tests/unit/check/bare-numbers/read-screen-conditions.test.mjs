@@ -4,15 +4,22 @@ import { inspectBareNumbers } from "../../../../shared/testing/fixtures/number-c
 import { renderSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
 
 const stylesheet = "src/cloudforest/features/table/table.css";
+
 const sharedRegistry = "src/shared/tokens/conditions.tokens.mjs";
+
 const siteRegistry = "src/cloudforest/config/conditions.mjs";
+
 const palette = "src/cloudforest/styles/palette.tokens.mjs";
+
 const condition = (name, value) => ({ name, $value: value });
+
 const tokens = (...values) => ({
 	items: [{ selector: ":root", tokens: values }],
 });
+
 const conditions = (records) =>
 	`// Named viewport conditions.\n${renderSourceRecord(records)}`;
+
 const scan = (css, files = {}, site = "cloudforest") =>
 	inspectBareNumbers(
 		{

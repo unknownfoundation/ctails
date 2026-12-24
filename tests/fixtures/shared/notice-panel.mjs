@@ -18,14 +18,20 @@ export const openNoticePanel = () => {
 		noticeElement,
 	);
 	close.parentElement = noticeElement();
-	const buttons = [retry, close, acknowledge];
+	const buttons = [acknowledge, retry, close];
 	const frames = [];
 	let open = false;
 	let onPlateResize;
 	const plate = Object.assign(noticeElement(), {
 		offsetHeight: 40,
 		matches: (selector) => selector === ":popover-open" && open,
-		querySelector: () => words,
+		querySelector: (selector) =>
+			({
+				".notice-words": words,
+				"[data-notice-retry]": retry,
+				".notice-close": close,
+				"[data-notice-acknowledge]": acknowledge,
+			})[selector],
 		querySelectorAll: (selector) =>
 			selector.endsWith(":not([hidden])")
 				? buttons.filter((button) => !button.hidden)

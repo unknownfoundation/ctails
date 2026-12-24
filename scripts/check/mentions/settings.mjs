@@ -2,7 +2,9 @@
 import { SHARED_PATHS } from "../../shared/config/command-paths.mjs";
 
 const PATH_START = String.raw`(?<![\w./\\-])`;
+
 const PATH_END = /(?=$|[\s"'`<>)[\]{}:,;!?]|\.(?:\s|$))/.source;
+
 const MACHINE_ROOTS = [
 	"Applications",
 	"Users",
@@ -18,7 +20,9 @@ const MACHINE_ROOTS = [
 	"proc",
 	`dev(?!/null${PATH_END})`,
 ];
+
 const NETWORK_SERVER = "[a-z0-9][a-z0-9.-]*";
+
 const NETWORK_SHARE = "[a-z0-9_$]";
 
 export const MENTIONS = Object.freeze({

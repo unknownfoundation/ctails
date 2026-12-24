@@ -10,12 +10,6 @@ export default {
 					$value: "var(--space-5)",
 				},
 				{
-					name: "--layer-sheet-veil",
-					$value: "60",
-					$type: "number",
-					$description: "Document veil for custom sheets",
-				},
-				{
 					name: "--layer-sheet",
 					$value: "61",
 					$type: "number",
@@ -36,12 +30,6 @@ export default {
 					$value: "var(--space-5)",
 					$description:
 						"Padding around the reading shell, independent of the section gap",
-				},
-				{
-					name: "--waiting-opacity",
-					$value: "0.35",
-					$type: "number",
-					$description: "Waiting seats or controls behind the turn cue",
 				},
 				{
 					name: "--done-opacity",

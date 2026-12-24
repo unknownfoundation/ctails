@@ -1,7 +1,6 @@
 // The visibility rules measure uneven gaps, hidden text and the controls a pinned bar covers.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-
 import {
 	WIDTH,
 	box,
@@ -15,9 +14,11 @@ import {
 import { findVisibilityFindings } from "./rules.mjs";
 
 const judge = buildJudge(findVisibilityFindings);
+
 const expectFindings = buildFindingsExpectation(judge);
 
 const row = "#tools";
+
 const controlRows = ({ middleHeight, rightLeft, extra = [] }) => [
 	{
 		selector: row,

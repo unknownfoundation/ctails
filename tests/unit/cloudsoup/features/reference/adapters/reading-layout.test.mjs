@@ -9,14 +9,19 @@ it("finds subsequent rows inside the current area and includes the footer", () =
 	const after = { compareDocumentPosition: () => 2 };
 	const foot = {};
 	const page = {
-		selectElements: (_selector, within) => {
+		layout: {
+			readViewportHeight: () => 800,
+			onResponsiveChange: () => undefined,
+			isNarrow: () => false,
+		},
+		listReferenceElements: (_selector, within) => {
 			assert.equal(within, area);
 			return [before, after];
 		},
 		browser: { Node: { DOCUMENT_POSITION_PRECEDING: 2 } },
 		foot,
 	};
-	assert.deepEqual(buildReadingControls(page, {}).selectFollowingRows(row), [
+	assert.deepEqual(buildReadingControls(page, {}).listFollowingRows(row), [
 		after,
 		foot,
 	]);
@@ -25,6 +30,11 @@ it("finds subsequent rows inside the current area and includes the footer", () =
 it("registers input through the keyboard and through each opening gesture", () => {
 	const observed = new Map();
 	const page = {
+		layout: {
+			readViewportHeight: () => 800,
+			onResponsiveChange: () => undefined,
+			isNarrow: () => false,
+		},
 		pageDocument: {
 			addEventListener: (type, callback) => observed.set(type, callback),
 		},
@@ -33,7 +43,7 @@ it("registers input through the keyboard and through each opening gesture", () =
 		observeInput: (callback) => observed.set("keyboard", callback),
 	};
 	const finish = () => undefined;
-	buildReadingControls(page, keyboard).onOpeningGesture(finish);
+	buildReadingControls(page, keyboard).bindOpeningGesture(finish);
 	assert.deepEqual(
 		[...observed],
 		[

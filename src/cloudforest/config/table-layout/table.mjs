@@ -1,49 +1,26 @@
 export default {
-	// The reference width scales the model where type, drawings and fixed furniture permit it.
+	// The table is laid out at the 1440 px design frame and scales down from it, never up.
 	designWidth: 1440,
-	// Shorter boxes take the low card width after accounting for the table scale.
+	// A table under 790 px tall at design scale takes the low card widths (hands 120, board 84), so both long hands and the heap still fit.
 	lowTableBelow: 790,
 	// The fit tries smaller widths when the fixed furniture and longest hands need room.
 	cardSteps: [136, 120, 112, 104, 96, 84, 72],
 	// Keep enough face width for the rank and suit to be read.
 	leastCardWidth: 84,
-	// Cards keep their five-to-seven proportions.
+	// A playing card's five-to-seven proportion, so the cards read as a real deck.
 	cardHeightShare: 1.4,
 	// Keep the whole corner tab visible even after tilt. The same strip bounds waiting Collect marks.
 	leastStepShare: 0.295,
-	// A hand uses its resting step while the lane has room.
+	// A waiting hand overlaps at a third of a card, showing each corner and a strip of face while the lane has room.
 	waitingStepShare: 0.33,
-	// The hand in turn grows along the same outer edge or centre as a waiting hand.
+	// The hand in turn is a tenth larger than a waiting hand so the acting seat stands out; it grows along the same outer edge or centre.
 	turnCardShare: 1.1,
-	// The smallest desktop table the layout supports.
+	// The smallest desktop box (1024 × 600) the layout is promised to fit without a problem; the layout test sweeps up from it.
 	leastBox: {
 		width: 1024,
 		height: 600,
 	},
-	// Proof covers tall and low tables, the owners' screen, and both tall and least 1024 px boxes.
-	proofBoxes: [
-		{
-			width: 1440,
-			height: 847,
-		},
-		{
-			width: 1440,
-			height: 600,
-		},
-		{
-			width: 1288,
-			height: 607,
-		},
-		{
-			width: 1024,
-			height: 715,
-		},
-		{
-			width: 1024,
-			height: 600,
-		},
-	],
-	// The plate and its gap reserve room inside the lane where the seat meets the hand.
+	// A plate holds the portrait and a name of up to 14 characters: 265 px at top and foot, 236 at the sides, never under 216, 72 px tall and 20 px clear of its hand.
 	plate: {
 		width: 265,
 		sideWidth: 236,
@@ -51,14 +28,14 @@ export default {
 		height: 72,
 		gapBeside: 20,
 	},
-	// The pool widens past the deck stack. All pools follow the lantern's flat proportions.
+	// The turn light spreads half a hand beyond the cards, 12% past the deck and 15% wider, in a flat pool 0.61 as high as it is wide, the lantern's own light shape.
 	turnLight: {
 		padShare: 0.5,
 		deckPadShare: 0.12,
 		deckWidenShare: 1.15,
 		poolHeightShare: 0.61,
 	},
-	// The title and tools reserve their rectangles from plates and the board.
+	// The title (212 × 100) and the tools (370 × 48) keep 24 px from the sides and 16 px from the top, and no plate or board enters them.
 	head: {
 		title: {
 			left: 24,
@@ -75,21 +52,28 @@ export default {
 	},
 	// The heap reserves room through every turn. It spreads into spare room when the hands leave it. The lantern's foot meets its light at the deck's middle line, at y=87 of the 60 × 92 drawing. The take arrow stands one air gap above the deck.
 	centre: {
+		// The heap keeps 3 px below the top hand's cards so the two never touch.
 		topClearance: 3,
+		// The deck label reserves no extra height in the current layout.
 		labelHeight: 0,
+		// The deck–pile gap is 32 px at the full 136 px card (32 ÷ 136 = 0.2353) and scales with the card.
 		gapShare: 0.2353,
+		// Given spare room, the heap spreads to a gap of 0.4 card (54 px at 136) and no further, so deck and pile still read as one heap.
 		spreadGapShare: 0.4,
+		// On a phone the stacked heap keeps 28 px between deck and pile.
 		stackedGap: 28,
+		// The lantern is three quarters of a card wide, smaller than the cards it lights.
 		lanternShare: 0.75,
 		lanternAspect: 1.5333,
 		lanternFootShare: 0.6833,
+		// A 24 px take arrow bobbing 4 px, pointing at the deck within one air gap above it.
 		deckArrow: {
 			size: 24,
 			travel: 4,
 		},
 	},
-	// These boxes reserve room for the owl, hedgehog and mushroom around the table's edges.
-	creatures: {
+	// 72 px critters sit in the corners clear of the hands: the owl 64 px from the right and 88 px down, its 264 × 48 speech line 12 px down and 8 px beside it; the hedgehog and mushroom 29 px in and 12 px up from the bottom corners.
+	critters: {
 		size: 72,
 		owl: {
 			right: 64,
@@ -112,9 +96,10 @@ export default {
 	},
 	// Different objects need clear physical pixels between them on the stump.
 	air: 16,
-	// The outer cards keep their edges straight. The remaining cards can turn or shift by these limits.
+	// Inner cards of a hand tilt up to 2° and drift up to 3 px across, enough to look hand-held without hiding a corner.
 	cardTilt: {
 		turn: 2,
+		// No along-hand shift keeps the card corners on the same baseline.
 		shift: 0,
 		shiftAcross: 3,
 	},
@@ -122,7 +107,7 @@ export default {
 	airToMiddle: 25,
 	// These plate dimensions stay in physical pixels as the table narrows.
 	realSizeKeys: ["width", "sideWidth", "height", "gapBeside"],
-	// The model and page reserve the same dimensions for the progress bar.
+	// The progress bar sits 4 px under the plate (the rung bar 2 px), with 30 px service icons and 3 px marks 7 px apart, readable at a glance.
 	plateBar: {
 		offset: 4,
 		rungOffset: 2,
@@ -132,16 +117,20 @@ export default {
 	},
 	// Top and foot hands reach wider where the class allows it. Stacked cards use a fixed face width.
 	hand: {
+		// Top and foot hands use 136 px cards on a tall table and 120 px on a low one (lowTableBelow).
 		cardWidth: {
 			tall: 136,
 			low: 120,
 		},
+		// A top or foot hand spreads over 460 px at design scale, about a third of the 1440 frame, leaving the sides to the side seats.
 		axisHandWidth: 460,
+		// A waiting hand's cards are 82% of the acting size, so the seat in turn stands out.
 		waitingShare: 0.82,
+		// On a phone, stacked hands use a fixed 104 px card, readable and inside a lane.
 		stackedCardWidth: 104,
 		reachShare: 1,
 	},
-	// Seat order runs clockwise from seat 1 at the bottom; place bearings run clockwise from straight up. Three seats keep the four-seat places without the right seat. The top shift holds at every seat count, giving the top hand one lane. The foot and side seats take shifts only at four. The ring reserves room for the longest acting and waiting hands, keeping the six dealt cards at one acting size wherever the turn starts.
+	// Seat order runs clockwise from seat 1 at the bottom; place bearings run clockwise from straight up. Three seats keep the four-seat places without the right seat. The top shift holds at every seat count, giving the top hand one lane. The foot and side seats take shifts only at four. The ring reserves room for the longest acting and waiting hands, keeping the dealt hand at one acting size wherever the turn starts.
 	seats: {
 		places: {
 			foot: {
@@ -158,6 +147,7 @@ export default {
 			},
 		},
 		seatShifts: {
+			// Small offsets and turns (at most 10 px and 1.2°) set the seats slightly off the axes so the table looks hand-laid; the top seat keeps its shift at every seat count.
 			forSeats2: {
 				top: {
 					dx: 10,
@@ -196,17 +186,17 @@ export default {
 			},
 		},
 		seatPlaces: {
-			forSeats1: ["foot"],
-			forSeats2: ["foot", "top"],
-			forSeats3: ["foot", "left", "top"],
 			forSeats4: ["foot", "left", "top", "right"],
 		},
 		ring: {
+			// The seat ring runs 5 px inside the stump's edge so the plates sit on the wood.
 			inset: 5,
+			// Room is kept for a 12-card hand in turn and a 20-card waiting hand, so a long hand still fits without shrinking the dealt hand's acting size.
 			longestInTurn: 12,
 			longestWaiting: 20,
-			dealtHand: 6,
+			// The top seat may lift up to 15 px off the ring when its hand needs the depth.
 			topRise: 15,
+			// The side seats use the full ring approach, without interpolation toward the axis.
 			sideApproach: 1,
 		},
 	},
@@ -214,6 +204,7 @@ export default {
 	screenClasses: {
 		phone: { arrangement: "stacked" },
 		tablet: { arrangement: "unfitted" },
+		// Smaller desktops shrink the furniture and move the critters clear of the smaller hands.
 		"small-desktop": {
 			arrangement: "placed",
 			head: {
@@ -229,7 +220,7 @@ export default {
 				width: 184,
 				sideWidth: 216,
 			},
-			creatures: {
+			critters: {
 				owl: {
 					right: 24,
 					top: 80,
@@ -242,6 +233,7 @@ export default {
 		desktop: {
 			arrangement: "placed",
 			hand: {
+				// On a desktop a hand may spread 30% wider into spare room.
 				reachShare: 1.3,
 			},
 		},

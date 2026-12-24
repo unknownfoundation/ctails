@@ -91,16 +91,6 @@
 		transform: translateY(var(--rise));
 	}
 }
-/* The phone finish sky needs room for the full pole above its midpoint. */
-@media (--condition-under-desktop) {
-	.world:is([data-state="end"], [data-state="summit"]) {
-		--sky-height: calc(
-			2 *
-			(var(--flag-pole-height) + var(--flag-foot) + var(--heading-gap))
-		);
-		--fly-out: calc(-1 * var(--sky-height));
-	}
-}
 .entering .aerostat {
 	animation: rise calc(var(--dur-part) * var(--motion-share))
 		var(--easing-in-out) both;
@@ -111,14 +101,5 @@
 	.entering .sky {
 		overflow-x: clip;
 		overflow-y: visible;
-	}
-}
-@media (--condition-under-tablet) {
-	.script-ready
-		:is([data-state="question"], [data-state="right"], [data-state="wrong"]) {
-		--sky-height: calc(var(--space-8) + var(--space-5));
-		--aerostat-width: var(--space-6);
-		--fly-low: var(--space-2);
-		--fly-rise: var(--space-4);
 	}
 }

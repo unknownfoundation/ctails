@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
 	buildCollectOpeningSupply,
-	calculateCollectDeckCounts,
 	listCollectIcons,
 } from "../../../../src/cloudforest/engine/collect-opening-supply.mjs";
 
@@ -87,45 +86,5 @@ it("keeps the unused services available as spares", () => {
 			spares: ["e", "f"],
 			needsMoreSpares: false,
 		},
-	);
-});
-
-it("accepts only the saved full spare hands when list overlap limits an opening deal", () => {
-	assert.deepEqual(
-		calculateCollectDeckCounts(rule, [
-			["a", "b"],
-			["a", "c"],
-		]),
-		[15],
-	);
-});
-
-it("accepts both saved and current counts when a restricted opening has enough spares", () => {
-	assert.deepEqual(
-		calculateCollectDeckCounts({ ...rule, spareCardsPerSeat: 2 }, [
-			["a", "b"],
-			["a", "c"],
-		]),
-		[13, 15],
-	);
-});
-
-it("uses the current spare count when the seats' lists are disjoint", () => {
-	assert.deepEqual(
-		calculateCollectDeckCounts(rule, [
-			["a", "b"],
-			["c", "d"],
-		]),
-		[11],
-	);
-});
-
-it("uses the current spare count for an unrestricted opening even when lists overlap", () => {
-	assert.deepEqual(
-		calculateCollectDeckCounts({ ...rule, restrictOpeningHand: false }, [
-			["a", "b"],
-			["a", "c"],
-		]),
-		[11],
 	);
 });

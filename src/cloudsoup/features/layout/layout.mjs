@@ -6,15 +6,13 @@ import {
 	applyMastheadPlacement,
 	applySearchPlacement,
 } from "./place-search-and-masthead.mjs";
-import { buildPlacementView } from "./placement-view.mjs";
-export { buildPlacementView };
 
 export const paintResponsivePlacement = (isNarrow, placement) => {
 	applyMastheadPlacement(isNarrow, placement);
 	applySearchPlacement(isNarrow, placement);
 };
 
-export function buildResponsiveLayout(narrowScreenCondition, browser) {
+export const buildResponsiveLayout = (narrowScreenCondition, browser) => {
 	return {
 		isNarrow: () => narrowScreenCondition.matches,
 		onResponsiveChange: (callback) =>
@@ -22,4 +20,4 @@ export function buildResponsiveLayout(narrowScreenCondition, browser) {
 		onViewportResize: (callback) => bindViewportResize(callback, browser),
 		readViewportHeight: () => readViewportHeight(browser),
 	};
-}
+};

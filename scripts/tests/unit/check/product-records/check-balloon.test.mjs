@@ -8,19 +8,67 @@ import { join } from "node:path";
 
 const QUIZ_ARTWORK_MISMATCH_PATTERN =
 	/quiz artwork must match the configured services or the question count of storage .*"storage\/amazon-efs"/;
+
 const CHOICE_SUBJECT_OWNERSHIP_PATTERN =
 	/\$\.questions\[56\]\.choices\[0\]\.subject: subject must own statement terms\/application-integration\/amqp \(expected "amqp"\)$/;
+
 const MISSING_ANSWER_SOURCE_PATTERN =
 	/\$\.questions\[0\]\.thread: must supply an AWS page for the answer$/;
+
 const RECORD_FINDING_SUMMARY_PATTERN =
 	/^product-records: .* [1-9]\d* findings?, [1-9]\d* source files$/m;
+
 const TRAILING_ALL_1_CHECKS_RUN_FAILED_PATTERN = /all: 1 checks run, 1 failed$/;
+
 const PRODUCT_RECORDS_SRC_CLOUDBALLOON_CONFIG_SITE_JSON_PATTERN =
 	/product-records: src\/cloudballoon\/config\/site\.json:/;
+
 const ICON_AMAZON_S3_PATTERN = /\.icon:.*amazon-s3/;
 
+const AREA_ID_PATTERN = /area must name this indexed file/;
+
+const AREA_NAME_PATTERN = /area name must agree with Soup/;
+
+const MISSING_AREA_PATTERN = /missing indexed data file/;
+
+const AREA_ORDER_PATTERN = /area order and membership must agree with Soup/;
+
 const soup = "data/cloudsoup/";
+
 const balloon = "data/cloudballoon/";
+
+test("the indexed Balloon area keeps its reference identity and name", () => {
+	const values = buildInstalledRecordValues();
+	for (const [field, value, diagnostic] of [
+		["id", "other", AREA_ID_PATTERN],
+		["name", "Other area", AREA_NAME_PATTERN],
+	]) {
+		values.checkRecordPlant(
+			`${balloon}areas/storage.json`,
+			(area) => {
+				area[field] = value;
+			},
+			{ diagnostic },
+		);
+	}
+	values.checkRecordPlant(
+		`${balloon}catalogue.json`,
+		(catalogue) => {
+			catalogue.areas.push("nonexistent");
+		},
+		{
+			findingFile: `${balloon}areas/nonexistent.json`,
+			diagnostic: MISSING_AREA_PATTERN,
+		},
+	);
+	values.checkRecordPlant(
+		`${balloon}catalogue.json`,
+		(catalogue) => {
+			catalogue.areas.reverse();
+		},
+		{ diagnostic: AREA_ORDER_PATTERN },
+	);
+});
 
 for (const [position, label, subject, pointer] of [
 	[

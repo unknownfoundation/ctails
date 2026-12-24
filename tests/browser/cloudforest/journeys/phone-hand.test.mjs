@@ -199,8 +199,11 @@ const registerLeavesPixelsCardOneRowCases = ({
 const INLINE_PATTERN = /x|inline/;
 
 const WIDTH = 360;
+
 const CARD_STEP = 40;
+
 const HAND_WIDTH = 336;
+
 const GAMES = [
 	{ name: "Last card", query: "?state=choose", most: 9 },
 	{ name: "Ladder", query: "?game=ladder&state=choose", most: 3 },
@@ -211,12 +214,17 @@ const GAMES = [
 		cardWidth: 96,
 	},
 ];
+
 // a card of the phone's hand is at least this wide: the corner, the picture and the caption stay read (the widest word of a service's name fits its caption)
 const LEAST_CARD_WIDTH = 100;
+
 const ROUNDING = 1;
+
 const SCROLL_STEP = 37;
+
 // the time a scroll to a focused card takes to come to rest, snapping included
 const SCROLL_SETTLE = 300;
+
 const COUNTS = [2, 4, 6, 9];
 
 // run in the page: the open hand's box, its cards' boxes and what the scroll gives
@@ -243,6 +251,7 @@ const measureHand = () => {
 		window: innerWidth,
 	};
 };
+
 const hasFlushEdge = ({ box, cards }) => {
 	const inSight = cards.filter(
 		(card) =>
@@ -257,6 +266,7 @@ const hasFlushEdge = ({ box, cards }) => {
 };
 
 let page;
+
 test.describe("The open hand on a phone", () => {
 	const { createLeavesPixelsCardOneRowHandsCase } = prepareOpenTablePreview();
 	registerLeavesPixelsCardOneRowCases({

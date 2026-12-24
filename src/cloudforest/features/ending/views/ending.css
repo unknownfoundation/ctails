@@ -96,7 +96,9 @@
 	}
 	[data-shared-second],
 	[data-shared-second] .end-seat-list {
-		display: contents;
+		@supports (display: contents) {
+			display: contents;
+		}
 	}
 	.end-place[data-shared-second]::before {
 		grid-column: var(--first-shared-slot) / var(--last-shared-edge);

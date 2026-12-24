@@ -1,5 +1,5 @@
 // Show the controls before measuring the bars and restoring the addressed view.
-export function showFromAddress({
+export const showFromAddress = ({
 	layout,
 	view,
 	presentation: { showAddressedView, headers, opening, applyCurrentPanel },
@@ -9,12 +9,12 @@ export function showFromAddress({
 		onResponsiveChange,
 		onAddress,
 	},
-}) {
-	view.showControls();
+}) => {
+	view.paintControlsVisible();
 	headers.bindHeaderSizes();
 	opening.bindOpeningLayout();
 	layout.onResponsiveChange(onResponsiveChange);
-	const target = layout.resolveViewFragment(layout.readHash());
+	const target = layout.readViewFragment(layout.readHash());
 	showAddressedView(target);
 	layout.onLoad(() => {
 		if (opening.isOpeningPage()) opening.showCurrentArea(true);
@@ -31,4 +31,4 @@ export function showFromAddress({
 	onInitialLayout();
 	opening.showCurrentArea(true);
 	onAddress();
-}
+};

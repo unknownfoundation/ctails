@@ -4,7 +4,6 @@ import { test } from "../../shared/support/register-case.mjs";
 import { openTablePreview } from "../support/table-preview.mjs";
 import { sleep } from "../../shared/support/browser-session.mjs";
 import { forestIndex, forestOrigin } from "../support/table-page.mjs";
-
 import { registerRulesContentAndLinksCases } from "./register-rules-content-and-links-cases.mjs";
 import { registerRulesReturnCases } from "./register-rules-return-cases.mjs";
 
@@ -46,17 +45,26 @@ const GAMES = [
 		dealsSix: false,
 	},
 ];
+
 const SECTION_HEADINGS = ["The game", "A turn", "The end"];
+
 const SIX_CARDS = /\b6 cards\b/;
+
 const COLLECT_RIGHT = "right swaps it for the deck's top card";
+
 const COLLECT_MISS =
 	"Wrong or late keeps your card and burns the deck's top card";
+
 const REMOVED_COLLECT_WORDS =
 	/\b(take|taking|pay|paying|exchange|neighbour)\b/i;
+
 const LADDER_FALLBACK =
 	"No simple question free? A number card takes a harder question. It still moves you 1 rung.";
+
 const WIDTHS = [360, 1440];
+
 const TYPE_SIZE = { 360: "16px", 1440: "18px" };
+
 const height = (width) => (width === 360 ? 740 : 900);
 
 const waitForRulesReturn = async (page, expression, expected) => {

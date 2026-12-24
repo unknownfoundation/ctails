@@ -1,4 +1,6 @@
 // Setup, leave, pause and About sheet frames.
+import { PAGE_MAIN_ATTRIBUTE } from "../../../../shared/consts/focus.mjs";
+import { SHEET_ACTION_ATTRIBUTE } from "../../../../shared/consts/window-state.mjs";
 import {
 	SETUP_DIALOG_ID,
 	LEAVE_DIALOG_ID,
@@ -17,7 +19,7 @@ import {
 	renderRuledSheetActions,
 } from "../../../../shared/windows/sheet.mjs";
 
-function renderAboutSheet(renderLabelledWord, renderQuizAboutBody) {
+const renderAboutSheet = (renderLabelledWord, renderQuizAboutBody) => {
 	const body = renderQuizAboutBody();
 	return renderReadingSheet({
 		id: ABOUT_DIALOG_ID,
@@ -27,16 +29,16 @@ function renderAboutSheet(renderLabelledWord, renderQuizAboutBody) {
 		initiallyOpen: true,
 		ruledActions: true,
 	});
-}
+};
 
-function renderSetupActions(renderLabelledWord) {
+const renderSetupActions = (renderLabelledWord) => {
 	return renderRuledSheetActions(
 		[
-			`<button class="action-button quiet-button" type="button" data-do="${BACK_ACTION}">${renderLabelledWord("common.back")}</button>`,
-			`<button class="action-button" type="button" data-do="${START_ACTION}" data-page-main>${renderLabelledWord("setup.start")}</button>`,
+			`<button class="action-button quiet-button" type="button" ${SHEET_ACTION_ATTRIBUTE}="${BACK_ACTION}">${renderLabelledWord("common.back")}</button>`,
+			`<button class="action-button" type="button" ${SHEET_ACTION_ATTRIBUTE}="${START_ACTION}" ${PAGE_MAIN_ATTRIBUTE}>${renderLabelledWord("setup.start")}</button>`,
 		].join(""),
 	);
-}
+};
 
 const renderDialogs = ({
 	defaultRow,
@@ -64,7 +66,7 @@ const renderDialogs = ({
 	})}
   <dialog class="dialog-sheet dialog-sheet-confirmation" id="${AWAY_DIALOG_ID}" aria-labelledby="${AWAY_DIALOG_ID}-heading">
     ${renderLabelledWord("timer.paused", {}, { tag: "h2", attributes: ` id="${AWAY_DIALOG_ID}-heading" tabindex="-1"` })}
-    ${renderRuledSheetActions(`<button class="action-button" type="button" data-do="${RESUME_ACTION}" data-page-main>${renderLabelledWord("timer.resume")}</button>`)}
+    ${renderRuledSheetActions(`<button class="action-button" type="button" ${SHEET_ACTION_ATTRIBUTE}="${RESUME_ACTION}" ${PAGE_MAIN_ATTRIBUTE}>${renderLabelledWord("timer.resume")}</button>`)}
   </dialog>
   ${renderAboutSheet(renderLabelledWord, renderQuizAboutBody)}`;
 

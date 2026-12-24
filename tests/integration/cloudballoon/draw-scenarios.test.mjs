@@ -2,7 +2,6 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
 import { question } from "../../fixtures/cloudballoon/quiz-fixtures.mjs";
-
 import {
 	subject,
 	ids,
@@ -11,6 +10,7 @@ import {
 } from "../../fixtures/cloudballoon/draw-questions-fixture.mjs";
 
 const LENGTH_PATTERN = /length/;
+
 const SEED_PATTERN = /seed/;
 
 it("A seed fixes membership, play and choice order independently of file arrival", async () => {

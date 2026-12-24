@@ -11,7 +11,7 @@ import {
 	resolveEntryEndUrgency as resolveDayUrgency,
 } from "../../../../../src/cloudsunset/build/content/register-model.mjs";
 import { readSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
-import { compareAsText } from "../../../../support/compare-as-text.mjs";
+import { calculateTextOrder } from "../../../../../scripts/shared/repository/calculate-text-order.mjs";
 
 const periodEndCases = (last) => [
 	[dayPlus(last, -1), "near"],
@@ -20,24 +20,31 @@ const periodEndCases = (last) => [
 ];
 
 const SETTINGS = resolveSourceUrl("src/cloudsunset/config/site.mjs");
-// the scale's limits: an end is near up to nearDays days away, mid up to midDays, far beyond
-const { nearDays: NEAR_DAYS, midDays: MID_DAYS } = readSourceRecord(
+
+// the scale's limits: an end is near up to nearDays days away, mid up to middleDays, far beyond
+const { nearDays: NEAR_DAYS, middleDays: MIDDLE_DAYS } = readSourceRecord(
 	readFileSync(fileURLToPath(SETTINGS), "utf8"),
 );
+
 const DAY_MS = 24 * 60 * 60 * 1000;
+
 const FAR_OFF_DAYS = 1000;
+
 const CHECKED = "2026-11-24";
+
 // a quarter after the first; the first quarter reaches back to the day shown
 const LATER_PERIOD = {
 	first: "2027-04-01",
 	last: "2027-06-30",
 	reachesBack: false,
 };
+
 const FIRST_PERIOD = {
 	first: "2026-10-01",
 	last: "2027-03-31",
 	reachesBack: true,
 };
+
 const DAYS_INTO_THE_PERIOD = 10;
 
 const dayPlus = (iso, days) =>
@@ -54,9 +61,9 @@ describe("The steps of the urgency scale in the build", () => {
 			[NEAR_DAYS - 1, "near"],
 			[NEAR_DAYS, "near"],
 			[NEAR_DAYS + 1, "mid"],
-			[MID_DAYS - 1, "mid"],
-			[MID_DAYS, "mid"],
-			[MID_DAYS + 1, "far"],
+			[MIDDLE_DAYS - 1, "mid"],
+			[MIDDLE_DAYS, "mid"],
+			[MIDDLE_DAYS + 1, "far"],
 			[FAR_OFF_DAYS, "far"],
 		];
 		for (const [daysLeft, step] of cases)
@@ -69,17 +76,21 @@ describe("The steps of the urgency scale in the build", () => {
 
 	it("gives no step but the ones its key tells, to an end that has not come", () => {
 		const steps = new Set();
-		for (let daysLeft = 1; daysLeft <= MID_DAYS + NEAR_DAYS; daysLeft++)
+		for (let daysLeft = 1; daysLeft <= MIDDLE_DAYS + NEAR_DAYS; daysLeft++)
 			steps.add(resolveDayUrgency(CHECKED, dayPlus(CHECKED, daysLeft)));
-		assert.deepEqual([...steps].sort(compareAsText), ["far", "mid", "near"]);
+		assert.deepEqual([...steps].sort(calculateTextOrder), [
+			"far",
+			"mid",
+			"near",
+		]);
 	});
 
 	it("gives a period after the first the step of its first day, near within it and set from its last day on, one day either side of each limit", () => {
 		const { first, last } = LATER_PERIOD;
 		const cases = [
-			[dayPlus(first, -(MID_DAYS + 1)), "far"],
-			[dayPlus(first, -MID_DAYS), "mid"],
-			[dayPlus(first, -(MID_DAYS - 1)), "mid"],
+			[dayPlus(first, -(MIDDLE_DAYS + 1)), "far"],
+			[dayPlus(first, -MIDDLE_DAYS), "mid"],
+			[dayPlus(first, -(MIDDLE_DAYS - 1)), "mid"],
 			[dayPlus(first, -(NEAR_DAYS + 1)), "mid"],
 			[dayPlus(first, -NEAR_DAYS), "near"],
 			[dayPlus(first, -(NEAR_DAYS - 1)), "near"],

@@ -50,10 +50,10 @@
 	)
 ) {
 	.card-row {
-		grid-template-columns: calc(var(--space-8) * 2) calc(var(--space-8) * 8) minmax(
+		grid-template-columns: calc(var(--space-8) * 2) minmax(
 				0,
-				1fr
-			);
+				calc(var(--space-8) * 8)
+			) minmax(min-content, 1fr);
 		grid-template-areas: "label faces line";
 		align-items: center;
 		gap: var(--space-4);

@@ -18,7 +18,9 @@ import {
 import { reportFixture } from "../../../../shared/testing/fixtures/report-fixture.mjs";
 
 const INVALID_REVIEW_INDEX_PATTERN = /invalid review index/;
+
 const INVALID_REVIEW_PAIR_1_PATTERN = /invalid review pair 1/;
+
 const ALREADY_EXISTS_PATTERN = /already exists/;
 
 it("accepts a measured pair and a missing side with an unmeasured result", () => {

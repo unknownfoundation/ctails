@@ -4,14 +4,19 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { tableLayoutSettings as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { calculateLaidTiltShare } from "../../../../../../../src/cloudforest/features/table/engine/layout/laid-tilt.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import { TALL as desktopLayoutTall } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
+import {
+	calculateTableLayout,
+	TALL as desktopLayoutTall,
+} from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
 
 const MOST_TILT_SHARE = 1;
+
 const CARDS_IN_A_DECK = 60;
+
 const FEWEST_DIFFERENT_TILTS = 12;
+
 const cardIds = Array.from(
 	{ length: CARDS_IN_A_DECK },
 	(_, index) => `made-up-area:card-${index}`,

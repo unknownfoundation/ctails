@@ -73,7 +73,7 @@ const checkCrossedDeadline = async ({ page, tab, deadlines, checkedOn }) => {
 	const [first, second] = nextOn(deadlines, checkedOn);
 	assert.ok(
 		first && second && first.end < second.end,
-		"N121 two upcoming deadlines must fall on distinct days",
+		"two upcoming deadlines must fall on distinct days",
 	);
 	const priorDay = new Date(Date.parse(first.end) - DAY_MS)
 		.toISOString()
@@ -84,54 +84,54 @@ const checkCrossedDeadline = async ({ page, tab, deadlines, checkedOn }) => {
 	const read = () => page.read(readDeadlineTiles, second.id);
 	await page.until(
 		(day) => document.querySelector(".dial-date")?.dateTime === day,
-		"N121 the dial did not reach the day before the deadline",
+		"the dial did not reach the day before the deadline",
 		priorDay,
 	);
 	const before = await read();
 	assert.ok(
 		Number.isInteger(before.gone),
-		"N121 the Ended by tile needs a visible count",
+		"the Ended by tile needs a visible count",
 	);
 	assert.equal(
 		before.endedByDay,
 		priorDay,
-		"N121 Ended by records the day before the deadline",
+		"Ended by records the day before the deadline",
 	);
 	assert.equal(
 		before.endedByDate,
 		dateLettering(priorDay),
-		"N121 Ended by displays the day before the deadline",
+		"Ended by displays the day before the deadline",
 	);
 	await page.read(() => document.querySelector("#when").focus());
 	await tab.key("ArrowRight");
 	await page.until(
 		(day) => document.querySelector(".dial-date").dateTime === day,
-		"N121 the dial did not reach the deadline",
+		"the dial did not reach the deadline",
 		first.end,
 	);
 	const crossed = await read();
 	assert.equal(
 		crossed.endedByDay,
 		first.end,
-		"N121 Ended by records the deadline day",
+		"Ended by records the deadline day",
 	);
 	assert.equal(
 		crossed.endedByDate,
 		dateLettering(first.end),
-		"N121 Ended by displays the deadline day",
+		"Ended by displays the deadline day",
 	);
 	assert.equal(crossed.gone, before.gone + 1);
 	assert.equal(crossed.period, before.period - 1);
 	await tab.key("ArrowLeft");
 	await page.until(
 		(day) => document.querySelector(".dial-date").dateTime === day,
-		"N121 the dial did not rewind",
+		"the dial did not rewind",
 		priorDay,
 	);
 	assert.deepEqual(
 		await read(),
 		before,
-		"N121 rewinding restores the deadline tiles",
+		"rewinding restores the deadline tiles",
 	);
 };
 
@@ -159,14 +159,14 @@ const checkVersionYear = async ({ page, tab, records, versions }) => {
 	assert.notEqual(
 		year,
 		laterEnd.slice(0, YEAR_LENGTH),
-		"N123 the version deadlines are in two years",
+		"the version deadlines are in two years",
 	);
 	const address = new URL(page.address);
 	address.searchParams.set("at", firstEnd);
 	await page.open(address.href);
 	await page.until(
 		isPaintedEntry,
-		"N123 the dated version did not reopen",
+		"the dated version did not reopen",
 		EARLIER_VERSION,
 	);
 	const past = await page.read(readVersionYear, EARLIER_VERSION);
@@ -185,7 +185,7 @@ const checkVersionYear = async ({ page, tab, records, versions }) => {
 			headingText: year,
 			count: endedInYear,
 		},
-		"N123 the historical row date, heading and count",
+		"the historical row date, heading and count",
 	);
 	await page.read(() => document.querySelector("#when").focus());
 	await tab.key("ArrowLeft");
@@ -194,7 +194,7 @@ const checkVersionYear = async ({ page, tab, records, versions }) => {
 			const row = read(id);
 			return row.group === "versions-ahead" && row;
 		},
-		"N123 rewinding did not move the version out of its end year",
+		"rewinding did not move the version out of its end year",
 		readVersionYear,
 		EARLIER_VERSION,
 	);
@@ -212,7 +212,7 @@ const checkVersionYear = async ({ page, tab, records, versions }) => {
 			headingText: null,
 			count: versions.filter(({ record }) => record.ends > rewound).length,
 		},
-		"N123 the rewound row keeps its date and joins the upcoming versions",
+		"the rewound row keeps its date and joins the upcoming versions",
 	);
 	assert.equal(
 		(await page.read(readVersionYear, LATER_VERSION)).group,
@@ -224,14 +224,14 @@ const checkVersionYear = async ({ page, tab, records, versions }) => {
 			const row = read(id);
 			return row.groupYear && row;
 		},
-		"N123 advancing the day did not return the version to its end year",
+		"advancing the day did not return the version to its end year",
 		readVersionYear,
 		EARLIER_VERSION,
 	);
 	assert.deepEqual(
 		endedAgain,
 		past,
-		"N123 the addressed version stays readable after crossing its deadline again",
+		"the addressed version stays readable after crossing its deadline again",
 	);
 };
 

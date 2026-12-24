@@ -6,16 +6,25 @@ import { readString } from "../../shared/syntax/read-program.mjs";
 import { readAnchors } from "./check-source-link-rules.mjs";
 
 const ANCHOR = /<a(?=\s|>)(?:(?!<\/a>|<a(?=\s|>))[\s\S])*?<\/a>/gi;
+
 const ESCAPED_QUOTE = /\\(["'\x60])/g;
+
 const EXPRESSION = /\$\{([^{}]+)\}/g;
+
 const STRING_LITERAL = /^(["'])([^"'\n]*)\1$/;
+
 const CONCATENATED = /(["'])\s*\+\s*([^\n]+?)\s*\+\s*\1/g;
+
 const STRING_CONSTANT =
 	/\bconst\s+(\w+)\s*=\s*(['"])(.*?)\2(?=\s*(?:[;,]|$))/gm;
+
 const HTML_COMMENT = /<!--[\s\S]*?-->/g;
+
 const INLINE_SCRIPT = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+
 const ANCHOR_CREATION =
 	/(?:const|let|var)\s+(\w+)\s*=\s*(?:[\w.]+\.)?(?:createElement|buildTableElement|make)\(\s*(['"])[Aa]\2/g;
+
 const ANCHOR_PROPERTIES = [
 	"href",
 	"target",
@@ -24,6 +33,7 @@ const ANCHOR_PROPERTIES = [
 	"textContent",
 	"innerText",
 ];
+
 const LINE_END = /\n/g;
 
 const resolveLineNumber = (text, index) => {
@@ -116,10 +126,7 @@ function* readAssignedMembers(text, objectStart, constants) {
 /**
  * @param {string} source
  * @param {string} name
- * @param {Map<string, string | null>} constants
- * @param {Set<number>} codeStarts
- * @param {number} start
- * @param {number} [end]
+ * @param {{constants: Map<string, string | null>, codeStarts: Set<number>, start: number, end?: number}} position
  */
 const readAttributeWrites = (
 	source,
@@ -132,14 +139,12 @@ const readAttributeWrites = (
 			name +
 			"\\.(" +
 			ANCHOR_PROPERTIES.join("|") +
-			// biome-ignore lint/security/noSecrets: Pattern fragment for public browser property assignments.
 			")\\s*=\\s*([^;\\n]+)",
 		"g",
 	);
 	const setter = new RegExp(
 		"\\b" +
 			name +
-			// biome-ignore lint/security/noSecrets: Pattern fragment for public browser attribute assignments.
 			'\\.setAttribute\\(\\s*(["\x27])(?i:(href|target|rel|class))\\1\\s*,\\s*([^;\\n]+?)\\)\\s*;?',
 		"g",
 	);

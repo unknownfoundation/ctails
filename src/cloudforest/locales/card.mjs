@@ -33,7 +33,7 @@ export default {
 			many: "Next seat takes {count} cards",
 		},
 		ace: "Reverse play",
-		aceAgain: "Same seat plays again",
+		playAgain: "Same seat plays again",
 		joker: "Choose a suit",
 	},
 };

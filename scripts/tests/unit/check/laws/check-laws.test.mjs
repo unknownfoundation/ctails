@@ -4,36 +4,34 @@ import {
 	INERT_INLINE_NOTE,
 	listScriptAttributes,
 } from "../../../../shared/testing/fixtures/inline-script-values.mjs";
-
 import { PART_DELIVERY } from "../../../../shared/config/part-delivery.mjs";
-
 import { BUILT_EVIDENCE } from "../../../../check/built-evidence/settings.mjs";
-
 import { describe, it } from "node:test";
-
 import assert from "node:assert/strict";
-
 import { posix } from "node:path";
-
 import { parseHtml } from "../../../../../src/shared/build/html.mjs";
-
 import {
 	checkStaticLaws,
 	checkDelivered,
 } from "../../../../check/laws/check-laws.mjs";
-
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
 
 const HOLDS_PRICE_PATTERN = /holds a price/;
+
 const TRAILING_FROM_ANOTHER_HOST_PATTERN = /from another host$/;
+
 const EXTERNAL_FETCH_FINDING_PATTERN =
 	/^p\.html:3: loads fetch\("https:\/\/evil\.example\/t from another host$/;
+
 const EXTERNAL_BASE_FINDING_PATTERN =
 	/<base> href loads https:\/\/cdn\.example\/ from another host/;
+
 const EXTERNAL_STYLESHEET_FINDING_PATTERN =
 	/^a\.css:2: loads https:\/\/cdn\.test\/f\.css from another host$/;
+
 const EXTERNAL_IMAGE_FINDING_PATTERN =
 	/<image> href loads https:\/\/cdn\.test\/i\.png from another host/;
+
 const DELIVERED_PACKAGE_IMPORT_PATTERN =
 	/^cloudforest: built\.js:2: bare package specifier .+; keep packages out of delivered files$/;
 
@@ -1014,6 +1012,7 @@ const lawReaders = [
 		unit: "delivery files",
 	},
 ];
+
 for (const reader of lawReaders) {
 	it(`${reader.name} preserves the finding beside an inert inline note`, () => {
 		for (const firstLine of ["", INERT_INLINE_NOTE]) {

@@ -7,18 +7,30 @@ import { CHECK_CONTEXT } from "../../shared/config/check-context.mjs";
 import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
 import { FILE_LENGTH_EXCEPTIONS, MAXIMUM_FILE_LINES } from "./settings.mjs";
 import { measureFileLines } from "./measure-file-lines.mjs";
+import { isConvertedRecordPath } from "../../shared/config/product-features.mjs";
+import { findSourceRecordModule } from "../../shared/records/find-source-record.mjs";
+import { RECORD_SCHEMA_SUFFIX } from "../../../src/shared/build/source-files.mjs";
 
 const RULE = "file-length";
+
 export const checkFileLength = (files, maximumLines, exceptions = {}) => {
 	const observations = [];
 	const remainingExceptions = new Set(Object.keys(exceptions));
 	let textFiles = 0;
 
 	for (const { path, bytes } of files) {
+		if (
+			isConvertedRecordPath(path) &&
+			(path.endsWith(RECORD_SCHEMA_SUFFIX) ||
+				findSourceRecordModule(bytes.toString("utf8")))
+		)
+			continue;
 		const lines = measureFileLines(bytes);
 		if (lines === null) continue;
 		textFiles++;
-		if (lines <= maximumLines || remainingExceptions.delete(path)) continue;
+		if (lines <= maximumLines) continue;
+		if (remainingExceptions.delete(path) && exceptions[path].lines === lines)
+			continue;
 		observations.push({
 			path,
 			subject: `${lines} lines`,

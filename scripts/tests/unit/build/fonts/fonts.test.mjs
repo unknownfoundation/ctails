@@ -6,10 +6,13 @@ import { buildRecordedFontRequest } from "../../../../shared/testing/fixtures/re
 import { calculateTextOrder } from "../../../../shared/repository/calculate-text-order.mjs";
 
 const ASCENT_OVERRIDE_105_PATTERN = /ascent-override: 105%/;
+
 const INVALID_BESLEY_FACE_PATTERN =
 	/besley: Latin face 2: expected a WOFF2 URL and font style/;
+
 const INCOMPLETE_BESLEY_RULE_PATTERN =
 	/besley: Latin face 2: expected a complete font-face rule/;
+
 const BESLEY_RESPONSE_FAILURE_PATTERN =
 	/besley: Latin face 1: recorded response failed/;
 

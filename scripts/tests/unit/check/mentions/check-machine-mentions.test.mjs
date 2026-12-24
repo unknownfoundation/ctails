@@ -6,9 +6,12 @@ import { buildMentionInspector } from "../../../../shared/testing/fixtures/menti
 
 const EXAMPLE_MJS_1_AN_ABSOLUTE_PATH_PATTERN =
 	/example\.mjs:1: an absolute path/;
+
 const TRAILING_1_FINDING_PATTERN = /1 finding$/;
+
 const MACHINE_MENTION_FINDINGS_PATTERN =
 	/6 docs and code files read, 6 findings$/;
+
 const TRAILING_0_FINDINGS_PATTERN = /0 findings$/;
 
 const inspectMentions = buildMentionInspector(runMentions);
@@ -122,6 +125,66 @@ it("ignores escaped regular expressions, closing tags and CSS function names", (
 
 	assert.equal(result.code, 0, result.lines.join("\n"));
 	assert.match(result.last, TRAILING_0_FINDINGS_PATTERN);
+});
+
+it("allows a JavaScript regex literal resembling a machine path", () => {
+	const source = ["const pattern = /", "var showSetupOptions .*", "/;"].join(
+		"",
+	);
+	const result = inspectMentions({ "src/soup/example.mjs": source });
+
+	assert.equal(result.code, 0, result.lines.join("\n"));
+	assert.equal(result.last, "mentions: 1 docs and code files read, 0 findings");
+});
+
+it("still finds a machine path in a comment beside a regex literal", () => {
+	const source = [
+		"const pattern = /",
+		"var showSetupOptions .*",
+		"/; // ",
+		"/",
+		"var/example",
+	].join("");
+	const result = inspectMentions({ "src/soup/example.mjs": source });
+
+	assert.equal(result.code, 1, result.lines.join("\n"));
+	assert.deepEqual(result.lines, [
+		"mentions: src/soup/example.mjs:1: an absolute path or home path: // " +
+			["/", "var/example"].join(""),
+		"mentions: 1 docs and code files read, 1 finding",
+	]);
+});
+
+it("finds paths in an unterminated string and continues to other files", () => {
+	const homePath = ["~", "example"].join("/");
+	const result = inspectMentions({
+		"src/soup/broken.mjs": `export const broken = "${homePath}`,
+		"src/soup/other.mjs": `export const other = "${homePath}";`,
+	});
+
+	assert.equal(result.code, 1, result.lines.join("\n"));
+	assert.deepEqual(result.lines, [
+		"mentions: src/soup/broken.mjs:1: an absolute path or home path",
+		"mentions: src/soup/other.mjs:1: an absolute path or home path",
+		"mentions: 2 docs and code files read, 2 findings",
+	]);
+});
+
+it("finds paths and comments in a broken repository script and continues", () => {
+	const homePath = ["~", "example"].join("/");
+	const result = inspectMentions({
+		"scripts/broken.mjs": `// ${homePath}\nexport const broken = "${homePath}`,
+		"src/soup/other.mjs": `export const other = "${homePath}";`,
+	});
+
+	assert.equal(result.code, 1, result.lines.join("\n"));
+	assert.deepEqual(result.lines, [
+		"mentions: scripts/broken.mjs:1: an absolute path or home path: // " +
+			homePath,
+		"mentions: scripts/broken.mjs:2: an absolute path or home path",
+		"mentions: src/soup/other.mjs:1: an absolute path or home path",
+		"mentions: 2 docs and code files read, 3 findings",
+	]);
 });
 
 it("locates whole user and host names read at run time", (test) => {

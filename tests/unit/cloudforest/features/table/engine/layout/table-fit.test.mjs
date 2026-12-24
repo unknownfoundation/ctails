@@ -1,14 +1,15 @@
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { tableLayoutSettings as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { calculateLeastHandStep as leastHandStep } from "../../../../../../../src/cloudforest/features/table/engine/layout/hand-rows.mjs";
 import {
-	gap as desktopLayoutGap,
+	calculateTableLayout,
 	expectedRow as desktopLayoutExpectedRow,
-	SEATED_GAMES as desktopLayoutSeatedGames,
+	gap as desktopLayoutGap,
 	lay as desktopLayoutLay,
+	SEATED_GAMES as desktopLayoutSeatedGames,
 } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import assert from "node:assert/strict";
+import { proofBoxes } from "../../../../../../fixtures/cloudforest/table-proof-boxes.mjs";
 
 {
 	const gap = desktopLayoutGap,
@@ -57,7 +58,7 @@ import assert from "node:assert/strict";
 
 it("counts the owl and the plate bar when equally faulty card widths compete", () => {
 	const crowded = structuredClone(config);
-	Object.assign(crowded.creatures.owl, { top: 160, right: 410 });
+	Object.assign(crowded.critters.owl, { top: 160, right: 410 });
 	crowded.hand.cardWidth.low = 104;
 	crowded.cardSteps = [96];
 	const box = { width: 1288, height: 607 };
@@ -71,11 +72,12 @@ it("counts the owl and the plate bar when equally faulty card widths compete", (
 		counts: [12, 20],
 	});
 	assert.equal(scene.cardWidth, 96 * (box.width / crowded.designWidth));
-	assert.ok(
-		scene.problems.some(
-			(issue) => issue.includes("owl") || issue.includes("speech"),
-		),
-	);
+	assert.deepEqual(scene.problems, [
+		"narrow lane foot",
+		"narrow lane top",
+		"small hand in turn foot",
+		"small hand in turn top",
+	]);
 });
 
 {
@@ -85,7 +87,7 @@ it("counts the owl and the plate bar when equally faulty card widths compete", (
 	describe("One standard of cards and hands a screen", () => {
 		it("lays every count of seats and every seated game at one card size on a screen", () => {
 			for (const box of [
-				...config.proofBoxes,
+				...proofBoxes,
 				{ width: 1920, height: 980 },
 				{ width: 1536, height: 740 },
 			]) {

@@ -3,12 +3,16 @@ import { buildSourceFileReader, ROOT } from "./source-files.mjs";
 import { readSourceRecord } from "./source-record.mjs";
 import { parseHtml, listMarkupNodes } from "./html.mjs";
 import { readSiteRegistry } from "./places.mjs";
+import { HEAD_START } from "./page-head.mjs";
 
 const GENERAL_AGENT = "robots";
+
 const DENY = "noindex, nofollow, noarchive, nosnippet";
+
 const ALLOW = "index, follow";
-export const HEAD_START = '<head>\n<meta charset="utf-8">\n';
+
 const agentName = /^[a-z][a-z\d_-]*$/i;
+
 const crawlerDirective =
 	/^(?:all|none|(?:no)?(?:index|follow|archive|snippet)|indexifembedded|noimageindex|notranslate|nositelinkssearchbox|nocache|noai|noimageai|max-(?:snippet|image-preview|video-preview):.+|unavailable_after:.+)$/i;
 

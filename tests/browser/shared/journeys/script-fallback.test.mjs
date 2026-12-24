@@ -8,6 +8,7 @@ import { ROOT } from "../../../../scripts/shared/testing/roots.mjs";
 import { PHONE_BELOW, viewsOf } from "../support/viewports.mjs";
 
 const SITES = ["cloudballoon", "cloudforest", "cloudsoup", "cloudsunset"];
+
 const FALLBACKS = [
 	{
 		site: "cloudsoup",
@@ -16,6 +17,7 @@ const FALLBACKS = [
 	},
 	{ site: "cloudballoon", layout: "html.script-not-ready", shown: "#home" },
 ];
+
 const deviceTag = (width) => (width < PHONE_BELOW ? "@phone" : "@desktop");
 
 for (const [, width, height] of viewsOf("360,1440")) {

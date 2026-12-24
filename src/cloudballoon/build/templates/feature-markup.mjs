@@ -1,55 +1,40 @@
-import { buildLogoParts } from "../../../shared/build/logo.mjs";
-import { writeBuildProblem } from "../../../shared/build/problems.mjs";
 import {
-	renderFoot as siteFoot,
 	renderFootScene,
+	renderFoot as siteFoot,
 } from "../../../shared/build/foot.mjs";
+import { renderDrawing } from "../content/drawings.mjs";
 import {
 	aboutWords,
+	formatWord,
+	renderCountedWord,
 	renderLabelledWord,
 	renderWord,
-	renderCountedWord,
-	formatWord,
 	used,
 } from "../content/locales.mjs";
-import { drawing } from "../content/drawings.mjs";
-import { ICON_ADDRESS, LOGO_ADDRESS } from "../paths.mjs";
-import { renderQuizAboutBody } from "./about-credits.mjs";
+import {
+	buildQuizHomeRows,
+	buildReadingQuestionPresentation,
+	buildReadingReportPresentation,
+} from "../content/quiz/page-presentations.mjs";
 import {
 	defaultQuizRow,
 	quizzes,
 	readingReport,
 	reviewQuestions,
-	servicesByCardKey,
 	unlistedFields,
 } from "../content/read-catalogue.mjs";
+import { servicesByCardKey } from "../content/read-quiz-data.mjs";
+import { ICON_ADDRESS, LOGO_ADDRESS } from "../paths.mjs";
+import { renderQuizAboutBody } from "./about-credits.mjs";
 import {
 	renderLargeMasthead,
 	renderSmallMasthead,
 } from "./flight/masthead.mjs";
-import { renderPartingClouds } from "./flight/parting-clouds.mjs";
-import { renderSky } from "./flight/sky.mjs";
-import { renderDialogs } from "./quiz/dialogs.mjs";
-import {
-	renderQuizHome,
-	renderQuizQuestion,
-	renderQuizReport,
-} from "./quiz/quiz-page.mjs";
 import { renderBalloonFoot } from "./foot-view.mjs";
-
-// The large logo animates only the group that holds its aerostat.
-const AEROSTAT_GROUP = '<g transform="translate(44 3)';
-
-function readMastheadLogo(logosFolder) {
-	const parts = buildLogoParts("cloud-balloon", AEROSTAT_GROUP, logosFolder);
-	if (!parts) {
-		writeBuildProblem(
-			"the logo cloud-balloon.svg has no aerostat group where the build looks for it",
-		);
-		return "";
-	}
-	return drawing("masthead-logo", { logo: parts[0], aerostat: parts[1] });
-}
+import { renderDialogs } from "./quiz/dialogs.mjs";
+import { renderEndReport } from "./quiz/end-report.mjs";
+import { renderQuizList } from "./quiz/home.mjs";
+import { renderQuestion } from "./quiz/question.mjs";
 
 const renderMasthead = () =>
 	renderSmallMasthead({
@@ -57,40 +42,45 @@ const renderMasthead = () =>
 		renderWord,
 	});
 
-export const renderQuizHomePage = (logosFolder) =>
-	renderQuizHome({
-		quizzes,
-		services: servicesByCardKey,
-		iconAddress: ICON_ADDRESS,
+export const renderQuizHomePage = (logo) =>
+	renderQuizList({
+		rows: buildQuizHomeRows({
+			quizzes,
+			services: servicesByCardKey,
+			iconAddress: ICON_ADDRESS,
+			formatWord,
+		}),
 		unlisted: unlistedFields,
-		renderMasthead: () =>
-			renderLargeMasthead({ logo: readMastheadLogo(logosFolder), renderWord }),
-		drawing,
+		renderMasthead: () => renderLargeMasthead({ logo, renderWord }),
+		renderDrawing,
 		renderLabelledWord,
 		renderWord,
-		formatWord,
 	});
 
 export const renderReadingQuestion = (question, index) =>
-	renderQuizQuestion({
-		question,
-		index,
-		total: reviewQuestions.length,
-		services: servicesByCardKey,
+	renderQuestion({
+		...buildReadingQuestionPresentation({
+			question,
+			index,
+			total: reviewQuestions.length,
+			services: servicesByCardKey,
+			formatWord,
+		}),
 		renderMasthead,
 		renderLabelledWord,
 		renderWord,
-		formatWord,
 	});
 
 export const renderReadingReport = () =>
-	renderQuizReport({
-		result: readingReport,
-		questions: reviewQuestions,
-		services: servicesByCardKey,
+	renderEndReport({
+		...buildReadingReportPresentation({
+			result: readingReport,
+			questions: reviewQuestions,
+			services: servicesByCardKey,
+			formatWord,
+		}),
 		renderMasthead,
 		renderLabelledWord,
-		formatWord,
 		renderCountedWord,
 	});
 
@@ -101,17 +91,14 @@ export const renderQuizDialogs = () =>
 		renderQuizAboutBody,
 	});
 
-export const renderPageFoot = (buildStamp, templatePath) =>
+export const renderPageFoot = (buildStamp, presentation) =>
 	renderBalloonFoot({
 		buildStamp,
-		templatePath,
+		presentation,
 		siteFoot,
-		scene: renderFootScene(drawing("foot-scene")),
+		scene: renderFootScene(renderDrawing("foot-scene")),
 		aboutWords,
 		renderLabelledWord,
 		formatWord,
 		used,
 	});
-
-export const renderFlightSky = () => renderSky(drawing);
-export const renderEntranceClouds = () => renderPartingClouds(drawing);

@@ -300,6 +300,12 @@ const registerCatalogueAboutDeckRemainReadableCases = ({
 					),
 				),
 			);
+			assert.equal(
+				await page.read(() =>
+					document.querySelector("#about [data-do=close]").checkVisibility(),
+				),
+				false,
+			);
 			for (const file of ["rules-last-card.html", "rules-flash.html"]) {
 				await page.open("", { file, storage: null });
 				assert.ok(
@@ -319,7 +325,7 @@ const registerCatalogueAboutDeckRemainReadableCases = ({
 
 const checkTestAtViews = ({ testAtViews, page, playableHand }) => {
 	testAtViews({
-		name: "LR-04 keeps the refill receipt when the new Ladder hand receives focus",
+		name: "keeps the refill receipt when the new Ladder hand receives focus",
 		views: TABLE_VIEWPORTS,
 		run: async ({ mobile }) => {
 			for (const [seats, seed] of LADDER_REFILL_DEALS) {
@@ -418,7 +424,7 @@ const checkTestAtViews = ({ testAtViews, page, playableHand }) => {
 
 const checkTestAtViews2 = ({ testAtViews, page }) => {
 	testAtViews({
-		name: "LR-05 presents the complete Ladder turn on its rules page, reached from the catalogue and the live table",
+		name: "presents the complete Ladder turn on its rules page, reached from the catalogue and the live table",
 		views: TABLE_VIEWPORTS,
 		run: async ({ width }) => {
 			await page.open();

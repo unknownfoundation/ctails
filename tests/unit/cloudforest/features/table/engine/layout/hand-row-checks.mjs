@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
+import { tableLayoutSettings as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import { calculateLeastHandStep as leastHandStep } from "../../../../../../../src/cloudforest/features/table/engine/layout/hand-rows.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 
 const checkFitting = ({ seat, width, count, label }) => {
 	const fitting = (seat.lane[1] - seat.lane[0] - width) / (count - 1);
@@ -147,6 +147,6 @@ const checkOtherLayoutSeatsOtherSeat = ({
 export {
 	checkFitting,
 	checkLayout,
-	prepareLayout,
 	checkOtherLayoutSeatsOtherSeat,
+	prepareLayout,
 };

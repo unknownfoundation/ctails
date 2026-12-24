@@ -6,36 +6,19 @@ import {
 import { hasClass } from "../../shared/delivery/markup-evidence.mjs";
 
 const WHITESPACE_SEPARATOR = /\s+/;
+
 const INVALID_QUERY_ENCODING = /[^a-z\d_.~%-]|%(?![0-9A-F]{2})/i;
 
 const MARK = "data-web-search";
 
 const readElements = (node) =>
 	node.children?.filter((child) => child.type === "element") ?? [];
+
 const findAncestor = (node, test) => {
 	for (let parent = node.parent; parent; parent = parent.parent)
 		if (test(parent)) return parent;
 
 	return null;
-};
-
-export const checkWebSearchHost = (files, host, configFile) => {
-	return files.flatMap(({ path, text }) =>
-		path === configFile
-			? []
-			: text
-					.split("\n")
-					.flatMap((line, index) =>
-						line.toLowerCase().includes(host)
-							? [
-									path +
-										":" +
-										(index + 1) +
-										": search host belongs in the shared config",
-								]
-							: [],
-					),
-	);
 };
 
 const isCandidate = (node, origin, label) => {
@@ -214,6 +197,25 @@ const checkRowLinks = (policy, nodes, { candidates, settings }) => {
 			);
 
 	return findings;
+};
+
+export const checkWebSearchHost = (files, host, configFile) => {
+	return files.flatMap(({ path, text }) =>
+		path === configFile
+			? []
+			: text
+					.split("\n")
+					.flatMap((line, index) =>
+						line.toLowerCase().includes(host)
+							? [
+									path +
+										":" +
+										(index + 1) +
+										": search host belongs in the shared config",
+								]
+							: [],
+					),
+	);
 };
 
 export const checkWebSearchPlacement = (

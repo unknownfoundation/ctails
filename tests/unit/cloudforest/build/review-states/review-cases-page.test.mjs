@@ -1,24 +1,25 @@
 // The catalogue points reviewers to the same addresses that drive the table fixtures.
-import { readPageRegistry } from "../../../../../src/shared/build/read-page-registry.mjs";
-import { readSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
-import { PAGE_ASSETS } from "../../../../../scripts/build/render-pages/settings.mjs";
-import { startPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
-import { resolveSourceUrl } from "../../../../../scripts/shared/testing/roots.mjs";
+
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
-import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
+import { PAGE_ASSETS } from "../../../../../scripts/build/render-pages/settings.mjs";
+import { resolveSourceUrl } from "../../../../../scripts/shared/testing/roots.mjs";
+import { readPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
+import { buildPages } from "../../../../../src/cloudforest/build/templates/compose-pages.mjs";
 import {
+	listMarkupNodes,
 	parseHtml,
 	readTextContent,
-	listMarkupNodes,
 } from "../../../../../src/shared/build/html.mjs";
-import { buildPages } from "../../../../../src/cloudforest/build/templates/compose-pages.mjs";
-import { compareAsText } from "../../../../support/compare-as-text.mjs";
+import { readPageRegistry } from "../../../../../src/shared/build/read-page-registry.mjs";
+import { readSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
+import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
+import { calculateTextOrder } from "../../../../../scripts/shared/repository/calculate-text-order.mjs";
 
 const WHITESPACE_PATTERN = /\s+/;
 
-startPageInputs();
+readPageInputs();
 
 it("only the review build lists the visible cases with their words, verdict and registered state", () => {
 	const page = buildPages({ pageAssets: PAGE_ASSETS, reviewAddresses: true })[
@@ -30,7 +31,7 @@ it("only the review build lists the visible cases with their words, verdict and 
 		readSourceRecord(
 			readFileSync(resolveSourceUrl(new URL(file, app)), "utf8"),
 		);
-	const { cases } = read("../../data/cloudforest/content/review/cases.json");
+	const { cases } = read("config/records/content/review/cases.mjs");
 	const states = readPageRegistry(
 		resolveSourceUrl(new URL("page-registry.mjs", app)),
 	).states;
@@ -57,7 +58,7 @@ it("only the review build lists the visible cases with their words, verdict and 
 	assert.deepEqual(
 		headings
 			.map((link) => readTextContent(link).trim().split(WHITESPACE_PATTERN)[0])
-			.sort(compareAsText),
+			.sort(calculateTextOrder),
 		expected,
 	);
 	const links = nodes
@@ -138,4 +139,17 @@ it("links every reachable end of all four games", () => {
 			"index.html?screen=end&game=collect&seats=4&end=decks&outcome=shared-first-2",
 		),
 	);
+});
+
+it("the ending matrix has its section title as an accessible label", () => {
+	const html = buildPages({ pageAssets: PAGE_ASSETS, reviewAddresses: true })[
+		"review-cases.html"
+	];
+	const nodes = [...listMarkupNodes(parseHtml(html))];
+	const table = nodes.find((node) => node.name === "table");
+	const heading = nodes.find(
+		(node) => node.name === "h2" && node.parent === table.parent,
+	);
+	assert.ok(heading.attributes.id);
+	assert.equal(table.attributes["aria-labelledby"], heading.attributes.id);
 });

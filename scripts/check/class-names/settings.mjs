@@ -1,4 +1,7 @@
 // Language and project dictionaries supply names; coding dictionaries also admit abbreviations.
+import { ICON_ASSET_DIRECTORY } from "../../../src/shared/consts/icon-paths.mjs";
+import { REPOSITORY_LAYOUT } from "../../shared/config/repository-layout.mjs";
+
 export const CLASS_NAME_SETTINGS = Object.freeze({
 	spellingConfig: "cspell.json",
 	wordDictionaries: /^(?:en[-_]|project$|\[words\]$)/,
@@ -87,7 +90,7 @@ export const CLASS_NAME_SETTINGS = Object.freeze({
 	// A custom property, id or data attribute may also name a coordinate by its axis.
 	axisLetters: new Set(["x", "y"]),
 	// AWS supplies this artwork with its own element ids.
-	iconArtwork: "src/shared/assets/icons/",
+	iconArtwork: `${REPOSITORY_LAYOUT.familyFolder}/${ICON_ASSET_DIRECTORY}/`,
 	// Command-line options of tools the sources run are not styles.
 	toolOptions: new Set(["--show-toplevel"]),
 	// These constants hold a product or a card kind, not the id of an element.

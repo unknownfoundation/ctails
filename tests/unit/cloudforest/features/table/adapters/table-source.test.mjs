@@ -1,10 +1,9 @@
 // hands through the clock reading and one unsigned seed.
+
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import {
-	buildRandomTableSeed,
-	readPlayClock,
-} from "../../../../../../src/cloudforest/features/table/adapters/table-source.mjs";
+import { buildRandomTableSeed } from "../../../../../../src/cloudforest/adapters/table-seed.mjs";
+import { readPlayClock } from "../../../../../../src/cloudforest/features/table/adapters/table-source.mjs";
 
 it("hands through the clock reading and one unsigned seed", () => {
 	const entropy = {

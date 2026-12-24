@@ -7,20 +7,31 @@ import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
 
 const ACTION_BUTTON_PRESS_CONTROL_PATTERN =
 	/^:is\((\.action-button,\s*\.press-control)\)(.*)$/;
+
 const BEFORE_PATTERN = /::?before$/;
+
 const TRIM_PATTERN = /:\s*/;
+
 const WHITESPACE_PATTERN = /\s+/;
 
 const soup = process.env.SOUP_DEFAULTS
 	? pathToFileURL(`${process.env.SOUP_DEFAULTS}/`)
 	: new URL("../../../dist/cloudsoup/", import.meta.url);
+
 const read = (name) => readFileSync(new URL(name, soup), "utf8");
+
 const css = read("cloudsoup.css");
+
 const RULE = /([^{}]+)\{([^{}]+)\}/g;
+
 const VARIABLE = /^var\(\s*(--[\w-]+)\s*(?:,\s*(.*))?\)$/;
+
 const RADIUS = /^(\d+(?:\.\d+)?|\.\d+)(px|rem)$/;
+
 const ROOT_FONT_PIXELS = 16;
+
 const ROUND_CONTROL_RADIUS_PIXELS = 999;
+
 const ACTION_BUTTON_RADIUS_PIXELS = 14;
 
 const rulesFor = (selector) => {

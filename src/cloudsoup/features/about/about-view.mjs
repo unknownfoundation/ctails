@@ -1,58 +1,45 @@
 // Cloudsoup uses the generated About record for its product-specific description and credits.
-
+import {
+	renderLicenceNotices,
+	renderCreditParagraph,
+} from "../../../shared/windows/credits.mjs";
+import { PRODUCT } from "../../consts/product.mjs";
+import { ABOUT_SHEET_ID } from "../../../shared/consts/window-state.mjs";
+import { renderSourceGroup } from "../../../shared/sources/source-links.mjs";
 import { formatHtmlText } from "../../../shared/markup/escape.mjs";
-import { isAwsHost } from "../../../shared/sources/source-addresses.mjs";
+import {
+	buildBundledAssetFieldReference,
+	readLicenceWordKey,
+} from "../../../shared/windows/bundled-credits.mjs";
 import { renderAboutBody } from "../../../shared/windows/render-about-body.mjs";
 import { renderMakerLink as maker } from "../../../shared/windows/render-maker-link.mjs";
 import { renderReadingSheet } from "../../../shared/windows/sheet.mjs";
 
 const aboutPartTitlePattern = /^about\.parts\.([a-z]+)\.title$/;
 
-const PRODUCT = "cloudsoup";
+const formatSoupCreditKey = (key) => key.replace("attribution.", "credits.");
 
-export function bindAboutControls(root, trigger) {
-	return {
-		paintOpen: (isOpen) => root.classList.toggle("about-opened", isOpen),
-		showOpener: () => {
-			trigger.hidden = false;
-		},
-	};
-}
+const readSoupLicenceKey = (asset) =>
+	formatSoupCreditKey(readLicenceWordKey(asset));
 
-function buildCreditRenderer({
+const buildCreditRenderer = ({
 	renderField,
 	renderFieldDay,
 	renderLabelledWord,
 	formatWordPair,
-	bundledAssets,
+	bundledAssetCredits,
 	awsAddresses,
 	siteIdentity,
 	renderNamedOutwardLink,
 	renderOutwardLink,
 	renderNamedSource,
-}) {
-	const ICON_ASSET = "architecture-icons";
-	const FONT_WORDS = Object.freeze({
-		"atkinson-hyperlegible": "credits.atkinson",
-		besley: "credits.besley",
-		fraunces: "credits.fraunces",
-		fredoka: "credits.fredoka",
-		outfit: "credits.outfit",
-		"source-serif-4": "credits.sourceSerif",
-	});
-	const LICENCE_SET = "cloudsoup/index#bundled_assets[].licence";
-	const LICENCE_WORDS = Object.freeze({
-		"aws-icon-terms": "credits.architectureIcons",
-		"cc-by-4.0": "credits.attributionLicence",
-		"cc-by-sa-4.0": "credits.ownLicence",
-		mit: "credits.mitLicence",
-		"ofl-1.1": "credits.facesLicence",
-	});
+}) => {
+	const LICENCE_SET = `${PRODUCT}/index#bundled_assets[].licence`;
+	const grouped = bundledAssetCredits;
+	const fontCredits = grouped.fontRows;
 
 	const renderAwsLink = (address, key) =>
 		renderNamedSource(awsAddresses[address], key);
-
-	const renderNotice = (kind, inner) => `<p data-notice="${kind}">${inner}</p>`;
 
 	const renderProductDescription = () =>
 		`<p>${formatWordPair(renderField(siteIdentity.name), renderField(siteIdentity.tagline))}</p>`;
@@ -62,7 +49,7 @@ function buildCreditRenderer({
 		`<p>${renderAwsLink("documentation", "credits.documentation")}</p>`;
 
 	const renderLicenceLink = (asset) =>
-		renderNamedOutwardLink(asset.licenceAddress, LICENCE_WORDS[asset.licence], {
+		renderNamedOutwardLink(asset.licence_address, readSoupLicenceKey(asset), {
 			labelAttrs: ` data-closed-set="${LICENCE_SET}" data-closed-value="${formatHtmlText(asset.licence)}"`,
 		});
 
@@ -72,30 +59,27 @@ function buildCreditRenderer({
 			sources: { date: { day: { field: asset.checkedOn.ref } } },
 		});
 
-	function renderFontCredits() {
-		const fonts = bundledAssets.filter((asset) => asset.id !== ICON_ASSET);
-		if (!fonts.length) return "";
-		const first = fonts[0];
-		const hasSharedLicence = fonts.every(
-			(asset) =>
-				asset.licence === first.licence &&
-				asset.licenceAddress === first.licenceAddress,
-		);
+	const renderFontCredits = () => {
+		const { first, hasSharedLicence } = grouped;
+		if (!first) return "";
 		const heading = hasSharedLicence
 			? renderLabelledWord("credits.faces", {
 					tag: "p",
 					fill: { licence: renderLicenceLink(first) },
-					sources: { licence: { label: LICENCE_WORDS[first.licence] } },
+					sources: { licence: { label: readSoupLicenceKey(first) } },
 				})
 			: renderLabelledWord("attribution.fonts", { tag: "p" });
-		const rows = fonts.map((asset) => {
-			const source = Object.hasOwn(FONT_WORDS, asset.id)
-				? renderNamedOutwardLink(asset.sourceAddress, FONT_WORDS[asset.id])
+		const rows = fontCredits.map(({ asset, nameKey }) => {
+			const source = nameKey
+				? renderNamedOutwardLink(
+						asset.source_address,
+						formatSoupCreditKey(nameKey),
+					)
 				: renderOutwardLink(
-						asset.sourceAddress,
+						asset.source_address,
 						renderField({
 							text: asset.id,
-							ref: `${PRODUCT}/index.json#bundled_assets[id=${asset.id}].id`,
+							ref: buildBundledAssetFieldReference(PRODUCT, asset.id, "id"),
 						}),
 					);
 			const links = hasSharedLicence
@@ -107,84 +91,92 @@ function buildCreditRenderer({
 			return `<p>${asset.checkedOn ? formatWordPair(credit, renderAssetCheckDate(asset)) : credit}</p>`;
 		});
 		return heading + rows.join("");
-	}
+	};
 
-	function renderIconCredit() {
-		const asset = bundledAssets.find(
-			(candidateAsset) => candidateAsset.id === ICON_ASSET,
-		);
-		const contractual = new Set(Object.values(awsAddresses));
+	const renderIconCredit = () => {
+		const asset = grouped.icon;
 		const links = [
 			renderAwsLink("architecture_icons", "credits.architectureIcons"),
 			renderAwsLink("site_terms", "attribution.siteTerms"),
 		];
-		if (asset && !contractual.has(asset.sourceAddress)) {
-			const draw = isAwsHost(new URL(asset.sourceAddress).hostname)
+		if (grouped.hasOwnIconSource) {
+			const draw = grouped.iconSourceIsAws
 				? renderNamedSource
 				: renderNamedOutwardLink;
-			links.push(draw(asset.sourceAddress, "credits.iconsPackage"));
+			links.push(draw(asset.source_address, "credits.iconsPackage"));
 		}
-		if (
-			asset &&
-			!contractual.has(asset.licenceAddress) &&
-			asset.licenceAddress !== asset.sourceAddress
-		) {
+		if (grouped.hasOwnIconLicence) {
 			links.push(renderLicenceLink(asset));
 		}
-		const iconLinks = `<span class="source-links card-link">${links.join(" ")}</span>`;
+		const iconLinks = renderSourceGroup(links.join(" "), {
+			variant: " card-link",
+		});
 		const credit = asset?.credit
 			? formatWordPair(iconLinks, renderField(asset.credit))
 			: iconLinks;
-		return renderNotice(
-			"icons",
+		return renderCreditParagraph(
 			`${renderLabelledWord("credits.iconsUse")} ${credit}${asset?.checkedOn ? ` ${renderAssetCheckDate(asset)}` : ""}`,
+			"icons",
 		);
-	}
+	};
 
-	function renderCredits() {
+	const renderCredits = () => {
 		const references = formatWordPair(
 			renderAwsLink("glossary", "credits.awsGlossary"),
 			renderAwsLink("lifecycle_changes", "attribution.lifecycle"),
 		);
 		return (
-			renderNotice(
-				"text-licence",
-				`${renderLabelledWord("attribution.documentationLicence")} ${renderNamedOutwardLink(awsAddresses.documentation_licence, "credits.licence")}`,
-			) +
-			renderNotice(
-				"marks",
-				`${renderLabelledWord("credits.awsMarks")} <span class="source-links card-link">${renderAwsLink("trademark_guidelines", "credits.trademarkGuidelines")}</span>`,
-			) +
-			renderNotice("code-licence", renderLabelledWord("credits.codeLicence")) +
+			renderLicenceNotices({
+				textLicence: renderLabelledWord("attribution.documentationLicence"),
+				licenceLink: renderNamedOutwardLink(
+					awsAddresses.documentation_licence,
+					"credits.licence",
+				),
+				marks: renderLabelledWord("credits.awsMarks"),
+				marksLink: renderSourceGroup(
+					renderAwsLink("trademark_guidelines", "credits.trademarkGuidelines"),
+					{ variant: " card-link" },
+				),
+				codeLicence: renderLabelledWord("credits.codeLicence"),
+			}) +
 			renderFontCredits() +
 			renderIconCredit() +
 			`<p>${references}</p>` +
 			renderLabelledWord("credits.marks", { tag: "p" })
 		);
-	}
+	};
 	return { renderCredits, renderProductDescription, renderDocumentationCredit };
-}
+};
 
-export function buildAboutView({
+export const buildAboutControls = (root, trigger) => {
+	return {
+		paintOpen: (isOpen) => root.classList.toggle("about-opened", isOpen),
+		paintOpenerVisible: () => {
+			trigger.hidden = false;
+		},
+	};
+};
+
+export const buildAboutView = ({
 	renderField,
 	renderFieldDay,
 	renderLabelledWord,
 	formatWordPair,
 	aboutWords,
-	bundledAssets,
+	bundledAssetCredits,
 	awsAddresses,
 	siteIdentity,
 	renderNamedOutwardLink,
 	renderOutwardLink,
 	renderNamedSource,
-}) {
+}) => {
 	const { renderCredits, renderProductDescription, renderDocumentationCredit } =
 		buildCreditRenderer({
 			renderField,
 			renderFieldDay,
 			renderLabelledWord,
 			formatWordPair,
-			bundledAssets,
+			bundledAssetCredits,
 			awsAddresses,
 			siteIdentity,
 			renderNamedOutwardLink,
@@ -195,14 +187,14 @@ export function buildAboutView({
 	// Links to the product's About and credits headings must still land inside the shared sheet.
 	const renderAddressTarget = (id, label) =>
 		`<span id="${formatHtmlText(id)}">${renderLabelledWord(label)}</span>`;
-	function renderAboutLabel(label) {
+	const renderAboutLabel = (label) => {
 		const part = aboutPartTitlePattern.exec(label);
 		return part
 			? renderAddressTarget(`ab-${part[1]}`, label)
 			: renderLabelledWord(label);
-	}
+	};
 
-	function renderAboutSheet() {
+	const renderAboutSheet = () => {
 		const body = renderAboutBody({
 			about: aboutWords,
 			product: PRODUCT,
@@ -218,13 +210,13 @@ export function buildAboutView({
 		});
 
 		return renderReadingSheet({
-			id: "about",
+			id: ABOUT_SHEET_ID,
 			heading: renderAddressTarget("about-h", "about.project"),
 			close: renderLabelledWord("common.close"),
 			body,
 			initiallyOpen: true,
 		});
-	}
+	};
 
 	return { renderAboutSheet };
-}
+};

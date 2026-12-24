@@ -1,21 +1,21 @@
 // The first paint and subsequent resizes share the same screen class.
-import { readSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
-import { startPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
-import { resolveSourceUrl } from "../../../../../scripts/shared/testing/roots.mjs";
-import { it } from "node:test";
+
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { checkRecord } from "../../../../../src/shared/build/schema.mjs";
+import { it } from "node:test";
 import { runInNewContext } from "node:vm";
-import {
-	findScreenClass,
-	findPhoneDialogClass,
-} from "../../../../../src/cloudforest/features/layout/screen-class.mjs";
+import { resolveSourceUrl } from "../../../../../scripts/shared/testing/roots.mjs";
+import { readPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
 import { renderTableDocumentHead as tableHead } from "../../../../../src/cloudforest/build/templates/document-head.mjs";
+import { findScreenClass } from "../../../../../src/cloudforest/features/layout/screen-class.mjs";
+import { checkRecord } from "../../../../../src/shared/build/schema.mjs";
+import { readSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
 
 const SCRIPT_PATTERN = /<script>([\s\S]*?)<\/script>/;
 
-startPageInputs();
+const REM_PATTERN = /([\d.]+)rem/;
+
+readPageInputs();
 
 it("sets the class before styles on the table, and updates it across every boundary", () => {
 	for (const head of [tableHead()]) {
@@ -28,6 +28,9 @@ it("sets the class before styles on the table, and updates it across every bound
 		const context = {
 			document: { documentElement: { dataset } },
 			innerWidth: 1440,
+			matchMedia: (query) => ({
+				matches: context.innerWidth >= Number(query.match(REM_PATTERN)[1]) * 16,
+			}),
 			addEventListener: (name, fn) => {
 				const assignedValue = fn;
 				listeners[name] = assignedValue;
@@ -40,7 +43,10 @@ it("sets the class before styles on the table, and updates it across every bound
 			[1100, "small-desktop"],
 			[1200, "desktop"],
 			[1199, "small-desktop"],
-			[1000, "small-desktop"],
+			[1024, "small-desktop"],
+			[1023, "tablet"],
+			[1010, "tablet"],
+			[1000, "tablet"],
 			[999, "tablet"],
 			[768, "tablet"],
 			[767, "phone"],
@@ -70,6 +76,38 @@ it("accepts the ordered screen classes and refuses a missing or misplaced class 
 		assert.ok(checkRecord(schema, invalid).length);
 });
 
+it("keeps the first paint and resize aligned with CSS at a larger default font size", () => {
+	const script = tableHead()
+		.split('<link rel="stylesheet"')[0]
+		.match(SCRIPT_PATTERN)?.[1];
+	assert.ok(script);
+	const dataset = {};
+	const listeners = new Map();
+	const initialFontPx = 20;
+	const context = {
+		document: { documentElement: { dataset } },
+		innerWidth: 1024,
+		matchMedia: (query) => ({
+			matches:
+				context.innerWidth >=
+				Number(query.match(REM_PATTERN)[1]) * initialFontPx,
+		}),
+		addEventListener: (name, listener) => listeners.set(name, listener),
+	};
+	runInNewContext(script, context);
+	assert.equal(dataset.screenClass, "tablet");
+	for (const [width, expected] of [
+		[959, "phone"],
+		[960, "tablet"],
+		[1279, "tablet"],
+		[1280, "desktop"],
+	]) {
+		context.innerWidth = width;
+		listeners.get("resize")();
+		assert.equal(dataset.screenClass, expected, String(width));
+	}
+});
+
 it("chooses the narrowest matching named bound even when the desktop comes first", () => {
 	const classes = {
 		desktop: { name: "desktop" },
@@ -85,14 +123,4 @@ it("chooses the narrowest matching named bound even when the desktop comes first
 	]) {
 		assert.equal(findScreenClass(width, classes), name);
 	}
-});
-
-it("names a dialog narrow only below the narrow width, never at it", () => {
-	const narrowBelow = 600;
-	assert.equal(
-		findPhoneDialogClass(narrowBelow - 1, { narrowBelow }),
-		"narrow",
-	);
-	assert.equal(findPhoneDialogClass(narrowBelow, { narrowBelow }), null);
-	assert.equal(findPhoneDialogClass(narrowBelow + 1, { narrowBelow }), null);
 });

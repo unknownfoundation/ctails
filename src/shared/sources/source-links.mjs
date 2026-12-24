@@ -1,24 +1,14 @@
 // Source rows place the family web search after the citations when the view supplies one.
 import { NEW_TAB_ATTRIBUTES } from "../markup/link-target.mjs";
-import {
-	resolveSourcePageAddress,
-	requireSourceAddress,
-} from "./source-addresses.mjs";
-import {
-	buildSourceLinkName,
-	listAnswerSources,
-	listDistinctSourcePages,
-} from "./source-policy.mjs";
+import { buildSourceLinkName } from "./source-policy.mjs";
 
 export const SOURCE_MARK =
-	// biome-ignore lint/security/noSecrets: The numbers are the geometry of the public outgoing-link symbol.
 	'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h6v6m0-6-8 8m7 0v6H5V6h6"/></svg>';
 
 const renderSourceText = (
-	{ className, renderText, visible, key, labelFill, source },
+	{ renderText, visible, key, labelFill, source },
 	formatHtmlText,
 ) => {
-	if (className === "section-source") return "";
 	if (renderText) return renderText(visible, formatHtmlText);
 	const attributes = [];
 	if (key) {
@@ -39,15 +29,18 @@ export const renderSourceLink = ({
 	nameRef: nameReference,
 	hrefRef: addressReference,
 	renderText,
+	address,
 }) => {
-	const { visible, labelFill, label } = buildSourceLinkName({
+	const name = buildSourceLinkName({
 		source,
 		key,
 		word,
 		escape: formatHtmlText,
 	});
+	if (name === null) return "";
+	const { visible, labelFill, label } = name;
 	const text = renderSourceText(
-		{ className, renderText, visible, key, labelFill, source },
+		{ renderText, visible, key, labelFill, source },
 		formatHtmlText,
 	);
 	const provenance = source.standsOn
@@ -56,78 +49,60 @@ export const renderSourceLink = ({
 	const nameField = nameReference
 		? ` data-field-aria="${formatHtmlText(nameReference)}"`
 		: "";
-	const markLabel =
-		className === "section-source" && key
-			? ` data-label-aria="${formatHtmlText(key)}"`
-			: "";
-	const addressKind = source.isFullAddress ? '="full"' : "";
 	const addressLabel =
-		className === "source-list-link" ? ` data-address-path${addressKind}` : "";
+		className === "source-list-link" ? ' data-address-path="full"' : "";
 	const addressField = addressReference
 		? ` data-link-address-field="${formatHtmlText(addressReference)}"`
 		: "";
 
-	return `<a class="${className}"${addressLabel}${markLabel}${addressField} href="${formatHtmlText(resolveSourcePageAddress(requireSourceAddress(source.address)))}"${NEW_TAB_ATTRIBUTES} aria-label="${formatHtmlText(label)}"${provenance}${nameField}>${text}${SOURCE_MARK}</a>`;
-};
-
-const renderSourceMark = ({ source, word, escape: formatHtmlText }) => {
-	return renderSourceLink({
-		source,
-		key: source.label,
-		word,
-		escape: formatHtmlText,
-		nameRef: source.nameRef,
-		className: "section-source",
-	});
+	return `<a class="${className}"${addressLabel}${addressField} href="${formatHtmlText(address)}"${NEW_TAB_ATTRIBUTES} aria-label="${formatHtmlText(label)}"${provenance}${nameField}>${text}${SOURCE_MARK}</a>`;
 };
 
 export const renderNamedSourceLink = ({
 	source,
+	address,
 	word,
 	escape: formatHtmlText,
+	hrefRef: addressReference,
 }) => {
 	return renderSourceLink({
 		source,
 		key: source.label,
+		address,
 		word,
 		escape: formatHtmlText,
 		nameRef: source.nameRef,
+		hrefRef: addressReference,
 		className: "source-link",
 	});
 };
 
+export const renderSourceGroup = (
+	markup,
+	{ tag = "span", variant = "" } = {},
+) => `<${tag} class="source-links${variant}">${markup}</${tag}>`;
+
 export const renderSourceLinks = ({
-	cards = [],
-	namedCards: shouldNameCards = cards.length > 1,
-	awsPage,
-	announcement,
-	migrationGuide,
+	sources,
 	webSearch,
 	compact: isCompact = false,
 	large: isLarge = false,
 	word,
 	escape: formatHtmlText,
 }) => {
-	const sources = listAnswerSources({
-		cards,
-		namedCards: shouldNameCards,
-		awsPage,
-		announcement,
-		migrationGuide,
-	});
 	const links = [];
 
-	for (const [source, key] of sources) {
-		links.push(
-			renderSourceLink({
-				source,
-				key,
-				word,
-				escape: formatHtmlText,
-				nameRef: source.nameRef,
-				className: "source-link",
-			}),
-		);
+	for (const { source, key, address } of sources) {
+		const link = renderSourceLink({
+			source,
+			key,
+			address,
+			word,
+			escape: formatHtmlText,
+			nameRef: source.nameRef,
+			className: "source-link",
+		});
+		if (link) links.push(link);
 	}
 
 	const sourcesDrawn = links.length;
@@ -139,20 +114,6 @@ export const renderSourceLinks = ({
 	const variant = isLarge ? " source-links-large" : compactVariant;
 
 	return links.length
-		? `<div class="source-links${variant}">${links.join("")}</div>`
-		: "";
-};
-
-export const renderSectionSources = ({
-	pages,
-	word,
-	escape: formatHtmlText,
-}) => {
-	const links = [...listDistinctSourcePages(pages)].map((source) =>
-		renderSourceMark({ source, word, escape: formatHtmlText }),
-	);
-
-	return links.length
-		? `<span class="section-source-links">${links.join("")}</span>`
+		? renderSourceGroup(links.join(""), { tag: "div", variant })
 		: "";
 };

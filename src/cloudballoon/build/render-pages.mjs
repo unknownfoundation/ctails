@@ -1,37 +1,39 @@
-import { writeLeftOutReport } from "../../shared/build/select-held-records.mjs";
 // Builds the static reading and one independently loadable, checked part per public area.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { renderPageWithContentPolicy } from "../../shared/build/content-policy.mjs";
-import { requireWebSearchRules } from "../../shared/build/web-search-words.mjs";
-import { writeFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
-import { formatAreaPart } from "./content/area-parts.mjs";
-import { resolveParts } from "../../shared/build/resolve-parts.mjs";
-import { ROOT as SOURCE_ROOT } from "../../shared/build/source-files.mjs";
-import { ownWords, used } from "./content/locales.mjs";
+import { buildFootPresentation } from "../../shared/build/foot.mjs";
 import {
-	writeBuildProblem,
-	readBuildProblemCount,
-} from "../../shared/build/problems.mjs";
-import { OUTPUT_FOLDER, siteSourceFolder } from "./paths.mjs";
-import { siteConfig, soundConfig } from "./content/page-settings.mjs";
-import { areaPartIds, questionPool } from "./content/read-catalogue.mjs";
-import { renderQuizPage } from "./templates/page.mjs";
-import {
-	listPageLabels,
 	checkFiguresInWords,
 	checkShownWords,
+	listPageLabels,
 } from "../../shared/build/page-checks.mjs";
 import {
-	renderPageWithRobotsMetadata,
+	readBuildProblemCount,
+	writeBuildProblem,
+} from "../../shared/build/problems.mjs";
+import { readBarMarkup } from "../../shared/build/render-bar.mjs";
+import { resolveParts } from "../../shared/build/resolve-parts.mjs";
+import {
 	readRobotsAgents,
+	renderPageWithRobotsMetadata,
 } from "../../shared/build/robots.mjs";
+import { writeLeftOutReport } from "../../shared/build/left-out-report.mjs";
+import { requireWebSearchRules } from "../../shared/build/web-search-words.mjs";
+import { HOME_ADDRESS } from "../consts/home-address.mjs";
+import { PRODUCT_ID, SOUND_API } from "../consts/quiz-vocabulary.mjs";
+import { formatAreaPart } from "./content/area-parts.mjs";
+import { readMastheadLogo } from "./content/drawings.mjs";
+import { ownWords, used } from "./content/locales.mjs";
+import { siteConfig, soundConfig } from "./content/page-settings.mjs";
+import { areaPartIds, questionPool } from "./content/read-catalogue.mjs";
+import { OUTPUT_FOLDER, SOURCE_ROOT, siteSourceFolder } from "./paths.mjs";
+import { renderQuizPage } from "./templates/page.mjs";
 
 requireWebSearchRules();
 
 const robotsAgents = readRobotsAgents();
 
-// System reads these words for its component examples.
-const systemWords = ["link.card", "question.pickTwo"];
 const areaNoticeWords = ["home.noQuestions", "home.listNext", "home.listLast"];
 
 checkFiguresInWords(ownWords(), siteConfig.namesWithFigures, writeBuildProblem);
@@ -45,14 +47,17 @@ export function* renderPages({
 	const buildStamp = readStamp();
 	const html = renderPageWithRobotsMetadata(
 		renderPageWithContentPolicy(
-			renderQuizPage(buildStamp, pageAssets).replace(/>\n[ \t]+</g, ">\n<"),
+			renderQuizPage(buildStamp, readMastheadLogo(pageAssets.logos), {
+				bar: readBarMarkup(PRODUCT_ID, pageAssets.bar),
+				foot: buildFootPresentation({ templatePath: pageAssets.foot }),
+			}).replace(/>\n[ \t]+</g, ">\n<"),
 		),
 		robotsAgents,
 	);
 	listPageLabels(html, { used, warn: writeBuildProblem });
 	checkShownWords(ownWords(), used, {
 		warn: writeBuildProblem,
-		apart: [...areaNoticeWords, ...systemWords],
+		apart: areaNoticeWords,
 	});
 	const sound = yield {
 		kind: "sound",
@@ -62,12 +67,12 @@ export function* renderPages({
 		options: {
 			title: "Cloud Balloon's sound",
 			settingsFile: join(siteSourceFolder, "config/sounds.mjs"),
-			api: "balloonSound",
+			api: SOUND_API,
 		},
 	};
 
 	// The stages that follow read the report, and so does the declaration of the parts below.
-	writeLeftOutReport("cloudballoon");
+	writeLeftOutReport(PRODUCT_ID);
 	const declared = resolveParts(
 		SOURCE_ROOT,
 		manifest.parts,
@@ -84,7 +89,11 @@ export function* renderPages({
 			"Declared build parts differ from generated quiz area IDs",
 		);
 	if (readBuildProblemCount() === 0) {
-		const folder = join(OUTPUT_FOLDER, "parts");
+		const folder = resolve(
+			SOURCE_ROOT,
+			manifest.distributionFolder,
+			manifest.parts.out,
+		);
 		mkdirSync(folder, { recursive: true });
 		for (const id of areaPartIds) {
 			const { questions } = questionPool.parts[id];
@@ -99,7 +108,7 @@ export function* renderPages({
 					" bytes\n",
 			);
 		}
-		writeFileSync(join(OUTPUT_FOLDER, "index.html"), html);
+		writeFileSync(join(OUTPUT_FOLDER, HOME_ADDRESS), html);
 		writeFileSync(join(OUTPUT_FOLDER, manifest.dist.sound), sound);
 	}
 	const publicAreas = questionPool.areas.filter((area) =>

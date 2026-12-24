@@ -1,17 +1,28 @@
-// Judge appearance from the settled controls, sheets and source links of one registered view: G10 to G17.
+// Judge appearance from the settled controls, sheets and source links of one registered view: G10 to G16.
 const MIN_LISTED_SOURCE_HEIGHT = 24;
+
 const WIDE_SCHEDULE_RAIL = 1024;
+
 const WIDE_SCHEDULE_FACE = 48;
+
 const PHONE_SCHEDULE_FACE = 32;
+
 const SCHEDULE_LEADING = 1.9;
+
 const LEADING_TOLERANCE = 0.01;
+
 const HALF = 2;
+
 // One Chromium layout unit allows a boundary rounded by a DOM rectangle.
 const LAYOUT_UNIT = 1 / 64;
+
 // The range font box can round half a pixel away from the computed line box.
 const TEXT_EDGE_TOLERANCE = 0.5;
+
 const MAX_SHADOW_LENGTHS = 4;
+
 const SHADOW_PART = /(?:[a-z-]+\([^)]*\)|[^\s,]+|,)/gi;
+
 const PIXELS = /^-?(?:\d+\.?\d*|\.\d+)px$/;
 
 const finding = (rule, selector, detail) => ({ rule, selector, detail });
@@ -199,12 +210,6 @@ const sheetFindings = (sheets, viewport) => {
 	return findings;
 };
 
-const onSameLine = (word, mark) => {
-	// Different fonts and an inline icon have different heights even when their line is the same.
-	const centre = (mark.top + mark.bottom) / HALF;
-	return centre > word.top && centre < word.bottom;
-};
-
 const sourceFindings = ({
 	sources,
 	choiceBackgrounds,
@@ -234,11 +239,8 @@ const sourceFindings = ({
 		selector,
 		height,
 		background,
-		headingLines,
-		markLines,
 		listed,
 		lines = 1,
-		beneathPlate,
 		scheduleRail,
 		lineHeight,
 		fontSize,
@@ -279,19 +281,6 @@ const sourceFindings = ({
 						: { scheduleHeight }),
 					...(wrongLeading && { leading, expectedLeading: SCHEDULE_LEADING }),
 					...(matchesChoice && { choiceBackground: background }),
-				}),
-			);
-		}
-		if (
-			!beneathPlate &&
-			headingLines?.length &&
-			markLines?.length &&
-			!markLines.every((mark) => onSameLine(headingLines.at(-1), mark))
-		) {
-			findings.push(
-				finding("G17", selector, {
-					word: headingLines.at(-1),
-					mark: markLines,
 				}),
 			);
 		}

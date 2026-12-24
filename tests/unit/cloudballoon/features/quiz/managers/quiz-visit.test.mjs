@@ -18,6 +18,7 @@ import {
 } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
 
 const UNAVAILABLE_LENGTH_PATTERN = /Unavailable length 60/;
+
 const UNAVAILABLE_QUESTION_TIME_PATTERN = /Unavailable question time 45/;
 
 it("takes the requested row when present and registers one storage listener for the visit", (test) => {
@@ -42,7 +43,11 @@ it("offers the preferred length and time of the visit, which the visitor changes
 	supplyQuizDocument(test, { rules, window: { localStorage: storeOf() } });
 	startQuizVisit({ areas: {}, fingerprint: "visit" }, 40);
 
-	assert.deepEqual(readQuizOffer(100), { length: 40, durationMs: 30_000 });
+	assert.deepEqual(readQuizOffer(100), {
+		length: 40,
+		seconds: 30,
+		durationMs: 30_000,
+	});
 	assert.equal(readQuizOffer(25).length, 20, "a small pool lowers the offer");
 
 	applyQuizLength(100, 60);

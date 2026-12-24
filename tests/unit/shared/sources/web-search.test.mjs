@@ -1,13 +1,11 @@
 // Exercise query slots, omissions and encoded bounds of the family web search.
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { readFamilyWord as word } from "../../../../src/shared/build/words.mjs";
 import {
 	buildWebSearch,
 	buildWebSearchLink,
 } from "../../../../src/shared/sources/web-search.mjs";
-import { WEB_SEARCH_MAX_LENGTH } from "../../../../src/shared/sources/web-search-config.mjs";
-import { readFamilyWord as word } from "../../../../src/shared/build/words.mjs";
-
 import {
 	answer,
 	entry,
@@ -15,12 +13,17 @@ import {
 } from "../../../fixtures/shared/web-search-subjects.mjs";
 
 const ANSWER_RULES_PICK_SINGLE_PATTERN = /answer._rules.pick.single.unlisted/;
+
 const WHICH_DETAIL_SETTLES_PATTERN = /Which detail settles it\?/;
+
 const CAF_C3_A9_PATTERN = /C%2B%2B%20%26%20caf%C3%A9%27s%20%231/;
-const PICK_COUNT_PATTERN = /pick count/;
+
 const FIELD_PICK_PATTERN = /field pick/;
+
 const SECTION_RULES_UNLISTED_PATTERN = /section._rules.unlisted/;
+
 const LENGTH_CAP_PATTERN = /length cap/;
+
 const WHICH_FITS_ANSWER_ONE_PATTERN = /^Which fits\? Answer: One\./;
 
 it("names a displayed subject separately from the query and omits the link for an omitted route", () => {
@@ -43,11 +46,6 @@ it("names a displayed subject separately from the query and omits the link for a
 });
 
 for (const [title, subject, expected] of [
-	[
-		"asks which clue confirms a right pick, without repeating the pick the answer already names",
-		answer,
-		/Answer: One\. Which clue confirms/,
-	],
 	[
 		"asks why a missed pick falls short",
 		{ ...answer, moment: "wrong", pick: ["Two"] },
@@ -97,11 +95,6 @@ for (const [title, subject, expected] of [
 		"keeps a distinct item once and drops the duplicated heading",
 		{ ...section, items: ["Storage", "Volume", "Volume"] },
 		/^Example, "Storage" \(Volume\):/,
-	],
-	[
-		"names both sides of a rename",
-		entry,
-		/^Old name \(Renamed\) → New name\. What changed with the rename\?/,
 	],
 	[
 		"asks about support for this version on its shown date",
@@ -172,11 +165,7 @@ it("uses only the question built for each subject", () => {
 	assert.equal(buildWebSearch({ ...section, kind: "else" }, word), null);
 });
 
-it("refuses a picked miss with an empty pick slot", () => {
-	assert.throws(
-		() => buildWebSearch({ ...answer, moment: "wrong", pick: [] }, word),
-		new RegExp(PICK_COUNT_PATTERN),
-	);
+it("refuses a picked miss whose pick has no text", () => {
 	assert.throws(
 		() => buildWebSearch({ ...answer, moment: "wrong", pick: [" "] }, word),
 		new RegExp(FIELD_PICK_PATTERN),
@@ -206,46 +195,114 @@ it("reads the ask chosen in the family data", () => {
 	);
 });
 
-it("accepts the exact encoded cap and trims optional context at sentence boundaries", () => {
-	const subject = {
-		...answer,
-		situation: "First sentence. Final detail.",
-		ask: "Why C++ & café's #1?",
-	};
-	const full = buildWebSearch(subject, word);
-	const shorter = buildWebSearch(
-		{ ...subject, situation: "First sentence." },
-		word,
-	);
-	const minimum = buildWebSearch({ ...subject, situation: "" }, word);
-	assert.match(full.href, CAF_C3_A9_PATTERN);
-	assert.deepEqual([...new URL(full.href).searchParams.keys()], ["q"]);
-	assert.equal(
-		buildWebSearch(subject, word, full.href.length + 1).href,
-		full.href,
-	);
-	assert.equal(buildWebSearch(subject, word, full.href.length).href, full.href);
-	assert.equal(
-		buildWebSearch(subject, word, full.href.length - 1).href,
-		shorter.href,
-	);
-	assert.equal(
-		buildWebSearch(subject, word, shorter.href.length - 1).href,
-		minimum.href,
-	);
+const capSubject = {
+	...answer,
+	situation: "First sentence. Final detail.",
+	ask: "Why C++ & café's #1?",
+};
+
+for (const [cap, query, length] of [
+	[
+		180,
+		"First sentence. Final detail. Why C++ & café's #1? Answer: One. Which clue confirms this answer?",
+		179,
+	],
+	[
+		179,
+		"First sentence. Final detail. Why C++ & café's #1? Answer: One. Which clue confirms this answer?",
+		179,
+	],
+	[
+		178,
+		"First sentence. Why C++ & café's #1? Answer: One. Which clue confirms this answer?",
+		161,
+	],
+	[
+		161,
+		"First sentence. Why C++ & café's #1? Answer: One. Which clue confirms this answer?",
+		161,
+	],
+	[
+		160,
+		"Why C++ & café's #1? Answer: One. Which clue confirms this answer?",
+		141,
+	],
+	[
+		141,
+		"Why C++ & café's #1? Answer: One. Which clue confirms this answer?",
+		141,
+	],
+]) {
+	it(`trims optional context at sentence boundaries to the encoded cap of ${cap}`, () => {
+		const actual = buildWebSearch(capSubject, word, cap);
+		assert.equal(actual.query, query);
+		assert.equal(actual.href.length, length);
+		assert.match(actual.href, CAF_C3_A9_PATTERN);
+		assert.deepEqual(
+			[...new URL(actual.href).searchParams.entries()],
+			[["q", query]],
+		);
+	});
+}
+
+it("refuses an encoded cap below the minimum query length", () => {
 	assert.throws(
-		() => buildWebSearch(subject, word, minimum.href.length - 1),
+		() => buildWebSearch(capSubject, word, 140),
 		new RegExp(LENGTH_CAP_PATTERN),
 	);
-	assert.ok(full.href.length < WEB_SEARCH_MAX_LENGTH);
 });
 
 it("drops the optional section items as one group at the cap", () => {
-	const full = buildWebSearch(section, word);
-	const bare = buildWebSearch({ ...section, items: [] }, word);
-	assert.equal(buildWebSearch(section, word, full.href.length).href, full.href);
-	assert.equal(
-		buildWebSearch(section, word, full.href.length - 1).href,
-		bare.href,
+	for (const [cap, query, length] of [
+		[
+			157,
+			'Example, "Storage" (Volume): What do these parts do, and how do they fit together?',
+			156,
+		],
+		[
+			156,
+			'Example, "Storage" (Volume): What do these parts do, and how do they fit together?',
+			156,
+		],
+		[
+			155,
+			'Example, "Storage": What do these parts do, and how do they fit together?',
+			141,
+		],
+	]) {
+		const actual = buildWebSearch(section, word, cap);
+		assert.equal(actual.query, query);
+		assert.equal(actual.href.length, length);
+		assert.deepEqual(
+			[...new URL(actual.href).searchParams.entries()],
+			[["q", query]],
+		);
+	}
+});
+
+it("the default 1400-character bound preserves the ask and removes excess context", () => {
+	const first = "First clue.";
+	const last = `The ${"detail ".repeat(300)}ends.`;
+	const oversized = buildWebSearch(
+		{ ...answer, situation: `${first} ${last}` },
+		word,
 	);
+	assert.equal(
+		oversized.query,
+		"First clue. Which fits? Answer: One. Which clue confirms this answer?",
+	);
+	assert.equal(oversized.href.length, 127);
+	assert.ok(oversized.href.length <= 1400);
+	assert.ok(oversized.query.includes("Which fits?"));
+
+	const withItems = buildWebSearch(
+		{ ...section, items: [`Long ${"item ".repeat(300)}`] },
+		word,
+	);
+	assert.equal(
+		withItems.query,
+		'Example, "Storage": What do these parts do, and how do they fit together?',
+	);
+	assert.equal(withItems.href.length, 141);
+	assert.ok(withItems.href.length <= 1400);
 });

@@ -5,9 +5,12 @@ import { describe, it } from "node:test";
 
 const DIALOG_CLASS_SHEET_READING_PATTERN =
 	/<dialog class="dialog-sheet dialog-sheet-reading" id="about"[^>]* open>/;
+
 const DIV_CLASS_CHIPS_AREA_PATTERN =
 	/<div class="chips area-chips"[\s\S]*?<\/div>/;
+
 const CLASS_DECK_SLOT_COUNT_PATTERN = /class="n"|deck\.slotCount/;
+
 const DATA_LABEL_SETUP_TIMER_PAUSE_PATTERN = /data-label="setup\.timerPause"/;
 
 const page = readFileSync(

@@ -1,7 +1,7 @@
-export function paintQuizScreen(world, screen) {
+export const paintQuizScreen = (world, screen) => {
 	world.dataset.state = screen;
-}
+};
 
-export function paintQuizButtonsEnabled(buttons) {
+export const paintQuizButtonsEnabled = (buttons) => {
 	for (const button of buttons) button.disabled = false;
-}
+};

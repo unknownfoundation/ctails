@@ -1,14 +1,18 @@
 // Keep browser loading and capture arguments consistent across the review tools.
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { browser } from "./chrome-devtools-session.mjs";
+import { browser } from "../../../tests/browser/shared/support/browser-session.mjs";
 import { resolveReportPath, writeReport } from "../repository/report-run.mjs";
 
 const DECIMAL_DIGITS = /^\d+$/;
+
 // biome-ignore lint/suspicious/noControlCharactersInRegex: A storage key rejects the ASCII control range.
 const STORAGE_ASSIGNMENT = /^([^=/\\\x00-\x1f]+)=(.+)$/s;
+
 const PREVIEW_URL_PREFIX = /^(?:https?|file):/i;
+
 const PATH_AND_ADDRESS_SUFFIX = /^([^?#]*)([?#].*)?$/s;
+
 const PAGE_PROTOCOL_PREFIX = /^(?:file|https?):/;
 
 export const requirePositiveInteger = (value, label) => {

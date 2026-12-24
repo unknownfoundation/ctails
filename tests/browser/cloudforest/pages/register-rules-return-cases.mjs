@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { test } from "../../shared/support/register-case.mjs";
 import { sleep } from "../../shared/support/browser-session.mjs";
-import { openTable, pressRulesLink } from "../support/table-page.mjs";
+import { test } from "../../shared/support/register-case.mjs";
 import { readHands } from "../support/read-hands.mjs";
+import { openTable, pressRulesLink } from "../support/table-page.mjs";
 
 const checkOpenTablePageLiveBindingsPageQuery = async ({
 	liveBindings,
@@ -71,9 +71,7 @@ const checkOpenTablePageLiveBindingsPageQuery = async ({
 		"the playing table returned with browser Back",
 	);
 	assert.equal(
-		await liveBindings.page.js(
-			"document.querySelector('#table').dataset.engine",
-		),
+		await liveBindings.page.js("document.querySelector('#table').dataset.game"),
 		"ladder",
 	);
 	const resumed = await save();

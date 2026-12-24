@@ -1,51 +1,22 @@
 // Resolve the marks a product writes from its own page records.
+
+import { readFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { buildEffectiveRules } from "../../../src/cloudforest/build/content/rules.mjs";
+import { buildRuleFields as ruleFields } from "../../../src/cloudforest/features/rules/rules.mjs";
+import { buildRuleSource as ruleSource } from "../../../src/cloudforest/shared/rule-source.mjs";
+import { checkRecord } from "../../../src/shared/build/schema.mjs";
+import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import {
 	readSourceRecord,
 	resolveSourceRecordPath,
+	resolveProductRecordPath,
+	readProductRecordValue,
 } from "../../../src/shared/build/source-record.mjs";
-import { readFileSync } from "node:fs";
-import { basename, join } from "node:path";
-import { checkRecord } from "../../../src/shared/build/schema.mjs";
-import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import { resolveFieldPath } from "../../shared/records/record-references.mjs";
-import { buildEffectiveRules } from "../../../src/cloudforest/build/content/rules.mjs";
-import {
-	buildRuleFields as ruleFields,
-	buildRuleSource as ruleSource,
-} from "../../../src/cloudforest/features/rules/rules.mjs";
 
 const schemas = new Map();
-export const readRecord = (
-	product,
-	file,
-	{
-		kind,
-		recordEvidence: {
-			root,
-			evidence,
-			sources = buildSourceFileReader(root),
-			schemaCache = schemas,
-		},
-	},
-) => {
-	const { layout, schemaFolder, schemaSuffix } = evidence;
-	const schemaName =
-		kind ?? (evidence.products[product]?.scopedSchema ? file : basename(file));
-	const folder = join(root, layout.dataFolder, product);
-	const schema = join(folder, schemaFolder, schemaName + schemaSuffix);
-	if (!schemaCache.has(schema))
-		schemaCache.set(schema, JSON.parse(sources.readFile(schema, "utf8")));
 
-	const path = join(folder, `${file}.json`);
-	const value = JSON.parse(sources.readFile(path, "utf8"));
-	const findings = checkRecord(schemaCache.get(schema), value, {
-		root: path,
-	});
-
-	if (findings.length) throw new Error(findings.join("\n"));
-
-	return value;
-};
 const selectChoice = (value) =>
 	value.replaceAll("%", "%25").replaceAll("]", "%5D");
 
@@ -142,11 +113,6 @@ const readForestTexts = (set, record, { product, root, evidence, sources }) => {
 	set(ruleSource("").setting, ruleFields(book));
 	set(`${product}/rules.json#`, exported);
 
-	const nameSources = [];
-
-	for (const { name, sourceIndex } of record(product, "setup/names"))
-		nameSources[sourceIndex] = name;
-	set(`${product}/names.json#names`, nameSources);
 	set(`${product}/asks.json#asks`, record(product, "setup/asks"));
 
 	const cards = record(product, "deck/cards");
@@ -211,6 +177,49 @@ const recordsByKind = {
 	quiz: readBalloonTexts,
 	deck: readForestTexts,
 	register: readSunsetTexts,
+};
+
+export const readRecord = (
+	product,
+	file,
+	{
+		kind,
+		recordEvidence: {
+			root,
+			evidence,
+			sources = buildSourceFileReader(root),
+			schemaCache = schemas,
+		},
+	},
+) => {
+	const schemaName =
+		kind ?? (evidence.products[product]?.scopedSchema ? file : basename(file));
+	const name = `${file}.json`;
+	const schema = join(
+		root,
+		resolveProductRecordPath(product, name, {
+			exists: sources.hasPath,
+			schemaName,
+		}),
+	);
+	if (!schemaCache.has(schema))
+		schemaCache.set(
+			schema,
+			readProductRecordValue(sources.readFile(schema, "utf8"), schema),
+		);
+
+	const path = join(
+		root,
+		resolveProductRecordPath(product, name, { exists: sources.hasPath }),
+	);
+	const value = readProductRecordValue(sources.readFile(path, "utf8"), path);
+	const findings = checkRecord(schemaCache.get(schema), value, {
+		root: path,
+	});
+
+	if (findings.length) throw new Error(findings.join("\n"));
+
+	return value;
 };
 
 export const buildRecordReaderFromEvidence = (

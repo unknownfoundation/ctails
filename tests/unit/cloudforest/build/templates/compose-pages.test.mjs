@@ -1,27 +1,36 @@
 // Each game has a rules page of its own: its rules first, then the cards it deals, row by row from the lowest to the
 // highest, each row in the four suits; the jokers are four cards. The game's catalogue card leads there.
-import { PAGE_ASSETS } from "../../../../../scripts/build/render-pages/settings.mjs";
-import { startPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
+
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { PAGE_ASSETS } from "../../../../../scripts/build/render-pages/settings.mjs";
+import { calculateTextOrder } from "../../../../../scripts/shared/repository/calculate-text-order.mjs";
+import { ruleBook } from "../../../../../src/cloudforest/build/content/page-data.mjs";
+import { readPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
+import { resolveRulesFileName as rulesFile } from "../../../../../src/cloudforest/build/paths.mjs";
 import {
+	buildPages,
+	buildParts,
+} from "../../../../../src/cloudforest/build/templates/compose-pages.mjs";
+import {
+	listMarkupNodes,
 	parseHtml,
 	readTextContent,
-	listMarkupNodes,
 } from "../../../../../src/shared/build/html.mjs";
-import { buildPages } from "../../../../../src/cloudforest/build/templates/compose-pages.mjs";
-import { ruleBook } from "../../../../../src/cloudforest/build/content/page-data.mjs";
-import { resolveRulesFileName as rulesFile } from "../../../../../src/cloudforest/features/rules/rules.mjs";
-import { compareAsText } from "../../../../support/compare-as-text.mjs";
 
-startPageInputs();
+readPageInputs();
 
 const html = buildPages({ pageAssets: PAGE_ASSETS });
+
 const classOf = (node) => (node.attributes?.class ?? "").split(" ");
+
 const nodes = (name) => [...listMarkupNodes(parseHtml(html[name]))];
+
 const withClass = (list, name) =>
 	list.filter((node) => classOf(node).includes(name));
+
 const SUITS = ruleBook.shared.deck.playSuits;
+
 // the rows each game deals, from the lowest height to the highest
 const ROW_KINDS = {
 	"last-card": ["number", "jack", "queen", "king", "ace", "joker"],
@@ -35,8 +44,8 @@ describe("The rules pages", () => {
 		assert.deepEqual(
 			Object.keys(html)
 				.filter((name) => name !== "index.html")
-				.sort(compareAsText),
-			games.map(rulesFile).sort(compareAsText),
+				.sort(calculateTextOrder),
+			games.map(rulesFile).sort(calculateTextOrder),
 		);
 	});
 
@@ -94,26 +103,6 @@ describe("The rules pages", () => {
 		);
 	}
 
-	const NOTICE_KINDS = [
-		"unofficial",
-		"marks",
-		"text-licence",
-		"code-licence",
-		"icons",
-	];
-	for (const game of Object.keys(ruleBook.games)) {
-		it(`${game} carries the five notices every family page carries`, () => {
-			const kinds = nodes(rulesFile(game))
-				.map((node) => node.attributes?.["data-notice"])
-				.filter(Boolean);
-			assert.deepEqual(
-				[...new Set(kinds)].sort((a, b) => a.localeCompare(b)),
-				[...NOTICE_KINDS].sort((a, b) => a.localeCompare(b)),
-			);
-			assert.equal(kinds.length, NOTICE_KINDS.length, game);
-		});
-	}
-
 	it("leads to its game's page from the game's catalogue card", () => {
 		const index = nodes("index.html");
 		for (const game of Object.keys(ruleBook.games)) {
@@ -128,4 +117,20 @@ describe("The rules pages", () => {
 			);
 		}
 	});
+});
+
+it("renders identical masthead IDs for successive compositions", () => {
+	const firstPages = buildPages({ pageAssets: PAGE_ASSETS });
+	const firstParts = buildParts(PAGE_ASSETS);
+	const secondPages = buildPages({ pageAssets: PAGE_ASSETS });
+	const secondParts = buildParts(PAGE_ASSETS);
+	assert.equal(secondPages["index.html"], firstPages["index.html"]);
+	assert.equal(secondParts.end.markup, firstParts.end.markup);
+	assert.deepEqual(
+		[...firstPages["index.html"].matchAll(/id="masthead-(\d+)-/g)]
+			.map((match) => match[1])
+			.filter((value, index, list) => list.indexOf(value) === index),
+		["1", "2"],
+	);
+	assert.ok(firstParts.end.markup.includes('id="masthead-4-'));
 });

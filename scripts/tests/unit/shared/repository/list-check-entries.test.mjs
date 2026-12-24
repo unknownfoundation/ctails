@@ -26,19 +26,18 @@ const entry = (group, name, source = "// Usage: [--root=<folder>]") => {
 
 it("discovers standalone source checks", () => {
 	const records = [
-		...["file-length", "source-json", "test-place", "class-names"].map((name) =>
+		...["file-length", "mentions", "test-place", "class-names"].map((name) =>
 			entry(name, `${name}.mjs`),
 		),
 		entry("legacy", "script-kinds.mjs", "// A non-entry module"),
 		entry("legacy", "unimported-exports.mjs", "// A non-entry module"),
 		entry("all", "all.mjs"),
-		entry("duplicates", "duplicates.mjs"),
 		{ ...entry("", "not-a-file.mjs"), regular: false },
 	];
 	const checks = collectCheckEntries(records, CHECK_CATALOGUE);
 	assert.deepEqual(
 		checks.map(({ name }) => name),
-		["class-names", "file-length", "source-json", "test-place"],
+		["class-names", "file-length", "mentions", "test-place"],
 	);
 });
 
@@ -80,7 +79,6 @@ it("discovers physical commands at the check root and in a single group", (t) =>
 		"checks/quality/archive/hidden.mjs": source,
 		"checks/quality/local.mjs": "// Imported by the check.",
 		"checks/all/all.mjs": source,
-		"checks/duplicates/duplicates.mjs": source,
 		"checks/tool.py": source,
 	});
 	const folder = join(root, "checks");

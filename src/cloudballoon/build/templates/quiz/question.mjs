@@ -1,13 +1,14 @@
 // The question card in static reading order, also used as the live card's shell.
-import { STATIC_QUESTION_SCORE_WORD } from "../../../consts/quiz-vocabulary.mjs";
+
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
+import { QUESTION_SCORE_WORD } from "../../../consts/quiz-vocabulary.mjs";
 import {
 	renderFilledMarkup,
 	renderLabelAttributes,
 } from "../../../shared/marked-words.mjs";
 import { renderVerdictHeading } from "./verdict-heading.mjs";
 
-function renderProgress({ counter, score, progressFill: fill }, renderWord) {
+const renderProgress = ({ counter, score, progressFill: fill }, renderWord) => {
 	return (
 		'<span class="question-where"' +
 		renderLabelAttributes("question.progress", fill, formatHtmlText) +
@@ -23,14 +24,14 @@ function renderProgress({ counter, score, progressFill: fill }, renderWord) {
 				"</span>",
 			score:
 				'<span class="question-right">' +
-				renderWord(STATIC_QUESTION_SCORE_WORD, score) +
+				renderWord(QUESTION_SCORE_WORD, score) +
 				"</span>",
 		}) +
 		"</span>"
 	);
-}
+};
 
-function renderAnswerLine(correctChoices, renderLabelledWord, renderWord) {
+const renderAnswerLine = (correctChoices, renderLabelledWord, renderWord) => {
 	const list = renderWord("answer.list");
 	const answers = correctChoices
 		.map(({ field, text }) => {
@@ -67,20 +68,20 @@ function renderAnswerLine(correctChoices, renderLabelledWord, renderWord) {
 		}) +
 		"</p>"
 	);
-}
+};
 
 // The first card supplies the timer slots for the live shell.
-function renderQuestionTimer(renderLabelledWord) {
+const renderQuestionTimer = (renderLabelledWord) => {
 	return `<div class="timer" data-signal="none"><div class="timer-top" id="question-time">${renderLabelledWord("timer.label", {}, { tag: "span", attributes: ' class="timer-label"' })}<span class="timer-figure"></span></div><div class="bar" aria-hidden="true"><span class="bar-fill"></span></div></div>`;
-}
+};
 
-export function renderQuestion({
+export const renderQuestion = ({
 	model,
 	view,
 	renderMasthead,
 	renderLabelledWord,
 	renderWord,
-}) {
+}) => {
 	const { position, correctChoices, isFirst } = model;
 	return `<li class="question" id="question-${position}">
     <article class="card card-surface" aria-labelledby="question-${position}-stem">
@@ -103,4 +104,4 @@ export function renderQuestion({
         <button type="button" class="action-button next" disabled hidden>${renderLabelledWord("question.next")}</button>
       </div>
     </article></li>`;
-}
+};

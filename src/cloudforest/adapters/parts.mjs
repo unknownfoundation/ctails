@@ -1,18 +1,21 @@
 // Parts are checked by the family loader before they are supplied to the table.
-import { logError } from "../../shared/logger.mjs";
+import { PART_STATE } from "../../shared/consts/part-state.mjs";
+import { FAMILY_GLOBAL_NAME } from "../../shared/consts/family-global.mjs";
+
 import { STYLE_END_ID } from "../consts/page-markup.mjs";
-import { readPageNotices } from "../../shared/windows/page-notices.mjs";
-import { formatWord } from "./script-words.mjs";
 import {
+	DECK_PART_PREFIX,
 	PARTS_DIRECTORY,
 	TABLE_STYLE_FILE,
-	DECK_PART_PREFIX,
 } from "../consts/resource-addresses.mjs";
-import { pageDocument, root } from "../board-page.mjs";
+import { pageDocument, root } from "./board-page.mjs";
 
 let loader;
-export let decks;
+
+let decks;
+
 let tableStyles;
+
 export const ForestPartError = class ForestPartError extends Error {
 	constructor(message, options) {
 		super(message, options);
@@ -20,28 +23,18 @@ export const ForestPartError = class ForestPartError extends Error {
 	}
 };
 
-export async function loadPart(name) {
+export const hasDeck = (id) => decks.has(id);
+
+export const readDeck = (id) => decks.get(id);
+
+export const loadPart = async (name) => {
 	const result = await loader.retry(name);
-	if (result.state !== "ready") throw new ForestPartError(result.reason);
+	if (result.state !== PART_STATE.ready)
+		throw new ForestPartError(result.reason);
 	return result.content;
-}
+};
 
-export function showForestNotice(key, owner, retry) {
-	readPageNotices().show({ owner, words: formatWord(key), label: key, retry });
-}
-
-export function showPartError(error, owner, retry) {
-	if (!(error instanceof ForestPartError)) return showGameProblem(error);
-	logError(error);
-	showForestNotice("notice.part", owner, retry);
-}
-
-export function showGameProblem(error) {
-	logError(error);
-	showForestNotice("notice.problem", startGameReload, startGameReload);
-}
-
-export function loadTableStyles() {
+export const loadTableStyles = () => {
 	if (!tableStyles)
 		tableStyles = new Promise((resolve, reject) => {
 			const sheet = pageDocument.createElement("link");
@@ -56,8 +49,9 @@ export function loadTableStyles() {
 			pageDocument.getElementById(STYLE_END_ID).before(sheet);
 		});
 	return tableStyles;
-}
-export async function loadDecks(ids) {
+};
+
+export const loadDecks = async (ids) => {
 	await Promise.all(
 		ids
 			.filter((id) => !decks.has(id))
@@ -69,15 +63,13 @@ export async function loadDecks(ids) {
 				);
 			}),
 	);
-}
-export function startParts() {
-	loader = window.CTales.parts.start({
+};
+
+export const buildPartLoader = () => {
+	loader = window[FAMILY_GLOBAL_NAME].parts.start({
 		base: `${PARTS_DIRECTORY}/`,
-		index: root?.dataset?.partList || undefined,
+		index: root.dataset.partList || undefined,
 	});
 	decks = new Map();
-}
-
-function startGameReload() {
-	location.reload();
-}
+	return loader;
+};

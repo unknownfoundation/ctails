@@ -1,32 +1,26 @@
 // Ship only the web search words each runtime can use.
+
+import { WEB_SEARCH_OMIT_LINK } from "../consts/web-search-routes.mjs";
 import { buildSourceFileReader } from "./source-files.mjs";
 import { join } from "node:path";
-import { FAMILY_SOURCE_PATH } from "./places.mjs";
-import {
-	checkWebSearchRules,
-	ENTRY_WITHOUT_END_DATE,
-} from "./check-web-search-rules.mjs";
+import { readFamilySourcePath, readSiteRegistry } from "./places.mjs";
+import { checkWebSearchRules } from "./check-web-search-rules.mjs";
 import { readSourceRecord } from "./source-record.mjs";
+import { WEB_SEARCH_LABEL } from "../sources/web-search-config.mjs";
+import { LOCALE_FOLDER } from "./words.mjs";
 
-const SEARCH_WORDS = "locales/search.mjs";
+const SEARCH_WORDS = join(LOCALE_FOLDER, "search.mjs");
+
 let catalogue;
+
 const readSearchCatalogue = () => {
 	catalogue ??= readSourceRecord(
 		buildSourceFileReader().read(
-			join(FAMILY_SOURCE_PATH, SEARCH_WORDS),
+			join(readFamilySourcePath(), SEARCH_WORDS),
 			"utf8",
 		),
 	);
 	return catalogue.webSearch;
-};
-
-export const requireWebSearchRules = () => {
-	const { findings } = checkWebSearchRules(readSearchCatalogue());
-
-	if (findings.length)
-		throw new Error(
-			`Invalid family Search the web catalogue: ${findings.join("\n")}`,
-		);
 };
 
 const listWordKeys = (tree, prefix) => {
@@ -49,7 +43,7 @@ const listQueryWords = (type, rules) => {
 		),
 	);
 
-	phrases.delete("omitLink");
+	phrases.delete(WEB_SEARCH_OMIT_LINK);
 
 	return [
 		`${prefix}.template`,
@@ -58,11 +52,23 @@ const listQueryWords = (type, rules) => {
 	];
 };
 
+export const requireWebSearchRules = () => {
+	const { findings } = checkWebSearchRules(
+		readSearchCatalogue(),
+		readSiteRegistry().WEB_SEARCH_SITE_ROUTES,
+	);
+
+	if (findings.length)
+		throw new Error(
+			`Invalid family Search the web catalogue: ${findings.join("\n")}`,
+		);
+};
+
 export const listWebSearchAnswerWords = (mode) => {
 	const { _rules: rules } = readSearchCatalogue().answer;
 
 	return [
-		"search.webSearch.label",
+		WEB_SEARCH_LABEL,
 		"search.webSearch.questionName",
 		"common.newTab",
 		"search.webSearch.answer.picked",
@@ -72,12 +78,14 @@ export const listWebSearchAnswerWords = (mode) => {
 
 export const listWebSearchDatedEntryWords = () => {
 	const { _rules: rules } = readSearchCatalogue().entry;
+	const { entryKinds, undatedMoment } =
+		readSiteRegistry().WEB_SEARCH_SITE_ROUTES;
 	const dated = Object.fromEntries(
-		["entry", "version"].map((kind) => [
+		entryKinds.map((kind) => [
 			kind,
 			Object.fromEntries(
 				Object.entries(rules[kind]).filter(
-					([state]) => state !== ENTRY_WITHOUT_END_DATE,
+					([state]) => state !== undatedMoment,
 				),
 			),
 		]),

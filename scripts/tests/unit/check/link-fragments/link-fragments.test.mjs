@@ -1,24 +1,29 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { collectSingleCheck } from "../../../../shared/testing/fixtures/check-selection-values.mjs";
-import { runLinkFragments } from "../../../../check/link-fragments/link-fragments.mjs";
+import { runLinkFragments } from "../../../../check/link-fragments.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
 
 const SOUP_CLEAN_LINK_SUMMARY_PATTERN =
 	/1 built pages read, 3 links read, 0 findings in cloudsoup$/;
+
 const TWO_LINKS_ONE_FINDING_PATTERN =
 	/1 built pages read, 2 links read, 1 finding$/;
+
 const ONE_LINK_FINDING_PATTERN = /1 built pages read, 1 links read, 1 finding$/;
 
 const inspectFragments = (files, { args = [] } = {}) => {
 	const report = runLinkFragments(buildCheckValues(files, args[0]));
 	return { ...report, last: report.lines.at(-1) };
 };
+
 const inspectAggregate = (files) =>
 	collectSingleCheck("link-fragments", inspectFragments(files));
 
 const SOUP = "dist/cloudsoup/index.html";
+
 const SUNSET = "dist/cloudsunset/index.html";
+
 const ASSEMBLED = "dist/index.html";
 
 describe("fragments in links to AWS", () => {
@@ -118,9 +123,13 @@ it("finds a fragment on an AWS address in an image map", () => {
 });
 
 const soup = "dist/cloudsoup/index.html";
+
 const sunset = "dist/cloudsunset/index.html";
+
 const family = "dist/index.html";
+
 const aws = "https://docs.aws.amazon.com/example.html?x=%23";
+
 const section = `<a href="${aws}#section">Section</a>`;
 
 for (const [product, path, other] of [

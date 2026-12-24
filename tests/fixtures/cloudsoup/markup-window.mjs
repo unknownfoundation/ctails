@@ -3,6 +3,7 @@ import {
 	parseHtml,
 	readAncestors,
 } from "../../../src/shared/build/html.mjs";
+import { buildSoundContext } from "../shared/sound-context.mjs";
 import { matchesElement } from "../../support/cloudsoup/match-browser-element.mjs";
 
 const prepareNodeListMarkupNodesDocumentEnableNode = ({
@@ -17,6 +18,7 @@ const prepareNodeListMarkupNodesDocumentEnableNode = ({
 }) => {
 	for (const node of [...listMarkupNodes(document)]) enable(node);
 	Object.assign(document, {
+		fonts: { ready: Promise.resolve() },
 		documentElement: document.querySelector("html"),
 		body: document.querySelector("body"),
 		getElementById: (id) =>
@@ -56,9 +58,14 @@ const prepareNodeListMarkupNodesDocumentEnableNode = ({
 		document,
 		location,
 		console,
+		AudioContext: buildSoundContext(),
 		URLSearchParams,
 		AbortController,
 		Node: { DOCUMENT_POSITION_PRECEDING: 2 },
+		getSelection: () => ({ toString: () => "" }),
+		ResizeObserver: class {
+			observe = () => undefined;
+		},
 		MutationObserver: class {
 			observe = () => undefined;
 		},
@@ -111,7 +118,7 @@ const prepareNodeListMarkupNodesDocumentEnableNode = ({
 
 const WHITESPACE_PATTERN = /\s+/;
 
-function matches(node, selector) {
+const matches = (node, selector) => {
 	if (selector === "dialog:modal")
 		return node.name === "dialog" && node.hasAttribute("open");
 	return selector.split(",").some((alternative) => {
@@ -128,7 +135,7 @@ function matches(node, selector) {
 					matchesElement(targetNode, parent),
 				);
 	});
-}
+};
 
 const nodeText = (node) =>
 	node.type === "text" ? node.text : node.childNodes.map(nodeText).join("");
@@ -185,19 +192,19 @@ const defineMarkupNodeProperties = ({
 	});
 };
 
-export function markupWindow({
+export const markupWindow = ({
 	html,
 	state,
 	isNarrow,
 	navigationType,
 	searchIndex,
-}) {
+}) => {
 	const document = parseHtml(html);
 	const pending = [];
 	const location = new URL(`https://example.test/${state}`);
 	const events = new Map();
 	const rect = { top: 0, bottom: 0 };
-	function enable(node) {
+	const enable = (node) => {
 		if (node.type !== "element") return node;
 		const { attributes } = node;
 		node.childNodes = node.children;
@@ -214,6 +221,7 @@ export function markupWindow({
 		};
 		defineMarkupNodeProperties({ node, attributes, classes, location, enable });
 		Object.assign(node, {
+			ownerDocument: document,
 			hidden: Object.hasOwn(attributes, "hidden"),
 			value: attributes.value ?? "",
 			dataset: Object.fromEntries(
@@ -302,6 +310,10 @@ export function markupWindow({
 			emit(type, event = {}) {
 				for (const listener of listeners.get(type) ?? []) listener(event);
 			},
+			click() {
+				if (document.click(node) && node.name === "a")
+					location.href = new URL(node.getAttribute("href"), location).href;
+			},
 			focus() {
 				document.activeElement = node;
 				for (const listener of listeners.get("focus") ?? [])
@@ -309,7 +321,7 @@ export function markupWindow({
 			},
 		});
 		return node;
-	}
+	};
 	const { window } = prepareNodeListMarkupNodesDocumentEnableNode({
 		document,
 		enable,
@@ -321,4 +333,4 @@ export function markupWindow({
 		searchIndex,
 	});
 	return { window, document, events, pending };
-}
+};

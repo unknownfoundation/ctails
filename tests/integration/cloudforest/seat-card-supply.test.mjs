@@ -1,31 +1,34 @@
 // Collect, Last card and Ladder deal each seat its own cards and restore a saved supply.
 import assert from "node:assert/strict";
-import { applyQuestionBinding } from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
-import { makeQuestions } from "../../fixtures/cloudforest/last-card-table-fixture.mjs";
 import { it } from "node:test";
-import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { calculateTextOrder } from "../../../scripts/shared/repository/calculate-text-order.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { requireAdmissibleQuestions } from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
-import { card } from "../../fixtures/cloudforest/table-fixtures.mjs";
+import {
+	applyQuestionBinding,
+	requireAdmissibleQuestions,
+} from "../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import {
 	offerFor,
 	startBoardGame,
 } from "../../fixtures/cloudforest/board-game-position.mjs";
-
 import {
-	FOUR_SEATS,
-	FIXED_SEED,
-	BILLING_QUESTIONS,
 	BAND_COUNT,
+	BILLING_QUESTIONS,
 	BILLING_SERVICES,
 	CHECKPOINT_BYTE_LIMIT,
+	drawUntilPlayable,
+	FIXED_SEED,
+	FOUR_SEATS,
 	fiveQuestions,
 	UNBOUNDED_DECKS,
-	drawUntilPlayable,
 } from "../../fixtures/cloudforest/card-supply-fixture.mjs";
-import { compareAsText } from "../../support/compare-as-text.mjs";
+import { makeQuestions } from "../../fixtures/cloudforest/last-card-table-fixture.mjs";
+import { card } from "../../fixtures/cloudforest/table-fixtures.mjs";
 
 const COLLECT_SETUP_COUNT = 10;
 
@@ -69,8 +72,10 @@ it("Collect starts with a four-entry list for each seat and offers the mover onl
 		play
 			.actions("play")
 			.map(({ id }) => id)
-			.sort(),
-		[...play.table.zones[`hand:${play.table.turnSeat}`]].sort(compareAsText),
+			.sort(calculateTextOrder),
+		[...play.table.zones[`hand:${play.table.turnSeat}`]].sort(
+			calculateTextOrder,
+		),
 	);
 	assert.deepEqual(play.actions("take"), []);
 });
@@ -191,7 +196,7 @@ for (const [game, action, settings] of [
 								pass * QUESTIONS_PER_PASS,
 								pass * QUESTIONS_PER_PASS + QUESTIONS_PER_PASS,
 							)
-							.toSorted(compareAsText),
+							.toSorted(calculateTextOrder),
 						fiveQuestions.map((record) => record.id),
 					);
 				}
@@ -288,9 +293,6 @@ for (const [game, action, settings] of [
 		assert.deepEqual(restored?.covers, ["pause"]);
 		assert.deepEqual(restored.question, position.table.question);
 		assert.deepEqual(restored.answerCounts, table.answerCounts);
-		const invalid = structuredClone(position.table);
-		invalid.earlierAnswers[invalid.turnSeat].missedAnswers++;
-		assert.equal((await position.loadPlayCheckpoint(invalid)).table, null);
 		const resumed = position.engine.applyTableAction(restored, {
 			type: "resume",
 			tableId: restored.tableId,

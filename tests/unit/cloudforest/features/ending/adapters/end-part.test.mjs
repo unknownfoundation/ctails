@@ -1,8 +1,17 @@
 // The replay adapter reads the named control through the supplied page.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { readReplayControl } from "../../../../../../src/cloudforest/features/ending/adapters/end-part.mjs";
-import { runForestModules } from "../../../../../support/cloudforest/module-probe.mjs";
+import {
+	end,
+	startBoardPage,
+} from "../../../../../../src/cloudforest/adapters/board-page.mjs";
+import { buildPartLoader } from "../../../../../../src/cloudforest/adapters/parts.mjs";
+import { loadEnd } from "../../../../../../src/cloudforest/features/ending/adapters/end-part.mjs";
+import { readReplayControl } from "../../../../../../src/cloudforest/features/ending/adapters/ending-controls.mjs";
+import {
+	applyScriptWords,
+	formatWord,
+} from "../../../../../../src/cloudforest/shared/script-word-book.mjs";
 
 it("finds the replay control in the handed-in page", () => {
 	const replay = {};
@@ -12,55 +21,76 @@ it("finds the replay control in the handed-in page", () => {
 	assert.equal(found, replay);
 });
 
-const probeEndPart = () => {
+const probeEndPart = (test) => {
 	const calls = [];
-	const labelled = [{ name: "first" }, { name: "second" }];
-	const screen = { name: "screen" };
+	const labelled = [
+		{ dataset: { label: "first" }, textContent: "First" },
+		{ dataset: { label: "second" }, textContent: "Second" },
+	];
+	const screen = {
+		name: "screen",
+		querySelectorAll: (selector) => {
+			calls.push(["selected", selector, "screen"]);
+			return labelled;
+		},
+	};
 	const main = {
 		lastElementChild: screen,
 		insertAdjacentHTML: (position, markup) =>
 			calls.push(["inserted", position, markup]),
 	};
-	const loadEnd = runForestModules({
-		paths: ["features/ending/adapters/end-part.mjs"],
-		source: "loadEnd",
-		sandbox: {
-			main,
-			pageDocument: {},
-			DATA_LABEL: "[data-label]",
-			END_AGAIN: "end-again",
-			loadPart: (name) => {
-				calls.push(["part", name]);
-				return Promise.resolve({
-					markup: "<section>end</section>",
-					drawings: { fox: "drawn" },
-				});
+	const page = {
+		documentElement: { dataset: {} },
+		getElementById: (id) =>
+			({
+				main,
+				table: {},
+				"table-style-end": {
+					before: (sheet) => {
+						calls.push(["styles"]);
+						sheet.onload();
+					},
+				},
+			})[id],
+		createElement: () => ({}),
+	};
+	test.after(() => Reflect.deleteProperty(globalThis, "document"));
+	test.after(() => Reflect.deleteProperty(globalThis, "window"));
+	globalThis.document = page;
+	globalThis.window = {
+		CTales: {
+			parts: {
+				start: () => ({
+					retry: (name) => {
+						calls.push(["part", name]);
+						return {
+							state: "ready",
+							content: {
+								markup: "<section>end</section>",
+								drawings: { fox: "drawn" },
+							},
+						};
+					},
+				}),
 			},
-			loadTableStyles: async () => calls.push(["styles"]),
-			bindEndingScreen: (bound) => calls.push(["screen", bound.name]),
-			selectElements: (selector, scope) => {
-				calls.push(["selected", selector, scope.name]);
-				return labelled;
-			},
-			writePageWord: (element) => calls.push(["word", element.name]),
 		},
-	});
-	return { loadEnd, calls };
+	};
+	startBoardPage({ params: {} });
+	buildPartLoader();
+	applyScriptWords({});
+	return { loadEnd, calls, screen };
 };
 
-it("loads the ending part with the table styles, adds its screen last to the page and gives it its drawings, words and owner", async () => {
-	const { loadEnd, calls } = probeEndPart();
-	const drawings = [];
-
-	await loadEnd((given) => drawings.push(given));
-
+it("loads the ending part with the table styles, adds its screen last to the page and gives it its drawings, words and owner", async (test) => {
+	const { calls, screen } = probeEndPart(test);
+	const drawings = await loadEnd();
 	assert.deepEqual(calls.slice(0, 2), [["part", "end"], ["styles"]]);
 	assert.deepEqual(calls.slice(2), [
 		["inserted", "beforeend", "<section>end</section>"],
-		["screen", "screen"],
 		["selected", "[data-label]", "screen"],
-		["word", "first"],
-		["word", "second"],
 	]);
-	assert.deepEqual(drawings, [{ fox: "drawn" }]);
+	assert.equal(end, screen);
+	assert.equal(formatWord("first"), "First");
+	assert.equal(formatWord("second"), "Second");
+	assert.deepEqual(drawings, { fox: "drawn" });
 });

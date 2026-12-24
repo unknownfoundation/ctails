@@ -4,5 +4,4 @@ export default {
 	name: "Cloud Balloon",
 	masthead: "{cloud} {product}",
 	quizTitle: "{quiz}: {site}",
-	skip: "Skip to the quiz",
 };

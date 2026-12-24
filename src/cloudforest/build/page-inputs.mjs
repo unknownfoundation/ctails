@@ -1,31 +1,31 @@
 // Read and validate Forest's page inputs in build order.
-import { startPageLocales, ruleSheetWords } from "./content/locales.mjs";
-import { startPageSettings } from "./content/page-settings.mjs";
-import { startPageContent } from "./content/content.mjs";
-import { startRuleSettings } from "./content/rules.mjs";
-import { startPageData } from "./content/page-data.mjs";
-import { startTableDimensions } from "./templates/table-dimensions.mjs";
-import { startRuleExamples } from "./content/rule-examples.mjs";
-import { startPageDrawings } from "./templates/compose-pages.mjs";
-import { startEndReviews } from "./review-states/end-reviews.mjs";
-import { startPageGameData } from "./content/game-data.mjs";
-import { startTableReviews } from "./review-states/table-reviews.mjs";
-import { requireValidRulesSheetWords } from "../features/rules/rules.mjs";
+
+import { readPageContent } from "./content/content.mjs";
+import { buildGameDataInputs } from "./content/game-data.mjs";
+import { readPageLocales } from "./content/locales.mjs";
+import { buildPageData } from "./content/page-data.mjs";
+import { readPageSettings } from "./content/page-settings.mjs";
+import { readRuleExamples } from "./content/rule-examples.mjs";
+import { readRuleSettings } from "./content/rules.mjs";
+import { buildEndReviewRecords } from "./review-states/end-reviews.mjs";
+import { buildTableReviewRecords } from "./review-states/table-reviews.mjs";
+import { readPageDrawings } from "./templates/compose-pages.mjs";
+import { buildTableDimensions } from "./templates/table-dimensions.mjs";
 
 let pageInputsReady;
-export function startPageInputs() {
+
+export const readPageInputs = () => {
 	if (pageInputsReady) return;
-	startPageLocales();
-	startPageSettings();
-	startPageContent();
-	startRuleSettings();
-	startPageData();
-	startEndReviews();
-	startTableDimensions();
-	startRuleExamples();
-	requireValidRulesSheetWords(ruleSheetWords);
-	startPageGameData();
-	startPageDrawings();
-	startTableReviews();
+	readPageLocales();
+	readPageSettings();
+	readPageContent();
+	readRuleSettings();
+	buildPageData();
+	buildEndReviewRecords();
+	buildTableDimensions();
+	readRuleExamples();
+	buildGameDataInputs();
+	readPageDrawings();
+	buildTableReviewRecords();
 	pageInputsReady = true;
-}
+};

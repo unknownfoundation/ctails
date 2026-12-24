@@ -1,19 +1,19 @@
 // Run the quiz bundle before minification with the built DOM, real part decoding and a fixed random seed.
 // The logic probe instruments the notice binding and observes the actual startup promise by its original name.
 import assert from "node:assert/strict";
+import { setImmediate } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
 import { parse } from "acorn";
-import { setImmediate } from "node:timers/promises";
+import { storeOf } from "../../fixtures/cloudballoon/quiz-fixtures.mjs";
 import { builtDocument } from "../../fixtures/shared/built-document.mjs";
 import { withNoticeBinding } from "../shared/notice-binding.mjs";
-import { storeOf } from "../../fixtures/cloudballoon/quiz-fixtures.mjs";
 
 const END_SUMMIT_PATTERN = /^(end|summit)$/;
 
 // Loading every area can take longer under a concurrent unit-suite workload.
 const AREA_LOAD_TIMEOUT_MS = 30_000;
 
-function runQuizScript(bundle, sandbox) {
+const runQuizScript = (bundle, sandbox) => {
 	// Observe the actual startup call's promise without adding a delivered global.
 	const script = withNoticeBinding(bundle);
 	const tree = parse(script, { ecmaVersion: "latest", sourceType: "script" });
@@ -29,9 +29,9 @@ function runQuizScript(bundle, sandbox) {
 		: script;
 	const completion = runInNewContext(observed, sandbox);
 	return isModule ? sandbox.startup : completion;
-}
+};
 
-function bindFixtureDialogs(document) {
+const bindFixtureDialogs = (document) => {
 	const modals = new Set();
 	const query = document.querySelector.bind(document);
 	const queryAll = document.querySelectorAll.bind(document);
@@ -41,6 +41,7 @@ function bindFixtureDialogs(document) {
 		dialog.showModal = () => {
 			showModal();
 			modals.add(dialog);
+			dialog.querySelector("[autofocus]")?.focus();
 		};
 		dialog.close = () => {
 			modals.delete(dialog);
@@ -68,9 +69,9 @@ function bindFixtureDialogs(document) {
 		);
 	};
 	return modals;
-}
+};
 
-function bindWorldStyle(document) {
+const bindWorldStyle = (document) => {
 	const world = document.querySelector(".world");
 	const properties = new Map(
 		(world.getAttribute("style") ?? "")
@@ -82,17 +83,9 @@ function bindWorldStyle(document) {
 		setProperty: (name, value) => properties.set(name, String(value)),
 		getPropertyValue: (name) => properties.get(name) ?? "",
 	};
-}
+};
 
-async function pressKey({ document, modals, key, target }) {
-	const event = {
-		key,
-		target,
-		defaultPrevented: false,
-		preventDefault() {
-			this.defaultPrevented = true;
-		},
-	};
+const pressKey = async ({ document, modals, key, target }) => {
 	const focused = document.activeElement;
 	const closest = focused?.closest;
 	if (focused)
@@ -101,54 +94,41 @@ async function pressKey({ document, modals, key, target }) {
 				? [...modals].find((dialog) => dialog.contains(focused))
 				: closest.call(focused, selector);
 	try {
-		for (const listener of document.listeners.get("keydown") ?? [])
-			listener(event);
+		const allowed = await target.fire("keydown", { key });
 		await setImmediate();
+		return !allowed;
 	} finally {
 		if (focused) focused.closest = closest;
 	}
-	return event.defaultPrevented;
-}
+};
 
-function controlDecodes(initialDelay) {
-	let delay = initialDelay;
-	let rejectDecode;
+const controlDecodes = () => {
 	let nextDecode;
-	function readResponse(stream) {
-		const response = new Response(stream);
-		if (nextDecode) {
+	class ControlledResponse {
+		constructor(stream) {
+			const response = new Response(stream);
 			const decode = nextDecode;
-			nextDecode = null;
-			return { json: () => decode(response) };
+			if (decode) nextDecode = null;
+			this.json = () => (decode ? decode(response) : response.json());
 		}
-		if (!delay) return response;
-		delay = false;
-		return {
-			json: () =>
-				new Promise((_, reject) => {
-					rejectDecode = reject;
-				}),
-		};
 	}
 	return {
-		readResponse,
+		readResponse: ControlledResponse,
 		decodeNext: (decode) => {
 			nextDecode = decode;
 		},
-		failDecode: () => rejectDecode(new Error("planted decode failure")),
 	};
-}
+};
 
-export function openQuizPage({
+export const openQuizPage = ({
 	search,
 	html,
 	bundle,
 	loadPart,
 	savedAnswers = {},
-	delay = false,
 	seed = 0,
 	quizRows,
-}) {
+}) => {
 	const document = builtDocument(html);
 	const modals = bindFixtureDialogs(document);
 	if (quizRows) {
@@ -157,16 +137,28 @@ export function openQuizPage({
 		}
 	}
 	bindWorldStyle(document);
-	const { readResponse, decodeNext, failDecode } = controlDecodes(delay);
+	const { readResponse, decodeNext } = controlDecodes();
 	const intervals = [];
 	const logged = [];
 	const scrolls = [];
 	const windowObservers = [];
 	const requests = [];
+	const played = [];
+	const address = { search };
+	let at = 10;
+	let noticeCount = 0;
 	const storage = storeOf(savedAnswers);
 	const listeners = new Map();
 	let notice = null;
 	const window = {
+		getSelection: () => ({ toString: () => "" }),
+		CTales: {
+			balloonSound: {
+				play: (cue, delayMs) => played.push([cue, delayMs]),
+				isOn: () => true,
+				applySoundPreference: () => undefined,
+			},
+		},
 		addEventListener(type, listener) {
 			listeners.set(type, [...(listeners.get(type) ?? []), listener]);
 		},
@@ -177,6 +169,7 @@ export function openQuizPage({
 		notices: {
 			show(message) {
 				notice = message;
+				noticeCount++;
 			},
 			withdraw(owner) {
 				if (notice?.owner === owner) notice = null;
@@ -195,10 +188,11 @@ export function openQuizPage({
 		tag.onload();
 	};
 	const sandbox = {
+		Element: document.documentElement.constructor,
 		window,
 		document,
-		location: { search },
-		performance: { now: () => 10 },
+		location: address,
+		performance: { now: () => at },
 		structuredClone,
 		URL,
 		URLSearchParams,
@@ -218,7 +212,9 @@ export function openQuizPage({
 		TextEncoder,
 		console: { error: (error) => logged.push(error.message) },
 		matchMedia: () => ({ matches: true, addEventListener: () => undefined }),
-		getComputedStyle: () => ({ getPropertyValue: () => "" }),
+		getComputedStyle: () => ({
+			getPropertyValue: (name) => (name === "--sound-note" ? "100ms" : ""),
+		}),
 		requestAnimationFrame: () => undefined,
 		queueMicrotask,
 		getSelection: () => "",
@@ -253,6 +249,14 @@ export function openQuizPage({
 		logged,
 		requests,
 		intervals,
+		played,
+		address,
+		setTime: (instant) => {
+			at = instant;
+		},
+		get noticeCount() {
+			return noticeCount;
+		},
 		scrolls,
 		setup: sandbox.setup,
 		storage,
@@ -268,11 +272,10 @@ export function openQuizPage({
 			await message.retry();
 			if (notice === message) notice = null;
 		},
-		failDecode,
 	};
-}
+};
 
-export async function openArea(page, id) {
+export const openArea = async (page, id) => {
 	const row = page.document
 		.querySelectorAll(".quiz-row")
 		.find((button) => button.dataset.area === id);
@@ -300,17 +303,17 @@ export async function openArea(page, id) {
 				? `; ${page.notice().words}`
 				: ""),
 	);
-}
+};
 
-export function lengthChoices(page) {
+export const lengthChoices = (page) => {
 	const lengths = page.set.querySelector("fieldset.setup-length");
 	assert.equal(lengths.hidden, false, "length fieldset is visible");
 	return lengths
 		.querySelectorAll('input[name="len"]')
 		.map((radio) => [Number(radio.value), radio.disabled, radio.checked]);
-}
+};
 
-export async function playQuiz(page, length) {
+export const playQuiz = async (page, length) => {
 	await page.start.click();
 	assert.equal(page.sittingLength, length);
 	const ids = [];
@@ -329,4 +332,4 @@ export async function playQuiz(page, length) {
 	}
 	assert.match(page.select(".world").dataset.state, END_SUMMIT_PATTERN);
 	return ids;
-}
+};

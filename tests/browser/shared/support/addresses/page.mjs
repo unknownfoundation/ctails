@@ -1,5 +1,5 @@
-import { dispatchMousePress } from "../dispatch-mouse-press.mjs";
 // Read startup and play in one real tab, with fresh storage for each visit.
+import { dispatchMousePress } from "../dispatch-mouse-press.mjs";
 import assert from "node:assert/strict";
 import { sleep } from "../browser-session.mjs";
 
@@ -117,6 +117,7 @@ const CANNOT_FIND_DEFAULT_CONTEXT_PATTERN =
 	/Cannot find (?:default )?context|Execution context was destroyed|Inspected target navigated or closed/;
 
 const WAIT = 5000;
+
 const POLL = 25;
 
 export const setAddressViewport = async (tab, { width, height, mobile }) => {

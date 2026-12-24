@@ -1,22 +1,23 @@
 // The play session driven through its page in scenarios.
-import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
-import { it } from "node:test";
+
 import assert from "node:assert/strict";
-import { buildPlaySession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
+import { it } from "node:test";
 import { forest } from "../../../src/cloudforest/build/content/page-data.mjs";
+import { readPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+import { buildPlaySession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
 import {
-	ANSWER_MS as FLASH_ANSWER_MS,
-	BOARD_SIZE,
-	START_MS,
 	availableAction,
+	BOARD_SIZE,
+	ANSWER_MS as FLASH_ANSWER_MS,
 	makeCards,
 	makeKeeper,
 	makeTable,
+	START_MS,
 } from "../../fixtures/cloudforest/flash-table-fixture.mjs";
 
 import { openSession } from "../../fixtures/cloudforest/play-session-fixture.mjs";
 
-startPageInputs();
+readPageInputs();
 
 it("a day away leaves the covered question paused at its saved time without repeating a verdict", async () => {
 	const { page, open, at } = await openSession();
@@ -35,7 +36,7 @@ it("a day away leaves the covered question paused at its saved time without repe
 	const events = [];
 	const restored = open((_, batch) => events.push(...batch));
 
-	await restored.loadPlayCheckpoint();
+	await restored.applyPlayCheckpoint();
 
 	assert.deepEqual(restored.table?.covers, ["pause"]);
 	assert.deepEqual(restored.table.question, question);
@@ -72,7 +73,7 @@ it("a day away leaves the covered question paused at its saved time without repe
 	at(spentMs + 2 * dayMs);
 	const judged = open((_, batch) => replayedEvents.push(...batch));
 
-	await judged.loadPlayCheckpoint();
+	await judged.applyPlayCheckpoint();
 	await judged.applyPlayAction(confirm, token);
 
 	assert.deepEqual(judged.table?.covers, ["pause"]);

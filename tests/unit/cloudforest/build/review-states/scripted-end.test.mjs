@@ -1,12 +1,18 @@
 // Each reachable sharing of places has an explicit expected scoreboard.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { cards, game } from "../../../../fixtures/cloudforest/sheet-table.mjs";
-import { ladderGame as ladder } from "../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { buildScene as buildSceneOf } from "../../../../../src/cloudforest/features/table/managers/scene-presentation.mjs";
-import { shared } from "../../../../fixtures/cloudforest/sheet-table.mjs";
+import {
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { PILE_LAYER_COUNT } from "../../../../../src/cloudforest/config/table-motion.mjs";
 import { collectGame as collect } from "../../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { lastCardGame } from "../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import { buildTableScene as buildSceneOf } from "../../../../../src/cloudforest/features/table/engine/table-scene.mjs";
+import {
+	cards,
+	game,
+	shared,
+} from "../../../../fixtures/cloudforest/sheet-table.mjs";
 
 const UNREACHABLE_PATTERN = /unreachable/i;
 
@@ -68,6 +74,7 @@ describe("End matrix", () => {
 							expected,
 						);
 						const scene = buildSceneOf(ended, [], {
+							pileLayerCount: PILE_LAYER_COUNT,
 							actions: [],
 							variants: shared.owlVariants,
 							rule,

@@ -1,23 +1,27 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { it } from "node:test";
 import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
 import {
 	checkRecordLists,
+	selectHeldFile,
+	selectHeldLists,
+	selectHeldRecords,
+} from "../../../../src/shared/build/select-held-records.mjs";
+import {
 	buildLeftOutReport,
 	formatLeftOutBlock,
 	LEFT_OUT_REPORT_FILE,
 	listLeftOutIds,
-	selectHeldFile,
-	selectHeldLists,
-	selectHeldRecords,
+	readLeftOutReport,
 	writeLeftOutReport,
-} from "../../../../src/shared/build/select-held-records.mjs";
+} from "../../../../src/shared/build/left-out-report.mjs";
 
-const SIZE_STRING_SCHEMA_SAYS_PATTERN =
-	/size: is string, the schema says number/;
+const SIZE_STRING_SCHEMA_SAYS_PATTERN = /size: must be number/;
+
 const THINGS_JSON_PATTERN = /things\.json/;
+
 const FAMILY_JSON_PATTERN = /family\.json/;
 
 const schema = {
@@ -33,6 +37,7 @@ const schema = {
 		additionalProperties: false,
 	},
 };
+
 const filter = (value, options = {}) =>
 	selectHeldRecords({
 		file: "things.json",
@@ -50,10 +55,34 @@ it("leaves out a record that lacks a required field and keeps the rest", () => {
 		{ report },
 	);
 	assert.deepEqual(kept, [{ id: "whole", size: 1 }]);
-	assert.deepEqual(leftOut, [{ id: "partial", reason: 'lacks "size"' }]);
-	assert.deepEqual(report.leftOut, [
-		{ file: "things.json", id: "partial", error: 'lacks "size"' },
+	assert.deepEqual(leftOut, [
+		{
+			id: "partial",
+			reason: `must have required property 'size' ({"missingProperty":"size"})`,
+		},
 	]);
+	assert.deepEqual(report.leftOut, [
+		{
+			file: "things.json",
+			id: "partial",
+			error: `must have required property 'size' ({"missingProperty":"size"})`,
+		},
+	]);
+});
+
+it("refuses a corrupt report and preserves its bytes on a write", (test) => {
+	const root = buildTestScratch("left-out-invalid-");
+	test.after(() => rmSync(root, { recursive: true, force: true }));
+	buildLeftOutReport("corrupt-site");
+	writeLeftOutReport("corrupt-site", root);
+	const path = join(root, LEFT_OUT_REPORT_FILE);
+	const brokenReport = '{"earlier-site":';
+	writeFileSync(path, brokenReport);
+	assert.throws(() => readLeftOutReport(root), {
+		message: new RegExp(LEFT_OUT_REPORT_FILE),
+	});
+	assert.throws(() => writeLeftOutReport("corrupt-site", root));
+	assert.equal(readFileSync(path, "utf8"), brokenReport);
 });
 
 it("leaves out a record whose field has the wrong type and names the field", () => {

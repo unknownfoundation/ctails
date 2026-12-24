@@ -3,21 +3,21 @@
 // press without a move is a jump to that day, which the sun travels slowly; a press on the sun while it travels
 // takes it where it is. Back goes back to the day of the check.
 
-import { DRAG_MIN_PX } from "../config/register-layout.mjs";
 import { scheduleFrame } from "../../../adapters/animation-frame.mjs";
 import {
-	focusDial,
 	bindDialBack,
 	bindDialInput,
+	focusDial,
 	readDialDay,
 	readRegister,
 	readRegisterBrowser,
 } from "../adapters/register-page.mjs";
+import { DRAG_MIN_PX } from "../config/dial-pointer.mjs";
 import { paintDialHeld } from "../views/dial-state.mjs";
 import {
-	showRegisterDay,
-	showDayProjection,
 	showCurrentDayAnnouncement,
+	showDayProjection,
+	showRegisterDay,
 } from "./day-display.mjs";
 import { showRegisterGroups } from "./settle-register.mjs";
 
@@ -30,11 +30,9 @@ const onDialRelease = () => {
 	paintDialHeld(readRegister().root, false);
 };
 
-export function bindDateDial() {
+export const bindDateDial = () => {
 	const { checkedDayIndex, root } = readRegister();
 	const browser = readRegisterBrowser();
-	isFrameScheduled = false;
-	downX = null;
 	bindDialInput("input", () => {
 		if (isFrameScheduled) return;
 		isFrameScheduled = true;
@@ -58,4 +56,4 @@ export function bindDateDial() {
 		focusDial();
 		showCurrentDayAnnouncement(checkedDayIndex);
 	});
-}
+};

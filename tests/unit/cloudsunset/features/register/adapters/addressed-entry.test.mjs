@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	readAddressDay,
+	readAddressedEntry,
 	readAddressedRow,
-	readHash,
 	scrollToRegisterGroup,
 } from "../../../../../../src/cloudsunset/features/register/adapters/addressed-entry.mjs";
 import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
@@ -12,10 +12,11 @@ import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fi
 test("reads selected day and fragment without decoding native location", (t) => {
 	const page = registerFixture(t, {
 		globals: true,
-		address: "?at=2027-01-05#old%25",
+		address: "?at=2027-01-05#public-%25",
 	});
-	startRegisterPage(page.settings);
-	assert.deepEqual([readAddressDay(), readHash()], ["2027-01-05", "#old%25"]);
+	startRegisterPage(page.settings, () => undefined, page.browser);
+	assert.equal(readAddressDay(), "2027-01-05");
+	assert.equal(readAddressedEntry().id, "old-service");
 });
 
 test("clearing an entry address keeps the query and scrolls to the supplied group", (t) => {
@@ -23,6 +24,7 @@ test("clearing an entry address keeps the query and scrolls to the supplied grou
 		globals: true,
 		address: "?q=old#old-service",
 	});
+	startRegisterPage(page.settings, () => undefined, page.browser);
 	scrollToRegisterGroup("end-date-set");
 	assert.equal(page.location.search + page.location.hash, "?q=old");
 	assert.deepEqual(page.landings, [["end-date-set", "start"]]);
@@ -30,6 +32,7 @@ test("clearing an entry address keeps the query and scrolls to the supplied grou
 
 test("records focus only while it belongs to the shown entry", (t) => {
 	const page = registerFixture(t, { globals: true });
+	startRegisterPage(page.settings, () => undefined, page.browser);
 	const context = page.select("entry-context");
 	const row = page.select("old-service");
 	row.querySelector(".card").prepend(context);

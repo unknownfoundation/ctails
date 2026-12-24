@@ -50,16 +50,23 @@ const BODY_OPENING = /^\s*\{/;
 const REPOSITORY = resolve(
 	fileURLToPath(new URL("../../../", import.meta.url)),
 );
+
 const REPORTER = fileURLToPath(new URL(MUTATION_REPORTER, import.meta.url));
+
 const USAGE =
 	"usage: node scripts/run/mutation-tests/mutation-tests.mjs <module> <test file> [--root=<folder>] [--timeout=<ms>]";
+
 const EXIT_NONE_SURVIVED = 0;
+
 const EXIT_SOME_SURVIVED = 1;
+
 const EXIT_NOTHING_PROVED = 2;
+
 const INTERRUPTED_STATUS = new Map([
 	["SIGINT", 130],
 	["SIGTERM", 143],
 ]);
+
 const FLIPPED = {
 	"===": "!==",
 	"!==": "===",
@@ -70,15 +77,22 @@ const FLIPPED = {
 	"<=": ">",
 	">=": "<",
 };
+
 const COMPARISON =
 	/[=]==|!==|==|!=|<=|>=|(?<![<>=-])<(?![<=])|(?<![<>=-])>(?![>=])/g;
+
 const NUMBER =
 	/(?<![\w$.])(?:0[xX][\da-fA-F]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?)(?![\w$])/g;
+
 const LOGICAL = /&&(?!=)|\|\|(?!=)/g;
+
 const FUNCTION_HEAD = /\bfunction\b\s*\*?\s*[\w$]*\s*\(/g;
+
 const ARROW_BLOCK = /[=]>\s*\{/g;
+
 const METHOD_HEAD =
 	/^[ \t]*(?:(?:static|async|get|set)\s+)*\*?\s*([A-Za-z_$][\w$]*)\s*\(/gm;
+
 const NON_METHOD_KEYWORDS = new Set([
 	"if",
 	"for",
@@ -97,6 +111,7 @@ const NON_METHOD_KEYWORDS = new Set([
 	"yield",
 	"super",
 ]);
+
 const NON_STATEMENT_KEYWORDS = new Set([
 	"const",
 	"let",
@@ -125,8 +140,11 @@ const NON_STATEMENT_KEYWORDS = new Set([
 	"get",
 	"set",
 ]);
+
 const STATEMENT_START = /^(?:[A-Za-z_$]|\+\+|--)/;
+
 const FIRST_WORD = /^[A-Za-z_$][\w$]*/;
+
 const AFTER_STATEMENT = /[;{}):]$/;
 
 const EMPTY_COUNTS = {
@@ -136,6 +154,15 @@ const EMPTY_COUNTS = {
 	unobserved: 0,
 	"timed out": 0,
 	"test error": 0,
+};
+
+const mutationCopyFiles = {
+	cpSync,
+	mkdirSync,
+	readdirSync,
+	realpathSync,
+	statSync,
+	symlinkSync,
 };
 
 const writeMutationInputProblem = (
@@ -401,6 +428,73 @@ const buildRunnerEnvironment = () => {
 	return environment;
 };
 
+const isInside = (root, path) => {
+	const fromRoot = relative(root, path);
+
+	return Boolean(
+		fromRoot &&
+			fromRoot !== ".." &&
+			!fromRoot.startsWith(`..${sep}`) &&
+			!isAbsolute(fromRoot),
+	);
+};
+
+const isRegularFile = (path) => statSync(path).isFile();
+
+const writeCount = (mutations, counts, writeLine) => {
+	const {
+		killed,
+		survived,
+		"syntax-invalid": syntaxInvalid,
+		unobserved,
+		"timed out": timedOut,
+		"test error": errors,
+	} = counts;
+
+	if (syntaxInvalid || unobserved)
+		writeLine(
+			`mutate evidence: ${syntaxInvalid} syntax-invalid, ${unobserved} unobserved`,
+		);
+	writeLine(
+		`mutate: ${mutations} mutations, ${killed} killed, ${survived} survived, ${syntaxInvalid + unobserved} invalid, ${timedOut} timed out, ${errors} test errors`,
+	);
+};
+
+const measureMutationOutcomes = async (mutations, context) => {
+	const { moduleName, source, observe, writeLine } = context;
+	const counts = { ...EMPTY_COUNTS };
+	const modulePosix = moduleName.split(sep).join(posix.sep);
+
+	for (const mutation of mutations) {
+		const mutated =
+			source.slice(0, mutation.start) +
+			mutation.replacement +
+			source.slice(mutation.end);
+		const outcome = await observe(mutated);
+		counts[outcome]++;
+		if (outcome !== KILLED) {
+			writeLine(
+				`mutate: ${modulePosix}:${mutation.line}: ${outcome === "syntax-invalid" || outcome === "unobserved" ? "invalid" : outcome}: ${mutation.operator}: ${mutation.before} → ${mutation.after}`,
+			);
+		}
+	}
+
+	return counts;
+};
+
+const watchMutationSignals = (notify) => {
+	const handlers = new Map(
+		[...INTERRUPTED_STATUS.keys()].map((signal) => [
+			signal,
+			() => notify(signal),
+		]),
+	);
+	for (const [signal, handler] of handlers) process.on(signal, handler);
+	return () => {
+		for (const [signal, handler] of handlers) process.off(signal, handler);
+	};
+};
+
 export const classifyMutationTestReport = ({ code, output, timedOut }) => {
 	if (timedOut) return "timed out";
 	if (code === 0)
@@ -468,19 +562,6 @@ const readTestOutcome = (testFile, { timeout, signal }) => {
 	});
 };
 
-const isInside = (root, path) => {
-	const fromRoot = relative(root, path);
-
-	return Boolean(
-		fromRoot &&
-			fromRoot !== ".." &&
-			!fromRoot.startsWith(`..${sep}`) &&
-			!isAbsolute(fromRoot),
-	);
-};
-
-const isRegularFile = (path) => statSync(path).isFile();
-
 export const resolveCopiedFile = (
 	work,
 	path,
@@ -496,32 +577,28 @@ export const resolveCopiedFile = (
 	return target;
 };
 
-const writeCount = (mutations, counts, writeLine) => {
-	const {
-		killed,
-		survived,
-		"syntax-invalid": syntaxInvalid,
-		unobserved,
-		"timed out": timedOut,
-		"test error": errors,
-	} = counts;
+const readMutationOutcome = async (
+	mutatedSource,
+	{ work, moduleName, testCopy, timeout, signal },
+) => {
+	signal.throwIfAborted();
+	const moduleCopy = resolveCopiedFile(work, moduleName);
 
-	if (syntaxInvalid || unobserved)
-		writeLine(
-			`mutate evidence: ${syntaxInvalid} syntax-invalid, ${unobserved} unobserved`,
-		);
-	writeLine(
-		`mutate: ${mutations} mutations, ${killed} killed, ${survived} survived, ${syntaxInvalid + unobserved} invalid, ${timedOut} timed out, ${errors} test errors`,
-	);
-};
+	writeFileSync(moduleCopy, mutatedSource, {
+		// biome-ignore lint/suspicious/noBitwiseOperators: Combine the filesystem flags so writing refuses symbolic links.
+		flag: constants.O_WRONLY | constants.O_TRUNC | constants.O_NOFOLLOW,
+	});
 
-const mutationCopyFiles = {
-	cpSync,
-	mkdirSync,
-	readdirSync,
-	realpathSync,
-	statSync,
-	symlinkSync,
+	const syntax = spawnSync(process.execPath, ["--check", moduleCopy], {
+		stdio: "ignore",
+	});
+
+	if (syntax.error || syntax.signal)
+		throw new Error(syntax.error?.message ?? syntax.signal);
+
+	return syntax.status === 0
+		? await readTestOutcome(testCopy, { timeout, signal })
+		: "syntax-invalid";
 };
 
 export const writeMutationCopy = (root, work, files = mutationCopyFiles) => {
@@ -557,65 +634,6 @@ export const writeMutationCopy = (root, work, files = mutationCopyFiles) => {
 		);
 };
 
-const readMutationOutcome = async (
-	mutatedSource,
-	{ work, moduleName, testCopy, timeout, signal },
-) => {
-	signal.throwIfAborted();
-	const moduleCopy = resolveCopiedFile(work, moduleName);
-
-	writeFileSync(moduleCopy, mutatedSource, {
-		// biome-ignore lint/suspicious/noBitwiseOperators: Combine the filesystem flags so writing refuses symbolic links.
-		flag: constants.O_WRONLY | constants.O_TRUNC | constants.O_NOFOLLOW,
-	});
-
-	const syntax = spawnSync(process.execPath, ["--check", moduleCopy], {
-		stdio: "ignore",
-	});
-
-	if (syntax.error || syntax.signal)
-		throw new Error(syntax.error?.message ?? syntax.signal);
-
-	return syntax.status === 0
-		? await readTestOutcome(testCopy, { timeout, signal })
-		: "syntax-invalid";
-};
-
-const measureMutationOutcomes = async (mutations, context) => {
-	const { moduleName, source, observe, writeLine } = context;
-	const counts = { ...EMPTY_COUNTS };
-	const modulePosix = moduleName.split(sep).join(posix.sep);
-
-	for (const mutation of mutations) {
-		const mutated =
-			source.slice(0, mutation.start) +
-			mutation.replacement +
-			source.slice(mutation.end);
-		const outcome = await observe(mutated);
-		counts[outcome]++;
-		if (outcome !== KILLED) {
-			writeLine(
-				`mutate: ${modulePosix}:${mutation.line}: ${outcome === "syntax-invalid" || outcome === "unobserved" ? "invalid" : outcome}: ${mutation.operator}: ${mutation.before} → ${mutation.after}`,
-			);
-		}
-	}
-
-	return counts;
-};
-
-const watchMutationSignals = (notify) => {
-	const handlers = new Map(
-		[...INTERRUPTED_STATUS.keys()].map((signal) => [
-			signal,
-			() => notify(signal),
-		]),
-	);
-	for (const [signal, handler] of handlers) process.on(signal, handler);
-	return () => {
-		for (const [signal, handler] of handlers) process.off(signal, handler);
-	};
-};
-
 export const withMutationWorkspace = async (
 	{ create, cleanup, watchSignals },
 	observe,
@@ -643,44 +661,42 @@ export const withMutationWorkspace = async (
 	}
 };
 
-export const runMutationCheck = async (
-	args,
-	{
-		hasFile = existsSync,
-		runWorkspace = runPhysicalWorkspace,
-		writeProblem = writeProblemLine,
-	} = {},
+export const measureMutationSource = async (
+	{ moduleName, testName, source },
+	{ observe, writeLine = writeOutputLine, writeProblem = writeProblemLine },
 ) => {
-	const { positionalArguments, root, timeout } = parseArguments(args);
+	const mutations = listMutations(source, moduleName);
+	if (!mutations.length) {
+		writeCount(0, EMPTY_COUNTS, writeLine);
 
+		return writeMutationInputProblem(
+			`${moduleName} holds nothing to mutate`,
+			writeProblem,
+		);
+	}
+	const baseline = await observe();
+	if (baseline !== "survived")
+		return writeMutationInputProblem(
+			`${testName} fails on the module as it stands (${baseline === KILLED ? ASSERTION_FAILED : baseline}); a mutation proves nothing until it passes`,
+			writeProblem,
+		);
+	const counts = await measureMutationOutcomes(mutations, {
+		moduleName,
+		source,
+		observe,
+		writeLine,
+	});
+	writeCount(mutations.length, counts, writeLine);
+	if (counts.survived) return EXIT_SOME_SURVIVED;
 	if (
-		positionalArguments.length !== 2 ||
-		!Number.isInteger(timeout) ||
-		timeout <= 0
+		!counts.killed ||
+		counts.unobserved ||
+		counts["timed out"] ||
+		counts["test error"]
 	)
-		return writeMutationInputProblem(USAGE, writeProblem);
+		return EXIT_NOTHING_PROVED;
 
-	const [modulePath, testPath] = positionalArguments.map((path) =>
-		resolve(path),
-	);
-
-	for (const path of [modulePath, testPath]) {
-		if (!hasFile(path))
-			return writeMutationInputProblem(`no file ${path}`, writeProblem);
-		if (!isInside(root, path))
-			return writeMutationInputProblem(
-				`${path} lies outside the root ${root}`,
-				writeProblem,
-			);
-	}
-
-	const moduleName = relative(root, modulePath);
-	const testName = relative(root, testPath);
-	try {
-		return await runWorkspace({ root, moduleName, testName, timeout });
-	} catch (error) {
-		return writeMutationInputProblem(error.message, writeProblem);
-	}
+	return EXIT_NONE_SURVIVED;
 };
 
 const runPhysicalWorkspace = ({ root, moduleName, testName, timeout }) =>
@@ -727,42 +743,44 @@ const runPhysicalWorkspace = ({ root, moduleName, testName, timeout }) =>
 		},
 	);
 
-export const measureMutationSource = async (
-	{ moduleName, testName, source },
-	{ observe, writeLine = writeOutputLine, writeProblem = writeProblemLine },
+export const runMutationCheck = async (
+	args,
+	{
+		hasFile = existsSync,
+		runWorkspace = runPhysicalWorkspace,
+		writeProblem = writeProblemLine,
+	} = {},
 ) => {
-	const mutations = listMutations(source, moduleName);
-	if (!mutations.length) {
-		writeCount(0, EMPTY_COUNTS, writeLine);
+	const { positionalArguments, root, timeout } = parseArguments(args);
 
-		return writeMutationInputProblem(
-			`${moduleName} holds nothing to mutate`,
-			writeProblem,
-		);
-	}
-	const baseline = await observe();
-	if (baseline !== "survived")
-		return writeMutationInputProblem(
-			`${testName} fails on the module as it stands (${baseline === KILLED ? ASSERTION_FAILED : baseline}); a mutation proves nothing until it passes`,
-			writeProblem,
-		);
-	const counts = await measureMutationOutcomes(mutations, {
-		moduleName,
-		source,
-		observe,
-		writeLine,
-	});
-	writeCount(mutations.length, counts, writeLine);
-	if (counts.survived) return EXIT_SOME_SURVIVED;
 	if (
-		!counts.killed ||
-		counts.unobserved ||
-		counts["timed out"] ||
-		counts["test error"]
+		positionalArguments.length !== 2 ||
+		!Number.isInteger(timeout) ||
+		timeout <= 0
 	)
-		return EXIT_NOTHING_PROVED;
+		return writeMutationInputProblem(USAGE, writeProblem);
 
-	return EXIT_NONE_SURVIVED;
+	const [modulePath, testPath] = positionalArguments.map((path) =>
+		resolve(path),
+	);
+
+	for (const path of [modulePath, testPath]) {
+		if (!hasFile(path))
+			return writeMutationInputProblem(`no file ${path}`, writeProblem);
+		if (!isInside(root, path))
+			return writeMutationInputProblem(
+				`${path} lies outside the root ${root}`,
+				writeProblem,
+			);
+	}
+
+	const moduleName = relative(root, modulePath);
+	const testName = relative(root, testPath);
+	try {
+		return await runWorkspace({ root, moduleName, testName, timeout });
+	} catch (error) {
+		return writeMutationInputProblem(error.message, writeProblem);
+	}
 };
 
 if (import.meta.main) {

@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
-import { runRobots } from "../../../../check/robots/robots.mjs";
+import { runRobots } from "../../../../check/robots.mjs";
 import { renderPageWithRobotsMetadata } from "../../../../../src/shared/build/robots.mjs";
 
 const OUTSIDE_THE_FAMILY_TEMPLATE_PATTERN = /outside the family template/;
+
 const MISSING_SAMPLE_BOT_META_PATTERN = /missing SampleBot meta/;
+
 const MISSING_ROBOTS_META_PATTERN = /missing robots meta/;
+
 const CLEAN_ROBOTS_SUMMARY_PATTERN =
 	/3 built pages read, 6 robots metadata entries read, 0 findings$/;
 
@@ -20,17 +23,23 @@ const inspectRobots = (
 };
 
 const CONFIG = "src/shared/config/robots-agents.mjs";
+
 const GENERAL =
 	'<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">';
+
 const NAMED = '<meta name="SampleBot" content="index, follow">';
+
 const buildPageMarkup = (head, body = "") =>
 	'<!doctype html>\n<html><head>\n<meta charset="utf-8">\n' +
 	head +
 	"\n</head><body>" +
 	body +
 	"</body></html>";
+
 const SOUP = "dist/cloudsoup/index.html";
+
 const SUNSET = "dist/cloudsunset/index.html";
+
 const ASSEMBLED = "dist/index.html";
 
 const checkPage = (path, html) => {

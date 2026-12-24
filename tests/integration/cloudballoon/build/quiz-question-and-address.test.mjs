@@ -2,16 +2,13 @@
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import { it } from "node:test";
 import assert from "node:assert/strict";
-
 import { join } from "node:path";
-
 import {
 	parseHtml,
 	listMarkupNodes,
 } from "../../../../src/shared/build/html.mjs";
 import { lengthChoices } from "../../../support/cloudballoon/startup-page.mjs";
 import { resolveSourcePath } from "../../../../scripts/shared/testing/roots.mjs";
-
 import {
 	registerRenderPagesFixture,
 	app,
@@ -159,11 +156,15 @@ const checkParamsHasSignalAssertEqual = ({
 };
 
 const MARK_TICK_CROSS_PATTERN = /mark-tick|mark-cross/;
+
 const TIMER_NOT_DATA_SIGNAL_PATTERN =
 	/\.timer:not\(\[data-signal="none"\]\) \.timer-label/;
+
 const QUESTION_CHOICES_CURRENT_PATTERN = /\.(?:question|choices?|is-current)\b/;
+
 const OVERFLOW_AUTO_SCROLL_HIDDEN_PATTERN =
 	/overflow(?:-x|-y)?:\s*(?:auto|scroll|hidden|clip)/;
+
 const AMAZON_OPEN_SEARCH_SERVICE_REDSHIFT_PATTERN =
 	/Amazon OpenSearch Service and Amazon Redshift/;
 

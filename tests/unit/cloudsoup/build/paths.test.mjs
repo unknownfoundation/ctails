@@ -22,7 +22,7 @@ const APP = fileURLToPath(
 
 const CODE_FOLDERS = ["build", "components", "consts", "features", "lib"];
 
-function walk(folder) {
+const walk = (folder) => {
 	return listSourceEntries(folder).flatMap((entry) => {
 		const { name } = entry;
 		const path = join(folder, name);
@@ -34,7 +34,7 @@ function walk(folder) {
 		}
 		return [];
 	});
-}
+};
 
 it("write Cloud Sunset's page once, for every file that uses them", () => {
 	const files = [

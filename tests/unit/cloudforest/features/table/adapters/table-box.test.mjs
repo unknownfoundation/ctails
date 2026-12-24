@@ -7,6 +7,7 @@ import {
 	readLayoutCardId,
 	isOpeningDeal,
 	readCloudClearance,
+	readTableContentWidth,
 } from "../../../../../../src/cloudforest/features/table/adapters/table-box.mjs";
 import {
 	HAND_CARD_ITEM,
@@ -15,6 +16,22 @@ import {
 	TABLE_TITLE,
 } from "../../../../../../src/cloudforest/features/table/consts/table-markup.mjs";
 import { installBrowserGlobals } from "../../../../../support/shared/install-browser-globals.mjs";
+
+it("takes the width inside the table's gutters even before the board appears", () => {
+	for (const [clientWidth, expected] of [
+		[360, 328],
+		[345, 313],
+	]) {
+		const table = { clientWidth };
+		assert.equal(
+			readTableContentWidth(table, (element) => {
+				assert.equal(element, table);
+				return { paddingInlineStart: "16px", paddingInlineEnd: "16px" };
+			}),
+			expected,
+		);
+	}
+});
 
 it("observes both table and stump so a changing element can reflow the table", () => {
 	const table = {},

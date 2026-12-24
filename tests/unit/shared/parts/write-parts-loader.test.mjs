@@ -6,11 +6,13 @@ import { installBrowserGlobals } from "../../../support/shared/install-browser-g
 const NAME_CONTENT_ARE_NEEDED_PATTERN = /a name and a content are needed/;
 
 const INDEX = "/example/parts.js";
+
 const SAMPLE = {
 	name: "sample",
 	file: "sample.js",
 	checksum: "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
 };
+
 const SAMPLE_ADDRESS = "/example/sample.js";
 
 const openLoader = async (test) => {
@@ -57,17 +59,25 @@ it("reports an unrequested part as idle", async (test) => {
 
 it("shares the loader with a later start at the same address", async (test) => {
 	const { loader, parts } = await openLoader(test);
-	assert.equal(parts.start({ base: "/example/" }), loader);
+	assert.equal(parts.start({ index: INDEX }), loader);
 });
 
 for (const [description, options, finding] of [
-	["a different folder", { base: "/other/" }, /started at \/example\//],
+	[
+		"a different folder",
+		{ index: "/other/parts.js" },
+		/started at \/example\//,
+	],
 	[
 		"a different index",
 		{ index: "/example/other.js" },
 		/started with \/example\/parts\.js/,
 	],
-	["a malformed folder", { base: "bad" }, /base is the parts folder/],
+	[
+		"a malformed folder",
+		{ base: "bad", index: INDEX },
+		/base is the parts folder/,
+	],
 ]) {
 	it(`refuses to start the loader with ${description}`, async (test) => {
 		const { parts } = await openLoader(test);
@@ -257,7 +267,9 @@ it("names the actual and expected checksums when a part's content differs", asyn
 });
 
 const SECOND_PART = { ...SAMPLE, name: "second", file: "second.js" };
+
 const SECOND_ADDRESS = "/example/second.js";
+
 const readPublications = (loader) => {
 	const messages = [];
 	loader.subscribe(({ name, state }) => messages.push([name, state]));

@@ -54,6 +54,10 @@ export default {
 						"#e1e5ec: a table's rows and the tabs; 1.26:1 off the paper",
 				},
 				{
+					name: "--sheet-shadow-offset",
+					$value: "var(--notice-offset) var(--notice-offset) 0 0",
+				},
+				{
 					name: "--block",
 					$value: "var(--ink)",
 				},
@@ -148,7 +152,6 @@ export default {
 				{ name: "--heading-leading", $value: "1.2" },
 				{ name: "--mark-glyph", $value: "0.9rem" },
 				{ name: "--kind-diamond-scale", $value: "0.8" },
-				{ name: "--mark-depth", $value: "var(--line-3)" },
 				{ name: "--press-depth", $value: "var(--space-1)" },
 				{ name: "--press-travel", $value: "var(--line-2)" },
 				{ name: "--menu-icon", $value: "1.25rem" },
@@ -169,11 +172,6 @@ export default {
 					$description: "the desktop's",
 				},
 				{
-					name: "--well-padding",
-					$value: "var(--space-1)",
-					$description: "round an AWS icon on its backing",
-				},
-				{
 					name: "--overlap",
 					$value: "calc(var(--space-5) + var(--space-1))",
 					$description: "how far the group plate rides up onto the title plate",
@@ -185,11 +183,6 @@ export default {
 				{
 					$comment:
 						"---------- radii: the scale's (round is the default; one straight cut a thing) ----------",
-				},
-				{
-					name: "--radius-icon",
-					$value: "var(--radius-1)",
-					$description: "8: an icon's backing, a badge",
 				},
 				{
 					name: "--radius-row",
@@ -309,11 +302,6 @@ export default {
 					$type: "dimension",
 					$description:
 						"the family bar's real height, set by the page's script: the side column fills the window under it",
-				},
-				{
-					name: "--tip-width",
-					$value: "calc(var(--space-8) * 4)",
-					$description: "a short column head's tip, 256",
 				},
 				{
 					name: "--letter-tile-type",

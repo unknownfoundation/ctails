@@ -1,19 +1,21 @@
-import { registry as readSiteRegistry } from "../../../scripts/shared/testing/roots.mjs";
-import { part, views } from "../../support/cloudforest/built-board.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { parseHtml, listMarkupNodes } from "../../../src/shared/build/html.mjs";
-import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import {
-	resolveSelectedOffer,
-	isOfferReady,
-} from "../../../src/cloudforest/engine/offer.mjs";
+import { registry as readSiteRegistry } from "../../../scripts/shared/testing/roots.mjs";
 import { ruleBook } from "../../../src/cloudforest/build/content/page-data.mjs";
-import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import { endReviews } from "../../../src/cloudforest/build/review-states/end-reviews.mjs";
+import {
+	isOfferReady,
+	resolveSelectedOffer,
+} from "../../../src/cloudforest/engine/offer.mjs";
+import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
 import { isReviewAddressMode } from "../../../src/shared/build/review-addresses.mjs";
+import { part, views } from "../../support/cloudforest/built-board.mjs";
 
 const checkPausedAwayBackSleptIncludes = ({
 	state,
@@ -37,8 +39,7 @@ const checkPausedAwayBackSleptIncludes = ({
 			"no-deck": () => t.phase === "choose" && t.zones.deck.length === 0,
 			shuffle: () => t.rebuilds > 0 && t.zones.deck.length > 0,
 			"last-deck": () =>
-				t.rules.game.deckRebuildLimit - t.rebuilds === 1 &&
-				t.zones.deck.length > 0,
+				t.rules.game.deckCount - t.rebuilds === 1 && t.zones.deck.length > 0,
 			"round-finishing": () => t.finishingRound?.toPlay[0] === t.turnSeat,
 		};
 		if (cycleStates[state]) assert.ok(cycleStates[state](), row.state);
@@ -221,7 +222,7 @@ export const registerBoardCompletionCases = ({
 				seats,
 				answerSeconds: ruleBook.shared.timer.chosen,
 			});
-			assert.equal(isOfferReady(rule, offer), true, game.id);
+			assert.equal(isOfferReady(offer), true, game.id);
 		}
 		assert.equal(Object.hasOwn(views, "offerModel"), false);
 	});

@@ -9,8 +9,11 @@ import { findScriptAddress } from "../../../../../shared/delivery/script-address
 import { calculateTextOrder } from "../../../../../shared/repository/calculate-text-order.mjs";
 
 const root = "/distribution-values";
+
 const product = "demo";
+
 const shared = "shared";
+
 const registry = Object.fromEntries([
 	["FAMILY_FOLDER", "src/shared"],
 	["SOURCE_FOLDER", "src"],

@@ -3,7 +3,7 @@
 .close-heron {
 	overflow: visible;
 }
-/* The hero heron pecks twice before flying on the third press; the foot heron flies on its first. Both stay away until reload. */
+/* Both birds stay away until reload. */
 :is(.hero-heron, .close-heron).is-off .heron-fill > :not(.heron-fly) {
 	opacity: 0;
 	transition: none;

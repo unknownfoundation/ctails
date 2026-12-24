@@ -20,11 +20,18 @@ import { listParts } from "../../../../shared/delivery/write-parts.mjs";
 
 const CHECKSUM_MISMATCH_PATTERN =
 	/compute: its checksum [0-9a-f]{64} is not the list's [0-9a-f]{64}/;
+
 const REGISTERED_NOTHING_UNDER_THAT_NAME_PATTERN =
 	/registered nothing under that name/;
+
 const DECLARED_NO_LIST_PATTERN = /declared no list/;
+
 const STARTED_AT_PARTS_PATTERN = /started at parts\//;
+
 const BASE_IS_THE_PARTS_FOLDER_PATTERN = /base is the parts folder/;
+
+const INDEX_IS_REQUIRED_PATTERN = /a parts index address is required/;
+
 const NAME_AND_CONTENT_ARE_NEEDED_PATTERN = /a name and a content are needed/;
 
 const LOADER_SOURCE = buildPartsLoaderScript(
@@ -32,13 +39,18 @@ const LOADER_SOURCE = buildPartsLoaderScript(
 	DELIVERY_SUPPORT.loader,
 	BUNDLE_SETTINGS,
 );
+
 const BASE = "parts/";
+
 const LIST_URL = "parts/parts.js";
+
 const NOT_A_BASE = 7;
+
 const PART_BUDGET_BYTES = 512_000;
 
 const sha256 = (text) =>
 	createHash("sha256").update(text, "utf8").digest("hex");
+
 const entryOf = (name, content) => ({
 	name,
 	file: `${name}.js`,
@@ -46,7 +58,7 @@ const entryOf = (name, content) => ({
 	checksum: sha256(JSON.stringify(content)),
 });
 
-// A page whose loader is started on `base`; `files` maps the url of each script that exists to what it does when it runs.
+// A page whose loader is started from the declared index; files map script URLs to their effects.
 const makePage = (files) => {
 	const window = {};
 	const requests = [];
@@ -75,12 +87,15 @@ const makePage = (files) => {
 	return {
 		window,
 		requests,
-		loader: window.CTales.parts.start({ base: BASE }),
+		loader: window.CTales.parts.start({ index: LIST_URL }),
 	};
 };
+
 const registers = (name, content) => (window) =>
 	window.CTales.parts.register(name, content);
+
 const declares = (items) => (window) => window.CTales.parts.declare(items);
+
 // a list of parts, each part's script registering the content the list was made from
 const filesOf = (contents) => {
 	return {
@@ -425,19 +440,30 @@ const registerConfigurationCases = () => {
 	it("the loader is one: started again on the same base it is the same, on another it is refused", () => {
 		const { window, loader } = makePage({});
 
-		assert.equal(window.CTales.parts.start({ base: BASE }), loader);
+		assert.equal(
+			window.CTales.parts.start({ base: BASE, index: LIST_URL }),
+			loader,
+		);
 		assert.throws(
-			() => window.CTales.parts.start({ base: "other/" }),
+			() => window.CTales.parts.start({ index: "other/parts.js" }),
 			STARTED_AT_PARTS_PATTERN,
+		);
+	});
+
+	it("requires the registered index instead of inventing one from a base", () => {
+		const { window } = makePage({});
+		assert.throws(
+			() => window.CTales.parts.start({ base: BASE }),
+			INDEX_IS_REQUIRED_PATTERN,
 		);
 	});
 
 	it("a base that is no folder ending in a slash is refused", () => {
 		const { window } = makePage({});
 
-		for (const base of [undefined, NOT_A_BASE, "parts"]) {
+		for (const base of [NOT_A_BASE, "parts"]) {
 			assert.throws(
-				() => window.CTales.parts.start({ base }),
+				() => window.CTales.parts.start({ base, index: LIST_URL }),
 				BASE_IS_THE_PARTS_FOLDER_PATTERN,
 			);
 		}

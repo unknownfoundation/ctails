@@ -4,21 +4,30 @@ import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
-import { compareAsText } from "../../support/compare-as-text.mjs";
+import { calculateTextOrder } from "../../../scripts/shared/repository/calculate-text-order.mjs";
 
 const ANSWERER_FLASH_SCORE_CONTINUE_PATTERN =
 	/^\{answerer\}\{flashScore\} [A-Z].*Continue.*\.$/;
+
 const RESUME_PATTERN = /\bresume\b/i;
+
 const STRINGIFY_PATTERN = /\|/;
+
 const HAND_LAST_CARD_PATTERN = /hand|last card/i;
+
 const RUNG_TOP_PATTERN = /rung|top/i;
+
 const DECK_PATTERN = /deck/i;
+
 const LIST_PATTERN = /list/i;
+
 const BOARD_CARD_PATTERN = /board|card/i;
+
 const NAME_SCORE_PLACE_LEADER_PATTERN =
 	/\{name\}|\{score\}|place|leader|first|wins?\b|tie/i;
 
 const product = new URL("../../../src/cloudforest/", import.meta.url);
+
 const read = (path) =>
 	readSourceRecord(
 		readFileSync(resolveSourceUrl(new URL(path, product)), "utf8"),
@@ -57,8 +66,8 @@ it("keeps bars out of owl lines, and under the end heading says only how the gam
 		"board-empty": new RegExp(BOARD_CARD_PATTERN),
 	};
 	assert.deepEqual(
-		Object.keys(words.ended).sort(compareAsText),
-		Object.keys(reasons).sort(compareAsText),
+		Object.keys(words.ended).sort(calculateTextOrder),
+		Object.keys(reasons).sort(calculateTextOrder),
 	);
 	for (const [reason, pattern] of Object.entries(reasons))
 		for (const line of words.ended[reason]) {

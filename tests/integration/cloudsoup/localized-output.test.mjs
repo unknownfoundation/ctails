@@ -18,24 +18,38 @@ import { buildSourceFileReader } from "../../../src/shared/build/source-files.mj
 import { renderWord as T } from "../../../src/cloudsoup/build/content/locales.mjs";
 import { areas as AREAS } from "../../../src/cloudsoup/build/content/read-reference.mjs";
 import {
-	buildIsolatedSoup,
-	copyIsolatedSoupInputs,
-} from "../../support/cloudsoup/isolated-build.mjs";
+	buildIsolatedSite,
+	copyIsolatedSiteInputs,
+} from "../../support/shared/isolated-site-build.mjs";
+import { readPageInputs } from "../../../src/cloudsoup/build/templates/presentation.mjs";
+
+readPageInputs();
 
 const FACES_X_PATTERN = /<\/a> FacesX/;
+
 const NAME_PATTERN = /\.name$/;
+
 const TITLE_CLOUD_SOUP_TITLE_X_PATTERN =
 	/<title\b[^>]*>Cloud Soup TitleX Storage<\/title>/;
+
 const TITLE_CLOUD_SOUP_CARD_X_PATTERN =
 	/<title\b[^>]*>Cloud Soup CardX Storage \/ Amazon Elastic File System<\/title>/;
+
 const ARIA_LABEL_STEPS_X_PATTERN = /aria-label="StepsX"/;
+
 const STEP_X_PATTERN = /StepX/;
+
 const UNOFFICIAL_REFERENCE_AWS_SERVICES_PATTERN =
 	/^An unofficial reference for AWS services DotX Cloud Soup$/;
+
 const CELL_X_SPAN_PATTERN = /CellX<\/span>/;
+
 const REASON_X_PATTERN = /ReasonX /;
+
 const SPAN_FORMER_X_PATTERN = /<\/span> FormerX<\/span>/;
+
 const DEFAULT_X_SPAN_PATTERN = /DefaultX<\/span>/;
+
 const SITE_UNTRANSLATED_PATTERN = /site\.untranslated/;
 
 const MONTH_KEYS = [
@@ -52,6 +66,7 @@ const MONTH_KEYS = [
 	"nov",
 	"dec",
 ];
+
 // the day of the check of the first dated card: a card the data has not checked shows no day
 const CARD_DAY = AREAS.flatMap((area) => area.services).find(
 	(card) => card.checkedOn,
@@ -62,8 +77,8 @@ describe("Soup reads visitor wording from the locales", () => {
 	const product = join(scratch, "src/cloudsoup");
 	let pages;
 	before(() => {
-		copyIsolatedSoupInputs(scratch);
-		function translate(folder, name, changes) {
+		copyIsolatedSiteInputs(scratch, "cloudsoup");
+		const translate = (folder, name, changes) => {
 			const path = buildSourceFileReader(scratch).resolvePhysicalFile(
 				join(folder, "locales", `${name}.mjs`),
 			);
@@ -75,7 +90,7 @@ describe("Soup reads visitor wording from the locales", () => {
 				words = {};
 			}
 			writeFileSync(path, renderSourceRecord({ ...words, ...changes }));
-		}
+		};
 		translate(join(scratch, "src/shared"), "month", {
 			[MONTH_KEYS[Number(CARD_DAY.split("-")[1]) - 1]]: "MonthX",
 		});
@@ -110,7 +125,7 @@ describe("Soup reads visitor wording from the locales", () => {
 			},
 		];
 		writeFileSync(storage, JSON.stringify(cards));
-		buildIsolatedSoup(scratch);
+		buildIsolatedSite(scratch, "cloudsoup");
 		const registry = readPageRegistry(
 			join(product, "page-registry.mjs"),
 			buildSourceFileReader(scratch).read,

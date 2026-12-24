@@ -6,7 +6,12 @@ import { MAXIMUM_FILE_LINES } from "../../../../check/file-length/settings.mjs";
 it("reports source and test text past their line budget", () => {
 	const lawful = "line\n".repeat(MAXIMUM_FILE_LINES);
 
-	for (const path of ["src/site/long.html", "tests/unit/site/long.txt"]) {
+	for (const path of [
+		"src/site/long.html",
+		"tests/unit/site/long.txt",
+		"tests/fixtures/shared/card.schema.json",
+		"tests/fixtures/shared/authored.mjs",
+	]) {
 		const count = MAXIMUM_FILE_LINES + 1;
 		const over = checkFileLength(
 			[{ path, bytes: Buffer.from(`${lawful}one more\n`) }],
@@ -49,12 +54,41 @@ it("counts the text file without counting a binary resource", () => {
 });
 
 const listed = "tests/browser/site/support/serialized.mjs";
+
 const unlisted = "tests/browser/site/support/another.mjs";
+
 const allowed = {
-	[listed]: "one function sent whole into the page, cannot import",
+	[listed]: {
+		lines: MAXIMUM_FILE_LINES + 1,
+		reason: "one function sent whole into the page, cannot import",
+	},
 };
+
 const withinLimit = Buffer.from("line\n".repeat(MAXIMUM_FILE_LINES));
+
 const overLimit = Buffer.from(`line\n${withinLimit}`);
+
+it("counts executable files but does not count a converted record's entries as code", () => {
+	const record = Buffer.from(
+		`export default [\n${"null,\n".repeat(MAXIMUM_FILE_LINES)}];\n`,
+	);
+	const code = Buffer.from(
+		`export const count = 1;\n${"// line\n".repeat(MAXIMUM_FILE_LINES)}`,
+	);
+	const files = [
+		{ path: "src/cloudforest/config/records/deck/cards.mjs", bytes: record },
+		{ path: "src/shared/config/records/cards.mjs", bytes: record },
+		{ path: "src/cloudforest/config/records/action.mjs", bytes: code },
+		{ path: "src/cloudforest/config/action.mjs", bytes: code },
+		{ path: "src/cloudforest/features/action.mjs", bytes: code },
+	];
+	const result = checkFileLength(files, MAXIMUM_FILE_LINES);
+	assert.equal(result.textFiles, 4);
+	assert.deepEqual(
+		result.observations.map(({ path }) => path),
+		files.slice(1).map(({ path }) => path),
+	);
+});
 
 it("admits only the named overlong file, with the same length unlisted refused", () => {
 	const count = MAXIMUM_FILE_LINES + 1;
@@ -113,5 +147,18 @@ it("reports a listed exception whose file is no longer over the limit or is bina
 			allowed,
 		),
 		{ textFiles: 0, observations: [stale] },
+	);
+});
+
+it("refuses growth of an overlong listed file", () => {
+	const grown = Buffer.concat([overLimit, Buffer.from("line\n")]);
+	const result = checkFileLength(
+		[{ path: listed, bytes: grown }],
+		MAXIMUM_FILE_LINES,
+		allowed,
+	);
+	assert.deepEqual(
+		result.observations.map(({ path }) => path),
+		[listed],
 	);
 });

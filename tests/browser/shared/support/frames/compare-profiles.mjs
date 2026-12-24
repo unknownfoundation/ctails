@@ -11,7 +11,7 @@ import {
 import { dirname, isAbsolute, join } from "node:path";
 import { parseArgs } from "node:util";
 import { listProductsByName } from "../../../../../src/shared/build/places.mjs";
-import { browser } from "../../../../../scripts/shared/browser-preview/chrome-devtools-session.mjs";
+import { browser } from "../browser-session.mjs";
 import { declareSample } from "./declared-sample.mjs";
 import {
 	compareFramePairs,
@@ -21,7 +21,7 @@ import {
 } from "./frame-comparison.mjs";
 import { readMediaCensus } from "./media-boundaries.mjs";
 import { captureProfile, pairFramePaths } from "./profile-capture.mjs";
-import { referenceBuildRoot } from "../../../../../scripts/shared/testing/build-reference.mjs";
+import { referenceBuildRoot } from "../../../../../scripts/shared/build-comparison/build-reference.mjs";
 
 const checkHasReceipts = ({ values, invalidPreparation }) => {
 	const hasReceipts =
@@ -71,9 +71,7 @@ const prepareMissingPrepareFramePathsPathForRowsValues = ({
 			{},
 			{
 				frames: {
-					get: () => {
-						return liveStepState.frames;
-					},
+					get: () => liveStepState.frames,
 					enumerable: true,
 					configurable: true,
 				},
@@ -230,7 +228,9 @@ const prepareVisitShard = async ({
 };
 
 const DEFAULT_PORT = 9350;
+
 const MAX_SHARDS = 8;
+
 const PORT_LIMIT = 65536;
 
 const options = Object.fromEntries(
@@ -249,12 +249,15 @@ const options = Object.fromEntries(
 		"second",
 	].map((key) => [key, { type: "string" }]),
 );
+
 for (const flag of ["list", "check-paths", "fingerprint"])
 	options[flag] = { type: "boolean" };
+
 const save = (file, value) => {
 	mkdirSync(dirname(file), { recursive: true });
 	writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 };
+
 const readCensus = (file) => {
 	const rows = JSON.parse(readFileSync(file, "utf8"));
 	if (
@@ -288,6 +291,7 @@ const readCensus = (file) => {
 	}
 	return rows;
 };
+
 const validateProfileOptions = (values) => {
 	for (const key of [
 		"base",
@@ -369,9 +373,7 @@ const run = async () => {
 				{},
 				{
 					frames: {
-						get: () => {
-							return frames;
-						},
+						get: () => frames,
 						enumerable: true,
 						configurable: true,
 					},
@@ -477,6 +479,7 @@ const run = async () => {
 	});
 	return result.exit;
 };
+
 try {
 	process.exitCode = await run();
 } catch (error) {

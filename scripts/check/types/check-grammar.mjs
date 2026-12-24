@@ -27,6 +27,27 @@ const resolveSourceType = (root, file) => {
 /** @param {string} file */
 const readFileText = (file) => readFileSync(file, "utf8");
 
+/** @param {string} root @param {string} file @param {string} text */
+const parseJavaScript = (root, file, text) => {
+	const sourceType = resolveSourceType(root, file);
+
+	try {
+		parse(text, {
+			ecmaVersion: "latest",
+			sourceType: sourceType ?? "commonjs",
+		});
+	} catch (error) {
+		if (sourceType || !(error instanceof SyntaxError)) throw error;
+		// A JavaScript file with no package type can contain module syntax.
+		try {
+			parse(text, { ecmaVersion: "latest", sourceType: "module" });
+		} catch (moduleError) {
+			if (!(moduleError instanceof SyntaxError)) throw moduleError;
+			throw error;
+		}
+	}
+};
+
 /** @param {string} root @param {string} name @param {{sources: string[], readText?: (path: string) => string}} input */
 export const checkGrammar = (
 	root,
@@ -70,25 +91,4 @@ export const checkGrammar = (
 	}
 
 	return { invalid: invalidFiles, texts, problems };
-};
-
-/** @param {string} root @param {string} file @param {string} text */
-const parseJavaScript = (root, file, text) => {
-	const sourceType = resolveSourceType(root, file);
-
-	try {
-		parse(text, {
-			ecmaVersion: "latest",
-			sourceType: sourceType ?? "commonjs",
-		});
-	} catch (error) {
-		if (sourceType || !(error instanceof SyntaxError)) throw error;
-		// A JavaScript file with no package type can contain module syntax.
-		try {
-			parse(text, { ecmaVersion: "latest", sourceType: "module" });
-		} catch (moduleError) {
-			if (!(moduleError instanceof SyntaxError)) throw moduleError;
-			throw error;
-		}
-	}
 };

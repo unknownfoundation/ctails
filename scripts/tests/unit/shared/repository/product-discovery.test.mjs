@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { readRequestedChecks } from "../../../../check/all/all.mjs";
+import { readRequestedChecks } from "../../../../check/all.mjs";
 import { PRODUCT_DISCOVERY } from "../../../../shared/config/product-discovery.mjs";
 import {
 	listCheckProducts,

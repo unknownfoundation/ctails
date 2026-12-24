@@ -1,24 +1,30 @@
 // Opening a link in another tab keeps this sitting available in its own tab.
-import { sittingState } from "./sitting-state.mjs";
-import { hideOpenDialog, showDialog } from "./dialogs.mjs";
+
 import { isInSiteBar } from "../../../../shared/navigation/bind-site-bar.mjs";
-import { readQuizElement } from "../../../adapters/core.mjs";
+import { readQuizElement } from "../../../adapters/page-elements.mjs";
+import { isPlainClick } from "../../../adapters/address.mjs";
 import {
-	LINK_WITH_ADDRESS,
-	LEAVE_DIALOG_ID,
 	LEAVE_CONTROL,
+	LEAVE_DIALOG_ID,
+	LINK_WITH_ADDRESS,
 } from "../consts/quiz-selectors.mjs";
+import { QUESTION_PHASE, VERDICT_PHASE } from "../consts/sitting-phase.mjs";
+import { hideOpenDialog, showDialog } from "./dialogs.mjs";
 import { applyQuizInput } from "./quiz-session.mjs";
-const isPlaying = () =>
-	sittingState.sitting?.phase === "question" ||
-	sittingState.sitting?.phase === "verdict";
+import { sittingState } from "./sitting-state.mjs";
+
 let leaveLink = null;
-export function showLeaveDialog(link) {
+
+const isPlaying = () =>
+	sittingState.sitting?.phase === QUESTION_PHASE ||
+	sittingState.sitting?.phase === VERDICT_PHASE;
+
+export const showLeaveDialog = (link) => {
 	leaveLink = link;
 	showDialog(LEAVE_DIALOG_ID, link);
-}
+};
 
-export function bindQuizLeave(isMastheadLink) {
+export const bindQuizLeave = (isMastheadLink) => {
 	document.addEventListener(
 		"click",
 		(event) => {
@@ -27,10 +33,7 @@ export function bindQuizLeave(isMastheadLink) {
 			if (
 				!(isMastheadLink(link) || isInSiteBar(link)) ||
 				link.target === "_blank" ||
-				event.ctrlKey ||
-				event.metaKey ||
-				event.shiftKey ||
-				event.altKey
+				!isPlainClick(event)
 			)
 				return;
 			event.preventDefault();
@@ -41,6 +44,6 @@ export function bindQuizLeave(isMastheadLink) {
 	readQuizElement(LEAVE_CONTROL).addEventListener("click", () => {
 		const link = leaveLink;
 		hideOpenDialog(false);
-		if (link) applyQuizInput({ type: "leave", destination: link.href });
+		applyQuizInput({ type: "leave", destination: link.href });
 	});
-}
+};

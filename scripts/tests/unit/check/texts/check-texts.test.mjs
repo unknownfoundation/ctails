@@ -12,158 +12,250 @@ import {
 
 const SHOWS_FOR_THE_WORD_HOME_NO_QUESTIONS_PATTERN =
 	/shows .* for the word home.noQuestions/;
+
 const UNMARKED_BLOCK_STORAGE_TEXT_PATTERN =
 	/^p\.html:1: the text "Block storage" lies in no element marked data-label, data-field, data-supplement$/;
+
 const LOOSE_LIES_IN_NO_ELEMENT_PATTERN = /"loose" lies in no element/;
+
 const REVEALED_BY_PRESS_LIES_IN_NO_ELEMENT_MARKED_PATTERN =
 	/"Revealed by a press" lies in no element marked/;
+
 const CHANGED_LOCALE_TEXT_PATTERN =
 	/shows "Changed" for the word a\.kept, which is "Kept"/;
+
 const WHICH_DIFFERS_FROM_ITS_FIELD_PATTERN = /which differs from its field/;
+
 const FALSE_SOURCE_TEXT_PATTERN =
 	/shows "Amazon S3 never stores objects", which differs from its field/;
+
 const NAMES_NO_FIELD_NOT_IN_THE_MADE_DATA_PATTERN =
 	/names no field: not in the made data/;
+
 const NAMES_FIELD_THAT_HOLDS_NO_TEXT_PATTERN =
 	/names a field that holds no text/;
+
 const LABEL_AND_FIELD_CONFLICT_PATTERN =
 	/carries data-label and data-field: one source a text/;
+
 const CARRIES_DATA_FIELD_WITH_NO_VALUE_PATTERN =
 	/carries data-field with no value/;
+
 const MISREPRESENTED_WORD_TEXT_PATTERN =
 	/shows "Costs nothing, used by 4 million teams" for the word a\.kept, which is "Kept"/;
+
 const WHICH_IS_ONE_THING_OR_MANY_THINGS_PATTERN =
 	/which is "One thing" or "Many things"/;
+
 const UNKNOWN_LOCALE_LABEL_PATTERN =
 	/data-label="a\.nothing" names no word of the site or the family/;
+
 const NAMES_NO_WORD_OF_THE_SITE_OR_FAMILY_PATTERN =
 	/names no word of the site or the family/;
+
 const GROUPED_NUMBER_WITHOUT_FIELD_REFERENCE_PATTERN =
 	/a grouped number without a field reference/;
+
 const HOLDS_NO_NONNEGATIVE_WHOLE_NUMBER_PATTERN =
 	/holds no nonnegative whole number/;
+
 const EAST_NAMES_NO_FIELD_PATTERN = /East.*names no field/;
+
 const PARTS_HOLDS_NO_TEXT_PATTERN = /parts.*holds no text/;
+
 const FIELD_REFERENCE_PATTERN = /field reference/;
+
 const SHOWS_1_251_CARDS_PATTERN = /shows "1,251 cards"/;
+
 const SHOWS_1250_CARDS_PATTERN = /shows "1250 cards"/;
+
 const NONNEGATIVE_WHOLE_NUMBER_PATTERN = /nonnegative whole number/;
+
 const FOR_THE_WORD_LIST_PATTERN = /for the word a.list/;
+
 const UNMARKED_SOUP_TEXT_PATTERN =
 	/cloudsoup\/index\.html:1: the text "and details" lies in no element marked/;
+
 const DIFFERS_WHICH_IS_PATTERN = /differs|which is/;
+
 const COUNT_LABEL_WITHOUT_FILL_PATTERN =
 	/with the placeholders \{count\} and carries no data-label-fill/;
+
 const SHOWS_RESULT_STORE_AMAZON_EBS_PATTERN =
 	/shows "Result: store Amazon EBS"/;
+
 const PLACEHOLDER_PATTERN = /placeholder/;
+
 const LITERAL_SLOT_FINDING_PATTERN = /literal/;
+
 const MISSING_NAMES_NO_WORD_PATTERN = /a\.missing.*names no word/;
+
 const ONE_SOURCE_PATTERN = /one source/;
+
 const SHOWS_0_TOTAL_7_OF_PATTERN = /shows "0 total, 7 of 0"/;
+
 const WHOLE_NUMBER_PATTERN = /whole number/;
+
 const LIES_IN_NO_ELEMENT_PATTERN = /lies in no element/;
+
 const DIFFERS_FROM_ITS_FIELD_PATTERN = /differs from its field/;
+
 const LITERAL_SLOT_SOURCE_PATTERN =
 	/gives the literal "service" for \{kind\}: a value names its source/;
+
 const LITERAL_CARD_NAME_PATTERN =
 	/gives the literal "Amazon Invented" for \{name\}/;
+
 const NONNUMERIC_SLOT_VALUE_PATTERN =
 	/gives the number 9000 for \{name\}; a bare number requires a numeric slot/;
+
 const MISSING_DATA_FIELD_PATTERN =
 	/gives \{name\} from "a\/b\.json#none", which names no field: not in the made data/;
+
 const FIELD_WITHOUT_TEXT_PATTERN =
 	/gives \{name\} from "a\/b\.json#parts", which holds no text/;
+
 const UNKNOWN_SLOT_WORD_PATTERN =
 	/gives \{name\} from the word a\.nothing, which names no word/;
+
 const MISSING_SUPPLEMENT_FIELD_PATTERN =
 	/gives \{name\} from "nothing", which names no field: not in the made supplements/;
+
 const GIVES_NO_SOURCE_FOR_NAME_PATTERN = /gives no source for \{name\}/;
+
 const TWO_FIELDS_WITHOUT_FILL_PATTERN =
 	/with the placeholders \{kind\}, \{name\} and carries no data-field-fill/;
+
 const GIVES_NO_VALUE_FOR_THE_PLACEHOLDER_NAME_PATTERN =
 	/gives no value for the placeholder \{name\}/;
+
 const GIVES_VALUE_FOR_WHICH_THE_TEMPLATE_DOES_NOT_HOLD_PATTERN =
 	/gives a value for \{z\}, which the template does not hold/;
+
 const NAME_FIELD_WITHOUT_FILL_PATTERN =
 	/with the placeholders \{name\} and carries no data-field-fill/;
+
 const DATA_FIELD_FILL_IS_NOT_JSON_PATTERN = /data-field-fill is not JSON/;
+
 const DATA_FIELD_FILL_IS_NOT_AN_OBJECT_OF_VALUES_PATTERN =
 	/data-field-fill is not an object of values/;
+
 const NAMES_NO_FIELD_NOT_IN_THE_MADE_SUPPLEMENTS_PATTERN =
 	/names no field: not in the made supplements/;
+
 const HOLDS_AN_ENTITY_THE_READER_OF_PAGES_DOES_NOT_KNOW_PATTERN =
 	/holds an entity the reader of the pages does not know/;
+
 const INCOMPLETE_MONTH_LABEL_PATTERN =
 	/shows "Mar" for the month 2027-03, written "Mar 2027"$/;
+
 const SHOWS_MAR_FOR_THE_MONTH_2027_03_PATTERN =
 	/shows "Mar" for the month 2027-03/;
+
 const INCORRECT_DISPLAY_DAY_PATTERN =
 	/shows "8 Dec 2026" for the day 2026-12-07, written "7 Dec 2026"$/;
+
 const FOR_THE_MONTH_2026_11_PATTERN = /for the month 2026-11/;
+
 const FOR_THE_YEAR_2027_PATTERN = /for the year 2027/;
+
 const DATETIME_7_DEC_IS_NO_DAY_MONTH_OR_YEAR_PATTERN =
 	/datetime="7 Dec" is no day, month or year/;
+
 const IMPOSSIBLE_DAY_ATTRIBUTE_PATTERN =
 	/datetime="2026-02-30" is no day, month or year/;
+
 const UNMARKED_DAY_LABEL_PATTERN = /"7 Dec 2026" lies in no element marked/;
+
 const FOR_COUNT_WHICH_IS_WHOLE_NUMBER_ALONE_PATTERN =
 	/for a count, which is a whole number alone/;
+
 const FOR_COUNT_PATTERN = /for a count/;
+
 const CARRIES_DATA_COUNT_WITH_NO_VALUE_PATTERN =
 	/carries data-count with no value/;
+
 const NO_COLLECTION_FOR_DATA_COUNT_UNKNOWN_PATTERN =
 	/no collection for data-count="unknown"/;
+
 const ONE_SOURCE_TEXT_PATTERN = /one source a text/;
+
 const SHOWS_CHECKED_23_NOV_2026_FOR_THE_WORD_PATTERN =
 	/shows "Checked 23 Nov 2026" for the word a.checked/;
+
 const GIVES_DATE_THE_DAY_SOON_WHICH_IS_NO_PATTERN =
 	/gives \{date\} the day "soon", which is no day/;
+
 const DB_LIES_IN_NO_ELEMENT_MARKED_PATTERN = /"DB" lies in no element marked/;
+
 const UNMARKED_SHUTDOWN_LABEL_PATTERN =
 	/"Shut down 2025" lies in no element marked/;
+
 const LIES_IN_NO_ELEMENT_MARKED_PATTERN = /"D" lies in no element marked/;
+
 const STORAGE_LIES_IN_NO_ELEMENT_MARKED_PATTERN =
 	/"Storage" lies in no element marked/;
+
 const WRONG_DATE_FIELD_VALUE_PATTERN =
 	/datetime="2031-01-01" differs from its field a\/b\.json#ends: "2027-06-30"$/;
+
 const SHOWS_1_JUL_2027_FOR_THE_DAY_06_30_PATTERN =
 	/shows "1 Jul 2027" for the day 2027-06-30/;
+
 const DATA_FIELD_JSON_NONE_NAMES_NO_PATTERN =
 	/data-field="a\/b\.json#none" names no field/;
+
 const THE_DAY_MUST_CARRY_DATA_FIELD_JSON_ENDS_ON_ITS_PATTERN =
 	/the day must carry data-field="a\/b\.json#ends" on its time/;
+
 const SHOWS_CHECKED_1_JAN_1999_FOR_THE_WORD_PATTERN =
 	/shows "Checked 1 Jan 1999" for the word a\.checked/;
+
 const GIVES_DATE_THE_DAY_AMAZON_EBS_WHICH_IS_NO_PATTERN =
 	/gives \{date\} the day "Amazon EBS", which is no day/;
+
 const GIVES_DATE_THE_DAY_OF_JSON_NONE_WHICH_NAMES_NO_PATTERN =
 	/gives \{date\} the day of "a\/b\.json#none", which names no field/;
+
 const DAY_THAT_IS_NEITHER_NOR_FIELD_PATTERN =
 	/a day that is neither a day nor a field/;
+
 const GIVES_NO_SOURCE_FOR_KIND_PATTERN = /gives no source for \{kind\}/;
-const WRONG_ABBREVIATED_LINK_PATTERN =
-	/<a> shows "\/efs\/latest\/ug\/other\.html" for the abbreviated address of its href, which is "docs\.aws\.amazon\.com\/…\/features\.html"/;
-const FOR_THE_ABBREVIATED_ADDRESS_OF_ITS_HREF_PATTERN =
-	/for the abbreviated address of its href/;
+
+const WRONG_FULL_LINK_PATTERN =
+	/<a> shows "\/efs\/latest\/ug\/other\.html" for the full address of its href, which is "https:\/\/docs\.aws\.amazon\.com\/efs\/latest\/ug\/features\.html"/;
+
+const FOR_THE_FULL_ADDRESS_OF_ITS_HREF_PATTERN =
+	/for the full address of its href/;
+
 const ADDRESS_PATH_ON_SPAN_PATTERN =
 	/<span> carries data-address-path on an element with no href/;
+
 const HREF_TERMS_INDEX_HTML_IS_NO_WEB_ADDRESS_PATTERN =
 	/href "\.\.\/terms\/index\.html" is no web address/;
-const UNMARKED_ABBREVIATED_ADDRESS_PATTERN =
-	/the text "docs\.aws\.amazon\.com\/…\/features\.html" lies in no element marked/;
+
+const UNMARKED_FULL_ADDRESS_PATTERN =
+	/the text "https:\/\/docs\.aws\.amazon\.com\/efs\/latest\/u\.\.\." lies in no element marked/;
+
 const LABEL_AND_DERIVED_TEXT_PATTERN =
 	/carries data-label and a derived text: one source a text/;
+
 const DERIVED_TEXT_CONFLICT_PATTERN =
 	/carries two derived texts: one source a text/;
 
 const FIELD =
 	"cloudsoup/areas/storage.json#services[id=service-one].statements[id=definition-1].claim";
+
 const SENTENCE = "a/b.json#sentence";
+
 const NAME = "a/b.json#name";
+
 const DAY_FIELD = "a/b.json#ends";
+
 const RANGE_DASH = "⁠–⁠";
+
 const scope = { site: "plant", file: "p.html" };
+
 const TEXTS_WITH_DASH = [
 	{ ...scope, text: "·", element: "p", why: "a separator" },
 	{
@@ -174,6 +266,7 @@ const TEXTS_WITH_DASH = [
 		why: "a month range",
 	},
 ];
+
 const DATA = {
 	[DAY_FIELD]: "2027-06-30",
 	[FIELD]: "One is a store",
@@ -183,12 +276,16 @@ const DATA = {
 	"a/b.json#parts": ["x"],
 	"a/b.json#size": 4,
 };
+
 const ADDRESS = "https://docs.aws.amazon.com/efs/latest/ug/features.html";
-const ADDRESS_PATH = "docs.aws.amazon.com/…/features.html";
+
+const ADDRESS_PATH = "https://docs.aws.amazon.com/efs/latest/ug/features.html";
+
 const SUPPLEMENTS = { line: "An unofficial reference" };
+
 const WORDS = {
 	"a.kept": "Kept",
-	"a.skip": "Skip to the content",
+	"a.action": "Open the menu",
 	"a.one": "One",
 	"a.two": "Two",
 	"a.never": "never",
@@ -197,9 +294,11 @@ const WORDS = {
 	"a.thing": { one: "One thing", many: "{count} things" },
 	"a.mixed": { one: "One thing", many: "Many things" },
 };
+
 const ALLOWED_ROWS = [
 	{ ...scope, text: "·", element: "span", why: "a separator" },
 ];
+
 const context = {
 	resolve: (reference) =>
 		reference in DATA
@@ -211,12 +310,14 @@ const context = {
 			: { found: false, why: "not in the made supplements" },
 	readWord: (key) => WORDS[key],
 };
+
 const buildPage = (body) => ({
 	path: "p.html",
 	tree: parseHtml(
 		`<html><head><title>T</title></head><body>${body}</body></html>`,
 	),
 });
+
 const run = (body, allowed = ALLOWED_ROWS, used = context) =>
 	judgePages({
 		site: scope.site,
@@ -224,6 +325,7 @@ const run = (body, allowed = ALLOWED_ROWS, used = context) =>
 		context: used,
 		allowed,
 	});
+
 const readFindings = (body, allowed) => run(body, allowed).findings;
 
 for (const [value, problem] of [
@@ -331,9 +433,7 @@ describe("texts judge", () => {
 
 	it("passes a text of an unmarked child of a marked element", () => {
 		assert.deepEqual(
-			readFindings(
-				'<p data-label="a.skip">Skip <span>to the content</span></p>',
-			),
+			readFindings('<p data-label="a.action">Open <span>the menu</span></p>'),
 			[],
 		);
 	});
@@ -1498,7 +1598,7 @@ describe("texts judge", () => {
 
 	it("passes a link whose text is the path of its own address, broken at its slashes by markup, and counts it a marked element", () => {
 		const result = run(
-			`<a data-address-path href="${ADDRESS}#billing"><span>docs.aws.amazon.com/<wbr>…/<wbr>features.html</span><svg viewBox="0 0 1 1"><path d="M0 0"/></svg></a>`,
+			`<a data-address-path href="${ADDRESS}#billing"><span>https://docs.aws.amazon.com/<wbr>efs/latest/ug/<wbr>features.html</span><svg viewBox="0 0 1 1"><path d="M0 0"/></svg></a>`,
 		);
 
 		assert.deepEqual(result.findings, []);
@@ -1513,7 +1613,7 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(findings.length, 1);
-		assert.match(findings[0], WRONG_ABBREVIATED_LINK_PATTERN);
+		assert.match(findings[0], WRONG_FULL_LINK_PATTERN);
 	});
 
 	it("finds a marked link whose text holds more than the path", () => {
@@ -1522,7 +1622,7 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(findings.length, 1);
-		assert.match(findings[0], FOR_THE_ABBREVIATED_ADDRESS_OF_ITS_HREF_PATTERN);
+		assert.match(findings[0], FOR_THE_FULL_ADDRESS_OF_ITS_HREF_PATTERN);
 	});
 
 	it("finds the mark on an element with no href", () => {
@@ -1549,7 +1649,7 @@ describe("texts judge", () => {
 		);
 
 		assert.equal(findings.length, 1);
-		assert.match(findings[0], UNMARKED_ABBREVIATED_ADDRESS_PATTERN);
+		assert.match(findings[0], UNMARKED_FULL_ADDRESS_PATTERN);
 	});
 
 	it("finds the path mark on an element that carries another source of its text", () => {

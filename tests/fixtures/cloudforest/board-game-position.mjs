@@ -1,24 +1,29 @@
 // Drive scheduled board games through their actual table and save entry points.
-import { buildOpeningSettings } from "../../../src/cloudforest/engine/offer.mjs";
-import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+
 import assert from "node:assert/strict";
-import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
+import { buildTableSettings } from "../../../src/cloudforest/adapters/table-settings.mjs";
 import { ruleBook } from "../../../src/cloudforest/build/content/page-data.mjs";
-import { findGameRules as rules } from "../../../src/cloudforest/build/content/rules.mjs";
-import { resolveSelectedOffer } from "../../../src/cloudforest/engine/offer.mjs";
+import { readPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../src/cloudforest/config/checkpoint.mjs";
+import {
+	buildOpeningSettings,
+	resolveSelectedOffer,
+} from "../../../src/cloudforest/engine/offer.mjs";
 import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 import {
 	buildCheckpointStore,
 	card,
 	makeSeats,
+	readFixtureGameRules as rules,
 	storeFixture,
 	storeSnapshot,
 } from "./table-fixtures.mjs";
-import { buildTableSettings } from "../../../src/cloudforest/adapters/table-settings.mjs";
 
-startPageInputs();
+readPageInputs();
 
 const { shared } = ruleBook;
+
 export const makeDeck = (count) =>
 	Array.from({ length: count }, (_, index) =>
 		card(String(index).padStart(2, "0"), {
@@ -30,7 +35,7 @@ export const makeDeck = (count) =>
 		}),
 	);
 
-export function offerFor({ game, cards, seats, areas }) {
+export const offerFor = ({ game, cards, seats, areas }) => {
 	return resolveSelectedOffer({
 		rule: { id: game.id, enabled: true, ...rules(game.id) },
 		game,
@@ -39,10 +44,10 @@ export function offerFor({ game, cards, seats, areas }) {
 		areas,
 		answerSeconds: 120,
 	});
-}
+};
 
 // the length a fresh visitor's setup chooses from an offer
-export function defaultLengthOf(id, offer) {
+export const defaultLengthOf = (id, offer) => {
 	const rule = { id, enabled: true, ...rules(id) };
 	const draft = buildTableSettings({
 		store: storeFixture(),
@@ -58,9 +63,9 @@ export function defaultLengthOf(id, offer) {
 	);
 	const value = draft.height ?? draft.services;
 	return value === undefined ? undefined : { unit: rule.unit, value };
-}
+};
 
-export function startBoardGame(
+export const startBoardGame = (
 	game,
 	{
 		count,
@@ -76,7 +81,7 @@ export function startBoardGame(
 		ruleChanges = {},
 		sharedChanges = {},
 	} = {},
-) {
+) => {
 	const rule = {
 		id: game.id,
 		enabled: true,
@@ -84,6 +89,7 @@ export function startBoardGame(
 		...ruleChanges,
 	};
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		game,
 		rule,
 		shared: { ...shared, ...sharedChanges },
@@ -104,12 +110,12 @@ export function startBoardGame(
 	const inputs = { seed, tableId: "sheet-table", now: 0, histories };
 	let { table, events } = engine.start(draft, inputs);
 	let now = 0;
-	function actions(type) {
+	const actions = (type) => {
 		return engine
 			.listLegalActions(table)
 			.filter((action) => action.type === type);
-	}
-	function act(type, fields = {}, elapsed = 0) {
+	};
+	const act = (type, fields = {}, elapsed = 0) => {
 		const action = actions(type).find((candidate) =>
 			Object.entries(fields).every(([key, value]) => candidate[key] === value),
 		);
@@ -123,8 +129,8 @@ export function startBoardGame(
 			revision: table.revision,
 		}));
 		assert.notEqual(table, previous);
-	}
-	function answer(outcome = "right", fields = {}) {
+	};
+	const answer = (outcome = "right", fields = {}) => {
 		act(table.ladder ? "play" : "choose", fields);
 		if (table.way === "pick") {
 			act("pick", {
@@ -137,17 +143,17 @@ export function startBoardGame(
 			act("show");
 			act("mark", { outcome });
 		}
-	}
-	async function loadPlayCheckpoint(snapshot = table) {
+	};
+	const loadPlayCheckpoint = async (snapshot = table) => {
 		const storage = storeFixture();
 		storeSnapshot(storage, snapshot);
 		const save = buildCheckpointStore({
 			store: storage,
 			exclusive: (operation) => operation(),
-			isCheckpointValid: engine.isCheckpointValid,
+			validate: engine.isCheckpointValid,
 		});
 		return save.loadPlayCheckpoint();
-	}
+	};
 	return {
 		get table() {
 			return table;
@@ -161,4 +167,4 @@ export function startBoardGame(
 		answer,
 		loadPlayCheckpoint,
 	};
-}
+};

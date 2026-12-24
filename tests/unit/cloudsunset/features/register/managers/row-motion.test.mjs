@@ -1,4 +1,3 @@
-import { FLIP_ROW_COUNT } from "../../../../../../src/cloudsunset/features/register/config/register-layout.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -60,16 +59,31 @@ test("a single frame schedules the cleanup only after the layout has been flushe
 	assert.equal(page.frames.length, 1);
 });
 
-test("only sixteen following rows contribute to a disclosure’s motion", (t) => {
+test("all visible following rows move on a tall page and rows outside it stay still", (t) => {
 	const page = registerFixture(t);
+	page.browser.innerHeight = 1200;
 	startRegisterPage(page.settings, undefined, page.browser);
 	const row = page.select("old-service");
 	const list = row.parentElement.parentElement;
 	for (let index = 0; index < 17; index += 1)
 		list.append(page.document.createElement("li"));
-	assert.equal(measureFollowingRows(row, true).followingRows.length, 16);
-});
-
-test("row motion keeps its sixteen-row limit", () => {
-	assert.equal(FLIP_ROW_COUNT, 16);
+	const following = [...list.children].slice(1);
+	let shift = 0;
+	following.forEach((element, index) => {
+		element.getBoundingClientRect = () => ({ top: 100 + 60 * index + shift });
+	});
+	const motion = measureFollowingRows(row, true);
+	shift = 100;
+	startFollowingRowsMotion(motion);
+	assert.equal(following[16].classList.contains("is-flip"), true);
+	assert.equal(following[17].classList.contains("is-flip"), true);
+	page.frames.shift()();
+	shift = 1200;
+	const offscreen = measureFollowingRows(row, true);
+	shift = 1300;
+	startFollowingRowsMotion(offscreen);
+	assert.equal(
+		following.some((element) => element.classList.contains("is-flip")),
+		false,
+	);
 });

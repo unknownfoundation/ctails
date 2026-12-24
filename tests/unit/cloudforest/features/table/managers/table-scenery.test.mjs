@@ -1,27 +1,30 @@
-import { readTableProofSource as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
-import { gap as desktopLayoutGap } from "../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import { startPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
-import { tableSceneFor } from "../../../../../fixtures/cloudforest/scene-fixture.mjs";
-import { startBoardGame } from "../../../../../fixtures/cloudforest/board-game-position.mjs";
-import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-	tableLayout,
-	tableLayout as config,
+	tableLayoutSettings as config,
+	tableLayoutSettings as tableLayout,
 } from "../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import { findLayoutProblems } from "../../../../../../src/cloudforest/features/table/engine/layout/table-judge.mjs";
+import { readPageInputs } from "../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { flashGame as flash } from "../../../../../../src/cloudforest/build/review-states/deferred-games.mjs";
 import { calculateDeckArrowBox as deckArrowBox } from "../../../../../../src/cloudforest/features/table/engine/layout/table-heap.mjs";
-import { calculateTableLayout } from "../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
+import { findLayoutProblems } from "../../../../../../src/cloudforest/features/table/engine/layout/table-layout-problems.mjs";
 import {
-	parseHtml,
 	listMarkupNodes,
+	parseHtml,
 } from "../../../../../../src/shared/build/html.mjs";
+import { startBoardGame } from "../../../../../fixtures/cloudforest/board-game-position.mjs";
+import {
+	calculateTableLayout,
+	gap as desktopLayoutGap,
+} from "../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
+import { tableSceneFor } from "../../../../../fixtures/cloudforest/scene-fixture.mjs";
+import { readTableProofSource as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
 
 const MOSS_SHADE_PATTERN = /moss-shade/;
+
 const TRANSLATE_PATTERN = /translate\((\d+) /;
 
-startPageInputs();
+readPageInputs();
 
 describe("The slots on the playing table", () => {
 	it("lays a new Flash board in slot order and leaves the deal alone between picks", () => {
@@ -39,7 +42,7 @@ describe("The slots on the playing table", () => {
 });
 
 {
-	startPageInputs();
+	readPageInputs();
 
 	const read = readOwnedSource;
 
@@ -57,7 +60,7 @@ describe("The slots on the playing table", () => {
 					turn: 0,
 					counts,
 					boardPlaces: 20,
-				}).creatures;
+				}).critters;
 				return { hedgehog, mushroom };
 			}),
 		);
@@ -181,7 +184,7 @@ describe("The slots on the playing table", () => {
 		assert.deepEqual(scene.problems, []);
 		for (const [name, box] of [
 			...Object.entries(scene.head),
-			["owl", scene.creatures.owl],
+			["owl", scene.critters.owl],
 			["speech", scene.speech],
 			...scene.seats.map((seat) => [`plate ${seat.index}`, seat.plate]),
 		]) {

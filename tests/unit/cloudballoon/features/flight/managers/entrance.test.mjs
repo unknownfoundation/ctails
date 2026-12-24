@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { readLastCloud } from "../../../../../../src/cloudballoon/app.mjs";
+import {
+	isDesktopEntranceVisible,
+	readDesktopEntranceCloud,
+	readPhoneEntranceCloud,
+} from "../../../../../../src/cloudballoon/features/flight/flight.mjs";
 import { bindQuizEntrance } from "../../../../../../src/cloudballoon/features/flight/managers/entrance.mjs";
+import { readEntranceCloud } from "../../../../../../src/cloudballoon/features/layout/layout.mjs";
 import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 
 it("settles on the second animation frame even when an entrance must stay quiet", (test) => {
@@ -87,7 +92,15 @@ for (const { display, lastCloud } of [
 		});
 		document.readyState = "complete";
 
-		bindQuizEntrance({ shouldPartClouds: true, readLastCloud });
+		bindQuizEntrance({
+			shouldPartClouds: true,
+			readLastCloud: () =>
+				readEntranceCloud({
+					isDesktopEntranceVisible,
+					readDesktopEntranceCloud,
+					readPhoneEntranceCloud,
+				}),
+		});
 		assert.ok(classes.has("entering"));
 		assert.equal(classes.has("parted"), false);
 		for (const frame of frames.splice(0)) frame();

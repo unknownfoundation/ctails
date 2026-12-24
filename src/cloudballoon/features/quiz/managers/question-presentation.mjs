@@ -1,14 +1,49 @@
 // Static reading and the live quiz prepare the same question markup.
-import { selectCorrectChoices } from "../engine/answer-choices.mjs";
+import {
+	hasSeveralRequiredPicks,
+	selectCorrectChoices,
+} from "../engine/answer-choices.mjs";
 import {
 	buildVerdictReason,
 	buildAnswerLinks,
 	buildVerdictAnswerLinks,
+	buildQuestionFieldReferences,
+	resolveDistinctStatementText,
 } from "../engine/evidence.mjs";
+import { buildAnswerSourceLinks } from "../../../../shared/sources/source-policy.mjs";
 import { renderWebSearch } from "../../../../shared/sources/render-web-search.mjs";
+import { buildWebSearchLink } from "../../../../shared/sources/web-search.mjs";
 import { renderQuestionView } from "../views/question-markup.mjs";
 
-export function buildQuestionView({
+export const buildRenderedVerdictLinks = ({
+	word,
+	render,
+	escape: formatHtmlText,
+	...input
+}) => {
+	return new Map(
+		buildVerdictAnswerLinks(input).map(([index, { subject, ...sources }]) => {
+			const webSearch = subject
+				? renderWebSearch({
+						link: buildWebSearchLink(subject, subject, word),
+						escape: formatHtmlText,
+					})
+				: undefined;
+			return [
+				index,
+				render({
+					sources: buildAnswerSourceLinks(sources),
+					webSearch,
+					compact: Boolean(webSearch) && !sources.namedCards,
+					word,
+					escape: formatHtmlText,
+				}),
+			];
+		}),
+	);
+};
+
+export const buildQuestionView = ({
 	question,
 	order,
 	services,
@@ -19,7 +54,7 @@ export function buildQuestionView({
 	verdict = null,
 	required = selectCorrectChoices(question).length,
 	...markup
-}) {
+}) => {
 	const common = {
 		question,
 		services,
@@ -38,7 +73,16 @@ export function buildQuestionView({
 		? new Map(
 				question.choices.flatMap((choice, index) =>
 					choice.statement?.text || choice.facts.length
-						? [[index, buildAnswerLinks({ question, index, services })]]
+						? [
+								[
+									index,
+									choice.statement
+										? buildAnswerSourceLinks(
+												buildAnswerLinks({ question, index, services }),
+											)
+										: [],
+								],
+							]
 						: [],
 				),
 			)
@@ -47,7 +91,18 @@ export function buildQuestionView({
 		...markup,
 		question,
 		order,
-		required,
+		pickCount: hasSeveralRequiredPicks(required)
+			? { word: "question.pickCount", count: required }
+			: null,
+		staticStatements: staticReading
+			? new Map(
+					question.choices.map((choice, index) => [
+						index,
+						resolveDistinctStatementText(choice.text, choice.statement?.text),
+					]),
+				)
+			: null,
+		fieldReferences: buildQuestionFieldReferences(question),
 		formatWord,
 		escape: formatHtmlText,
 		render,
@@ -56,46 +111,4 @@ export function buildQuestionView({
 		links,
 		reasons,
 	});
-}
-
-// The family renderer draws only the citations selected by the evidence owner.
-export function answerLinks({
-	word,
-	render,
-	escape: formatHtmlText,
-	webSearch,
-	...input
-}) {
-	return render({
-		...buildAnswerLinks(input),
-		webSearch,
-		compact: Boolean(webSearch),
-		word,
-		escape: formatHtmlText,
-	});
-}
-
-export function buildRenderedVerdictLinks({
-	word,
-	render,
-	escape: formatHtmlText,
-	...input
-}) {
-	return new Map(
-		buildVerdictAnswerLinks(input).map(([index, { subject, ...sources }]) => {
-			const webSearch = subject
-				? renderWebSearch({ subject, word, escape: formatHtmlText })
-				: undefined;
-			return [
-				index,
-				render({
-					...sources,
-					webSearch,
-					compact: Boolean(webSearch) && !sources.namedCards,
-					word,
-					escape: formatHtmlText,
-				}),
-			];
-		}),
-	);
-}
+};

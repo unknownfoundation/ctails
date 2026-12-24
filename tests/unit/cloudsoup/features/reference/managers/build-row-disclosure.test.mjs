@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { buildReadingControls } from "../../../../../../src/cloudsoup/features/reference/adapters/reading-layout.mjs";
 import { buildRowDisclosure } from "../../../../../../src/cloudsoup/features/reference/managers/build-row-disclosure.mjs";
 
-function setup({
+const setup = ({
 	isOpen = false,
 	marksTop = 0,
 	targetTop = 100,
 	animates = false,
-} = {}) {
+} = {}) => {
 	const classes = new Set(isOpen ? ["is-open"] : []);
 	const groupClasses = new Set();
 	const attributes = new Map([["aria-expanded", String(isOpen)]]);
@@ -48,6 +49,8 @@ function setup({
 	};
 	const marks = {};
 	const layout = {
+		...buildReadingControls({ layout: {} }, {}),
+		isMotionReduced: () => false,
 		isRowOpen: () => classes.has("is-open"),
 		readBounds: (element) => {
 			if (element === marks) return { top: marksTop, bottom: 60 };
@@ -56,7 +59,7 @@ function setup({
 				groupMeasurements.push(groupClasses.has("is-found"));
 			return { top: targetTop, bottom: targetTop + 40 };
 		},
-		selectFollowingRows: () => (animates ? [peer] : []),
+		listFollowingRows: () => (animates ? [peer] : []),
 		readMarks: () => marks,
 		readViewportHeight: () => 600,
 		overviewGroup: () => group,
@@ -74,7 +77,7 @@ function setup({
 		groupMeasurements,
 		end: () => end?.(),
 	};
-}
+};
 
 it("announces expanded state when the row opens", () => {
 	const { row, applyRowOpen, classes, attributes } = setup();

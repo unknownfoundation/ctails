@@ -1,6 +1,6 @@
 // Draws product wordmarks from checked-in fonts and writes them as masks in the navigation stylesheet.
 // Usage: <shared folder>
-import "../../shared/node/require-node-version.mjs";
+import "../../shared/require-node-version.mjs";
 import {
 	mkdtempSync,
 	readFileSync,

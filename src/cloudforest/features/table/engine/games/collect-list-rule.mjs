@@ -1,4 +1,4 @@
-export function resolveCollectListRule(rule, count) {
+export const resolveCollectListRule = (rule, count) => {
 	if (!rule.listKits) return rule;
 	const { defaultListEntries, unit, ...settings } = rule;
 	const { services, ...kit } = rule.listKits.find(
@@ -14,4 +14,4 @@ export function resolveCollectListRule(rule, count) {
 				: [[key, value]],
 		),
 	);
-}
+};

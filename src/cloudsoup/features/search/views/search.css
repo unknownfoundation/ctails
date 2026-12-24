@@ -58,7 +58,9 @@
 		inset: var(--bar-end) 0 0;
 		z-index: 40;
 		overflow-y: auto;
-		overscroll-behavior: contain;
+		@supports (overscroll-behavior: contain) {
+			overscroll-behavior: contain;
+		}
 	}
 }
 .search-slot:empty {
@@ -133,6 +135,7 @@
 	gap: var(--space-2);
 	background: var(--paper);
 }
+.drop[hidden],
 .drop:not(.has-query):is([data-part-state="idle"], [data-part-state="ready"]) {
 	display: none;
 }
@@ -220,7 +223,6 @@
 
 .close.press-control {
 	--button-radius: var(--radius-pill);
-	--press-padding: 0 var(--panel-padding);
 }
 
 .close {

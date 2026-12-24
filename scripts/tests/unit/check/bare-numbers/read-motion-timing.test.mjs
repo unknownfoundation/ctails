@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { inspectBareNumbers as inspectNumbers } from "../../../../shared/testing/fixtures/number-check-values.mjs";
 import { readMotionTimingFindings } from "../../../../check/bare-numbers/read-motion-timing.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
-
 import { it } from "node:test";
 
 const script = "src/cloudsoup/features/arrive.mjs";
+
 const sheet = "src/cloudsoup/styles/arrive.css";
 
 it("requires a traced duration and easing and allows inactive transitions", () => {

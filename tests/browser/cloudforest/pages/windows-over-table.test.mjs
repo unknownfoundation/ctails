@@ -56,12 +56,16 @@ const checkOldFirstHandsHandFrame = ({ first, frame, label, stepState }) => {
 };
 
 const ROUNDING = 1;
+
 const SEED = 11;
+
 const seats = 3;
+
 const VIEWS = [
 	[1024, 768],
 	[1440, 900],
 ];
+
 const GAMES = ["last-card", "ladder", "collect", "flash"];
 
 // Offset boxes measure layout, not a face's deliberate tilt or the lift of a selected card.
@@ -137,6 +141,7 @@ const sameBox = (was, is, label) => {
 };
 
 let page;
+
 test.describe("A question leaves the table in place", () => {
 	test.beforeAll(async () => {
 		page = await browser(Number(process.env.FOREST_BROWSER_PORT ?? 9692), {

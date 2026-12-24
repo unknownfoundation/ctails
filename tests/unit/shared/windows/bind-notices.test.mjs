@@ -61,13 +61,6 @@ it("an error keeps visual and spoken priority until dismissal restores the queue
 	drawFrame();
 	assert.deepEqual([alert.textContent, status.textContent], ["", "Next turn"]);
 	document.activeElement = acknowledge;
-	notices.show({ ...info, words: "The next player" });
-	assert.equal(document.activeElement, acknowledge);
-	notices.show({ ...info, words: "Next turn" });
-	drawFrame();
-	drawFrame();
-	notices.show({ ...info, words: "Next turn" });
-	assert.equal(status.textContent, "Next turn");
 	acknowledge.dispatchEvent(new Event("click"));
 	assert.equal(document.activeElement, opener);
 	assert.equal(plate.inert, true);
@@ -76,6 +69,27 @@ it("an error keeps visual and spoken priority until dismissal restores the queue
 	plate.dispatchEvent(new Event("animationend"));
 	assert.equal(plate.matches(":popover-open"), false);
 	assert.equal(room.has("--notice-room"), false);
+});
+
+it("replaces a notice from the same owner without losing the focused action", () => {
+	const { document, acknowledge, status, drawFrame, words } = openNoticePanel();
+	const notices = bindNotices(document);
+	notices.show({ owner: "table", words: "Next turn" });
+	drawFrame();
+	drawFrame();
+	assert.equal(status.textContent, "Next turn");
+	document.activeElement = acknowledge;
+	notices.show({ owner: "table", words: "The next player" });
+	assert.equal(words.textContent, "The next player");
+	drawFrame();
+	drawFrame();
+	assert.equal(status.textContent, "The next player");
+	assert.equal(document.activeElement, acknowledge);
+	notices.show({ owner: "table", words: "Next turn" });
+	drawFrame();
+	drawFrame();
+	notices.show({ owner: "table", words: "Next turn" });
+	assert.equal(status.textContent, "Next turn");
 });
 
 it("keeps a displayed notice available when it moves into and out of a native modal", async () => {
@@ -168,12 +182,13 @@ it("keeps a pending retry unique and restores the queued notice after success", 
 	const notices = bindNotices(document);
 	const completion = Promise.withResolvers();
 	const attempts = [];
+	const content = [];
 	const error = {
 		owner: "load",
 		words: "Try again",
 		retry: () => {
 			attempts.push("retry");
-			return completion.promise;
+			return completion.promise.then(() => content.push("Loaded reference"));
 		},
 	};
 	notices.show({ owner: "table", words: "First turn" });
@@ -183,8 +198,10 @@ it("keeps a pending retry unique and restores the queued notice after success", 
 	notices.show(error);
 	retry.dispatchEvent(new Event("click"));
 	assert.deepEqual(attempts, ["retry"]);
+	assert.deepEqual(content, []);
 	completion.resolve();
-	await completion.promise;
+	await setImmediate();
+	assert.deepEqual(content, ["Loaded reference"]);
 	assert.equal(words.textContent, "First turn");
 	assert.deepEqual(notices.controls(), [acknowledge]);
 });

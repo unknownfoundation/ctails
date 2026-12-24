@@ -1,30 +1,4 @@
 // Judge each registered address by the screen, controls or content it asks the built page to open.
-import {
-	knownAs,
-	registry,
-} from "../../../../../scripts/shared/testing/roots.mjs";
-
-export const registeredAddresses = (product, root, historical = false) =>
-	readRegisteredAddresses(product, registry(product, root, historical));
-export const readRegisteredAddresses = (product, { pages, states }) => {
-	if (!(Object.keys(pages).length && states.length))
-		throw new Error(`${product}: empty page registry`);
-	const addresses = new Map(
-		Object.keys(pages).map((page) => [page, { page, state: "" }]),
-	);
-	const declarations = new Map();
-	for (const [index, state] of states.entries()) {
-		const address = knownAs(state);
-		if (declarations.has(address)) {
-			throw new Error(
-				`${product}: ${address} declared in states[${declarations.get(address)}] and states[${index}]`,
-			);
-		}
-		declarations.set(address, index);
-		addresses.set(address, state);
-	}
-	return [...addresses.values()];
-};
 export const reachedState = (request, ...visit) => {
 	// Browser callers serialize this function and pass a product, address and viewport.
 	const { product, address, phone, forestLabels } =
@@ -150,7 +124,7 @@ export const reachedState = (request, ...visit) => {
 	const reachedForestEnd = (game, seats) => {
 		const end = find("#end");
 		const rows = [...document.querySelectorAll("#end .end-seat")];
-		const finalGame = end?.dataset.game ?? find("#table")?.dataset.engine;
+		const finalGame = end?.dataset.game ?? find("#table")?.dataset.game;
 		const expectedSeats = seats ?? (game === "last-card" ? "4" : null);
 		if (seats === "1" && !["ladder", "flash"].includes(game)) return false;
 		if (
@@ -225,7 +199,7 @@ export const reachedState = (request, ...visit) => {
 		if (waiting) return true;
 		if (query.has("at") || !deck || visible(".shuffle-stage .shuffle-card"))
 			return false;
-		const limit = readJson("game-data").offers[game].deckRebuildLimit;
+		const limit = readJson("game-data").offers[game].deckCount;
 		return Array.from({ length: limit - 1 }, (_, index) => index + 1).some(
 			matchesDeckCount,
 		);
@@ -334,7 +308,7 @@ export const reachedState = (request, ...visit) => {
 
 	const reachedForestPlay = (game, seats) => {
 		const table = find("#table")?.dataset;
-		if (table?.engine !== game || !table.gameState) return false;
+		if (table?.game !== game || !table.gameState) return false;
 		if (seats && table.seats !== seats) return false;
 		if (
 			query.has("turn") &&
@@ -351,7 +325,7 @@ export const reachedState = (request, ...visit) => {
 		const prompt = find(".owl-prompt")?.textContent ?? "";
 		const deckCount = find(".decks-count")?.textContent;
 		const matchesDeckCount = (count) => {
-			const total = readJson("game-data").offers[game].deckRebuildLimit;
+			const total = readJson("game-data").offers[game].deckCount;
 			return deckCount === format(forestLabels.clock.decksOf, { count, total });
 		};
 		const owlSays = (...keys) => {
@@ -388,7 +362,7 @@ export const reachedState = (request, ...visit) => {
 
 	const reachedForest = () => {
 		if (!url.pathname.endsWith("/index.html")) {
-			const rulesGame = find("main")?.dataset.engine;
+			const rulesGame = find("main")?.dataset.game;
 			return Boolean(
 				rulesGame &&
 					url.pathname.endsWith(`/rules-${rulesGame}.html`) &&
@@ -418,7 +392,7 @@ export const reachedState = (request, ...visit) => {
 		if (query.get("notice") === "1")
 			return (
 				find("main")?.dataset.screen === "play" &&
-				find("#table")?.dataset.engine === game &&
+				find("#table")?.dataset.game === game &&
 				visible('.page-notice:popover-open [data-label="notice.lost"]')
 			);
 		if (find("main")?.dataset.screen !== screen) return false;
@@ -671,9 +645,12 @@ export const reachedState = (request, ...visit) => {
 	};
 
 	const reachedBalloonNoScript = () => {
-		return (
+		const home = find("#home");
+		return Boolean(
 			document.documentElement.classList.contains("script-not-ready") &&
-			visible("#home")
+				home &&
+				!home.closest("[hidden]") &&
+				home.checkVisibility({ visibilityProperty: true }),
 		);
 	};
 	const reachedBalloonHome = (world) => {

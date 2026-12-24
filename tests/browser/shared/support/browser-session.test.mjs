@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { browser, withPlaywrightBrowser } from "./browser-session.mjs";
+import { steadySource } from "./steady-source.mjs";
+import {
+	browser,
+	withPlaywrightBrowser,
+	standaloneMedia,
+} from "./browser-session.mjs";
 
 const CURRENT_PATTERN = /^current /;
 
@@ -213,4 +218,48 @@ test("navigation fixtures install and remove the Playwright page's initializatio
 			await tab.close();
 		},
 	});
+});
+
+test("keeps the declared color scheme beside the requested media features", async () => {
+	const applied = [];
+	const media = standaloneMedia(async (method, options) => {
+		assert.equal(method, "Emulation.setEmulatedMedia");
+		applied.push(options.features);
+		return {};
+	});
+	await media.send("Emulation.setEmulatedMedia", {
+		features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+	});
+	await media.select("file:///preview/cloudforest/index.html", "dark");
+	assert.deepEqual(applied.at(-1), [
+		{ name: "prefers-reduced-motion", value: "reduce" },
+		{ name: "prefers-color-scheme", value: "dark" },
+	]);
+	await assert.rejects(
+		media.select("file:///preview/cloudforest/index.html", "light"),
+		{
+			message: "cloudforest does not declare the light color scheme",
+		},
+	);
+	assert.equal(applied.length, 2);
+});
+
+test("pins the clock and repeats both sources of entropy when a page opens", () => {
+	const sample = () =>
+		runInNewContext(
+			steadySource(true) +
+				`
+		JSON.stringify({
+			random: Math.random(),
+			bytes: [...crypto.getRandomValues(new Uint8Array(4))],
+			date: new window.Date().getTime(),
+			now: window.Date.now(),
+		});`,
+			{ window: {}, crypto: { getRandomValues: (array) => array } },
+		);
+	const first = JSON.parse(sample());
+	assert.equal(first.random, 0.35861058719456196);
+	assert.equal(first.date, first.now);
+	assert.equal(first.bytes.length, 4);
+	assert.deepEqual(JSON.parse(sample()), first);
 });

@@ -1,3 +1,4 @@
+import { FAMILY_FOLDER } from "../../../../../src/sites.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
@@ -13,10 +14,12 @@ import {
 } from "../../../../../scripts/shared/testing/roots.mjs";
 
 const SITE = new URL("../../../../../", import.meta.url);
-const FAMILY_SOURCE_PATH = new URL("src/shared/", SITE);
+
+const FAMILY_SOURCE_PATH = new URL(`${FAMILY_FOLDER}/`, SITE);
+
 const OPTIONAL_STYLES = [
 	"src/shared/tokens/scale.tokens.mjs",
-	"src/shared/tokens/palettes.tokens.mjs",
+	"src/shared/tokens/soup-palette.tokens.mjs",
 	"src/shared/tokens/balloon-palette.tokens.mjs",
 	"src/shared/tokens/forest-palette.tokens.mjs",
 	"src/shared/tokens/sunset-palette.tokens.mjs",
@@ -34,10 +37,11 @@ const OPTIONAL_STYLES = [
 	"src/shared/navigation/foot.tokens.mjs",
 	"src/shared/navigation/foot.css",
 ];
+
 export const buildOptionalStyles = (folder) => {
 	const app = join(folder, "src", "fixture");
 	mkdirSync(app, { recursive: true });
-	copySourceFolder(FAMILY_SOURCE_PATH, join(folder, "src/shared"));
+	copySourceFolder(FAMILY_SOURCE_PATH, join(folder, FAMILY_FOLDER));
 	const builder = join(folder, "scripts/build/stylesheets/stylesheets.mjs");
 	copyFixtureFiles(folder, [
 		"scripts/build/stylesheets/stylesheets.mjs",

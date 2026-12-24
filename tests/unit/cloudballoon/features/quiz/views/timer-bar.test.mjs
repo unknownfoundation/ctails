@@ -1,9 +1,7 @@
+import { formatTimerClock } from "../../../../../../src/cloudballoon/features/quiz/engine/answer-clock.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import {
-	formatTimerClock,
-	paintTimerBar,
-} from "../../../../../../src/cloudballoon/features/quiz/views/timer-bar.mjs";
+import { paintTimerBar } from "../../../../../../src/cloudballoon/features/quiz/views/timer-bar.mjs";
 
 it("draws the supplied clock digits and keeps a paused fractional bar stationary", () => {
 	assert.equal(

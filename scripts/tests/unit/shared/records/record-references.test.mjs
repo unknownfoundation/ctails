@@ -7,13 +7,18 @@ import {
 } from "../../../../shared/records/record-references.mjs";
 
 const NAMES_NO_PRODUCT_FILE_PATTERN = /names no <product>\/<file>/;
+
 const HOLDS_NO_KEY_GLOSSARY_AFTER_SITE_AWS_PATTERN =
 	/holds no key "glossary" after site\.aws/;
+
 const HOLDS_0_ITEMS_WITH_ID_NINE_NOT_ONE_PATTERN =
 	/holds 0 items with id=nine, not one/;
+
 const HOLDS_2_ITEMS_WITH_ID_TWO_NOT_ONE_PATTERN =
 	/holds 2 items with id=two, not one/;
+
 const IS_NO_LIST_TO_PICK_PATTERN = /is no list to pick/;
+
 const IS_NOT_KEYS_POSITIONS_AND_KEY_VALUE_PICKS_PATTERN =
 	/is not keys, positions and \[key=value\] picks/;
 

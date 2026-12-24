@@ -2,22 +2,36 @@
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { crc32, deflateSync } from "node:zlib";
+
 const { PNG } = createRequire(import.meta.url)("pngjs");
 
 const HEIGHT_AT = 4;
+
 const BYTE = 255;
+
 const CHANNELS = { 2: 3, 6: 4 };
+
 const HEADER_LENGTH = 13;
+
 const BIT_DEPTH_AT = 8;
+
 const BIT_DEPTH = 8;
+
 const WORD_BYTES = 4;
+
 const PNG_SIGNATURE = Buffer.from("89504e470d0a1a0a", "hex");
+
 const COLOUR_BUCKET = 16;
+
 const RGBA = 4;
+
 const RGB_CHANNELS = 3;
+
 // The measured smoothing cases change at most 0.104% of a viewport; this ceiling is only for local edges.
 const EDGE_SMOOTHING_SHARE = 0.0012;
+
 const EDGE_NEIGHBOURHOOD = 4;
+
 // In the accepted profile capture, the pale marks differ from the flat background by at most four 8-bit channel levels.
 const PALE_PIXEL_CHANNEL_DELTA = 4;
 
@@ -41,34 +55,6 @@ const decode = (png) => {
 	return { width, height, bpp, rows };
 };
 
-export const pixelsAt = (png, points) => {
-	const { rows, bpp } = decode(png);
-	return points.map(([x, y]) => [
-		...rows[y].subarray(x * bpp, x * bpp + RGB_CHANNELS),
-	]);
-};
-
-// Crop the same captured viewport used by the bar observation.
-export const cropFrame = (png, { x, y, width, height }) => {
-	const source = PNG.sync.read(png);
-	if (
-		![x, y, width, height].every(Number.isInteger) ||
-		x < 0 ||
-		y < 0 ||
-		width <= 0 ||
-		height <= 0 ||
-		x + width > source.width ||
-		y + height > source.height
-	)
-		throw Error("frame crop is outside its viewport");
-	const data = Buffer.alloc(width * height * RGBA);
-	for (let row = 0; row < height; row++) {
-		const start = ((y + row) * source.width + x) * RGBA;
-		source.data.copy(data, row * width * RGBA, start, start + width * RGBA);
-	}
-	return PNG.sync.write({ width, height, data });
-};
-
 const measure = (a, b, changed) => {
 	let pixels = 0,
 		x0 = Infinity,
@@ -90,14 +76,6 @@ const measure = (a, b, changed) => {
 		}
 	}
 	return { pixels, box: pixels > 0 ? { x0, y0, x1, y1 } : null };
-};
-
-export const where = (pngA, pngB) => {
-	const a = decode(pngA),
-		b = decode(pngB);
-	if (a.width !== b.width || a.height !== b.height || a.bpp !== b.bpp)
-		return null;
-	return measure(a, b);
 };
 
 const readPixel = (frame, x, y) =>
@@ -239,6 +217,67 @@ const isIsolatedPalePixelOn = (backgroundFrame, alteredFrame, [x, y]) => {
 const isIsolatedPalePixel = (a, b, point) =>
 	isIsolatedPalePixelOn(a, b, point) || isIsolatedPalePixelOn(b, a, point);
 
+const chunk = (type, bytes) => {
+	const length = Buffer.alloc(WORD_BYTES),
+		check = Buffer.alloc(WORD_BYTES);
+	const body = Buffer.concat([Buffer.from(type), bytes]);
+	length.writeUInt32BE(bytes.length);
+	check.writeUInt32BE(crc32(body));
+	return Buffer.concat([length, body, check]);
+};
+
+// An 8-bit grayscale PNG. White means a changed pixel, black an unchanged one.
+const maskPng = (width, height, scanlines) => {
+	const header = Buffer.alloc(HEADER_LENGTH);
+	header.writeUInt32BE(width);
+	header.writeUInt32BE(height, HEIGHT_AT);
+	header[BIT_DEPTH_AT] = BIT_DEPTH;
+	return Buffer.concat([
+		PNG_SIGNATURE,
+		chunk("IHDR", header),
+		chunk("IDAT", deflateSync(scanlines)),
+		chunk("IEND", Buffer.alloc(0)),
+	]);
+};
+
+const size = (frame) => frame && [frame.width, frame.height];
+
+export const pixelsAt = (png, points) => {
+	const { rows, bpp } = decode(png);
+	return points.map(([x, y]) => [
+		...rows[y].subarray(x * bpp, x * bpp + RGB_CHANNELS),
+	]);
+};
+
+// Crop the same captured viewport used by the bar observation.
+export const cropFrame = (png, { x, y, width, height }) => {
+	const source = PNG.sync.read(png);
+	if (
+		![x, y, width, height].every(Number.isInteger) ||
+		x < 0 ||
+		y < 0 ||
+		width <= 0 ||
+		height <= 0 ||
+		x + width > source.width ||
+		y + height > source.height
+	)
+		throw Error("frame crop is outside its viewport");
+	const data = Buffer.alloc(width * height * RGBA);
+	for (let row = 0; row < height; row++) {
+		const start = ((y + row) * source.width + x) * RGBA;
+		source.data.copy(data, row * width * RGBA, start, start + width * RGBA);
+	}
+	return PNG.sync.write({ width, height, data });
+};
+
+export const where = (pngA, pngB) => {
+	const a = decode(pngA),
+		b = decode(pngB);
+	if (a.width !== b.width || a.height !== b.height || a.bpp !== b.bpp)
+		return null;
+	return measure(a, b);
+};
+
 // Exact measurement remains available for receipts. Visual equivalence also requires the caller's unchanged layout.
 export const sameFramePixels = (pngA, pngB, sameLayout = false) => {
 	if (pngA.equals(pngB)) return true;
@@ -272,33 +311,10 @@ export const framePixelDigest = (png) => {
 	return hash.digest("hex");
 };
 
-// An 8-bit grayscale PNG. White means a changed pixel, black an unchanged one.
-const maskPng = (width, height, scanlines) => {
-	const chunk = (type, bytes) => {
-		const length = Buffer.alloc(WORD_BYTES),
-			check = Buffer.alloc(WORD_BYTES);
-		const body = Buffer.concat([Buffer.from(type), bytes]);
-		length.writeUInt32BE(bytes.length);
-		check.writeUInt32BE(crc32(body));
-		return Buffer.concat([length, body, check]);
-	};
-	const header = Buffer.alloc(HEADER_LENGTH);
-	header.writeUInt32BE(width);
-	header.writeUInt32BE(height, HEIGHT_AT);
-	header[BIT_DEPTH_AT] = BIT_DEPTH;
-	return Buffer.concat([
-		PNG_SIGNATURE,
-		chunk("IHDR", header),
-		chunk("IDAT", deflateSync(scanlines)),
-		chunk("IEND", Buffer.alloc(0)),
-	]);
-};
-
 // Only changed pixels contribute colours. The crop includes the holes in the change and preserves A → B.
 export const reviewPixels = (pngA, pngB) => {
 	const a = pngA && decode(pngA),
 		b = pngB && decode(pngB);
-	const size = (frame) => frame && [frame.width, frame.height];
 	const sizes = { sizeA: size(a), sizeB: size(b) };
 	if (
 		!(a && b && a.width === b.width && a.height === b.height && a.bpp === b.bpp)

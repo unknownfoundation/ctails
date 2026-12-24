@@ -1,21 +1,22 @@
-import { playRightAndAdvance } from "../../../../../../fixtures/cloudforest/game-last-card-fixture.mjs";
 // Drive the Last card rules through accepted actions and an injected clock.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { requireAdmissibleQuestions } from "../../../../../../../src/cloudforest/features/table/engine/questions/question-ledger.mjs";
 import {
+	cone,
+	joker,
+	leaf,
+	playRightAndAdvance,
+	restoreLastCard,
+	special,
+	suits,
+} from "../../../../../../fixtures/cloudforest/game-last-card-fixture.mjs";
+import { tableSceneFor } from "../../../../../../fixtures/cloudforest/scene-fixture.mjs";
+import {
+	lastCardTable as fixture,
 	hand,
 	lastCardQuestions,
-	lastCardTable as fixture,
 } from "../../../../../../fixtures/cloudforest/sheet-table.mjs";
-import {
-	suits,
-	cone,
-	leaf,
-	joker,
-	special,
-	restoreLastCard,
-} from "../../../../../../fixtures/cloudforest/game-last-card-fixture.mjs";
 
 const fullHandAwaitingSuit = (stock) => {
 	const game = fixture();
@@ -169,7 +170,7 @@ it("on a wrong or late ordinary answer the played card stays on the pile, the pl
 	}
 });
 
-it("a missed special takes its configured penalty and keeps its suit and direction", () => {
+it("a missed king takes two cards and another missed special takes one, keeping suit and direction", () => {
 	for (const kind of special) {
 		const game = fixture({ seats: 3 });
 		const [seat, , next] = game.arrange({
@@ -182,6 +183,7 @@ it("a missed special takes its configured penalty and keeps its suit and directi
 			direction: -1,
 		});
 		const [top, second] = game.table.zones.deck;
+		const [, retained] = hand(game.table, seat);
 		game.press("play");
 		game.judge("wrong");
 		game.press("next");
@@ -194,6 +196,10 @@ it("a missed special takes its configured penalty and keeps its suit and directi
 			assert.equal(hand(game.table, seat).at(-1), second);
 		} else assert.deepEqual(game.table.zones.deck, [second]);
 		assert.equal(game.table.turnSeat, next);
+		assert.deepEqual(
+			hand(game.table, seat),
+			kind === "king" ? [retained, top, second] : [retained, top],
+		);
 	}
 });
 
@@ -291,17 +297,23 @@ it("the opening deal counts as cards drawn from the deck", () => {
 	);
 });
 
-it("a right jack skips the next seat in either direction", () => {
-	for (const direction of [1, -1]) {
-		const game = fixture({ seats: 4 });
-		const seats = game.arrange({
-			hands: [[["jack", "cone"], leaf], [cone], [cone], [cone]],
-			direction,
-		});
-		const expected = seats[2];
-		playRightAndAdvance(game);
-		assert.equal(game.table.turnSeat, expected);
-	}
+it("a right jack skips one seat, returning to the same player at two seats", () => {
+	for (const seatCount of [2, 3, 4])
+		for (const direction of [1, -1]) {
+			const game = fixture({ seats: seatCount });
+			const seats = game.arrange({
+				hands: [
+					[["jack", "cone"], cone],
+					...Array.from({ length: seatCount - 1 }, () => [cone]),
+				],
+				direction,
+			});
+			const skipped = direction === 1 ? 2 : seatCount - 2;
+			const expected = seats[seatCount === 2 ? 0 : skipped];
+			playRightAndAdvance(game);
+			assert.equal(game.table.turnSeat, expected);
+			assert.equal(game.actions("play")[0].seat, expected);
+		}
 });
 
 it("the actor chooses which extra card leaves and the queen stays on the pile", () => {
@@ -329,21 +341,6 @@ it("a queen alone wins without an extra choice", () => {
 	assert.equal(game.table.endReason, "empty-hand");
 	assert.equal(game.table.report.places[0].seat, seat);
 	assert.deepEqual(game.actions("remove"), []);
-});
-
-it("a right king gives the next seat the configured top cards before playing", () => {
-	const game = fixture();
-	const [, next] = game.arrange({
-		hands: [[["king", "cone"], leaf], [cone]],
-		stock: [leaf, leaf, cone],
-	});
-	const original = [...game.table.zones.deck];
-	playRightAndAdvance(game);
-	game.press("draw");
-	game.press("draw");
-	assert.deepEqual(hand(game.table, next).slice(1), original.slice(0, 2));
-	assert.deepEqual(game.table.zones.deck, original.slice(2));
-	assert.equal(game.table.turnSeat, next);
 });
 
 it("a king refills a short pile and gives the next seat two draws", () => {
@@ -422,11 +419,76 @@ it("the four jokers have distinct pictures and a ready joker fits each suit", ()
 		const jokers = Object.values(game.table.cardPlaces ?? {}).filter(
 			(place) => place.kind === "joker",
 		);
-		assert.equal(new Set(jokers.map((place) => place.artId)).size, 4);
+		assert.deepEqual(jokers.map((place) => place.artId).sort(), [
+			"crow",
+			"firefly",
+			"ladybird",
+			"moth",
+		]);
 		const [seat] = game.arrange({ hands: [[joker], [cone]], follow });
 		assert.deepEqual(
 			game.actions("play").map((action) => action.id),
 			hand(game.table, seat),
 		);
+	}
+});
+
+it("Last card opens with six cards per seat and an empty pile at every allowed seat count", () => {
+	for (const count of [2, 3, 4]) {
+		const drawn = new Set();
+		for (let seed = 0; seed < 32; seed++) {
+			const match = fixture({ seats: count, seed });
+			drawn.add(match.table.starter);
+			const scene = tableSceneFor(
+				match.table,
+				match.engine.listLegalActions(match.table),
+				match.events,
+			);
+			assert.deepEqual(
+				Object.entries(scene.plates)
+					.filter(([, plate]) => plate.gold)
+					.map(([id]) => id),
+				[match.table.starter],
+			);
+		}
+		assert.equal(drawn.size, count);
+		const game = fixture({ seats: count });
+		assert.equal(game.table.seats.length, count);
+		assert.deepEqual(
+			game.table.seats.map(({ id }) => hand(game.table, id).length),
+			Array(count).fill(6),
+		);
+		assert.deepEqual(game.table.zones.pile, []);
+		assert.equal(game.table.lastCard.followSuit, null);
+		assert.ok(game.table.seats.some(({ id }) => id === game.table.turnSeat));
+		assert.ok(
+			game.actions("play").every(({ seat }) => seat === game.table.turnSeat),
+		);
+	}
+});
+
+it("a counted Leaf 7 allows a Leaf, a different-suit 7 and a Joker, but no unrelated card", () => {
+	for (const index of [0, 1, 2]) {
+		const game = fixture();
+		const [seat] = game.arrange({
+			follow: "leaf",
+			pile: [["number", "leaf", undefined, "7"]],
+			hands: [
+				[
+					["number", "leaf", undefined, "3"],
+					["number", "acorn", undefined, "7"],
+					joker,
+					["number", "cone", undefined, "4"],
+				],
+				[cone],
+			],
+		});
+		const held = hand(game.table, seat);
+		assert.deepEqual(
+			game.actions("play").map((action) => action.id),
+			held.slice(0, 3),
+		);
+		game.press("play", { id: held[index] });
+		assert.equal(game.table.question.placeId, held[index]);
 	}
 });

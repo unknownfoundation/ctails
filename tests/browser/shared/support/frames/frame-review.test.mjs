@@ -1,42 +1,55 @@
-import { registerPlantedReviewCases } from "../register-planted-review-cases.mjs";
 // The frame runner keeps equal filenames with their own state, indexes every planted difference, settles each arrival, retakes a slow state and refuses an unsteady or unreadable reference.
+import { registerPlantedReviewCases } from "../register-planted-review-cases.mjs";
 import { it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-
 import { writeReview } from "../../../../../scripts/report/review-page/review-page.mjs";
 import {
 	parseHtml,
 	listMarkupNodes,
 } from "../../../../../src/shared/build/html.mjs";
 import { frame } from "../../../../../scripts/shared/testing/fixtures/review-fixture.mjs";
-
+import { RUN_FAILED } from "../../../../../scripts/shared/testing/roots.mjs";
 import { measure } from "../fixtures/measure-review-fixture.mjs";
 
 const REVIEW_PAIRS_GROUPS_OMITTED_PATTERN =
 	/^review: 1 pairs, 1 groups, 0 omitted\b/;
+
 const COMPARED_DIFFER_UNSTEADY_BROKEN_PATTERN =
 	/1 compared, 0 differ, 1 unsteady, 0 broken/;
+
 const SLOW_STATE_PATTERN = /a slow state/;
+
 const COMPARED_DIFFER_UNSTEADY_BROKEN_EXPRESSION =
 	/1 compared, 0 differ, 0 unsteady, 0 broken, 1 slow \(passed on a second take\)/;
+
 const BROKEN_FAILED_SECOND_LOAD_PATTERN = /BROKEN .*A failed on a second load/;
+
 const COMPARED_DIFFER_UNSTEADY_BROKEN_TEXT_PATTERN =
 	/1 compared, 0 differ, 0 unsteady, 1 broken/;
+
 const BROKEN_RETAKE_FAILED_PATTERN = /BROKEN .*a retake failed/;
+
 const UNSTEADY_CANDIDATE_DIFFERS_ITSELF_PATTERN =
 	/UNSTEADY .*the candidate differs from itself/;
+
 const DIFFERS_SITE_PAGE_OPEN_PATTERN =
 	/DIFFERS {2}site\/page\.html\?open at 3: frame 1, 1 pixel/;
+
 const COMPARED_DIFFER_UNSTEADY_BROKEN_MATCH =
 	/1 compared, 0 differ, 0 unsteady, 0 broken/;
+
 const COMPARED_DIFFER_UNSTEADY_BROKEN_MARKUP_PATTERN =
 	/1 compared, 1 differ, 0 unsteady, 0 broken/;
+
 const UNSTEADY_SITE_PAGE_OPEN_PATTERN =
 	/UNSTEADY site\/page\.html\?open at 3: the source differs from itself/;
 
-const RUNNER = "tests/browser/shared/support/frames/run.mjs";
+const SIGNAL_PREPARATION_LINE =
+	/^(clock pinned|hold signal|signal readiness|capture signal)/;
+
+const RUNNER = "tests/browser/shared/support/frames/compare-frames.mjs";
 
 const cases = [
 	{
@@ -114,6 +127,67 @@ it("settles the Sunset registered arrival before every frame take", (t) => {
 		["take A 1", "take B 1", "take A 2"],
 	);
 	assert.deepEqual(pairs, []);
+});
+
+it("holds the registered Balloon signal before every frame take", (t) => {
+	const { output } = measure({
+		t,
+		runnerFile: RUNNER,
+		browserCode: {
+			balloon: true,
+			state: "?state=question&time=120&signal=30",
+			status: 0,
+		},
+		flags: ["--frames=1"],
+	});
+	const preparation = output
+		.split("\n")
+		.filter((line) => SIGNAL_PREPARATION_LINE.test(line));
+	assert.deepEqual(
+		preparation,
+		["A", "B", "A"].flatMap(() => [
+			"clock pinned true",
+			"hold signal true",
+			"signal readiness true",
+			"capture signal held true",
+		]),
+	);
+});
+
+it("leaves a Balloon question without a requested signal unpinned", (t) => {
+	const { output } = measure({
+		t,
+		runnerFile: RUNNER,
+		browserCode: {
+			balloon: true,
+			state: "?state=question",
+			status: 0,
+		},
+		flags: ["--frames=1"],
+	});
+	assert.deepEqual(
+		output.split("\n").filter((line) => SIGNAL_PREPARATION_LINE.test(line)),
+		["A", "B", "A"].flatMap(() => [
+			"clock pinned false",
+			"capture signal held false",
+		]),
+	);
+});
+
+it("refuses a Balloon signal reading that did not settle before capture", (t) => {
+	const { output } = measure({
+		t,
+		runnerFile: RUNNER,
+		browserCode: {
+			balloon: true,
+			state: "?state=question&signal=30",
+			signalReady: false,
+			status: RUN_FAILED,
+		},
+		flags: ["--frames=1"],
+	});
+	assert.match(output, /signal readiness true/);
+	assert.doesNotMatch(output, /capture signal held/);
 });
 
 it("refuses a Sunset candidate whose first settled capture differs from its next", (t) => {

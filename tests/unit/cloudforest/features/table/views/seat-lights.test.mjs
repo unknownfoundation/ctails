@@ -5,10 +5,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 const OLD_TARGET = { x: 0, y: 0, width: 20, height: 10 };
+
 const NEW_TARGET = { x: 100, y: 100, width: 20, height: 10 };
+
 const RESIZED_TARGET = { ...NEW_TARGET, y: 112, width: 50, height: 25 };
 
-function lightFixture() {
+const lightFixture = () => {
 	const properties = new Map(),
 		attributes = new Set(),
 		timers = [];
@@ -24,7 +26,7 @@ function lightFixture() {
 		attributes,
 		timers,
 	};
-}
+};
 
 describe("The turn light", () => {
 	it("moves to the next seat at once, with no fade and no wait", () => {

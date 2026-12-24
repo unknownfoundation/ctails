@@ -1,10 +1,11 @@
-import { it } from "node:test";
-import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
-import { startPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
 import assert from "node:assert/strict";
+import { it } from "node:test";
+import { tableLayoutSettings as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { readPageInputs } from "../../../../../../../src/cloudforest/build/page-inputs.mjs";
+import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
+import { proofBoxes } from "../../../../../../fixtures/cloudforest/table-proof-boxes.mjs";
 
-startPageInputs();
+readPageInputs();
 
 it("keeps the configured plate dimensions in real pixels when their scale changes", () => {
 	const input = {
@@ -12,7 +13,7 @@ it("keeps the configured plate dimensions in real pixels when their scale change
 		seatCount: 1,
 		counts: [1],
 		turn: 0,
-		box: config.proofBoxes[2],
+		box: proofBoxes[2],
 	};
 	const physical = calculateTableLayout(config, input).seats[0].plate;
 	assert.equal(physical.width, config.plate.width);

@@ -1,32 +1,36 @@
 // A verdict behind a dialog returns focus when the dialog closes.
 import {
+	buildQuizElement,
+	focusQuizHeading,
 	readQuizElement,
-	readDurationMilliseconds,
-	writeWord,
-	sound,
+	scrollQuizIntoView,
 	world,
-} from "../../../adapters/core.mjs";
+} from "../../../adapters/page-elements.mjs";
+import { writeWord } from "../../../adapters/script-words.mjs";
+import { sound } from "../../../adapters/sound-cues.mjs";
+import { readDurationMilliseconds } from "../../../adapters/token-reads.mjs";
+import { CLIMB_AFTER_NOTES_COUNT } from "../config/verdict-sound.mjs";
 import { SIGNAL_LOG } from "../consts/quiz-selectors.mjs";
-import { sittingState } from "./sitting-state.mjs";
-import { stopClock, clearPendingSignals } from "./answer-timer.mjs";
-import { buildQuestionControls } from "../engine/sitting.mjs";
 import { buildQuestionEvidence } from "../engine/evidence.mjs";
-import { buildActiveQuestionView } from "./question-controls.mjs";
-import { flight, showCurrentScore } from "./quiz-flight.mjs";
-import { applyDialogReturn, hasOpenDialog } from "./dialog-state.mjs";
+import { buildQuestionControls } from "../engine/sitting.mjs";
 import { paintQuestionVerdict } from "../views/live-question.mjs";
 import { paintQuizScreen } from "../views/screen.mjs";
 import { paintEmptyClockSignals } from "../views/timer-bar.mjs";
-import { buildQuizElement } from "../adapters/quiz-input.mjs";
-import { CLIMB_AFTER_NOTES_COUNT } from "../config/verdict-sound.mjs";
+import { clearPendingSignals, stopClock } from "./answer-timer.mjs";
+import { applyDialogReturn, hasOpenDialog } from "./dialog-state.mjs";
+import { buildActiveQuestionView } from "./question-controls.mjs";
+import { flight, showCurrentScore } from "./quiz-flight.mjs";
+import { sittingState } from "./sitting-state.mjs";
+
 const choiceState = {
 	"picked-right": "right",
 	"picked-wrong": "wrong",
 	"omitted-right": "answer",
 };
-export function showVerdict(event, isQuiet) {
+
+export const showVerdict = (event, isQuiet) => {
 	stopClock();
-	const { question, endsRound } = buildQuestionControls(sittingState.sitting);
+	const { question, nextWord } = buildQuestionControls(sittingState.sitting);
 	const evidence = buildQuestionEvidence(question, event.pickedIds);
 	const view = buildActiveQuestionView(question, event);
 	const isRight = event.outcome === "right";
@@ -57,7 +61,7 @@ export function showVerdict(event, isQuiet) {
 			view,
 			choices,
 			outcome: event.outcome,
-			nextWord: endsRound ? "question.toEnd" : "question.next",
+			nextWord,
 		},
 		writeWord,
 		makeElement: buildQuizElement,
@@ -84,8 +88,8 @@ export function showVerdict(event, isQuiet) {
 		);
 		if (hasOpenDialog()) applyDialogReturn(heading);
 		else {
-			heading.focus({ preventScroll: true });
-			heading.scrollIntoView({ block: "nearest" });
+			focusQuizHeading(heading);
+			scrollQuizIntoView(heading);
 		}
 	}
-}
+};

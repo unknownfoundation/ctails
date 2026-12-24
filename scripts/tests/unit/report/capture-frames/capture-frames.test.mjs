@@ -1,16 +1,23 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { runCaptureFrames } from "../../../../report/capture-frames/capture-frames.mjs";
+import { runCaptureFrames } from "../../../../report/capture-frames.mjs";
 
 const HEIGHT_900_PATTERN = /height="900"/;
+
 const QUERY_SELECTOR_PANE_PATTERN = /querySelector\("\.pane"\)/;
+
 const SELECTOR_TITLE_PATTERN = /selector = "#title"/;
+
 const TOP_0_PATTERN = /top:0,/;
+
 const TOP_740_PATTERN = /top:740,/;
+
 const AMP_LEFT_PNG_PATTERN = /A&amp;left\.png/;
 
 const output = "/prepared-frames";
+
 const frame = Buffer.from([8, 16, 24]);
+
 const png = (width, height) => {
 	const bytes = Buffer.alloc(24);
 	Buffer.from("89504e470d0a1a0a", "hex").copy(bytes);
@@ -18,6 +25,7 @@ const png = (width, height) => {
 	bytes.writeUInt32BE(height, 20);
 	return bytes;
 };
+
 const prepareCapture = ({
 	environment = {},
 	images = {},
@@ -129,6 +137,7 @@ it("reports omitted pair operands and an undecodable image without writing a pai
 });
 
 const sampleName = "sample";
+
 for (const [options, report, writes] of [
 	[{ metrics: null }, "missing viewport or anchor in sample", 0],
 	[

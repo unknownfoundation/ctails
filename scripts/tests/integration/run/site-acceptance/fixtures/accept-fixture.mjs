@@ -1,60 +1,24 @@
 // Acceptance fixtures, child scripts and runners that the acceptance command tests share.
 import { spawnSync } from "node:child_process";
-import {
-	cpSync,
-	mkdirSync,
-	readdirSync,
-	symlinkSync,
-	utimesSync,
-} from "node:fs";
+import { cpSync, mkdirSync, readdirSync, utimesSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { forestCases } from "../../../../../../tests/browser/cloudforest/support/play-and-keep.mjs";
-import { viewsOf } from "../../../../../../tests/browser/shared/support/viewports.mjs";
 import {
-	writeSourceFiles,
 	buildCheckFixtureTree,
+	writeSourceFiles,
 } from "../../../../../shared/testing/fixtures/check-tree.mjs";
 import { writeFixtureSiteRegistry } from "../../../../../shared/testing/site-registry.mjs";
 
-export const acceptPath = new URL(
-	"../../../../../run/site-acceptance/site-acceptance.mjs",
+const acceptPath = new URL(
+	"../../../../../run/site-acceptance.mjs",
 	import.meta.url,
 ).pathname;
 
-export const ADDRESS_COUNT =
-	"built-addresses: 1 addresses selected, 2 views checked, 2 views measured, 0 Forest cases checked, 0 Balloon cases checked, 0 skipped, 0 kinds, 0 findings in 91000 ms";
-
 const ACCEPTANCE_OUTPUT_LIMIT = 2 ** 21;
 
-export const addressWork = {
-	scope: "cloudsoup",
-	selected: 1,
-	views: 2,
-	forest: 0,
-	balloon: 0,
-	skips: [],
-	observations: viewsOf("360,1440").map(([, width, height]) => ({
-		product: "cloudsoup",
-		address: "cloudsoup/index.html",
-		width,
-		height,
-		action: "registered view",
-		kind: "view",
-	})),
-};
-
-export const ADDRESSES = [
-	...addressWork.observations.flatMap((observation) =>
-		["planned", "measured"].map(
-			(status) =>
-				`address observation: ${JSON.stringify({ ...observation, status })}`,
-		),
-	),
-	"built-addresses scope: cloudsoup",
-	ADDRESS_COUNT,
-	"",
-].join("\n");
+export const browserResult = (stats = {}) =>
+	JSON.stringify({
+		stats: { expected: 2, unexpected: 0, flaky: 0, skipped: 0, ...stats },
+	});
 
 export const ok = (stdout) => ({ status: 0, stdout, stderr: "" });
 
@@ -66,27 +30,13 @@ export const PRODUCT = "cloudsoup";
 
 export const SUNSET = "cloudsunset";
 
-export const BALLOON = "cloudballoon";
+const BALLOON = "cloudballoon";
 
 export const FOREST = "cloudforest";
 
 export const PRODUCTS = [PRODUCT, BALLOON, FOREST, SUNSET];
 
-export const FOREST_CASE_COUNT = forestCases(
-	{},
-	{
-		root: fileURLToPath(new URL("../../../../../../", import.meta.url)),
-		built: ".",
-	},
-).length;
-
-export const BALLOON_CASE_COUNT = 120;
-
-export const SOUP_CASE_COUNT = 96;
-
-export const SOUP_CASE_SUMMARY = `built-addresses: ${SOUP_CASE_COUNT} Cloud Soup cases checked`;
-
-export const HOME = "dist/cloudsoup/index.html";
+const HOME = "dist/cloudsoup/index.html";
 
 export const CARD = "dist/cloudsoup/card.html";
 
@@ -101,6 +51,13 @@ const checkStub = "console.log('all: 1 checks run, 0 failed');";
 
 export const acceptanceFixture = (extraFiles = {}) => {
 	const root = buildCheckFixtureTree({
+		"package.json": {
+			scripts: { build: ["node", "scripts/build/fixture-build.mjs"].join(" ") },
+		},
+		"scripts/build/fixture-build.mjs": `import { writeFileSync } from 'node:fs';
+if (process.env.SITE_REVIEW_ADDRESSES !== '1') throw Error('review mode required');
+writeFileSync('build-mode', 'review');
+console.log('site: 4 products, 1 shared files, 5 files total');`,
 		"src/cloudsoup/page-registry.json": {
 			pages: { "cloudsoup/index.html": {}, "cloudsoup/card.html": {} },
 			states: [{ page: "cloudsoup/index.html", state: "" }],
@@ -112,21 +69,24 @@ export const acceptanceFixture = (extraFiles = {}) => {
 		[CARD]: "<title>Card</title>",
 		"tests/unit/cloudsoup/fixture.test.mjs": FIXTURE_TEST,
 		"tests/unit/shared/fixture.test.mjs": FIXTURE_TEST,
-		"scripts/check/all/all.mjs": checkStub,
+		"scripts/check/all.mjs": checkStub,
 		...extraFiles,
 	});
-	const site = join(dirname(acceptPath), "../../..");
+	const site = join(dirname(acceptPath), "../..");
 	for (const runner of [
-		"site-acceptance",
-		"build-freshness",
-		"site-test-suites",
-		"site-test-levels",
+		"site-acceptance.mjs",
+		"build-freshness.mjs",
+		"site-test-suites.mjs",
+		"site-test-levels.mjs",
 	]) {
 		const path = join("scripts/run", runner);
 		cpSync(join(site, path), join(root, path), { recursive: true });
 	}
 	for (const path of [
-		"scripts/shared/node/require-node-version.mjs",
+		"scripts/shared/require-node-version.mjs",
+		"src/shared/locales/about.mjs",
+		"scripts/run/gates/settings.mjs",
+		"scripts/shared/config/forest-matrix-coverage.mjs",
 		"scripts/shared/delivery/build-page-resource-graph.mjs",
 		"src/shared/build/html.mjs",
 		"scripts/shared/delivery/first-load-weight.mjs",
@@ -158,55 +118,15 @@ export const acceptanceFixture = (extraFiles = {}) => {
 		utimesSync(join(root, path), EARLIER, EARLIER);
 	}
 	for (const path of [HOME, CARD]) utimesSync(join(root, path), LATER, LATER);
-	for (const file of [
-		"scripts/shared/testing/roots.mjs",
-		"tests/browser/shared/support/addresses/address-counts.mjs",
-		"tests/browser/shared/support/addresses/plan.mjs",
-		"scripts/shared/browser-preview/chrome-devtools-session.mjs",
-		"tests/browser/shared/support/browser-session.mjs",
-		"tests/browser/shared/support/score.mjs",
-		"tests/browser/shared/support/animation-ids.mjs",
-		"tests/browser/shared/support/viewports.mjs",
-		"tests/browser/shared/support/addresses/registered.mjs",
-		"tests/browser/shared/support/addresses/forest-state-labels.mjs",
-		"tests/browser/shared/support/family-rules",
-		"tests/browser/shared/support/addresses/page-keys.mjs",
-		"tests/browser/shared/support/addresses/interface-words",
-		"tests/browser/cloudforest/support",
-		"tests/browser/cloudsoup/support/reading-and-search.mjs",
-		"tests/browser/cloudballoon/support",
-		"tests/browser/cloudforest/journeys/journeys.json",
-		"tests/browser/cloudforest/motion/scenes.json",
-	]) {
-		mkdirSync(dirname(join(root, file)), { recursive: true });
-		symlinkSync(join(site, file), join(root, file));
-	}
 	return root;
 };
 
-export const addressFixture = (
+export const browserFixture = (
 	child,
 	products = [SUNSET],
-	{ extraFiles = {}, withEvidence = true } = {},
+	{ extraFiles = {} } = {},
 ) => {
-	// Most diagnostics tests isolate another step by supplying a complete browser transcript.
-	const evidence = withEvidence
-		? `
-    import { formatAddressObservation, planAddresses } from './plan.mjs';
-    {
-      const scope = process.argv[2];
-      const plan = await planAddresses(scope, { root: process.cwd() });
-      for (const { reason, ...observation } of plan.observations) {
-        console.log(formatAddressObservation('planned', observation));
-        console.log(formatAddressObservation(reason ? 'due' : 'measured', observation, reason ? { reason } : {}));
-      }
-      console.log('built-addresses scope: ' + scope);
-    }
-  `
-		: "";
-	const files = {
-		"tests/browser/shared/support/addresses/run.mjs": evidence + child,
-	};
+	const files = { "node_modules/@playwright/test/cli.js": child };
 	for (const product of products.filter((name) => name !== PRODUCT)) {
 		const page = `${product}/index.html`;
 		files[`src/${product}/page-registry.json`] = {
@@ -232,7 +152,7 @@ export const runAcceptance = (
 	{
 		flags = [],
 		environment = {},
-		runner = "scripts/run/site-acceptance/site-acceptance.mjs",
+		runner = "scripts/run/site-acceptance.mjs",
 	} = {},
 ) => {
 	const {
@@ -241,7 +161,8 @@ export const runAcceptance = (
 		...env
 	} = {
 		...process.env,
-		...Object.fromEntries([["CHROME", process.execPath]]),
+		npm_config_offline: "true",
+		npm_config_update_notifier: "false",
 		...environment,
 	};
 	return spawnSync(process.execPath, [join(root, runner), product, ...flags], {
@@ -251,7 +172,7 @@ export const runAcceptance = (
 	});
 };
 
-export const addressChild = (...lines) => {
+export const browserChild = (...lines) => {
 	return lines
 		.map((line) => `console.log(${JSON.stringify(line)});`)
 		.join("\n");

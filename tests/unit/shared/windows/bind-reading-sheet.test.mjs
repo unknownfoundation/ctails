@@ -1,6 +1,7 @@
 // A script-free reading becomes a modal when its real opener is activated.
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { isOutsideSheet } from "../../../../src/shared/windows/bind-reading-sheet.mjs";
 
 class ReadingSheet extends EventTarget {
 	open = true;
@@ -123,4 +124,22 @@ it("opens once for a direct opener and returns focus to that opener on close", a
 	dialog.closeButton.dispatchEvent(new Event("click"));
 	dialog.dispatchEvent(new Event("close"));
 	assert.deepEqual(notices, ["open", "close", opener]);
+});
+
+it("treats the dialog edge as inside and rejects another target", () => {
+	const sheet = {
+		getBoundingClientRect: () => ({ left: 20, right: 80, top: 10, bottom: 60 }),
+	};
+	assert.equal(
+		isOutsideSheet({ target: sheet, clientX: 20, clientY: 60 }, sheet),
+		false,
+	);
+	assert.equal(
+		isOutsideSheet({ target: sheet, clientX: 19, clientY: 60 }, sheet),
+		true,
+	);
+	assert.equal(
+		isOutsideSheet({ target: {}, clientX: 19, clientY: 60 }, sheet),
+		false,
+	);
 });

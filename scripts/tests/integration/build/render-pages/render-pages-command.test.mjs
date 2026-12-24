@@ -11,6 +11,7 @@ import {
 } from "../../../../shared/testing/fixtures/check-tree.mjs";
 
 const LEADING_TEST_BUILT_SOUND_PATTERN = /^\/\/ Test, built sound/;
+
 const COLOR_SPACE_RED_PATTERN = /color:\s*red/;
 
 const resourceInputs = {
@@ -29,7 +30,7 @@ it("renders each resource and returns it to the same page generator before conti
 	const root = buildCheckFixtureTree({
 		[entry]: "export function startPage() { globalThis.pageStarted = true; }",
 		[DELIVERY_SUPPORT.soundPreference]:
-			"export function startSound(settings, api) { globalThis.soundApi = api; }",
+			"export function buildSoundPreference({ apiName }) { globalThis.soundApi = apiName; }",
 		[screen]: '@import "./rules.css";',
 		"src/demo/styles/rules.css": "span { color: red; }",
 	});

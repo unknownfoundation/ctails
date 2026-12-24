@@ -73,7 +73,7 @@ export default [
 		name: "critter",
 		pages: ["cloudforest/index.html"],
 		values:
-			"hedgehog, owl or mushroom: that creature does its one thing once, as a press makes it",
+			"hedgehog, owl or mushroom: that critter does its one thing once, as a press makes it",
 		appliesTo: "The registered page",
 		readers: [
 			"src/cloudforest/adapters/address.mjs",
@@ -172,13 +172,12 @@ export default [
 			"src/cloudforest/features/setup/managers/address-opening.mjs",
 			"src/cloudforest/features/table/managers/table-opening.mjs",
 			"src/cloudforest/build/review-states/table-reviews.mjs",
-			"src/cloudforest/build/review-states/board-review-parts.mjs",
 			"src/cloudforest/build/render-pages.mjs",
 		],
 		writers: [
 			"src/cloudforest/page-registry.mjs#states",
 			"src/cloudforest/build/review-states/end-reviews.mjs",
-			"src/cloudforest/board-page.mjs",
+			"src/cloudforest/adapters/board-page.mjs",
 			"src/cloudforest/features/table/managers/table-opening.mjs",
 		],
 	},
@@ -209,7 +208,6 @@ export default [
 			"src/cloudforest/features/setup/managers/areas.mjs",
 			"src/cloudforest/build/templates/early-opening.mjs",
 			"src/cloudforest/build/review-states/table-reviews.mjs",
-			"src/cloudforest/build/review-states/board-review-parts.mjs",
 			"src/cloudforest/build/review-states/flash-review.mjs",
 			"src/cloudforest/build/review-states/collect-review.mjs",
 			"src/cloudforest/build/review-states/ladder-review.mjs",
@@ -228,7 +226,7 @@ export default [
 		appliesTo: "The registered page",
 		readers: [
 			"src/cloudforest/adapters/address.mjs",
-			"src/cloudforest/board-page.mjs",
+			"src/cloudforest/adapters/board-page.mjs",
 			"src/cloudforest/features/setup/managers/areas.mjs",
 			"src/cloudforest/features/setup/managers/address-opening.mjs",
 			"src/cloudforest/build/review-states/table-reviews.mjs",
@@ -274,7 +272,6 @@ export default [
 			"src/cloudforest/features/setup/managers/address-opening.mjs",
 			"src/cloudforest/features/table/managers/table-opening.mjs",
 			"src/cloudforest/build/review-states/table-reviews.mjs",
-			"src/cloudforest/build/review-states/board-review-parts.mjs",
 			"src/cloudforest/build/review-states/flash-review.mjs",
 			"src/cloudforest/build/review-states/cycle-review.mjs",
 			"src/cloudforest/build/review-states/collect-review.mjs",
@@ -282,7 +279,7 @@ export default [
 		],
 		writers: [
 			"src/cloudforest/page-registry.mjs#states",
-			"src/cloudforest/board-page.mjs",
+			"src/cloudforest/adapters/board-page.mjs",
 		],
 	},
 	{
@@ -295,7 +292,6 @@ export default [
 			"src/cloudforest/features/setup/managers/address-opening.mjs",
 			"src/cloudforest/build/templates/early-opening.mjs",
 			"src/cloudforest/build/review-states/table-reviews.mjs",
-			"src/cloudforest/build/review-states/board-review-parts.mjs",
 		],
 		writers: ["src/cloudforest/page-registry.mjs#states"],
 	},

@@ -1,17 +1,14 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import {
-	bindLayerKeys,
-	onLayerTab,
-} from "../../../../../../src/cloudsoup/features/drawer-and-search-layer/managers/layer-keys.mjs";
+import { bindLayerKeys } from "../../../../../../src/cloudsoup/features/drawer-and-search-layer/managers/layer-keys.mjs";
 
-function setup({
+const setup = ({
 	drawerOpen = false,
 	searchOpen = false,
 	query = "soup",
 	notices = [],
 	hasAbout = false,
-} = {}) {
+} = {}) => {
 	const field = "field",
 		hit = "result",
 		clear = "clear",
@@ -89,7 +86,7 @@ function setup({
 		},
 		pressEscape: () => closer(),
 	};
-}
+};
 
 it("clears a nonempty focused query on Escape when no phone layer is open", () => {
 	const { actions, pressEscape } = setup();
@@ -180,14 +177,10 @@ it("wraps forward inside phone search from the page notice to the field", () => 
 });
 
 it("wraps the drawer from its last available focus stop to its first", () => {
-	const { page, setFocus, focusWrites, field, hit } = setup();
+	const { press, setFocus, focusWrites, field, hit } = setup({
+		drawerOpen: true,
+	});
 	setFocus(hit);
-	const handled = [];
-	onLayerTab(
-		{ key: "Tab", preventDefault: () => handled.push(true) },
-		page,
-		"drawer",
-	);
-	assert.deepEqual(handled, [true]);
+	assert.equal(press(), true);
 	assert.deepEqual(focusWrites, [field]);
 });

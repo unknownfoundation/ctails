@@ -1,12 +1,13 @@
 // The board keeps the spent slot in its original place with its card turned over.
 
-import { readTableProofSource as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { renderFlashBoard } from "../../../../../../src/cloudforest/features/table/views/flash-board.mjs";
+import { readTableProofSource as readOwnedSource } from "../../../../../support/cloudforest/read-table-page-source.mjs";
 
 const DATA_CARD_SLOT_RECORD_PATTERN =
 	/data-card="slot" data-record-id="q" data-answered><span class="card-back"/;
+
 const CLASS_RANK_WORTH_PATTERN = /class="rank worth"/;
 
 it("keeps an answered board place and covers the face", () => {
@@ -14,7 +15,11 @@ it("keeps an answered board place and covers the face", () => {
 		slots: [
 			{
 				id: "slot",
-				record: { id: "q", face: '<b class="rank">R</b>' },
+				record: {
+					id: "q",
+					face: '<b class="rank">R</b>',
+					flashFace: '<b class="rank worth">10</b>',
+				},
 				area: "Storage",
 				worth: 10,
 				spent: true,

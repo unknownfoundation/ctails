@@ -2,4 +2,8 @@
 import { areas } from "./read-reference.mjs";
 import { buildPlateCycles } from "./build-plate-cycles.mjs";
 
-export const { resolveAreaCycle, groupCycleById } = buildPlateCycles(areas);
+export let resolveAreaCycle, groupCycleById;
+
+export const readPlateCycles = () => {
+	({ resolveAreaCycle, groupCycleById } = buildPlateCycles(areas));
+};

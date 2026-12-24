@@ -1,33 +1,42 @@
-export function paintReviewSeats({ table, main, end }, seats) {
-	table.dataset.seats = seats;
-	main.dataset.seats = seats;
+import { paintTableSeatCount } from "../../../shared/page-screen.mjs";
+import { ANSWERS_INPUT } from "../consts/setup-markup.mjs";
+
+export const paintReviewSeats = ({ table, main, end }, seats) => {
+	paintTableSeatCount(main, table, seats);
 	if (end) end.dataset.seats = seats;
-}
-
-export function paintReviewAnswer({ table, dialog, findElement, way }) {
-	table.dataset.answers = way;
-	if (!dialog) return;
-	const field = findElement(`input[name="answers"][value="${way}"]`, dialog);
-	if (field) field.checked = true;
-	return field;
-}
-
-export const checkReviewAnswer = (field) => {
-	if (field) field.checked = true;
 };
 
-export function checkReviewSeat({ dialog, selectElements, name, seats }) {
+export const paintReviewAnswer = ({ table, dialog, findElement, way }) => {
+	table.dataset.answers = way;
+	const field = findElement(
+		`input[name="${ANSWERS_INPUT}"][value="${way}"]`,
+		dialog,
+	);
+	field.checked = true;
+	return field;
+};
+
+export const paintReviewAnswerSelection = (field) => {
+	field.checked = true;
+};
+
+export const paintReviewSeat = ({ dialog, selectElements, name, seats }) => {
 	const field = selectElements(`input[name="${name}"]`, dialog).find(
 		(input) => input.value === seats && !input.closest("label").hidden,
 	);
 	if (field) field.checked = true;
-}
+};
 
-export function checkNarrowReviewSeat({ dialog, findElement, name, seats }) {
+export const paintNarrowReviewSeat = ({ dialog, findElement, name, seats }) => {
 	findElement(`input[name="${name}"][value="${seats}"]`, dialog).checked = true;
-}
+};
 
-export function paintReviewName(field, text) {
+export const paintReviewName = (field, text) => {
 	field.value = text;
 	field.setAttribute("data-sample", "");
-}
+};
+
+export const paintReviewNameFocus = (holder, focused) => {
+	if (focused) holder.classList.add("is-focus");
+	else holder.classList.remove("is-focus");
+};

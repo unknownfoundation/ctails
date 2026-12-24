@@ -126,6 +126,18 @@ const registerHomeNoticeAreBothPaintedCases = ({ balloonAt }) => {
 			balloonAt(`${homeAddress}?state=noscript`, { reading: true }),
 			false,
 		);
+		assert.equal(
+			balloonAt(`${homeAddress}?state=noscript`, {
+				reading: true,
+				elements: {
+					"#home": {
+						...painted,
+						checkVisibility: (options) => !options?.visibilityProperty,
+					},
+				},
+			}),
+			false,
+		);
 		const elements = {
 			"#home button[data-area]": painted,
 			"#dialog-about": painted,

@@ -1,56 +1,24 @@
 // Load the addressed screen before applying its seats, state, focus and motion.
-import {
-	readReviewNameField,
-	readReviewNameHolder,
-	bindReviewBlurListener,
-} from "../adapters/review-opening.mjs";
-import { PAGE_SCREEN } from "../../../consts/game-vocabulary.mjs";
-import { ENDED_VISIT } from "../../../consts/table-address.mjs";
+import { ABOUT_SHEET_ID } from "../../../../shared/consts/window-state.mjs";
+
 import {
 	hasTableAddress,
 	readReviewNormalization,
 } from "../../../adapters/address.mjs";
-import { gameData } from "../../../game-tables.mjs";
 import {
 	address,
 	applyReviewAddressNormalization,
-	parameterNames,
-	main,
-	pageDocument,
-	seatsParameter,
-	table,
 	end,
 	findElement,
-	setup,
+	main,
+	pageDocument,
+	parameterNames,
+	seatsParameter,
 	selectElements,
-} from "../../../board-page.mjs";
-import {
-	ANSWERS_ALOUD,
-	COVER_PAUSED,
-	GAME,
-} from "../../../consts/game-vocabulary.mjs";
-import {
-	showForestNotice,
-	loadDecks,
-	loadTableStyles,
-	showPartError,
-} from "../../../adapters/parts.mjs";
-import { showGameStorageNotice, startReplacementGame } from "./lost-game.mjs";
-import { loadAnswerIndex } from "./answer-index.mjs";
-import { applyAskedAreas, areasParameter, readSetupAreas } from "./areas.mjs";
-import { startEntranceGrowth, startLogoPressTwinkle } from "./entrance.mjs";
-import { readMilliseconds } from "../../../adapters/token-reads.mjs";
-import { resolveTableOpening } from "./start-table.mjs";
-import {
-	setupDialogElement,
-	applySelectedGame,
-	gameOffers,
-	applySeatCount,
-	readChosenSetupValue,
-	showSetup,
-	findGameCard,
-	applySeatNameLabels,
-} from "./setup.mjs";
+	table,
+} from "../../../adapters/board-page.mjs";
+import { gameData } from "../../../adapters/game-tables.mjs";
+import { showForestNotice, showPartError } from "../../../adapters/notices.mjs";
 import {
 	buildCurrentAddress,
 	readAddressFragment,
@@ -58,102 +26,63 @@ import {
 	writeCurrentVisit,
 	writeCurrentVisitAddress,
 } from "../../../adapters/page-history.mjs";
+import { loadDecks, loadTableStyles } from "../../../adapters/parts.mjs";
+import {
+	ANSWER_MODE_ALOUD,
+	COVER_PAUSED,
+	PAGE_SCREEN,
+} from "../../../consts/game-vocabulary.mjs";
+import { ENDED_VISIT } from "../../../consts/table-address.mjs";
 import { paintPageScreen } from "../../../shared/page-screen.mjs";
 import {
-	checkNarrowReviewSeat,
-	checkReviewAnswer,
-	checkReviewSeat,
-	paintReviewAnswer,
-	paintReviewName,
-	paintReviewSeats,
-} from "../views/address-opening.mjs";
-import {
-	readReviewSetupGame,
+	bindReviewBlurListener,
+	focusReviewName,
+	readReviewNameField,
+	readReviewNameHolder,
 	readSetupHeading,
 	writeOpeningTableRelease,
 } from "../adapters/review-opening.mjs";
+import { readSelectedGame } from "../adapters/setup-controls.mjs";
+import { SETUP_PAGE_COUNT } from "../consts/setup-pages.mjs";
+import {
+	paintNarrowReviewSeat,
+	paintReviewAnswer,
+	paintReviewAnswerSelection,
+	paintReviewName,
+	paintReviewNameFocus,
+	paintReviewSeat,
+	paintReviewSeats,
+} from "../views/address-opening.mjs";
+import { applyAnswerIndex } from "../../../adapters/answer-index.mjs";
+import {
+	applyAskedAreas,
+	findSmallReviewSeats,
+	readSetupAreas,
+} from "./areas.mjs";
+import { startEntranceGrowth, startOpeningLogoTwinkle } from "./entrance.mjs";
+import { showGameStorageNotice, startReplacementGame } from "./lost-game.mjs";
+import {
+	applySeatCount,
+	applySeatNameLabels,
+	applySelectedGame,
+	findGameCard,
+	readChosenSetupValue,
+	setupDialogElement,
+	showSetup,
+} from "./setup.mjs";
+import { resolveTableOpening } from "./start-table.mjs";
 
 let showAboutSheet;
-let scheduleMotionTask;
-let focusQuiet;
-let paintWrappedNames;
 
-export function bindAddressOpening({
-	showAboutSheet: showAboutSheetInput,
-	scheduleMotionTask: scheduleMotionTaskInput,
-	focusQuiet: focusQuietInput,
-	paintWrappedNames: paintWrappedNamesInput,
-}) {
-	showAboutSheet = showAboutSheetInput;
-	scheduleMotionTask = scheduleMotionTaskInput;
-	focusQuiet = focusQuietInput;
-	paintWrappedNames = paintWrappedNamesInput;
-}
+let applyQuietFocus;
 
-export function showTabsNotice() {
-	showForestNotice("notice.tabs", showTabsNotice);
-}
-export function showReviewNotice() {
-	const requested = address.get(parameterNames.notice);
-	if (requested === "unavailable") showGameStorageNotice();
-	if (requested === "tabs") showTabsNotice();
-}
-export async function startAddressOpening() {
-	applyCanonicalReviewAddress();
-	let screen = address.get(parameterNames.screen);
-	const asked = address.get(parameterNames.state);
-	const requestedDialog = address.get(parameterNames.dialog);
-	if (requestedDialog === "about" || readAddressFragment() === "#about") {
-		showAboutSheet();
-		return;
-	}
-	if (applyEndedVisit()) return;
-	// the plain address, with nothing of the board asked, opens the setup
-	const plain = !hasTableAddress(address, {
-		...parameterNames,
-		seats: seatsParameter,
-	});
-	// &step=2|3 (the dialog's pages) belongs to the way in, whatever else the address names
-	if (address.has(parameterNames.step)) screen = "setup";
-	const gameAsked = address.get(parameterNames.game);
-	const gameId = isKnownGame(gameAsked) ? gameAsked : GAME.lastCard;
-	if (address.get(parameterNames.notice) === "1")
-		return startReplacementGame(gameId);
-	const playView = screen !== "end" && screen !== "setup" && !plain;
-	if (await resolveTableOpening({ screen, playView, gameId })) return;
-	const setupDialog =
-		(screen === "setup" || plain) &&
-		(["2", "3"].includes(address.get(parameterNames.step)) ||
-			asked === "small");
-	if (playView || screen === "end") {
-		startEntranceGrowth();
-		scheduleMotionTask(startLogoPressTwinkle, readMilliseconds("--logo-start"));
-		return;
-	}
-	if (setupDialog)
-		await Promise.all([
-			loadDecks(readSetupAreas()),
-			loadTableStyles(),
-			loadAnswerIndex(),
-		]);
-	applyReviewSetup({ screen, plain, setupDialog, asked, gameAsked });
-}
+let applyWrappedNames;
 
-export function startAddress() {
-	return startAddressOpening()
-		.catch((error) =>
-			showPartError(error, startAddressOpening, startAddressOpening),
-		)
-		.finally(() => {
-			writeOpeningTableRelease(pageDocument);
-		});
-}
-
-function isKnownGame(game) {
+const isKnownGame = (game) => {
 	return gameData.games.includes(game);
-}
+};
 
-function applyCanonicalReviewAddress() {
+const applyCanonicalReviewAddress = () => {
 	const { invalidGame, legacyPause } = readReviewNormalization(
 		address,
 		parameterNames,
@@ -166,110 +95,200 @@ function applyCanonicalReviewAddress() {
 	});
 	const query = address.toString();
 	writeCurrentVisitAddress(readVisitState(), buildCurrentAddress(query));
-}
+};
 
-function showReviewName(dialog, text) {
+const showReviewName = (dialog, text) => {
 	const field = readReviewNameField(dialog, findElement);
 
 	paintReviewName(field, text);
 	applySeatNameLabels(field);
-	field.focus({ preventScroll: true });
-	field.setSelectionRange(field.value.length, field.value.length);
+	focusReviewName(field);
 	// A held focus in a review address uses the same class as the field's focus.
 	const holder = readReviewNameHolder(field);
 
-	holder.classList.add("is-focus");
-	bindReviewBlurListener(field, () => holder.classList.remove("is-focus"));
-}
+	paintReviewNameFocus(holder, true);
+	bindReviewBlurListener(field, () => paintReviewNameFocus(holder, false));
+};
 
-function applyEndedVisit() {
+const applyEndedVisit = () => {
 	const storeRefusedEnd = readVisitState()?.[ENDED_VISIT];
 	if (typeof storeRefusedEnd === "boolean") {
 		writeCurrentVisit(null);
 		paintPageScreen(main, PAGE_SCREEN.setup);
 		if (storeRefusedEnd) showGameStorageNotice();
 		startEntranceGrowth();
-		scheduleMotionTask(startLogoPressTwinkle, readMilliseconds("--logo-start"));
+		startOpeningLogoTwinkle();
 		writeOpeningTableRelease(pageDocument);
-		focusQuiet(readSetupHeading(pageDocument));
+		applyQuietFocus(readSetupHeading(pageDocument));
 		return true;
 	}
 	return false;
-}
+};
 
-function applyReviewSetup({ screen, plain, setupDialog, asked, gameAsked }) {
+const applySetupReview = ({
+	setupDialog,
+	asked,
+	gameAsked,
+	smallReviewSeats,
+	pageAsked,
+	seatsAsked,
+	aloudAsked,
+	way,
+}) => {
+	paintPageScreen(main, PAGE_SCREEN.setup);
+	if (setupDialog)
+		applySelectedGame(
+			gameData.offers[gameAsked] ? gameAsked : gameData.firstGame,
+		);
+	paintReviewSeat({
+		dialog: setupDialogElement,
+		selectElements,
+		name: seatsParameter,
+		seats: seatsAsked,
+	});
+	if (aloudAsked) paintReviewAnswerSelection(way);
+	if (smallReviewSeats)
+		paintNarrowReviewSeat({
+			dialog: setupDialogElement,
+			findElement,
+			name: seatsParameter,
+			seats: smallReviewSeats,
+		});
+	applySeatCount(readChosenSetupValue(seatsParameter));
+	if (setupDialog)
+		applyAskedAreas((address.get(parameterNames.areas) || "").split(","));
+	if (pageAsked)
+		showSetup(pageAsked, findGameCard(readSelectedGame(setupDialogElement)));
+	// &step=2&state=naming: the first player's name being typed, the sample's name in its field
+	if (pageAsked === 1 && asked === "naming")
+		showReviewName(setupDialogElement, gameData.typing);
+	// the firs grow on arriving at "Choose a game", with no layer open over it
+	if (!pageAsked) startEntranceGrowth();
+	startOpeningLogoTwinkle(); // once when the page opens, as every site's logo
+};
+
+export const bindAddressOpening = ({
+	showAboutSheet: showAboutSheetInput,
+	applyQuietFocus: applyQuietFocusInput,
+	applyWrappedNames: applyWrappedNamesInput,
+}) => {
+	showAboutSheet = showAboutSheetInput;
+	applyQuietFocus = applyQuietFocusInput;
+	applyWrappedNames = applyWrappedNamesInput;
+};
+
+export const showTabsNotice = () => {
+	showForestNotice("notice.tabs", showTabsNotice);
+};
+
+export const showReviewNotice = () => {
+	const requested = address.get(parameterNames.notice);
+	if (requested === "unavailable") showGameStorageNotice();
+	if (requested === "tabs") showTabsNotice();
+};
+
+const applyReviewSetup = ({
+	screen,
+	plain,
+	setupDialog,
+	asked,
+	gameAsked,
+	smallReviewSeats,
+	pageAsked,
+}) => {
 	const seatsAsked = address.get(seatsParameter);
-	if (["1", "2", "3", "4"].indexOf(seatsAsked) >= 0)
+	if (gameData.seats.choices.includes(seatsAsked))
 		paintReviewSeats({ table, main, end }, seatsAsked);
 	const aloudAsked =
-		address.get(parameterNames.answers) === ANSWERS_ALOUD ||
+		address.get(parameterNames.answers) === ANSWER_MODE_ALOUD ||
 		address.get(parameterNames.state) === "shown";
 	const way = aloudAsked
 		? paintReviewAnswer({
 				table,
 				dialog: setupDialogElement,
 				findElement,
-				way: ANSWERS_ALOUD,
+				way: ANSWER_MODE_ALOUD,
 			})
 		: undefined;
-	paintWrappedNames();
+	applyWrappedNames();
 	showReviewNotice();
-	if ((screen === "setup" || plain) && setup)
+	if (screen === PAGE_SCREEN.setup || plain)
 		applySetupReview({
 			setupDialog,
 			asked,
 			gameAsked,
+			smallReviewSeats,
+			pageAsked,
 			seatsAsked,
 			aloudAsked,
 			way,
 		});
-}
+};
 
-function applySetupReview({
-	setupDialog,
-	asked,
-	gameAsked,
-	seatsAsked,
-	aloudAsked,
-	way,
-}) {
-	paintPageScreen(main, PAGE_SCREEN.setup);
-	if (setupDialog)
-		applySelectedGame(gameOffers[gameAsked] ? gameAsked : GAME.lastCard);
-	checkReviewSeat({
-		dialog: setupDialogElement,
-		selectElements,
-		name: seatsParameter,
-		seats: seatsAsked,
-	});
-	if (aloudAsked) checkReviewAnswer(way);
-	if (asked === "small")
-		checkNarrowReviewSeat({
-			dialog: setupDialogElement,
-			findElement,
-			name: seatsParameter,
-			seats: "4",
-		});
-	applySeatCount(readChosenSetupValue(seatsParameter));
-	if (setupDialog)
-		applyAskedAreas((address.get(areasParameter) || "").split(","));
-	const stepAsked = address.get(parameterNames.step);
-	let pageAsked;
-	if (stepAsked === "3") {
-		pageAsked = 2;
-	} else {
-		if (stepAsked === "2" || asked === "small") {
-			pageAsked = 1;
-		} else {
-			pageAsked = 0;
-		}
+export const startAddressOpening = async () => {
+	applyCanonicalReviewAddress();
+	let screen = address.get(parameterNames.screen);
+	const asked = address.get(parameterNames.state);
+	const smallReviewSeats = findSmallReviewSeats(asked);
+	const steps = Array.from({ length: SETUP_PAGE_COUNT }, (_value, page) =>
+		String(page + 2),
+	);
+	const pageAsked =
+		steps.indexOf(address.get(parameterNames.step)) + 1 ||
+		Number(Boolean(smallReviewSeats));
+	const requestedDialog = address.get(parameterNames.dialog);
+	if (
+		requestedDialog === "about" ||
+		readAddressFragment() === `#${ABOUT_SHEET_ID}`
+	) {
+		showAboutSheet();
+		return;
 	}
-	if (pageAsked)
-		showSetup(pageAsked, findGameCard(readReviewSetupGame(setupDialogElement)));
-	// &step=2&state=naming: the first player's name being typed, the sample's name in its field
-	if (pageAsked === 1 && asked === "naming")
-		showReviewName(setupDialogElement, gameData.typing);
-	// the firs grow on arriving at "Choose a game", with no layer open over it
-	if (!pageAsked) startEntranceGrowth();
-	scheduleMotionTask(startLogoPressTwinkle, readMilliseconds("--logo-start")); // once when the page opens, as every site's logo
-}
+	if (applyEndedVisit()) return;
+	// the plain address, with nothing of the board asked, opens the setup
+	const plain = !hasTableAddress(address, {
+		...parameterNames,
+		seats: seatsParameter,
+	});
+	// &step=2|3 (the dialog's pages) belongs to the way in, whatever else the address names
+	if (address.has(parameterNames.step)) screen = PAGE_SCREEN.setup;
+	const gameAsked = address.get(parameterNames.game);
+	const gameId = isKnownGame(gameAsked) ? gameAsked : gameData.firstGame;
+	if (address.get(parameterNames.notice) === "1")
+		return startReplacementGame(gameId);
+	const playView =
+		screen !== PAGE_SCREEN.end && screen !== PAGE_SCREEN.setup && !plain;
+	if (await resolveTableOpening({ screen, playView, gameId })) return;
+	const setupDialog =
+		(screen === PAGE_SCREEN.setup || plain) && Boolean(pageAsked);
+	if (playView || screen === PAGE_SCREEN.end) {
+		startEntranceGrowth();
+		startOpeningLogoTwinkle();
+		return;
+	}
+	if (setupDialog)
+		await Promise.all([
+			loadDecks(readSetupAreas()),
+			loadTableStyles(),
+			applyAnswerIndex(),
+		]);
+	applyReviewSetup({
+		screen,
+		plain,
+		setupDialog,
+		asked,
+		gameAsked,
+		smallReviewSeats,
+		pageAsked,
+	});
+};
+
+export const startAddress = () => {
+	return startAddressOpening()
+		.catch((error) =>
+			showPartError(error, startAddressOpening, startAddressOpening),
+		)
+		.finally(() => {
+			writeOpeningTableRelease(pageDocument);
+		});
+};

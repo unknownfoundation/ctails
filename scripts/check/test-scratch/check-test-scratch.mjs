@@ -8,12 +8,18 @@ import {
 } from "../../shared/syntax/read-program.mjs";
 
 const SHELL_EXECUTION_METHOD = /^exec(?:Sync)?$/;
+
 const SHELL_REPOSITORY_CREATION =
 	/^\s*git(?:\s+(?:-C|-c)\s+\S+)*\s+(?:init|clone)\b/;
+
 const DIRECT_EXECUTION_METHOD = /^(?:spawn|execFile)(?:Sync)?$/;
+
 const GIT_PROGRAM = /(?:^|\/)git$/;
+
 const SYNC_METHOD_SUFFIX = /Sync$/;
+
 const PARENT_DIRECTORY_PREFIX = /^\.\.(?:\/|$)/;
+
 const TEMPORARY_DIRECTORY_METHOD = /^mkdtemp(?:Sync)?$/;
 
 const OPERATION_MODULES = new Map([
@@ -26,8 +32,11 @@ const OPERATION_MODULES = new Map([
 	["node:child_process", "child"],
 	["child_process", "child"],
 ]);
+
 const GIT_OPERAND_OPTIONS = new Set(["-C", "-c", "--git-dir", "--work-tree"]);
+
 const GIT_CREATION = new Set(["init", "clone"]);
+
 const DIRECT_WRITES = new Set([
 	"appendFile",
 	"chmod",
@@ -42,9 +51,13 @@ const DIRECT_WRITES = new Set([
 	"writeFile",
 	"createWriteStream",
 ]);
+
 const DESTINATION_WRITES = new Set(["copyFile", "cp", "link", "symlink"]);
+
 const PATH_BUILDERS = new Set(["join", "resolve", "normalize", "URL"]);
+
 const TEMPORARY_VARIABLES = new Set(["TMPDIR", "TMP", "TEMP"]);
+
 const SYSTEM_TEMPORARY = /^(?:\/(?:private\/)?(?:tmp|var\/tmp))(?:\/|$)/;
 
 const readTestBindings = (program) => {

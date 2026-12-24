@@ -1,22 +1,26 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { renderSearchGroup } from "../../../../../../src/cloudsoup/features/search/views/search-result-group.mjs";
+import { buildSearchPage } from "../../../../../../src/cloudsoup/features/search/adapters/search-page-adapter.mjs";
+import { buildSearchGroup } from "../../../../../../src/cloudsoup/features/search/views/search-result-group.mjs";
 import { mountReference } from "../../../../../fixtures/cloudsoup/mount-reference.mjs";
 
 it("draws a group's public heading and its count with home-relative result links", (context) => {
-	const { document } = mountReference(context);
+	const { document, page } = mountReference(context);
 	const drop = document.getElementById("drop");
 	drop.dataset.home = "../../index.html";
-	const group = renderSearchGroup({
+	const group = buildSearchGroup({
 		area: {
 			headingId: "results-storage",
 			name: { text: "Storage", ref: "storage.name" },
 			cycle: 3,
 		},
-		hits: [{ html: '<li><a href="volume/index.html">Volume</a></li>' }],
+		fragments: [
+			buildSearchPage(page).buildResultFragment(
+				'<li><a href="volume/index.html">Volume</a></li>',
+			),
+		],
 		hitCount: 1,
 		pageDocument: document,
-		drop,
 	});
 	assert.equal(group.dataset.cycle, 3);
 	assert.equal(group.classList.contains("result-area"), true);

@@ -20,11 +20,17 @@ const PATH_FORMS = {
 };
 
 const FILE_SOURCE = ["parts", "files", 0, "source"];
+
 const source = "relative source path";
+
 const repositorySource = "source path inside the repository";
+
 const browserModule = "relative path to an .mjs module under the source folder";
+
 const output = "relative output path";
+
 const productOutput = "relative output path inside the product";
+
 const partName = "kebab-case name";
 
 // Each case names its contract independently of the description it checks.
@@ -34,54 +40,6 @@ const resolveRegisteredField = (...path) => {
 
 const resolveConfiguredField = (...path) => {
 	return resolveRegisteredField("config", ...path);
-};
-
-const buildValidInputs = () => {
-	const entry = "src/cloudforest/app.mjs";
-
-	return {
-		dataFolder: "data",
-		registration: {
-			config: {
-				parts: {
-					out: "cloudforest/parts",
-					areaRecords: {
-						file: "records/areas.json",
-						list: "areas",
-						populated: "cards",
-						omit: "all",
-						prefix: "deck-",
-					},
-					files: [{ name: "example", source: "parts/example.js" }],
-				},
-				dist: { deferredFiles: "files.json", files: ["shared/font.woff2"] },
-				supplements: ["table"],
-			},
-			scripts: {
-				entry,
-				out: "cloudforest/app.js",
-				parts: [entry],
-				deferred: { entry, out: "cloudforest/board-views.js" },
-			},
-			styles: {
-				entry: "src/styles.css",
-				layer: "cloud",
-				out: "cloudforest/style.css",
-			},
-			pageRegistry: "src/cloudforest/page-registry.json",
-			renderPages: () => 0,
-			screenStyles: { "screen.css": "src/screen.css" },
-		},
-	};
-};
-
-const writeField = (path, value) => {
-	const inputs = buildValidInputs();
-	const parent = path.slice(0, -1).reduce((record, key) => record[key], inputs);
-
-	parent[path.at(-1)] = value;
-
-	return inputs;
 };
 
 const fields = [
@@ -248,6 +206,54 @@ const fields = [
 		{ required: true },
 	],
 ];
+
+const buildValidInputs = () => {
+	const entry = "src/cloudforest/app.mjs";
+
+	return {
+		dataFolder: "data",
+		registration: {
+			config: {
+				parts: {
+					out: "cloudforest/parts",
+					areaRecords: {
+						file: "records/areas.json",
+						list: "areas",
+						populated: "cards",
+						omit: "all",
+						prefix: "deck-",
+					},
+					files: [{ name: "example", source: "parts/example.js" }],
+				},
+				dist: { deferredFiles: "files.json", files: ["shared/font.woff2"] },
+				supplements: ["table"],
+			},
+			scripts: {
+				entry,
+				out: "cloudforest/app.js",
+				parts: [entry],
+				deferred: { entry, out: "cloudforest/board-views.js" },
+			},
+			styles: {
+				entry: "src/styles.css",
+				layer: "cloud",
+				out: "cloudforest/style.css",
+			},
+			pageRegistry: "src/cloudforest/page-registry.json",
+			renderPages: () => 0,
+			screenStyles: { "screen.css": "src/screen.css" },
+		},
+	};
+};
+
+const writeField = (path, value) => {
+	const inputs = buildValidInputs();
+	const parent = path.slice(0, -1).reduce((record, key) => record[key], inputs);
+
+	parent[path.at(-1)] = value;
+
+	return inputs;
+};
 
 function* listMalformedValues(type, form, joinsPath = form === output) {
 	for (const value of MALFORMED_VALUES) {

@@ -7,7 +7,6 @@ import {
 	readSiteBuild,
 	readSiteBuildLayout,
 	readSiteRegistry,
-	resolveSiteBuildSettings,
 } from "../../../../src/shared/build/places.mjs";
 import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
 import { buildSettingsFailureReport } from "../../../../scripts/check/build-settings/read-build-settings.mjs";
@@ -25,22 +24,15 @@ import {
 } from "../../../../scripts/shared/testing/fixtures/build-settings-values.mjs";
 
 import {
-	asRegistry,
 	DIST,
 	PRODUCT,
 	checkFinding,
 	root,
+	readSettings,
 } from "../../../support/shared/build-settings-gate.mjs";
 
 const NO_SITE_NAMED_MISSING_PATTERN = /no site named missing/;
 
-const readSettings = (inputs, distributionFolder, requirements = {}) =>
-	resolveSiteBuildSettings(asRegistry(inputs), {
-		product: PRODUCT,
-		root,
-		distributionFolder,
-		requirements,
-	});
 const checkSettings = (inputs) => {
 	const result = readSettings(inputs, DIST, {
 		requiresParts: true,

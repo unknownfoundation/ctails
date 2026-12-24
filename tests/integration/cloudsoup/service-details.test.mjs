@@ -2,8 +2,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
-import { areaById } from "../../../src/cloudsoup/build/content/read-reference.mjs";
-import { reference } from "../../../src/cloudsoup/build/templates/presentation.mjs";
+import { areas } from "../../../src/cloudsoup/build/content/read-reference.mjs";
+import {
+	reference,
+	readPageInputs,
+} from "../../../src/cloudsoup/build/templates/presentation.mjs";
 import {
 	buildAreaPagePath as areaPage,
 	buildCardPagePath as cardPage,
@@ -15,22 +18,33 @@ import {
 } from "../../../src/shared/build/html.mjs";
 import { built, DIST } from "../../support/cloudsoup/page-records.mjs";
 
-const storage = areaById.get("storage");
+readPageInputs();
+
+const storage = areas.find(({ id }) => id === "storage");
+
 const efs = storage.services.find((card) => card.id === "amazon-efs");
+
 const efsPage = cardPage(storage.id, efs.id);
+
 const s3Page = cardPage(storage.id, "amazon-s3");
+
 const nodes = (markup) => [...listMarkupNodes(parseHtml(markup))];
+
 const hasClass = (node, name) =>
 	node.attributes?.class?.split(" ").includes(name);
+
 const byClass = (elements, name) =>
 	elements.find((node) => hasClass(node, name));
+
 const byLabel = (elements, label) =>
 	elements.filter((node) => node.attributes?.["data-label"] === label);
+
 const renderEfs = (card) =>
 	nodes(
 		reference.renderServiceCard({
 			service: card,
 			area: storage,
+			group: storage.groups.find(({ id }) => id === card.group),
 			path: efsPage,
 		}),
 	);

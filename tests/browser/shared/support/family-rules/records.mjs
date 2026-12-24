@@ -1,6 +1,15 @@
 // Use generated record schemas for field names and resolve list marks against the same build inputs.
 import { join } from "node:path";
-import { readDataFolder } from "../../../../../src/shared/build/places.mjs";
+import {
+	readDataFolder,
+	readSourceFolder,
+} from "../../../../../src/shared/build/places.mjs";
+import {
+	readProductRecordValue,
+	resolveProductRecordPath,
+} from "../../../../../src/shared/build/source-record.mjs";
+import { PRODUCT_FEATURES } from "../../../../../scripts/shared/config/product-features.mjs";
+import { REPOSITORY_LAYOUT } from "../../../../../scripts/shared/config/repository-layout.mjs";
 import {
 	resolveFieldPath,
 	parseRecordReference,
@@ -22,9 +31,9 @@ const schemaPaths = (folder, sources) => {
 		});
 };
 
-const readJson = (path, sources) => {
+const readVisibilityRecord = (path, sources) => {
 	try {
-		return JSON.parse(sources.readFile(path, "utf8"));
+		return readProductRecordValue(sources.readFile(path, "utf8"), path);
 	} catch (error) {
 		throw new Error(`Cannot read visibility records from ${path}`, {
 			cause: error,
@@ -57,10 +66,17 @@ const collectFields = (schema, names) => {
 
 export const readVisibilityRecords = (root, product) => {
 	const sources = buildSourceFileReader(root);
-	const folder = join(root, readDataFolder(), product);
+	const productSources = join(root, readSourceFolder(), product);
+	const schemaFolders = [
+		join(root, readDataFolder(), product, "schemas"),
+		join(productSources, PRODUCT_FEATURES.sourceFiles.convertedRecords),
+		join(productSources, REPOSITORY_LAYOUT.localeFolder),
+	];
 	const fieldNames = new Set();
-	for (const path of schemaPaths(join(folder, "schemas"), sources))
-		collectFields(readJson(path, sources), fieldNames);
+	for (const path of schemaFolders.flatMap((folder) =>
+		schemaPaths(folder, sources),
+	))
+		collectFields(readVisibilityRecord(path, sources), fieldNames);
 	if (!fieldNames.size)
 		throw new Error(
 			`${product}: no generated record field names for the visibility gate`,
@@ -75,9 +91,14 @@ export const readVisibilityRecords = (root, product) => {
 			!JSON_PATTERN.test(parsed.name)
 		)
 			return null;
-		const path = join(folder, parsed.name);
+		const path = resolveProductRecordPath(product, parsed.name, {
+			exists: sources.exists,
+		});
 		if (!records.has(path))
-			records.set(path, sources.exists(path) ? readJson(path, sources) : null);
+			records.set(
+				path,
+				sources.exists(path) ? readVisibilityRecord(path, sources) : null,
+			);
 		const result = resolveFieldPath(records.get(path), parsed.path);
 		if (!(result.found && Array.isArray(result.value))) return null;
 		return result.value.filter(

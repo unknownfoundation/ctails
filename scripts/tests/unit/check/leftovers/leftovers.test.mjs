@@ -22,7 +22,9 @@ const inspectLeftovers = (files, { args = [], aggregate = false } = {}) => {
 };
 
 const buildTree = (script = "// x\nconst run = () => 1;\n") => ({
-	"data/soup/content/areas.json": [{ name: "Hello world", tag: "ab" }],
+	"src/soup/config/records/content/areas.mjs": [
+		{ name: "Hello world", tag: "ab" },
+	],
 	"src/soup/x.mjs": script,
 });
 
@@ -62,7 +64,7 @@ it("finds values from the three source folders and reports each repeated value o
 
 it("keeps type names, notes, short literals and values declared only for readers outside the check", () => {
 	const result = inspectLeftovers({
-		"data/soup/content/areas.json": {
+		"src/soup/config/records/content/areas.mjs": {
 			visible: "Actual title",
 			type: "object",
 			tag: "four",
@@ -83,7 +85,7 @@ it("keeps type names, notes, short literals and values declared only for readers
 it("ignores a copied phrase outside code and skips a source module that is a record", () => {
 	const source = "show('Hello world');";
 	const result = inspectLeftovers({
-		"data/soup/content/areas.json": [{ name: "Hello world" }],
+		"src/soup/config/records/content/areas.mjs": [{ name: "Hello world" }],
 		"src/soup/features/notes.md": source,
 		"src/soup/features/slots.mjs": 'export default { name: "Hello world" };',
 	});
@@ -152,7 +154,7 @@ const checkPartialAttributeExemption = () => {
 	]) {
 		it(claim, () => {
 			const result = inspectLeftovers({
-				"data/soup/content/areas.json": [{ name: "Hello world" }],
+				"src/soup/config/records/content/areas.mjs": [{ name: "Hello world" }],
 				"src/soup/components/caption.html": `${before}<p ${attribute}=${quote}Hello world${quote}>Title</p>`,
 			});
 
@@ -166,6 +168,7 @@ const checkPartialAttributeExemption = () => {
 };
 
 const copied = `leftovers: src/soup/x.mjs: "Hello world" is held in the app's data`;
+
 const namedTableCases = [
 	[
 		"exempts a named lowercase literal table",
@@ -298,7 +301,7 @@ describe("leftovers check", () => {
 
 	it("keeps a class attribute in an HTML partial", () => {
 		const result = inspectLeftovers({
-			"data/soup/content/areas.json": [{ name: "Hello world" }],
+			"src/soup/config/records/content/areas.mjs": [{ name: "Hello world" }],
 			"src/soup/components/caption.html": '<p class="Hello world">Title</p>',
 		});
 
@@ -339,7 +342,7 @@ describe("literal formatting", () => {
 it("the raw HTML literals in the leftovers check retains its observation beside inert prose", () => {
 	const verify = (note, attributes) => {
 		const result = inspectLeftovers({
-			"data/soup/content/areas.json": [{ name: "Hello world" }],
+			"src/soup/config/records/content/areas.mjs": [{ name: "Hello world" }],
 			"src/soup/components/caption.html": `${note}<script${attributes}>Hello world</script>`,
 		});
 

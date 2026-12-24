@@ -1,4 +1,6 @@
 // Both products compare the envelope before a product decides what it can recover.
+import { isRecord } from "../is-record.mjs";
+
 export const resolveStoredProgressRecord = (
 	raw,
 	{ version, previousVersion, fingerprint, valid },
@@ -13,8 +15,7 @@ export const resolveStoredProgressRecord = (
 		if (error instanceof SyntaxError) return { state: "corrupt" };
 		throw error;
 	}
-	if (!record || typeof record !== "object" || Array.isArray(record))
-		return { state: "corrupt" };
+	if (!isRecord(record)) return { state: "corrupt" };
 	if (previousVersion !== undefined && record.v === previousVersion) {
 		return valid(record) ? { state: "changed", record } : { state: "corrupt" };
 	}

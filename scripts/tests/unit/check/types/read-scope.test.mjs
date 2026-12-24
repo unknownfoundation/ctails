@@ -9,7 +9,9 @@ import {
 } from "../../../../shared/testing/fixtures/type-check-values.mjs";
 
 const SCHEMA_SOURCE = "scripts/build/example-schema.mjs";
+
 const SCHEMA_ALIAS = "scripts/aliases/example-schema.mjs";
+
 const buildSchemaValues = (target) =>
 	buildTypeCheckValues({
 		config: {

@@ -1,4 +1,7 @@
-import { drawing } from "../../../src/cloudsoup/build/content/drawings.mjs";
+import {
+	renderDrawing,
+	readPageDrawings,
+} from "../../../src/cloudsoup/build/content/drawings.mjs";
 import { buildDomId } from "../../../src/shared/addresses/addresses.mjs";
 import { renderField } from "../../../src/cloudsoup/build/templates/render-field.mjs";
 import {
@@ -6,12 +9,14 @@ import {
 	renderConditionField,
 	renderFieldDay,
 	renderReason,
+	readFieldWords,
 } from "../../../src/cloudsoup/build/templates/field-markup.mjs";
 import {
 	formatWordList,
 	readRawWord,
 	renderLabelledWord,
 	renderWord,
+	readPageLocales,
 } from "../../../src/cloudsoup/build/content/locales.mjs";
 import {
 	buildAreaPagePath,
@@ -26,17 +31,25 @@ import {
 } from "../../../src/cloudsoup/build/content/sources.mjs";
 import { buildServiceSigns } from "../../../src/cloudsoup/build/templates/service-icon.mjs";
 
+readPageDrawings();
+
+readPageLocales();
+
+readFieldWords();
+
 const words = { readRawWord, renderLabelledWord, renderWord };
+
 const addresses = {
 	buildDomId,
 	buildAreaPagePath,
 	buildCardPagePath,
 	buildRelativeAddress,
 };
+
 export const markupInputs = {
 	...words,
 	...addresses,
-	drawing,
+	renderDrawing,
 	renderCheckedDate,
 	renderConditionField,
 	renderField,
@@ -49,8 +62,9 @@ export const markupInputs = {
 	resolveAreaCycle: () => 1,
 	groupCycleById: new Map([["storage", 1]]),
 };
+
 export const signs = buildServiceSigns({
-	drawing,
+	renderDrawing,
 	buildRelativeAddress,
 	buildAwsIconPath,
 	renderLabelledWord,

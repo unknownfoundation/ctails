@@ -4,7 +4,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { resolveSourceUrl } from "../../../scripts/shared/testing/roots.mjs";
-import { buildSearchPayload as searchIndex } from "../../../src/cloudsoup/build/content/search-index.mjs";
+import {
+	buildSearchPayload as searchIndex,
+	readPageInputs,
+} from "../../../src/cloudsoup/build/templates/presentation.mjs";
 import {
 	listMarkupNodes,
 	parseHtml,
@@ -12,25 +15,37 @@ import {
 	readTextContent,
 } from "../../../src/shared/build/html.mjs";
 
+readPageInputs();
+
 const SCROLL_PADDING_TOP_BLOCK_PATTERN = /scroll-padding-(top|block-start)\s*:/;
+
 const MARKS_UL_DISPLAY_FLEX_PATTERN =
 	/\.marks ul\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap/;
+
 const ROLE_STATUS_PATTERN = /role="status"/;
+
 const TEXT_PATTERN = /^h\d$/;
+
 const MIN_HEIGHT_BLOCK_SIZE_PATTERN =
 	/min-(?:height|block-size):\s*var\(--target\)/;
+
 const TRIM_PATTERN = /,\s*/;
 
 const read = (path) =>
 	readFileSync(resolveSourceUrl(`src/cloudsoup/${path}`), "utf8");
+
 const nodes = (path) => [
 	...listMarkupNodes(parseHtml(read(`../../dist/cloudsoup/${path}index.html`))),
 ];
+
 const card = nodes("storage/amazon-efs/");
+
 const hasClass = (node, cls) =>
 	(node.attributes?.class ?? "").split(" ").includes(cls);
+
 const inside = (node, name) =>
 	[...readAncestors(node.parent)].some((n) => n.name === name);
+
 const readStyleToken = read("../../dist/cloudsoup/cloudsoup.css");
 
 describe("Soup accessibility review", () => {

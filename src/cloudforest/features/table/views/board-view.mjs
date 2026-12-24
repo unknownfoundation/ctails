@@ -1,13 +1,13 @@
 // A view receives the engine's legal controls and the text/face of each dealt card.
+
+import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
 import {
 	VERDICT_LATE,
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
 } from "../../../consts/game-vocabulary.mjs";
-import { BOARD_ACTION_ATTRIBUTE } from "../consts/table-markup.mjs";
-import { requireCardChoiceLabel } from "../../../engine/deck/deck-vocabulary.mjs";
-import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
 import { renderSourceRow } from "../../../shared/source-topic.mjs";
+import { BOARD_ACTION_ATTRIBUTE } from "../consts/table-markup.mjs";
 import { buildBoardQuestionView } from "./build-board-question-view.mjs";
 
 // The stylesheet names each verdict's class, so the classes are written whole where it can find them.
@@ -17,12 +17,11 @@ const VERDICT_STAMP_CLASSES = Object.freeze({
 	[VERDICT_LATE]: "verdict-late",
 });
 
-export function buildBoardView(
+export const buildBoardView = (
 	{
 		table: tablePosition,
 		actions,
 		cards,
-		names,
 		formatWord,
 		hasWord,
 		escape: formatHtmlText,
@@ -31,30 +30,12 @@ export function buildBoardView(
 		flashWorth,
 		captions,
 		serviceName,
-		detail = {},
 	},
 	presentation,
-) {
+) => {
 	const renderWords = (key, slots, count) =>
 		formatHtmlText(formatWord(key, slots, count));
-	const findCard = (id) => cards.get(id);
-	const readSeatName = (id) => names[id];
-	const renderIcon = (id, className) =>
-		'<svg class="' +
-		formatHtmlText(className) +
-		'" aria-hidden="true"><use href="#' +
-		formatHtmlText(id) +
-		'"></use></svg>';
-	const renderPortrait = (id) =>
-		'<img src="../shared/animals/' +
-		formatHtmlText(presentation.portrait(id)) +
-		'.svg" alt="">';
-	function renderButton({
-		action,
-		label,
-		className = "action-button",
-		attributes = "",
-	}) {
+	const renderButton = ({ action, label, className, attributes }) => {
 		const intent =
 			typeof action === "string" ? presentation.control(action) : action;
 		const face = className.split(" ").includes("action-button")
@@ -78,10 +59,8 @@ export function buildBoardView(
 			face +
 			"</button>"
 		);
-	}
-	const renderNextButton = (
-		{ action, label: key } = presentation.readQuestion().next,
-	) => {
+	};
+	const renderNextButton = ({ action, label: key }) => {
 		return renderButton({
 			action,
 			label: renderWords(key),
@@ -89,7 +68,7 @@ export function buildBoardView(
 			attributes: `data-label="${key}"`,
 		});
 	};
-	function renderSources(cardRecord, webSearch) {
+	const renderSources = (cardRecord, webSearch) => {
 		return renderSourceRow(cardRecord, {
 			formatWord,
 			hasWord,
@@ -98,21 +77,18 @@ export function buildBoardView(
 			webSearch,
 			large: true,
 		});
-	}
-	function renderEvidence(cardRecord, webSearch) {
+	};
+	const renderEvidence = (cardRecord, webSearch) => {
 		return (
-			(cardRecord.page.explanation
+			(cardRecord.page.explanation?.trim()
 				? '<p class="from">' +
 					formatHtmlText(cardRecord.page.explanation) +
 					"</p>"
 				: "") + renderSources(cardRecord, webSearch)
 		);
-	}
-	const choice = requireCardChoiceLabel;
+	};
 	const { question: activeQuestion, card: current, result } = presentation;
-	function renderVerdictStamp(outcome, label = `verdict.${outcome}`) {
-		if (!Object.hasOwn(VERDICT_STAMP_CLASSES, outcome))
-			throw new Error(`No verdict stamp for the outcome ${outcome}`);
+	const renderVerdictStamp = (outcome, label = `verdict.${outcome}`) => {
 		return (
 			'<span class="verdict ' +
 			VERDICT_STAMP_CLASSES[outcome] +
@@ -122,7 +98,7 @@ export function buildBoardView(
 			renderWords(label) +
 			"</span>"
 		);
-	}
+	};
 	const renderQuestion = buildBoardQuestionView({
 		formatHtmlText,
 		formatWord,
@@ -137,27 +113,20 @@ export function buildBoardView(
 		result,
 	});
 	return render({
+		stamp: renderVerdictStamp,
 		tablePosition,
-		detail,
 		areaNames,
 		flashWorth,
 		captions,
 		activeQuestion,
-		current,
 		result,
 		actions,
 		escape: formatHtmlText,
 		words: renderWords,
 		formatWord,
-		card: findCard,
-		name: readSeatName,
-		icon: renderIcon,
-		portrait: renderPortrait,
+		card: (id) => cards.get(id),
 		button: renderButton,
-		next: renderNextButton,
-		stamp: renderVerdictStamp,
 		question: renderQuestion,
-		choice,
 		serviceName,
 	});
-}
+};

@@ -7,6 +7,8 @@ import { readPageRegistry } from "../../../src/shared/build/read-page-registry.m
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import {
 	readSourceRecord,
+	readProductRecordValue,
+	resolveProductRecordPath,
 	resolveSourceRecordPath,
 } from "../../../src/shared/build/source-record.mjs";
 import { REPOSITORY_LAYOUT } from "../config/repository-layout.mjs";
@@ -17,7 +19,7 @@ import {
 	referenceBuildRoot,
 	referenceSourceFile,
 	requireBuiltHtml,
-} from "./build-reference.mjs";
+} from "../build-comparison/build-reference.mjs";
 
 export const ROOT = resolve(
 	dirname(fileURLToPath(import.meta.url)),
@@ -25,43 +27,52 @@ export const ROOT = resolve(
 	"..",
 	"..",
 );
+
 // the exit of a run the browser or a root failed under (1 is a difference found, 2 a wrong call)
 export const RUN_FAILED = 3;
+
 // an address of the state's own page (a query or an anchor, or nothing), and where a page's path ends in an address
 const OF_THE_PAGE = /^[?#]|^$/;
+
 const PAGE_END = /[?#]/;
+
 const TRAILING_SLASH = /\/$/;
+
 const SITE_NAME = /^[a-z][a-z0-9-]*$/;
 
 const sources = buildSourceFileReader(ROOT);
+
 const normalizeSourceName = (path) =>
 	(path instanceof URL ? fileURLToPath(path) : path).replace(
 		TRAILING_SLASH,
 		"",
 	);
 
+const buildDistributionPath = (root) => (page) => join(root, "dist", page);
+
 export const resolveSourcePath = (path) =>
 	sources.resolvePhysicalFile(resolve(ROOT, normalizeSourceName(path)));
+
 export const resolveSourceUrl = (path) =>
 	pathToFileURL(resolveSourcePath(path));
+
 export const readFixtureSourceRecord = (path) =>
 	readSourceRecord(readFileSync(resolveSourceUrl(path), "utf8"));
+
+export const readFixtureProductRecord = (product, file, schemaName) => {
+	const path = resolveProductRecordPath(product, file, {
+		exists: sources.exists,
+		schemaName,
+	});
+	return readProductRecordValue(sources.read(path, "utf8"), path);
+};
+
 export const listSourceEntries = (path) =>
 	sources.entries(normalizeSourceName(path));
+
 export const listSourceNames = (path) =>
 	listSourceEntries(path).map((entry) => entry.name);
-export const listSourceMembers = (folder) => {
-	return listSourceEntries(folder).flatMap((entry) =>
-		entry.isDirectory()
-			? [
-					entry.name,
-					...listSourceMembers(
-						join(normalizeSourceName(folder), entry.name),
-					).map((name) => join(entry.name, name)),
-				]
-			: [entry.name],
-	);
-};
+
 export const copyFixtureFiles = (root, paths) => {
 	for (const path of paths.toSorted()) {
 		const source = resolveSourcePath(path);
@@ -93,17 +104,21 @@ export const copySourceTree = (destination, folders, include = () => true) => {
 	};
 	copyFixtureFiles(destination, folders.flatMap(listFilesIn));
 };
+
 // a flag's value, `--<name>=<value>`, or the default
 export const flag = (args, name, d) => {
 	const at = `--${name}=`,
 		a = args.find((x) => x.startsWith(at));
 	return a ? a.slice(at.length) : d;
 };
+
+export const resolveCandidateRoot = (candidate = ROOT) => resolve(candidate);
+
 // the sites a run names: one, or all that hold a registry of pages; held to an earlier copy, "all" keeps the sites that
 // copy has built (a site newer than a tag is named and left out)
 export const sitesOf = (which, args = []) => {
 	if (!which) return [];
-	const root = resolve(flag(args, "root", ROOT));
+	const root = resolveCandidateRoot(flag(args, "root", undefined));
 	const selectedSources = buildSourceFileReader(root);
 	const sites = (
 		which === "all"
@@ -138,6 +153,7 @@ export const sitesOf = (which, args = []) => {
 		reference.close();
 	}
 };
+
 export const registry = (site, root = ROOT, historical = false) => {
 	const registrySources = buildSourceFileReader(root);
 	const name = REPOSITORY_LAYOUT.pageRegistry;
@@ -150,6 +166,7 @@ export const registry = (site, root = ROOT, historical = false) => {
 
 	return readPageRegistry(file, registrySources.read);
 };
+
 // A sweep uses the site's sample where one is declared.
 // every page of its registry; a sample page the registry does not hold stops the run
 export const sweepOf = (reg, sample) => {
@@ -172,13 +189,18 @@ export const pageAndRest = (page, address) => {
 		: { page: address.slice(0, at), rest: address.slice(at) };
 };
 
-const addressesOf = (root, site) => {
-	const path = referenceSourceFile(root, site, REPOSITORY_LAYOUT.pageRegistry);
-	return new Set(path ? readPageRegistry(path).states.map(knownAs) : []);
+const url = (source, page, state = "") => {
+	const at = pageAndRest(page, state);
+	return pathToFileURL(source.path(at.page)).href + at.rest;
 };
 
 // a state as a registry holds it: its page and its state, for a state of one page is no state of another
 export const knownAs = (s) => `${s.page}${s.state || ""}`;
+
+const addressesOf = (root, site) => {
+	const path = referenceSourceFile(root, site, REPOSITORY_LAYOUT.pageRegistry);
+	return new Set(path ? readPageRegistry(path).states.map(knownAs) : []);
+};
 
 export const roots = (
 	site,
@@ -192,16 +214,11 @@ export const roots = (
 		readAddresses = addressesOf,
 	} = {},
 ) => {
-	const built = (root) => (page) => join(root, "dist", page);
-	const rootB = resolve(flag(args, "root", ROOT));
+	const rootB = resolveCandidateRoot(flag(args, "root", undefined));
 	const b = {
 		name: rootB === ROOT ? "the build" : rootB,
-		path: built(rootB),
+		path: buildDistributionPath(rootB),
 		address: (state) => state.state || "",
-	};
-	const url = (source, page, state = "") => {
-		const at = pageAndRest(page, state);
-		return pathToFileURL(source.path(at.page)).href + at.rest;
 	};
 	b.url = (page, state) => url(b, page, state);
 	const against = flag(args, "against", "");

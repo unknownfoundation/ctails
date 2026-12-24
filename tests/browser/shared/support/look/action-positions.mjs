@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 
 const RENDERING_TOLERANCE = 1;
+
 export const readActionPositions = (container) => {
 	const panel = document.querySelector(container);
 	const row = panel?.querySelector(".dialog-sheet-actions");

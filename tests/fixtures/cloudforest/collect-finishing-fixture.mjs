@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-export function prepareCollectListBeforeDraw(table) {
+export const prepareCollectListBeforeDraw = (table) => {
 	const seat = table.turnSeat;
 	const list = table.collect.aims[seat];
 	const held = table.zones[`hand:${seat}`];
@@ -18,11 +18,11 @@ export function prepareCollectListBeforeDraw(table) {
 		[held[to], deck[from]] = [deck[from], held[to]];
 	}
 	return { list, deck, listed };
-}
+};
 
-export function playCollectToDraw(match, listed) {
+export const playCollectToDraw = (match, listed) => {
 	assert.ok(match.engine.isCheckpointValid(match.table));
 	match.press(match.actions("play").find((a) => !listed(a.id)));
 	match.answer("right");
 	match.choose("next");
-}
+};

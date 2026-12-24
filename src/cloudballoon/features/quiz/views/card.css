@@ -4,7 +4,7 @@
 	gap: var(--space-4);
 	padding: var(--space-5) var(--panel-padding);
 	border-radius: var(--radius-3) var(--radius-3) 0 var(--radius-3);
-	box-shadow: var(--space-2) var(--space-2) 0 var(--shadow);
+	box-shadow: var(--sheet-shadow);
 }
 .card-surface > * {
 	margin: 0;

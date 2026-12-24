@@ -238,7 +238,7 @@ const registerCentresPartialLastRowCases = ({
 			};
 			assert.equal(await pick(300, "right"), 300);
 			assert.ok(await pressNext(liveBindings.page));
-			assert.equal(await pick(100, "wrong"), 0);
+			assert.equal(await pick(100, "wrong"), -100);
 		};
 	for (const width of [casePhone, caseDesktop]) {
 		test(

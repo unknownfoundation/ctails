@@ -18,21 +18,21 @@ export const joker = ["joker"];
 
 export const special = ["jack", "queen", "king", "ace", "joker"];
 
-export function restoreLastCard(game) {
+export const restoreLastCard = (game) => {
 	const store = storeFixture();
 	storeSnapshot(store, game.table);
 	const { table, events } = buildCheckpointStore({
 		store,
 		exclusive: (operation) => operation(),
-		isCheckpointValid: game.engine.isCheckpointValid,
+		validate: game.engine.isCheckpointValid,
 	}).loadPlayCheckpoint();
 	assert.deepEqual(events, []);
 	assert.deepEqual(table?.covers, ["pause"]);
 	game.loadPlayCheckpoint(table);
 	game.press("resume");
-}
+};
 
-export function finishRoundWithMisses(game) {
+export const finishRoundWithMisses = (game) => {
 	while (!game.table.endReason) {
 		if (game.actions("draw").length) game.press("draw");
 		else {
@@ -41,20 +41,20 @@ export function finishRoundWithMisses(game) {
 			game.press("next");
 		}
 	}
-}
+};
 
-export function keeperFor(table, engine) {
+export const keeperFor = (table, engine) => {
 	const store = storeFixture();
 	storeSnapshot(store, { ...table, runningSince: null });
 	return buildCheckpointStore({
 		store,
 		exclusive: (operation) => operation(),
-		isCheckpointValid: engine.isCheckpointValid,
+		validate: engine.isCheckpointValid,
 	});
-}
+};
 
-export function playRightAndAdvance(game) {
+export const playRightAndAdvance = (game) => {
 	game.press("play");
 	game.judge("right");
 	game.press("next");
-}
+};

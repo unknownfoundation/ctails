@@ -14,7 +14,7 @@ const BROWSER_TARGETS = Object.freeze({
 });
 
 /** @type {keyof typeof BROWSER_TARGETS} */
-export const BROWSER_LEVEL = "esnext";
+const BROWSER_LEVEL = "esnext";
 
 export const BUNDLE_SETTINGS = Object.freeze({
 	minify: true,

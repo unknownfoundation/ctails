@@ -8,8 +8,7 @@ import {
 	buildSourceFileReader,
 	isAuthoredSource,
 	listDirectoryEntries,
-	listGameRuleNames,
-	readArchivePopulation,
+	listSourceRecordNames,
 	readGitTree,
 	readSourcePopulation,
 	requireGitTree,
@@ -20,15 +19,20 @@ import {
 } from "../../../../scripts/shared/repository/source-entries.mjs";
 import { buildCheckValues } from "../../../../scripts/shared/testing/fixtures/check-values.mjs";
 import { buildTestScratch } from "../../../../scripts/shared/testing/test-scratch.mjs";
-import { compareAsText } from "../../../support/compare-as-text.mjs";
+import { calculateTextOrder } from "../../../../scripts/shared/repository/calculate-text-order.mjs";
 
 const NOT_GIT_WORKING_TREE_PATTERN = /not a Git working tree/;
+
 const INVALID_SOURCE_PATH_PATTERN = /invalid source path/;
+
 const MISSING_SOURCE_FILE_PATTERN = /missing source file/;
+
 const MISSING_SOURCE_FILE_SRC_PATTERN =
 	/missing source file: src\/family\/locales\/first\.json/;
+
 const MISSING_SOURCE_FILE_SRC_EXPRESSION =
 	/missing source file: src\/shared\/locales\/first\.json/;
+
 const CANNOT_LIST_INDEX_PATTERN = /Cannot list the index/;
 
 const buildSourceValues = (files, population) => {
@@ -44,7 +48,8 @@ const buildSourceValues = (files, population) => {
 		readPopulation:
 			population ??
 			((path) =>
-				readArchivePopulation(path, {
+				readSourcePopulation(path, {
+					hasEntry: hasPath,
 					readRules: (file) => files[relative(root, file)],
 					readEntries,
 				})),
@@ -148,10 +153,15 @@ const readSourcePopulationWithGit = (root, runGit) =>
 	});
 
 const FIRST = "src/shared/locales/first.json";
+
 const SECOND = "src/shared/locales/second.json";
+
 const FOLDER = dirname(FIRST);
+
 const RETIRED = "src/family/locales/first.json";
+
 const OBSOLETE_MAP = "scripts/repository/source-locations.json";
+
 const obsoleteMap = JSON.stringify({
 	schemaVersion: 1,
 	moved: { [RETIRED]: FIRST },
@@ -233,7 +243,7 @@ it("uses the Git-listed paths and counts their directories for an indexed tree",
 		[...population.files],
 		["src/shared/button.css", "tests/unit/button.test.mjs"],
 	);
-	assert.deepEqual([...population.directories].sort(compareAsText), [
+	assert.deepEqual([...population.directories].sort(calculateTextOrder), [
 		".",
 		"src",
 		"src/shared",
@@ -267,7 +277,7 @@ it("selects only authored source roots, token suffixes and records that define g
 	assert.equal(isTokenFile("controls.tokens.mjs", [".tokens.mjs"]), true);
 	assert.equal(isTokenFile("controls.mjs", [".tokens.mjs"]), false);
 	assert.deepEqual(
-		listGameRuleNames(
+		listSourceRecordNames(
 			["cards.mjs", "timing.json", "timing.schema.json", "about.txt"].map(
 				(name) => ({ name }),
 			),

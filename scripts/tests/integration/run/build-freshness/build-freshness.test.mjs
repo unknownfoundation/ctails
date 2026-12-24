@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import {
 	cpSync,
 	mkdirSync,
+	readFileSync,
 	symlinkSync,
 	unlinkSync,
 	utimesSync,
@@ -19,22 +20,33 @@ import {
 } from "../../../../shared/testing/fixtures/check-tree.mjs";
 
 const SUNSET_ACCEPTANCE_WITHOUT_BROWSER_PATTERN =
-	/cloudsunset: unit 1\/1, shared 1\/1, checks 1 run 0 failed, addresses skipped: ACCEPTED WITHOUT BROWSER$/m;
-const STALE_BUILD_PATTERN = /stale build/;
-const LEADING_CLOUDSUNSET_STALE_BUILD_PATTERN = /^cloudsunset: stale build\./;
+	/cloudsunset: unit 1\/1, shared 1\/1, checks 1 run 0 failed, browser skipped: ACCEPTED WITHOUT BROWSER$/m;
+
 const LEADING_CLOUDSUNSET_MISSING_BUILD_PATTERN =
 	/^cloudsunset: missing build\./;
 
 const site = new URL("../../../../../", import.meta.url);
+
 const app = "src/cloudsunset";
+
 const page = "cloudsunset/index.html";
+
 const font =
 	"shared/fonts/atkinson-hyperlegible/atkinson-hyperlegible-normal-3.woff2";
+
 const fixtureTest =
 	"import { it } from 'node:test'; it('freshness child ran', () => {});";
 
 const acceptanceFixture = () => {
 	const root = buildCheckFixtureTree({
+		"package.json": {
+			version: "1.0.0",
+			scripts: { build: "node scripts/build/fixture-build.mjs" },
+		},
+		"scripts/build/fixture-build.mjs": `import { readFileSync, writeFileSync } from 'node:fs';
+if (process.env.SITE_REVIEW_ADDRESSES !== '1') throw Error('review mode required');
+writeFileSync('built-version', JSON.parse(readFileSync('package.json', 'utf8')).version);
+console.log('site: 4 products, 1 shared files, 5 files total');`,
 		[`${app}/page-registry.json`]: { pages: { [page]: {} } },
 		[`${app}/build/config.mjs`]: {
 			styles: { out: "cloudsunset/cloudsunset.css" },
@@ -58,18 +70,20 @@ const acceptanceFixture = () => {
 		},
 		"tests/unit/cloudsunset/probe.test.mjs": fixtureTest,
 		"tests/unit/shared/probe.test.mjs": fixtureTest,
-		"scripts/check/all/all.mjs": "console.log('all: 1 checks run, 0 failed');",
+		"scripts/check/all.mjs": "console.log('all: 1 checks run, 0 failed');",
 	});
 	for (const path of [
 		"src/shared/build/review-addresses.mjs",
-		"scripts/run/site-acceptance/site-acceptance.mjs",
-		"scripts/run/site-acceptance/settings.mjs",
-		"scripts/run/build-freshness/build-freshness.mjs",
+		"scripts/run/site-acceptance.mjs",
+		"scripts/run/gates/settings.mjs",
+		"scripts/shared/config/forest-matrix-coverage.mjs",
+		"scripts/run/build-freshness.mjs",
 		"scripts/shared/delivery/build-page-resource-graph.mjs",
 		"scripts/shared/repository/report-run.mjs",
-		"scripts/run/site-test-suites/site-test-suites.mjs",
+		"scripts/run/site-test-suites.mjs",
 		"scripts/shared/delivery/write-parts.mjs",
-		"scripts/shared/node/require-node-version.mjs",
+		"scripts/shared/require-node-version.mjs",
+		"src/shared/locales/about.mjs",
 		"src/shared/build/html.mjs",
 		"scripts/shared/delivery/first-load-weight.mjs",
 		"scripts/shared/delivery/script-addresses.mjs",
@@ -91,7 +105,8 @@ const acceptanceFixture = () => {
 		`${app}/build/config.mjs`,
 		`${app}/retirements.json`,
 		"scripts/shared/delivery/write-parts.mjs",
-		"scripts/shared/node/require-node-version.mjs",
+		"scripts/shared/require-node-version.mjs",
+		"src/shared/locales/about.mjs",
 		"src/shared/build/review-addresses.mjs",
 		"src/shared/build/html.mjs",
 		"scripts/shared/delivery/first-load-weight.mjs",
@@ -113,14 +128,14 @@ const acceptanceFixture = () => {
 };
 
 const accept = (root) => {
-	const { NODE_TEST_CONTEXT: _nodeTestContext, ...env } = { ...process.env };
+	const { NODE_TEST_CONTEXT: _nodeTestContext, ...env } = {
+		...process.env,
+		npm_config_offline: "true",
+		npm_config_update_notifier: "false",
+	};
 	return spawnSync(
 		process.execPath,
-		[
-			"scripts/run/site-acceptance/site-acceptance.mjs",
-			"cloudsunset",
-			"--skip-browser",
-		],
+		["scripts/run/site-acceptance.mjs", "cloudsunset", "--skip-browser"],
 		{ cwd: root, encoding: "utf8", env },
 	);
 };
@@ -128,17 +143,20 @@ const accept = (root) => {
 describe("acceptance build freshness", () => {
 	after(stopFixtureTrees);
 
-	it("refuses built pages older than a changed footer version", () => {
+	it("builds the footer version from the current input before acceptance", () => {
 		const root = acceptanceFixture();
 		const manifest = join(root, "package.json");
-		writeFileSync(manifest, '{"version":"1.0.0"}');
-		utimesSync(manifest, new Date("2000-01-01"), new Date("2000-01-01"));
 		const current = accept(root);
 		assert.equal(current.status, 0, current.stdout + current.stderr);
-		writeFileSync(manifest, '{"version":"1.0.1"}');
-		const stale = accept(root);
-		assert.equal(stale.status, 3, stale.stdout + stale.stderr);
-		assert.match(stale.stderr, STALE_BUILD_PATTERN);
+		assert.equal(readFileSync(join(root, "built-version"), "utf8"), "1.0.0");
+		const packageRecord = JSON.parse(readFileSync(manifest, "utf8"));
+		writeFileSync(
+			manifest,
+			JSON.stringify({ ...packageRecord, version: "1.0.1" }),
+		);
+		const updated = accept(root);
+		assert.equal(updated.status, 0, updated.stdout + updated.stderr);
+		assert.equal(readFileSync(join(root, "built-version"), "utf8"), "1.0.1");
 	});
 
 	it("keeps Sunset fresh when only an unrelated Forest simulation tool changes", () => {
@@ -156,18 +174,15 @@ describe("acceptance build freshness", () => {
 		assert.equal(unrelated.status, 0, unrelated.stdout + unrelated.stderr);
 	});
 
-	it("refuses a current build after only the repository source reader changes", () => {
+	it("accepts unchanged source bytes even when their timestamp changes", () => {
 		const root = acceptanceFixture();
 		const before = accept(root);
 		assert.equal(before.status, 0, before.stdout + before.stderr);
-
 		const reader = join(root, "src/shared/build/source-files.mjs");
 		const newer = new Date("2000-01-03T00:00:00Z");
 		utimesSync(reader, newer, newer);
-		const stale = accept(root);
-		assert.equal(stale.status, 3, stale.stdout + stale.stderr);
-		assert.match(stale.stderr, LEADING_CLOUDSUNSET_STALE_BUILD_PATTERN);
-		assert.equal(stale.stdout, "");
+		const rebuilt = accept(root);
+		assert.equal(rebuilt.status, 0, rebuilt.stdout + rebuilt.stderr);
 	});
 
 	it("refuses a missing declared part in an otherwise current build", () => {

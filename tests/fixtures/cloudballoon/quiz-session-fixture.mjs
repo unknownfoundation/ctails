@@ -1,23 +1,19 @@
-import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
-import { BUNDLE_SETTINGS } from "../../../scripts/shared/config/bundles.mjs";
-import { readSiteBuild } from "../../../src/shared/build/places.mjs";
-import {
-	copyFixtureFiles,
-	ROOT,
-} from "../../../scripts/shared/testing/roots.mjs";
-import { after } from "node:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { after } from "node:test";
+import { runInNewContext } from "node:vm";
 import { buildBrowserBundle } from "../../../scripts/shared/browser-bundles/build-browser-bundle.mjs";
 import { listBrowserScriptSourcePaths } from "../../../scripts/shared/browser-bundles/list-browser-modules.mjs";
+import { BUNDLE_SETTINGS } from "../../../scripts/shared/config/bundles.mjs";
+import { REPOSITORY_LAYOUT } from "../../../scripts/shared/config/repository-layout.mjs";
 import {
 	buildCheckFixtureTree,
 	stopFixtureTrees,
 } from "../../../scripts/shared/testing/fixtures/check-tree.mjs";
-import { runInNewContext } from "node:vm";
-import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
-import { renderExplanationMark } from "../../../src/cloudballoon/features/quiz/views/question-markup.mjs";
-import { buildQuestionSource } from "../../../src/cloudballoon/features/quiz/engine/evidence.mjs";
+import {
+	copyFixtureFiles,
+	ROOT,
+} from "../../../scripts/shared/testing/roots.mjs";
 import { formatWord } from "../../../src/cloudballoon/build/content/locales.mjs";
 import {
 	ANSWER,
@@ -29,29 +25,55 @@ import {
 	STEM,
 	TIMER,
 } from "../../../src/cloudballoon/features/quiz/consts/quiz-selectors.mjs";
+import { buildQuestionSource } from "../../../src/cloudballoon/features/quiz/engine/evidence.mjs";
+import { renderExplanationMark } from "../../../src/cloudballoon/features/quiz/views/question-markup.mjs";
+import { readSiteBuild } from "../../../src/shared/build/places.mjs";
+import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
 
 const manifest = readSiteBuild(
 	"cloudballoon",
 	undefined,
 	REPOSITORY_LAYOUT.distributionFolder,
 );
+
 const inputs = listBrowserScriptSourcePaths(ROOT, manifest.scripts);
+
 const fixtureRoot = buildCheckFixtureTree();
+
 after(stopFixtureTrees);
+
 copyFixtureFiles(fixtureRoot, inputs);
+
 const replaceModule = (file, body) =>
 	writeFileSync(join(fixtureRoot, "src/cloudballoon", file), body);
+
 replaceModule(
-	"adapters/core.mjs",
+	"adapters/page-elements.mjs",
 	`
-  export const readQuizElement = (...args) => globalThis.readQuizElement(...args);
-  export const listQuizElements = (...args) => globalThis.listQuizElements(...args);
-  export const writeWord = (...args) => globalThis.writeWord(...args);
-  export const formatWord = (...args) => globalThis.formatWord(...args);
-  export const sound = { play: (...args) => globalThis.sound?.play(...args) };
-  export const { questionCards, end, world } = globalThis;
+export const readQuizElement = (...args) => globalThis.readQuizElement(...args);
+export const listQuizElements = (...args) => globalThis.listQuizElements(...args);
+export const focusQuizHeading = (element) => element.focus({ preventScroll: true });
+export const scrollQuizToTop = () => window.scrollTo({ top: 0 });
+export const writeQuizTitle = (title) => { document.title = title; };
+export const { questionCards, end, world } = globalThis;
 `,
 );
+
+replaceModule(
+	"adapters/script-words.mjs",
+	`
+export const writeWord = (...args) => globalThis.writeWord(...args);
+export const formatWord = (...args) => globalThis.formatWord(...args);
+`,
+);
+
+replaceModule(
+	"adapters/sound-cues.mjs",
+	`
+export const sound = { play: (...args) => globalThis.sound?.play(...args) };
+`,
+);
+
 replaceModule(
 	"features/quiz/managers/answer-timer.mjs",
 	`
@@ -66,18 +88,22 @@ replaceModule(
   export const isClockAvailable = () => true;
 `,
 );
+
 replaceModule(
 	"features/quiz/managers/quiz-visit.mjs",
 	`export const answerHistory = { saveAnsweredId: (...args) => globalThis.answerHistory?.saveAnsweredId(...args) };`,
 );
+
 replaceModule(
 	"features/quiz/managers/verdict-presentation.mjs",
 	`export const showVerdict = (...args) => globalThis.onVerdict?.(...args);`,
 );
+
 replaceModule(
 	"features/quiz/managers/report-presentation.mjs",
 	`export const showEnd = () => {};`,
 );
+
 replaceModule(
 	"features/flight/managers/score-flight.mjs",
 	`
@@ -86,6 +112,7 @@ replaceModule(
   export const showFlightScore = () => {};
 `,
 );
+
 const { text: questionScript } = buildBrowserBundle(
 	fixtureRoot,
 	{
@@ -100,7 +127,7 @@ const { text: questionScript } = buildBrowserBundle(
     stopEnding() {},
     showLanding() {},
     showFlightScore() {},
-  });
+  }, () => false);
   sittingState.liveCard = {classList:{add(){}}};
   sittingState.sitting = {choiceOrders:{fixture:[]}};
   Object.assign(globalThis, { applySittingTransition, showQuestion, sittingState });
@@ -108,7 +135,8 @@ const { text: questionScript } = buildBrowserBundle(
 	},
 	BUNDLE_SETTINGS,
 );
-export function feature(choices = []) {
+
+export const feature = (choices = []) => {
 	const element = {
 		outerHTML: "",
 		addEventListener: () => undefined,
@@ -164,4 +192,4 @@ export function feature(choices = []) {
 	};
 	runInNewContext(questionScript, context);
 	return { context, element };
-}
+};

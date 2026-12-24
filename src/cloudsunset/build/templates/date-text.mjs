@@ -1,60 +1,72 @@
 // The markup of a date, day count or month range.
-import { NOW_ATTRIBUTE } from "../../features/register/register.mjs";
+import { DAYS_LEFT_WORD } from "../../consts/register-vocabulary.mjs";
+
+import { formatDayMonthYear as formatCalendarDay } from "../../../shared/build/dates.mjs";
 import { formatHtmlText } from "../../../shared/markup/escape.mjs";
 import {
 	formatIsoMonth,
 	parseDateParts,
 	resolveMonthRangeShape,
+	SAME_MONTH,
+	SAME_YEAR,
 } from "../../engine/calendar.mjs";
 import {
-	writeUsedWordKey,
+	DAYS_LEFT_CLASS,
+	hasDaysLeft,
+	NOW_ATTRIBUTE,
+} from "../../features/register/register.mjs";
+import {
 	readMonthNames,
 	renderLabelledWord,
 	renderWord,
+	writeUsedWordKey,
 } from "../content/locales.mjs";
 
 const monthNames = readMonthNames();
-const DAYS_LEFT = "days.left",
-	DAYS_LEFT_CLASS = "days-left";
 
-function formatDayMonthYear(iso) {
-	const [year, month, day] = parseDateParts(iso);
-	return renderWord("date.day", undefined, {
-		day,
-		month: formatHtmlText(monthNames[month - 1]),
-		year,
-	});
-}
+const renderDayMonthYear = (iso) => {
+	return formatCalendarDay(iso, monthNames, ({ day, month, year }) =>
+		renderWord("date.day", undefined, {
+			day,
+			month: formatHtmlText(month),
+			year,
+		}),
+	);
+};
 
-function renderMonthYear(iso) {
+const renderMonthYear = (iso) => {
 	const [year, month] = parseDateParts(iso);
 	return renderWord("date.monthYear", undefined, {
 		month: formatHtmlText(monthNames[month - 1]),
 		year,
 	});
-}
+};
 
-function renderMonthTime(iso, alone = false) {
+const renderMonthTime = (iso, alone = false) => {
 	const month = formatHtmlText(monthNames[parseDateParts(iso)[1] - 1]);
 	return `<time datetime="${formatHtmlText(iso)}">${alone ? month : renderMonthYear(iso)}</time>`;
-}
+};
+
 // a day of the data in its <time>, naming the field it is (`<product>/<file>#<path>`)
 const renderDay = (day, field) =>
-	`<time data-field="${formatHtmlText(field)}" datetime="${formatHtmlText(day)}">${formatDayMonthYear(day)}</time>`;
+	`<time data-field="${formatHtmlText(field)}" datetime="${formatHtmlText(day)}">${renderDayMonthYear(day)}</time>`;
+
 // a day the page shows that the moved day rewrites, in its <time>
 const renderRewritableDay = (day, className = "") =>
-	`<time${className ? ` class="${className}"` : ""} datetime="${day}" ${NOW_ATTRIBUTE}>${formatDayMonthYear(day)}</time>`;
-function renderDaysLeft(left) {
-	if (left <= 0) {
-		writeUsedWordKey(DAYS_LEFT);
+	`<time${className ? ` class="${className}"` : ""} datetime="${day}" ${NOW_ATTRIBUTE}>${renderDayMonthYear(day)}</time>`;
+
+const renderDaysLeft = (left) => {
+	if (!hasDaysLeft(left)) {
+		writeUsedWordKey(DAYS_LEFT_WORD);
 		return `<span class="${DAYS_LEFT_CLASS}"></span>`;
 	}
-	return renderLabelledWord(DAYS_LEFT, {
+	return renderLabelledWord(DAYS_LEFT_WORD, {
 		attrs: ` class="${DAYS_LEFT_CLASS}"`,
 		count: left,
 	});
-}
-function renderMonthRange(first, last) {
+};
+
+const renderMonthRange = (first, last) => {
 	const [firstYear, firstMonth] = parseDateParts(first),
 		[lastYear, lastMonth] = parseDateParts(last);
 	const end = renderMonthTime(formatIsoMonth(last));
@@ -64,17 +76,16 @@ function renderMonthRange(first, last) {
 		lastYear,
 		lastMonth,
 	});
-	if (shape === "same-month") return end;
+	if (shape === SAME_MONTH) return end;
 	return renderWord("date.range", undefined, {
-		first: renderMonthTime(formatIsoMonth(first), shape === "same-year"),
+		first: renderMonthTime(formatIsoMonth(first), shape === SAME_YEAR),
 		last: end,
 	});
-}
+};
 
 export {
-	formatDayMonthYear,
-	monthNames,
 	renderDay,
+	renderDayMonthYear,
 	renderDaysLeft,
 	renderMonthRange,
 	renderMonthYear,

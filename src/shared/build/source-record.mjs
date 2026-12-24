@@ -2,9 +2,8 @@
 import { parse } from "acorn";
 
 const MODULE = ".mjs";
-const JSON_RECORD = ".json";
 
-export class SourceRecordShapeError extends SyntaxError {}
+const JSON_RECORD = ".json";
 
 const isRecordProperty = (property) => {
 	return (
@@ -16,6 +15,8 @@ const isRecordProperty = (property) => {
 		(property.key.name ?? property.key.value) !== "__proto__"
 	);
 };
+
+export class SourceRecordShapeError extends SyntaxError {}
 
 const readLiteral = (node) => {
 	if (
@@ -39,20 +40,29 @@ const readLiteral = (node) => {
 	if (
 		node?.type === "ObjectExpression" &&
 		node.properties.every(isRecordProperty)
-	)
-		return Object.fromEntries(
-			node.properties.map(({ key, value }) => [
+	) {
+		const entries = [];
+		const names = new Set();
+		for (const { key, value } of node.properties) {
+			const name = String(
 				key.type === "Identifier" ? key.name : readLiteral(key),
-				readLiteral(value),
-			]),
-		);
+			);
+			if (names.has(name))
+				throw new SourceRecordShapeError(
+					`Source record repeats key ${JSON.stringify(name)}`,
+				);
+			names.add(name);
+			entries.push([name, readLiteral(value)]);
+		}
+		return Object.fromEntries(entries);
+	}
 
 	throw new SourceRecordShapeError(
 		"Source record export must contain only record values",
 	);
 };
 
-export const readSourceRecordModule = (source) => {
+const parseSourceRecordModule = (source) => {
 	if (!(source.includes("export") && source.includes("default"))) return;
 
 	let program;
@@ -63,7 +73,7 @@ export const readSourceRecordModule = (source) => {
 		});
 	} catch (error) {
 		if (!(error instanceof SyntaxError)) throw error;
-		return;
+		return { error };
 	}
 
 	const [entry] = program.body;
@@ -71,11 +81,26 @@ export const readSourceRecordModule = (source) => {
 		return { value: readLiteral(entry.declaration) };
 };
 
+export const readSourceRecordModule = (source) => {
+	const record = parseSourceRecordModule(source);
+	if (record !== undefined && "value" in record) return record;
+};
+
 export const readSourceRecord = (source) => {
 	const text = String(source);
-	const record = readSourceRecordModule(text);
-
-	return record ? record.value : JSON.parse(text);
+	const record = parseSourceRecordModule(text);
+	if (record !== undefined && "value" in record) return record.value;
+	let jsonFailure;
+	try {
+		return JSON.parse(text);
+	} catch (error) {
+		if (!(record?.error && error instanceof SyntaxError)) throw error;
+		jsonFailure = error;
+	}
+	throw new SyntaxError(
+		`Invalid source record module: ${record.error.message}; JSON: ${jsonFailure.message}`,
+		{ cause: record.error },
+	);
 };
 
 export const isSourceRecordFile = (file) => {
@@ -88,6 +113,39 @@ export const resolveSourceRecordPath = (file, exists) => {
 	const alternate = file.slice(0, -MODULE.length) + JSON_RECORD;
 
 	return exists(alternate) ? alternate : file;
+};
+
+// Field references retain their logical record names when the site owns the record.
+export const resolveProductRecordPath = (
+	product,
+	file,
+	{ exists, schemaName },
+) => {
+	const stem = file.slice(0, -JSON_RECORD.length);
+	const records = `src/${product}/config/records/${stem}`;
+	const words = `src/${product}/locales/${stem.split("/").at(-1)}`;
+	let source;
+	if (exists(records + MODULE) || exists(`${records}.schema.json`))
+		source = records;
+	else if (exists(`${words}.schema.json`)) source = words;
+	if (source)
+		return source + (schemaName === undefined ? MODULE : ".schema.json");
+	return schemaName === undefined
+		? `data/${product}/${file}`
+		: `data/${product}/schemas/${schemaName}.schema.json`;
+};
+
+export const readProductRecordValue = (source, path) => {
+	if (!path.endsWith(MODULE)) return JSON.parse(source);
+	const record = readSourceRecordModule(source);
+	if (!record)
+		throw new SourceRecordShapeError(
+			"Product record must contain one literal default export",
+		);
+	if (!path.includes("/locales/")) return record.value;
+	if (!(record.value && Object.hasOwn(record.value, "entries")))
+		throw new SourceRecordShapeError("Locale record must contain entries");
+	return record.value.entries;
 };
 
 export const renderSourceRecord = (record, indentation = "\t") => {

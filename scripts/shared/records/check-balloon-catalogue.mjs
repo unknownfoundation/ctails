@@ -1,10 +1,10 @@
 // Reconcile the question membership the browser reads with the converted areas, in their published order.
-import { readLeftOutReport } from "../../../src/shared/build/select-held-records.mjs";
-import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import {
-	readSourceRecord,
-	resolveSourceRecordPath,
+	readProductRecordValue,
+	resolveProductRecordPath,
 } from "../../../src/shared/build/source-record.mjs";
+import { readLeftOutReport } from "../../../src/shared/build/left-out-report.mjs";
+import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -19,59 +19,6 @@ const listLeftOutIds = (site) =>
 			.flat()
 			.map(({ id }) => id),
 	);
-
-export const checkBalloonCatalogue = (
-	root,
-	siteSourceFolder,
-	{
-		page,
-		settings,
-		readPage = readPageText,
-		readSources = buildSourceFileReader,
-		readReport = readLeftOutReport,
-	},
-) => {
-	const sources = readSources(root);
-	const folder = join(root, settings.dataFolder, basename(siteSourceFolder));
-	const read = (file) => JSON.parse(sources.read(join(folder, file), "utf8"));
-
-	try {
-		const { areaIds, rows } = readInlineCatalogue(readPage(page));
-		const areas = parseAreaQuestionIds(areaIds);
-		// A quiz or a question the build left out is not in the page, and is not expected there.
-		const leftOut = listLeftOutIds(readReport(root).cloudballoon);
-		const catalogue = read(settings.catalogueFile);
-		catalogue.quizzes = catalogue.quizzes.filter(({ id }) => !leftOut.has(id));
-		const rules = resolveSourceRecordPath(
-			join(siteSourceFolder, settings.rulesFile),
-			sources.exists,
-		);
-		const { shouldOfferTwoAnswerQuestions } = readSourceRecord(
-			sources.read(rules, "utf8"),
-		);
-		if (typeof shouldOfferTwoAnswerQuestions !== "boolean")
-			throw new Error("shouldOfferTwoAnswerQuestions must be true or false");
-		const counts = checkCatalogueQuestions(areas, catalogue.areas, (area) =>
-			read(join(settings.areaFolder, `${area}.json`)).questions.filter(
-				(question) =>
-					!leftOut.has(question.id) &&
-					(shouldOfferTwoAnswerQuestions ||
-						question.choices.filter((choice) => choice.is_right).length === 1),
-			),
-		);
-
-		checkOfferedRows(rows, areas, catalogue);
-		if (!counts.areas) throw new Error("the inline catalogue names no area");
-		if (!counts.questions)
-			throw new Error("the inline catalogue names no question");
-
-		return counts;
-	} catch (error) {
-		throw new Error(`${page}: inline catalogue: ${error.message}`, {
-			cause: error,
-		});
-	}
-};
 
 const readInlineCatalogue = (markup) => {
 	const scripts = [...listMarkupNodes(parseHtml(markup))].filter(
@@ -97,6 +44,18 @@ const parseAreaQuestionIds = (areaIds) => {
 	return areas;
 };
 
+const checkQuestionIds = (area, ids, expectedQuestions) => {
+	if (!Array.isArray(ids) || ids.length !== expectedQuestions.length)
+		throw new Error(`${area}: question count differs`);
+	for (const [position, question] of expectedQuestions.entries()) {
+		if (typeof ids[position] !== "string" || ids[position] !== question.id) {
+			throw new Error(
+				`${area}: question ${position + 1} is ${JSON.stringify(ids[position])}, expected ${JSON.stringify(question.id)}`,
+			);
+		}
+	}
+};
+
 const checkCatalogueQuestions = (
 	areas,
 	expectedAreas,
@@ -120,18 +79,6 @@ const checkCatalogueQuestions = (
 	return { areas: entries.length, questions };
 };
 
-const checkQuestionIds = (area, ids, expectedQuestions) => {
-	if (!Array.isArray(ids) || ids.length !== expectedQuestions.length)
-		throw new Error(`${area}: question count differs`);
-	for (const [position, question] of expectedQuestions.entries()) {
-		if (typeof ids[position] !== "string" || ids[position] !== question.id) {
-			throw new Error(
-				`${area}: question ${position + 1} is ${JSON.stringify(ids[position])}, expected ${JSON.stringify(question.id)}`,
-			);
-		}
-	}
-};
-
 const checkOfferedRows = (rows, areas, catalogue) => {
 	const offeredQuizIds = catalogue.quizzes
 		.filter(
@@ -143,4 +90,53 @@ const checkOfferedRows = (rows, areas, catalogue) => {
 	if (offeredQuizIds.length > 1) offeredQuizIds.unshift("all");
 	if (JSON.stringify(rows) !== JSON.stringify(offeredQuizIds))
 		throw new Error("public rows differ from qualifying areas");
+};
+
+export const checkBalloonCatalogue = (
+	root,
+	siteSourceFolder,
+	{
+		page,
+		settings,
+		readPage = readPageText,
+		readSources = buildSourceFileReader,
+		readReport = readLeftOutReport,
+	},
+) => {
+	const sources = readSources(root);
+	const product = basename(siteSourceFolder);
+	const read = (file) => {
+		const path = join(
+			root,
+			resolveProductRecordPath(product, file, {
+				exists: (name) => sources.exists(join(root, name)),
+			}),
+		);
+		return readProductRecordValue(sources.read(path, "utf8"), path);
+	};
+
+	try {
+		const { areaIds, rows } = readInlineCatalogue(readPage(page));
+		const areas = parseAreaQuestionIds(areaIds);
+		// A quiz or a question the build left out is not in the page, and is not expected there.
+		const leftOut = listLeftOutIds(readReport(root).cloudballoon);
+		const catalogue = read(settings.catalogueFile);
+		catalogue.quizzes = catalogue.quizzes.filter(({ id }) => !leftOut.has(id));
+		const counts = checkCatalogueQuestions(areas, catalogue.areas, (area) =>
+			read(join(settings.areaFolder, `${area}.json`)).questions.filter(
+				(question) => !leftOut.has(question.id),
+			),
+		);
+
+		checkOfferedRows(rows, areas, catalogue);
+		if (!counts.areas) throw new Error("the inline catalogue names no area");
+		if (!counts.questions)
+			throw new Error("the inline catalogue names no question");
+
+		return counts;
+	} catch (error) {
+		throw new Error(`${page}: inline catalogue: ${error.message}`, {
+			cause: error,
+		});
+	}
 };

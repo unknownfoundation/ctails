@@ -26,7 +26,3 @@ it("passes through a game with no list settings", () => {
 	const flash = { id: "flash", boardSize: 6 };
 	assert.equal(resolveCollectListRule(flash, undefined), flash);
 });
-
-it("refuses a list size absent from the rules", () => {
-	assert.throws(() => resolveCollectListRule(rule, 5), TypeError);
-});

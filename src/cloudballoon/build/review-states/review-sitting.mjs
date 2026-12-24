@@ -6,7 +6,12 @@ import {
 	applySittingInput,
 } from "../../features/quiz/quiz.mjs";
 
-export function buildReviewSittingReport({ questions, scope, rules, misses }) {
+export const buildReviewSittingReport = ({
+	questions,
+	scope,
+	rules,
+	misses,
+}) => {
 	const choiceOrders = Object.fromEntries(
 		questions.map((question) => [
 			question.id,
@@ -43,4 +48,4 @@ export function buildReviewSittingReport({ questions, scope, rules, misses }) {
 		state = applySittingInput(state, { ...tag, type: "next" }).state;
 	}
 	return buildSittingReport(state);
-}
+};

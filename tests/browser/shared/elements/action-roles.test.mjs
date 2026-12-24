@@ -30,12 +30,16 @@ const PAGES = {
 	cloudsoup: ["index.html?dialog=about"],
 	cloudsunset: ["index.html?dialog=about"],
 };
+
 // not actions of a role: the options of a set (a chip), the cells of Sunset's dial, the table's tools and wood plates, a field's
 // clear mark, and the dial's own back button, which stands on the dial's plate and takes that plate's layer
 const NOT_A_ROLE =
 	".length-choice, .cell-press, .tool, .wood, .find-clear, .dial-back, .r-play, .step";
+
 const ROLES = ["main", "danger", "quiet"];
+
 const MAIN_ACTIONS_OF_BALLOON = 4;
+
 // The end screen uses the Leave role for New game.
 const FOREST_DANGER_ACTIONS = {
 	"index.html?screen=end": ["New game", "rgb(201, 154, 53)"],
@@ -94,7 +98,9 @@ const readActions = (notARole) => {
 };
 
 let tab;
+
 const seen = {};
+
 test.beforeAll(async () => {
 	tab = await browser(PORT, { settled: true, steady: true });
 	for (const [product, addresses] of Object.entries(PAGES)) {
@@ -114,6 +120,7 @@ test.beforeAll(async () => {
 		}
 	}
 });
+
 test.afterAll(async () => {
 	await tab?.close();
 });

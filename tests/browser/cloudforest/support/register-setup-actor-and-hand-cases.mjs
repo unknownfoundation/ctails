@@ -64,11 +64,7 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 						].map((input) => Number(input.value)),
 						reason: document.querySelector(".start-reason").checkVisibility(),
 					}));
-					assert.equal(
-						setup.start,
-						isOfferReady(rule, offer),
-						`${game} ${seats}`,
-					);
+					assert.equal(setup.start, isOfferReady(offer), `${game} ${seats}`);
 					if (game === "collect") {
 						assert.deepEqual(setup.counts, offer.menu);
 						if (!setup.start) {

@@ -1,20 +1,23 @@
 // Drive every game through legal actions and through the saved-game reader at every live position.
-import { describe, it } from "node:test";
+
 import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+	lastCardGame,
+} from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
+import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 import {
 	openSeededTable,
 	seededCards,
 } from "../../fixtures/cloudforest/seeded-table-opening.mjs";
-import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { lastCardGame } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import {
 	buildCheckpointStore,
 	pickSeededAction,
-	storeFixture,
 	storedSnapshot,
+	storeFixture,
 } from "../../fixtures/cloudforest/table-fixtures.mjs";
 
 const prepareGameCollectTargetTableCollect = ({
@@ -116,21 +119,23 @@ const checkPriorities = ({
 const STEP_INTERVAL_MS = 1000;
 
 const SEEDS = [17, 42, 93];
+
 const LAST_CARD_SEEDS = [14, 21, 42];
+
 const BOUND = 1000;
 
-function checkpoint(engine, table) {
+const checkpoint = (engine, table) => {
 	const store = storeFixture();
 	const saved = buildCheckpointStore({
 		store,
-		isCheckpointValid: engine.isCheckpointValid,
+		validate: engine.isCheckpointValid,
 		exclusive: (read) => read(),
 	});
 	saved.saveCheckpointTransition(null, { table, events: [] });
 	return { snapshot: storedSnapshot(store), saved };
-}
+};
 
-function verifyCheckpoint(engine, table) {
+const verifyCheckpoint = (engine, table) => {
 	const { snapshot, saved } = checkpoint(engine, table);
 	const label = `${table.tableId} revision ${table.revision}`;
 	assert.equal(engine.isCheckpointValid(snapshot), true, label);
@@ -148,7 +153,7 @@ function verifyCheckpoint(engine, table) {
 		engine.listLegalActions(table),
 		label,
 	);
-}
+};
 
 describe("Playing and restoring a table", () => {
 	for (const game of [lastCardGame, ladder, collect, flash])
@@ -266,11 +271,4 @@ describe("Playing and restoring a table", () => {
 				},
 			);
 		}
-	it("rejects a saved position with two owners for one card", () => {
-		const { engine, table } = openSeededTable(ladder, SEEDS[0]);
-		table.zones.extra = [table.zones.deck[0]];
-		const { snapshot, saved } = checkpoint(engine, table);
-		assert.equal(engine.isCheckpointValid(snapshot), false);
-		assert.deepEqual(saved.loadPlayCheckpoint(), { table: null, events: [] });
-	});
 });

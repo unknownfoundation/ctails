@@ -158,7 +158,7 @@ const prepareCreateSpaceConfirmsPairOnlyBothChoicesCase = () => {
 			for (const [state, ready] of [
 				["away", "back"],
 				["back", null],
-				["slept", "slept"],
+				["slept", null],
 			]) {
 				await open(FOREST, `?state=${state}`, view);
 				const before = await page.read(readTableState);
@@ -276,9 +276,13 @@ const registerEnterOpensFirstSettingSpaceCases = ({
 };
 
 const FOREST = "cloudforest";
+
 const BALLOON = "cloudballoon";
+
 const SUIT_COUNT = 4;
+
 const SITE = fileURLToPath(new URL("../../../../", import.meta.url));
+
 let tab, page, frameFolder;
 
 test.beforeAll(async () => {
@@ -291,6 +295,7 @@ test.beforeAll(async () => {
 	tab = await browser(PORT, { steady: true, watchConsole: true });
 	page = addressPage(tab);
 });
+
 test.afterAll(async () => {
 	await tab?.close();
 });

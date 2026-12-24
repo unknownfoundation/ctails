@@ -3,14 +3,17 @@ import { it } from "node:test";
 import {
 	checkAcceptanceRoutes,
 	checkCommandReferences,
-	checkInlineReaderInventory,
 	checkToolingContract,
 } from "../../../../check/tool-layout/check-tooling-contract.mjs";
 
 const hook = "lefthook.yml";
+
 const workflow = ".github/workflows/pages.yml";
+
 const testsGuide = "docs/development/tests.md";
-const guard = "scripts/shared/node/require-node-version.mjs";
+
+const guard = "scripts/shared/require-node-version.mjs";
+
 const gatedEntries = [
 	"scripts/run/gates/gates.mjs",
 	"scripts/run/script-tests/script-tests.mjs",
@@ -20,8 +23,9 @@ const gatedEntries = [
 	"scripts/build/schema/schema.mjs",
 	"scripts/build/wordmarks/wordmarks.mjs",
 	"scripts/serve/local-server/local-server.mjs",
-	"scripts/check/all/all.mjs",
+	"scripts/check/all.mjs",
 ];
+
 const buildContract = () => ({
 	manifest: {
 		name: "example",
@@ -30,12 +34,10 @@ const buildContract = () => ({
 		type: "module",
 		engines: { node: "24.1.0" },
 		scripts: {
-			"run:mutation-tests":
-				"node scripts/run/mutation-tests/mutation-tests.mjs",
-			"test:scripts:integration":
-				"node scripts/run/script-tests/script-tests.mjs integration",
-			"test:scripts:unit":
-				"node scripts/run/script-tests/script-tests.mjs unit",
+			"check:review-build": "node scripts/check/all.mjs --review-build",
+			"setup:hooks": "lefthook install",
+			"test:mutation": "node scripts/run/mutation-tests/mutation-tests.mjs",
+			"test:scripts": "node scripts/run/script-tests/script-tests.mjs",
 		},
 		devDependencies: {},
 	},
@@ -52,6 +54,16 @@ const buildContract = () => ({
 			].join("\n"),
 		],
 		[
+			workflow,
+			[
+				"jobs:",
+				"  build:",
+				"    steps:",
+				"      - run: npm ci",
+				"      - run: npm run check:review-build",
+			].join("\n"),
+		],
+		[
 			"docs/development/commands.md",
 			[
 				"## Release Version",
@@ -62,44 +74,29 @@ const buildContract = () => ({
 		[
 			testsGuide,
 			[
-				"| `reports/checks/` | Check transcript. |",
-				"| `reports/tests/` | Test transcript. |",
-				"| `reports/acceptance/` | Acceptance transcript. |",
 				"A new check in scripts/check/ is discovered by all.mjs. Add a plant and leave package.json alone.",
 			].join("\n"),
 		],
 		[guard, 'const REQUIRED_NODE_MAJOR = "24";'],
 		...gatedEntries.map((entry) => [
 			entry,
-			'import "../../shared/node/require-node-version.mjs";',
+			entry === "scripts/check/all.mjs"
+				? 'import "../shared/require-node-version.mjs";'
+				: 'import "../../shared/require-node-version.mjs";',
 		]),
 	]),
 });
 
 it("keeps the source scanner in the check group and visits each public site through browser acceptance", () => {
-	const settings = "scripts/run/gates/settings.mjs";
-	const browser = "tests/browser/shared/support/addresses/run.mjs";
 	const input = {
-		sources: new Map([
-			[
-				settings,
-				[
-					"export const SITE_GATES = {",
-					'check: [{ name: "checks", args: ["scripts/check/all/all.mjs"] }],',
-					'test: [{ name: "browser", args: ["scripts/run/site-acceptance/site-acceptance.mjs", "all"] }],',
-					"};",
-				].join("\n"),
-			],
-			[browser, "export const visit = async () => await runInterfaceWords();"],
-		]),
 		registered: ["interface-words"],
 		routes: ["cloudsoup", "cloudballoon", "cloudforest", "cloudsunset"].map(
 			(product) => ({
 				product,
 				args: [
-					"tests/browser/shared/support/addresses/run.mjs",
-					product,
-					"--list-all",
+					"node_modules/@playwright/test/cli.js",
+					"test",
+					`tests/browser/${product}/`,
 				],
 				visits: [{ kind: "interface words", product }],
 			}),
@@ -107,10 +104,8 @@ it("keeps the source scanner in the check group and visits each public site thro
 	};
 	assert.deepEqual(checkAcceptanceRoutes(input), []);
 	input.routes[1].visits.length = 0;
-	input.sources.set(browser, "export const visit = async () => true;");
 	assert.deepEqual(checkAcceptanceRoutes(input), [
-		`${browser}: await the interface-word visits in the address runner`,
-		"scripts/run/site-acceptance/site-acceptance.mjs: no interface-word address plan for cloudballoon",
+		"scripts/run/site-acceptance.mjs: no interface-word address plan for cloudballoon",
 	]);
 });
 
@@ -121,11 +116,51 @@ it("keeps the formatter, documented commands and exact runtime pin under the rep
 it("requires the manifest fields in order and the manual mutation command", () => {
 	const contract = buildContract();
 	const { name, ...fields } = contract.manifest;
-	const { "run:mutation-tests": _mutation, ...scripts } = fields.scripts;
+	const { "test:mutation": _mutation, ...scripts } = fields.scripts;
 	contract.manifest = { ...fields, scripts, name };
 	assert.deepEqual(checkToolingContract(contract), [
 		"package.json: keep package fields in their declared order",
 		"package.json: declare the manual mutation command",
+	]);
+});
+
+it("requires the package entry to check review output", () => {
+	const contract = buildContract();
+	contract.manifest.scripts["check:review-build"] =
+		"node scripts/check/all.mjs";
+	assert.deepEqual(checkToolingContract(contract), [
+		"package.json: declare the review-build checks",
+	]);
+});
+
+it("requires CI commands to use declared package scripts", () => {
+	const contract = buildContract();
+	contract.sources.set(
+		workflow,
+		contract.sources
+			.get(workflow)
+			.replace(
+				"npm run check:review-build",
+				"node scripts/check/all.mjs --review-build",
+			)
+			.concat("\n      - run: npm run check:unknown"),
+	);
+	assert.deepEqual(checkToolingContract(contract), [
+		`${workflow}: build step 2 needs a declared npm command`,
+		`${workflow}: build step 3 needs a declared npm command`,
+	]);
+});
+
+it("keeps test suites manual even in a separate CI job", () => {
+	const contract = buildContract();
+	contract.sources.set(
+		workflow,
+		contract.sources.get(workflow) +
+			"\n  tests:\n    steps:\n      - run: npm test -- unit\n      - run: npm run test:scripts",
+	);
+	assert.deepEqual(checkToolingContract(contract), [
+		`${workflow}: tests step 1 must keep tests manual`,
+		`${workflow}: tests step 2 must keep tests manual`,
 	]);
 });
 
@@ -161,33 +196,14 @@ it("requires documented entry points and reports an unresolved bare usage", () =
 	];
 	assert.deepEqual(
 		checkCommandReferences(input, () => false),
-		[
-			"scripts/check/example/example.mjs:1: missing command absent.mjs",
-			"tests/browser/shared/support/addresses/run.mjs: missing command synopsis",
-		],
+		["scripts/check/example/example.mjs:1: missing command absent.mjs"],
 	);
 });
 
-it("refuses a source check wired to the browser and a missing public acceptance plan", () => {
-	const settings = "scripts/run/gates/settings.mjs";
-	const browser = "tests/browser/shared/support/addresses/run.mjs";
-	const input = {
-		sources: new Map([
-			[
-				settings,
-				'export const SITE_GATES = { check: [{ name: "checks", args: ["tests/browser/shared/support/addresses/run.mjs"] }], test: [{ name: "browser", args: ["scripts/run/site-acceptance/site-acceptance.mjs", "cloudsoup"] }] };',
-			],
-			[browser, "export const visit = async () => await runInterfaceWords();"],
-		]),
-		registered: ["interface-words"],
-		routes: [],
-	};
-	assert.deepEqual(checkAcceptanceRoutes(input), [
-		settings +
-			": the check group must discover the interface-word source check",
-		`${settings}: keep browser address visits in acceptance`,
-		`${settings}: the browser gate must run acceptance for all public sites`,
-		"scripts/run/site-acceptance/site-acceptance.mjs: no public site has an acceptance plan",
+it("refuses a missing source check and public acceptance plan", () => {
+	assert.deepEqual(checkAcceptanceRoutes({ registered: [], routes: [] }), [
+		"scripts/run/gates/settings.mjs: the check group must discover the interface-word source check",
+		"scripts/run/site-acceptance.mjs: no public site has an acceptance plan",
 	]);
 });
 
@@ -196,7 +212,9 @@ it("names an entry whose runtime guard is missing or only mentioned in a comment
 		const contract = buildContract();
 		contract.sources.set(
 			entry,
-			'// import "../../shared/node/require-node-version.mjs";',
+			entry === "scripts/check/all.mjs"
+				? '// import "../shared/require-node-version.mjs";'
+				: '// import "../../shared/require-node-version.mjs";',
 		);
 		assert.deepEqual(checkToolingContract(contract), [
 			`${entry}: import the Node version guard before command work`,
@@ -222,7 +240,7 @@ it("refuses removed restaging, a missing formatter and mutation in deployment au
 			.get(hook)
 			.replace("stage_fixed: true", "stage_fixed: false"),
 	);
-	contract.sources.set(workflow, "- run: npm run run:mutation-tests");
+	contract.sources.set(workflow, "- run: npm run test:mutation");
 	contract.formatterExists = false;
 	assert.deepEqual(checkToolingContract(contract), [
 		`${hook}: format and restage before the check wall`,
@@ -240,17 +258,30 @@ it("names missing guide statements and unsupported package commands", () => {
 		"package.json: sort command names alphabetically",
 		"package.json: bad-tool is not a supported command name",
 		"docs/development/commands.md: document version increments and the commit hook",
-		`${testsGuide}: give the transcript destination reports/checks`,
-		`${testsGuide}: give the transcript destination reports/tests`,
-		`${testsGuide}: give the transcript destination reports/acceptance`,
 		`${testsGuide}: document check discovery, its plant and the package rule`,
+	]);
+});
+
+it("refuses an obsolete command family", () => {
+	const contract = buildContract();
+	const { scripts } = contract.manifest;
+	contract.manifest.scripts = {
+		"run:example": "node scripts/run/example.mjs",
+		...scripts,
+	};
+	contract.manifest.scripts = Object.fromEntries(
+		Object.entries(contract.manifest.scripts).sort(([first], [second]) =>
+			first.localeCompare(second),
+		),
+	);
+	assert.deepEqual(checkToolingContract(contract), [
+		"package.json: run:example is not a supported command name",
 	]);
 });
 
 it("reports a missing command in a real synopsis and leaves a unit fixture’s separate paths alone", () => {
 	const commands = [
 		"scripts/build/stylesheets/stylesheets.mjs",
-		"tests/browser/shared/support/addresses/run.mjs",
 		"tests/unit/cloudforest/features/table/engine/layout/table-layout.test.mjs",
 	];
 	const files = [
@@ -270,27 +301,6 @@ it("reports a missing command in a real synopsis and leaves a unit fixture’s s
 		checkCommandReferences(files, (path) => commands.includes(path)),
 		[
 			"scripts/tests/unit/example.test.mjs:2: missing command scripts/build/missing-command.mjs",
-		],
-	);
-});
-
-it("reports undeclared inline readers and declared readers missing from their files", () => {
-	const path = "scripts/check/example/read-page.mjs";
-	const source =
-		'const readBody = (node) => node.name === "script" && readInlineScriptBody(node);';
-	const expectedOwner = `${path}#readBody`;
-	assert.deepEqual(
-		checkInlineReaderInventory([{ path, source }], [expectedOwner]),
-		[],
-	);
-	assert.deepEqual(
-		checkInlineReaderInventory(
-			[{ path, source: source.replace("readBody", "readMovedBody") }],
-			[expectedOwner],
-		),
-		[
-			`${expectedOwner}: inline script reader not found`,
-			`${path}#readMovedBody: undeclared inline script reader`,
 		],
 	);
 });

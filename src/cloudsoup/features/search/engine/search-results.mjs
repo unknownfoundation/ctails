@@ -1,5 +1,5 @@
 // The part keeps areas in index order and cards in the order the data gives. Move only the area being read to the front.
-export function selectSearchResults(index, currentAreaId, query) {
+export const selectSearchResults = (index, currentAreaId, query) => {
 	const groups = [];
 	let total = 0;
 	for (const area of index.areas) {
@@ -16,4 +16,4 @@ export function selectSearchResults(index, currentAreaId, query) {
 		total,
 		uncovered: index.uncovered.filter((entry) => entry.name.includes(query)),
 	};
-}
+};

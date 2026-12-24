@@ -1,15 +1,15 @@
 // A named part and a settings choice share their heading, statement lines and public address.
 
-export function buildNamedItems({
+export const buildNamedItems = ({
 	renderField,
 	buildDomId,
 	renderLegacyId,
 	renderPartLines,
-}) {
-	function renderNamedItems(
+}) => {
+	const renderNamedItems = (
 		parts,
-		{ at: pagePath, after = () => "", heading = "h4" },
-	) {
+		{ at: pagePath, after = () => "", heading },
+	) => {
 		return parts
 			.map((item) => {
 				const name = renderField(item.name, {
@@ -19,7 +19,7 @@ export function buildNamedItems({
 				return `<li class="pair" id="${buildDomId(item.id)}">${name}<div class="item-lines">${renderPartLines(item.lines, { at: pagePath })}${after(item)}</div></li>`;
 			})
 			.join("");
-	}
+	};
 
 	return { renderNamedItems };
-}
+};

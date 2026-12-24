@@ -1,22 +1,23 @@
 // Exercises the page's dialog and notice events against a sitting with a scripted clock.
 // Its notice double needs the probe's original binding names, so the logic probe requests code before minification.
+
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { createContext, runInContext } from "node:vm";
+import { buildBrowserBundle } from "../../../../../../scripts/shared/browser-bundles/build-browser-bundle.mjs";
 import { BUNDLE_SETTINGS } from "../../../../../../scripts/shared/config/bundles.mjs";
 import { ROOT } from "../../../../../../scripts/shared/testing/roots.mjs";
-import { buildBrowserBundle } from "../../../../../../scripts/shared/browser-bundles/build-browser-bundle.mjs";
-import { withNoticeBinding } from "../../../../../support/shared/notice-binding.mjs";
-import { it } from "node:test";
-import assert from "node:assert/strict";
-import { createContext, runInContext } from "node:vm";
 import {
-	buildSittingOpening,
 	applySittingInput,
+	buildSittingOpening,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
+import { resolveCountdownSignal } from "../../../../../../src/shared/controls/resolve-countdown-signal.mjs";
 import {
 	question,
 	rules,
 	storeOf,
 } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
-import { resolveCountdownSignal } from "../../../../../../src/shared/controls/resolve-countdown-signal.mjs";
+import { withNoticeBinding } from "../../../../../support/shared/notice-binding.mjs";
 
 const { text: probe } = buildBrowserBundle(
 	ROOT,
@@ -24,7 +25,7 @@ const { text: probe } = buildBrowserBundle(
 		output: "dialog-clock-probe.js",
 		minify: false,
 		contents: `
-  import { startQuizPage } from './src/cloudballoon/adapters/core.mjs';
+  import { writeQuizPageBindings } from './src/cloudballoon/adapters/page-elements.mjs';
   import { readQuizElements } from './src/cloudballoon/features/quiz/quiz.mjs';
   import { bindPageNotices } from './src/shared/windows/page-notices.mjs';
   import { bindQuizVisit, startQuizVisit } from './src/cloudballoon/features/quiz/managers/quiz-visit.mjs';
@@ -37,7 +38,7 @@ const { text: probe } = buildBrowserBundle(
   import { isMastheadLink } from './src/cloudballoon/features/flight/flight.mjs';
   import { sittingState, buildInputTag } from './src/cloudballoon/features/quiz/managers/sitting-state.mjs';
   import { dialogState } from './src/cloudballoon/features/quiz/managers/dialog-state.mjs';
-  startQuizPage({ params: {}, reviewQuery: new URLSearchParams() }, readQuizElements);
+  writeQuizPageBindings({ params: {}, reviewQuery: new URLSearchParams() }, readQuizElements);
   bindPageNotices();
   bindQuizVisit();
   bindQuizClock(applyQuizInput, showDialog);
@@ -58,15 +59,16 @@ const { text: probe } = buildBrowserBundle(
 	BUNDLE_SETTINGS,
 );
 
-function page() {
+const page = () => {
 	let at = 0,
 		interval = null,
 		focused = null;
 	const elements = new Map(),
 		announcements = [];
-	function element(selector) {
+	const element = (selector) => {
 		if (!elements.has(selector))
 			elements.set(selector, {
+				ownerDocument: elements.get("document"),
 				id: selector.slice(1),
 				matches() {
 					return false;
@@ -109,7 +111,7 @@ function page() {
 				replaceChildren: () => undefined,
 			});
 		return elements.get(selector);
-	}
+	};
 	const session = buildSittingOpening({
 		sittingId: "quiz",
 		scope: "A",
@@ -203,7 +205,7 @@ function page() {
 		left: () => run("sittingState.sitting.remainingMs"),
 		ticking: () => interval !== null,
 	};
-}
+};
 
 for (const [input, modifiers] of [
 	["Control-click", { ctrlKey: true }],
@@ -272,7 +274,9 @@ for (const id of ["dialog-leave", "dialog-about"]) {
 			const p = page();
 			p.advance(20000); // Ten seconds left just before the next display tick.
 			p.run(
-				id === "dialog-about" ? "openAbout()" : 'showDialog("dialog-leave")',
+				id === "dialog-about"
+					? "openAbout()"
+					: 'showDialog("dialog-leave", document.querySelector(".stem"))',
 			);
 			assert.equal(p.left(), 10000);
 			assert.equal(p.ticking(), false);

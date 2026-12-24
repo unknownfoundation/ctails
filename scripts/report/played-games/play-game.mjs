@@ -1,16 +1,27 @@
 // Drive the live table and verify each accepted transition before choosing another action.
+
 import { isDeepStrictEqual } from "node:util";
-import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
+import {
+	ACE_KIND,
+	JACK_KIND,
+} from "../../../src/cloudforest/consts/deck-vocabulary.mjs";
+import {
+	EVENT_QUESTION_OPENED,
+	EVENT_VERDICT,
+} from "../../../src/cloudforest/consts/game-vocabulary.mjs";
+import { applyRestoredTime } from "../../../src/cloudforest/engine/restore-time.mjs";
 import {
 	findClockwiseSeat,
 	formatHandZone,
 } from "../../../src/cloudforest/features/table/engine/hands.mjs";
-import { applyRestoredTime } from "../../../src/cloudforest/engine/restore-time.mjs";
+import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
 import { createGamePlayer } from "./game-player.mjs";
 import { createSeatActivity } from "./seat-activity.mjs";
 
 const SEED_RANGE = 0x100000000;
+
 const MINIMUM_STEPS_PER_TURN = 3;
+
 const streams = (seed, index, timeoutEvery) => {
 	const split = buildSeededRandom((seed + index) % SEED_RANGE);
 	const next = () => Math.floor(split() * SEED_RANGE);
@@ -25,31 +36,18 @@ const streams = (seed, index, timeoutEvery) => {
 const expectedNext = (table, before) => {
 	const { game, rules, seats } = table;
 	const { actor, direction, verdict } = before;
-	if (table.finishingRound) {
-		const first = seats.findIndex((s) => s.id === table.starter);
-		const order = [...seats.slice(first), ...seats.slice(0, first)].map(
-			(s) => s.id,
-		);
-		return order
-			.slice(order.indexOf(actor) + 1)
-			.find((id) => !table.finishingRound.reached.includes(id));
-	}
-	if (game !== "last-card")
-		return findClockwiseSeat(
-			table,
-			actor,
-			game === "collect" ? rules.shared.starterAdvance : 1,
-		);
 	const kind = verdict?.outcome === "right" ? verdict.kind : null;
-	if (kind === "ace" && seats.length === rules.game.aceReplaySeatCount)
+	if (table.finishingRound) return table.finishingRound.toPlay[0];
+	if (game !== "last-card")
+		return findClockwiseSeat(table, actor, rules.shared.turnStep);
+	if (kind === ACE_KIND && seats.length === rules.game.aceReplaySeatCount)
 		return actor;
 	const advance =
-		rules.shared.starterAdvance +
-		(kind === "jack" ? rules.game.jackSkipCount : 0);
+		rules.shared.turnStep + (kind === JACK_KIND ? rules.game.jackSkipCount : 0);
 	return findClockwiseSeat(
 		table,
 		actor,
-		(seats.length + advance * direction * (kind === "ace" ? -1 : 1)) %
+		(seats.length + advance * direction * (kind === ACE_KIND ? -1 : 1)) %
 			seats.length,
 	);
 };
@@ -57,12 +55,12 @@ const expectedNext = (table, before) => {
 // A pass moves in the table's direction without carrying over the previous answer's effect.
 const passedNext = (table, before) => {
 	const { game, rules, seats } = table;
-	if (game !== "last-card") return findClockwiseSeat(table, before.actor, 1);
+	if (game !== "last-card")
+		return findClockwiseSeat(table, before.actor, rules.shared.turnStep);
 	return findClockwiseSeat(
 		table,
 		before.actor,
-		(seats.length + rules.shared.starterAdvance * before.direction) %
-			seats.length,
+		(seats.length + rules.shared.turnStep * before.direction) % seats.length,
 	);
 };
 
@@ -288,7 +286,7 @@ const recordAcceptedEvents = (
 ) => {
 	let returned = false;
 	for (const event of events) {
-		if (event.type === "questionOpened") {
+		if (event.type === EVENT_QUESTION_OPENED) {
 			returned = recordQuestionOpened(table, event, {
 				before,
 				progress,
@@ -297,7 +295,7 @@ const recordAcceptedEvents = (
 				fail,
 			});
 		}
-		if (event.type === "verdict") {
+		if (event.type === EVENT_VERDICT) {
 			if (
 				event.seatOutcomes.length !== 1 ||
 				event.seatOutcomes[0].seat !== before.actor

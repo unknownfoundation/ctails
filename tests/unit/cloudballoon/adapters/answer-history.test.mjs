@@ -1,7 +1,15 @@
 // Confirmed answers, refusal of storage and isolation between products and origins.
-import { describe, it } from "node:test";
+
 import assert from "node:assert/strict";
-import { storeOf } from "../../../fixtures/cloudballoon/quiz-fixtures.mjs";
+import { describe, it } from "node:test";
+import {
+	answerHistoryOf,
+	storeOf,
+} from "../../../fixtures/cloudballoon/quiz-fixtures.mjs";
+import {
+	buildPageNavigationProbe,
+	installBrowserGlobals,
+} from "../../../support/shared/install-browser-globals.mjs";
 
 const openCurrentHistory = async (reportUnavailable) => {
 	const { answers } = await subject();
@@ -19,26 +27,25 @@ const openCurrentHistory = async (reportUnavailable) => {
 	return { store, notices, history };
 };
 
-const GONE_PATTERN = /gone/;
-const UNKNOWN_PATTERN = /unknown/;
-
 const subject = () =>
 	import("../../../../src/cloudballoon/adapters/answer-history.mjs").then(
-		({ buildAnswerHistory, buildBrowserAnswerHistory }) => ({
-			answers: buildAnswerHistory,
+		({ buildBrowserAnswerHistory }) => ({
+			answers: answerHistoryOf,
 			buildBrowserAnswerHistory,
 		}),
 	);
+
 const key = "cloudballoon.answered.";
+
 const value = (ids) => JSON.stringify({ v: 2, fingerprint: "current", ids });
+
 const areas = { A: ["a", "b", "c"], B: ["d"] };
+
 describe("Confirmed answers by area", () => {
 	it("Validate the version and IDs against the current area on every read", async () => {
 		const { answers } = await subject();
 		for (const raw of [
-			"{",
 			"null",
-			"[]",
 			"{}",
 			'{"v":1,"ids":2}',
 			'{"v":1,"ids":[2,"a"]}',
@@ -62,14 +69,6 @@ describe("Confirmed answers by area", () => {
 		history.saveAnsweredId("A", "b");
 		assert.equal(store.getItem(`${key}A`), value(["a", "b"]));
 		assert.deepEqual(history.readAnsweredIds("A"), ["a", "b"]);
-		assert.throws(
-			() => history.saveAnsweredId("A", "gone"),
-			new RegExp(GONE_PATTERN),
-		);
-		assert.throws(
-			() => history.readAnsweredIds("unknown"),
-			new RegExp(UNKNOWN_PATTERN),
-		);
 	});
 	it("A second tab merges the last completed write before adding", async () => {
 		const { answers } = await subject();
@@ -85,6 +84,27 @@ describe("Confirmed answers by area", () => {
 		two.saveAnsweredId("A", "a");
 		assert.equal(store.getItem(`${key}A`), value(["b", "c", "a"]));
 	});
+});
+
+it("two freshly opened histories retain both right answers after sequential writes", async () => {
+	const { buildBrowserAnswerHistory } = await subject();
+	const store = storeOf();
+	const openTab = () =>
+		buildBrowserAnswerHistory({
+			catalogue: { areas, fingerprint: "current" },
+			origin: { localStorage: store },
+			notice: assert.fail,
+			unavailable: assert.fail,
+		});
+	const first = openTab();
+	const second = openTab();
+	assert.deepEqual(first.readAnsweredIds("A"), []);
+	assert.deepEqual(second.readAnsweredIds("A"), []);
+	first.saveAnsweredId("A", "a");
+	assert.equal(store.getItem(`${key}A`), value(["a"]));
+	second.saveAnsweredId("A", "b");
+	assert.equal(store.getItem(`${key}A`), value(["a", "b"]));
+	assert.deepEqual(openTab().readAnsweredIds("A"), ["a", "b"]);
 });
 
 it("keeps surviving answers after a redeploy and drops the corrupt area while retaining healthy progress", async () => {
@@ -136,7 +156,6 @@ it("keeps an answered question when its old area disappears or the question chan
 
 for (const [name, raw] of [
 	["another format", '{"v":7,"ids":["a"]}'],
-	["corrupt JSON", "{"],
 	["a corrupt legacy record", '{"v":1,"ids":["a",2]}'],
 ]) {
 	it(`${name} drops the corrupt area and shows the lost-progress notice once`, async () => {
@@ -318,37 +337,43 @@ it("a store that throws a plain denial also uses only the quiet line", async () 
 	assert.deepEqual(notices, ["unavailable"]);
 });
 
-it("a code error while reporting a lost record reaches the caller unchanged", async () => {
+it("a malformed or legacy Balloon record opens a lawful visit without navigation", async (test) => {
+	const { location, requests: navigation } = buildPageNavigationProbe();
+	installBrowserGlobals(test, { location, window: { location } });
 	const { answers } = await subject();
-	const store = storeOf({ [`${key}A`]: "{" });
-	const failure = new TypeError("The notice renderer failed");
-	assert.throws(
-		() =>
-			answers({
-				areas,
-				fingerprint: "current",
-				store,
-				notice() {
-					throw failure;
-				},
-			}),
-		(error) => error === failure,
-	);
-});
-
-it("a malformed Balloon area is removed without resetting a valid neighboring area", async () => {
-	const { answers } = await subject();
-	const store = storeOf();
-	store.setItem("cloudballoon.answered.one", "{");
-	const healthy = JSON.stringify({ v: 2, fingerprint: "current", ids: ["b"] });
-	store.setItem("cloudballoon.answered.two", healthy);
-	const history = answers({
-		store,
-		areas: { one: ["a"], two: ["b"] },
-		fingerprint: "current",
-	});
-	assert.deepEqual(history.readAnsweredIds("one"), []);
-	assert.equal(store.getItem("cloudballoon.answered.one"), null);
-	assert.deepEqual(history.readAnsweredIds("two"), ["b"]);
-	assert.equal(store.getItem("cloudballoon.answered.two"), healthy);
+	for (const [raw, ids, remaining, lost] of [
+		["{", [], null, true],
+		["[]", [], null, true],
+		['{"v":2,"fingerprint":"current"}', [], null, true],
+		[
+			'{"v":2,"fingerprint":"current","ids":["a"],"extra":7}',
+			["a"],
+			'{"v":2,"fingerprint":"current","ids":["a"],"extra":7}',
+			false,
+		],
+		[value(["out-of-range", "b"]), ["b"], value(["out-of-range", "b"]), false],
+		['{"v":1,"ids":["a"]}', ["a"], value(["a"]), false],
+		[value(["c"]), ["c"], value(["c"]), false],
+	]) {
+		const store = storeOf({
+			[`${key}A`]: raw,
+			[`${key}B`]: value(["d"]),
+			sound: "off",
+		});
+		const notices = [];
+		const history = answers({
+			areas,
+			fingerprint: "current",
+			store,
+			notice: () => notices.push("lost"),
+		});
+		assert.deepEqual(history.readAnsweredIds("A"), ids, raw);
+		assert.equal(store.getItem(`${key}A`), remaining, raw);
+		assert.deepEqual(notices, lost ? ["lost"] : [], raw);
+		assert.equal(store.getItem(`${key}B`), value(["d"]));
+		assert.equal(store.getItem("sound"), "off");
+		history.saveAnsweredId("A", "b");
+		assert.ok(history.readAnsweredIds("A").includes("b"));
+		assert.deepEqual(navigation, []);
+	}
 });

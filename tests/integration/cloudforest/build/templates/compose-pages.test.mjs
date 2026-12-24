@@ -1,69 +1,84 @@
 // The setup, Start admission and the named failures of a missing record in the composed Forest pages.
-import { readSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
-import { startPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
-import { it } from "node:test";
-import { runForestModules } from "../../../../support/cloudforest/module-probe.mjs";
+
 import assert from "node:assert/strict";
+import { it } from "node:test";
+import { loadDecks } from "../../../../../src/cloudforest/adapters/parts.mjs";
+import { cards } from "../../../../../src/cloudforest/build/content/content.mjs";
 import {
 	forest,
 	buildPrintedCard as printedCard,
-	buildPrintedRank,
 	ruleBook,
 } from "../../../../../src/cloudforest/build/content/page-data.mjs";
-import { cards } from "../../../../../src/cloudforest/build/content/content.mjs";
+import { deck } from "../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { readPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
+import { resolveSelectedOffer } from "../../../../../src/cloudforest/engine/offer.mjs";
+import { applyAnswerIndex } from "../../../../../src/cloudforest/adapters/answer-index.mjs";
 import {
-	isOfferReady,
-	resolveSelectedOffer,
-} from "../../../../../src/cloudforest/engine/offer.mjs";
+	applyAskedAreas,
+	readSetupAreas,
+} from "../../../../../src/cloudforest/features/setup/managers/areas.mjs";
 import {
+	applySeatCount,
+	applySelectedGame,
+	showSetup,
+} from "../../../../../src/cloudforest/features/setup/managers/setup.mjs";
+import {
+	bindStartTable,
+	startGame,
+} from "../../../../../src/cloudforest/features/setup/managers/start-table.mjs";
+import {
+	listMarkupNodes,
 	parseHtml,
 	readTextContent,
-	listMarkupNodes,
 } from "../../../../../src/shared/build/html.mjs";
-import { readSceneList } from "../../../../browser/shared/support/scene-list.mjs";
-
 import {
-	read,
-	base,
-	html,
+	chunks,
 	gameData,
+	html,
 	noop,
 	registry,
 	setup,
 } from "../../../../fixtures/cloudforest/compose-pages-fixture.mjs";
 import "../../../../../src/cloudforest/features/setup/managers/address-opening.mjs";
-import "../../../../../src/cloudforest/adapters/parts.mjs";
-import "../../../../../src/cloudforest/features/setup/managers/areas.mjs";
-import "../../../../../src/cloudforest/features/setup/managers/start-table.mjs";
 
-const OPEN_EXPORT_READ_FILE_SYNC_PATTERN = /\b(?:openExport|readFileSync)\b/;
-const SUPPLEMENTS_ANSWER_TIMES_PATTERN = /supplements\/answer-times/;
+const FOUR_SERVICE_LIST_PATTERN = /a list of 4 services/;
+
 const CARDS_PER_GAME_PER_ROUND_PATTERN = /cardsPerGame|perRound/;
+
 const DATA_LEAST_PATTERN = /data-least=/;
-const STARTS_FOUR_SEATS_PATTERN = /starts with four seats/;
+
 const DATA_PAGE_PATTERN = /data-page-of="3"/;
-const PAGE_PATTERN = /page/i;
-const CONFIG_DECK_ABSENT_RANK_PATTERN = /config\/deck\.mjs: absent-rank/;
-const CLASS_NAME_DISPLAY_LEAD_PATTERN = /class="(?:name|display-lead)"/;
 
-startPageInputs();
+readPageInputs();
 
-it("the page projections read local records and supplements only through content", () => {
-	assert.doesNotMatch(
-		read(`${base}build/content/page-data.mjs`),
-		OPEN_EXPORT_READ_FILE_SYNC_PATTERN,
+it("marks every packed Flash point number with its configured band and display word", () => {
+	const parts = Object.entries(chunks).filter(([part]) =>
+		part.startsWith("deck-"),
 	);
-	assert.doesNotMatch(
-		read(`${base}build/content/rules.mjs`),
-		SUPPLEMENTS_ANSWER_TIMES_PATTERN,
-	);
+	assert.ok(parts.length > 0);
+	for (const [, records] of parts) {
+		assert.ok(records.length > 0);
+		for (const record of records) {
+			const worth = [...listMarkupNodes(parseHtml(record.flashFace))].find(
+				(node) => node.attributes?.class === "rank worth",
+			);
+			assert.ok(worth, record.id);
+			assert.equal(worth.attributes["data-label"], "deck.worth");
+			assert.deepEqual(JSON.parse(worth.attributes["data-label-fill"]), {
+				n: {
+					setting: `cloudforest/config#games.flash.pointsByPrintedBand.${record.band}`,
+				},
+			});
+			assert.equal(
+				readTextContent(worth),
+				String({ low: 100, middle: 200, court: 300, ace: 300 }[record.band]),
+			);
+			assert.ok(!record.face.includes('class="rank worth"'));
+		}
+	}
 });
 
 it("the setup ships only the live menu and the table has no duplicate length configuration", () => {
-	assert.equal(
-		readSourceRecord(read(`${base}config/site.mjs`)).rounds,
-		undefined,
-	);
 	assert.equal(gameData.offers["last-card"].length, undefined);
 	assert.doesNotMatch(
 		JSON.stringify(gameData.offers),
@@ -72,15 +87,15 @@ it("the setup ships only the live menu and the table has no duplicate length con
 	assert.doesNotMatch(html["index.html"], DATA_LEAST_PATTERN);
 });
 
-it("the opening index restores saved IDs for every area of the generated deck", async () => {
-	const { state, storage } = setup("");
+it("the opening index restores saved IDs for every area of the generated deck", async (test) => {
+	const { state, storage } = setup("", test);
 	for (const { id, cards: dealtCards } of forest.parts) {
 		storage.set(
 			`cloudforest.answered.${id}`,
 			JSON.stringify({ v: 1, ids: [dealtCards[0].id, "retired-card"] }),
 		);
 	}
-	await state.loadAnswerIndex();
+	await state.applyAnswerIndex();
 	for (const { id, cards: dealtCards } of forest.parts)
 		assert.deepEqual(state.answerHistory.buildAnsweredIds(id), [
 			dealtCards[0].id,
@@ -111,7 +126,7 @@ it("Ladder offers all heights for a single area", () => {
 	}
 });
 
-it("four-seat Collect offers a list size and Start for Identity", () => {
+it("four-seat Collect offers a list size and Start for Identity", async (test) => {
 	const offer = resolveSelectedOffer({
 		rule: ruleBook.games.collect,
 		cards: forest.cards,
@@ -120,12 +135,24 @@ it("four-seat Collect offers a list size and Start for Identity", () => {
 	});
 	assert.deepEqual(offer.reasons, []);
 	assert.deepEqual(offer.menu, [3, 4, 5]);
-	assert.match(
-		registry.states.find(
-			(row) => row.state === "?step=3&game=collect&seats=4&areas=identity",
-		)?.shows ?? "",
-		STARTS_FOUR_SEATS_PATTERN,
-	);
+	assert.deepEqual(offer.counts, [3, 4, 5]);
+	const { dialog } = setup("step=3", test);
+	await Promise.all([loadDecks(readSetupAreas()), applyAnswerIndex()]);
+	applySelectedGame("collect");
+	showSetup(2);
+	dialog.querySelector('input[name="seats"][value="4"]').checked = true;
+	applySeatCount("4");
+	applyAskedAreas(["identity"]);
+	const starts = [];
+	bindStartTable({
+		applyTableResources: noop,
+		loadBoardViews: noop,
+		startPlaying: (game, draft) =>
+			starts.push([game, draft.seats.length, draft.areas]),
+	});
+	assert.equal(dialog.querySelector("#start").disabled, false);
+	await startGame();
+	assert.deepEqual(starts, [["collect", 4, ["identity"]]]);
 });
 
 it("setup holds seats and names on its first step, and on its second the answer mode first, then the length, timer and areas", () => {
@@ -170,19 +197,6 @@ it("setup offers only one, two and three minutes in the timer controls", () => {
 	);
 });
 
-it("a missing joined page names the review card", (t) => {
-	const id = forest.cards[0].id,
-		saved = forest.pages[id];
-	t.after(() => {
-		forest.pages[id] = saved;
-	});
-	delete forest.pages[id];
-	assert.throws(
-		() => printedCard(id),
-		(error) => error.message.includes(id) && PAGE_PATTERN.test(error.message),
-	);
-});
-
 it("a missing illustration identifies the card and a missing rank identifies its config key", async (t) => {
 	const card = forest.cards[0];
 	assert.ok(printedCard(card.id).art);
@@ -196,7 +210,7 @@ it("a missing illustration identifies the card and a missing rank identifies its
 	const missing = await import(
 		"../../../../../src/cloudforest/build/content/page-data.mjs?missing-illustration"
 	);
-	missing.startPageData();
+	missing.buildPageData();
 	assert.throws(
 		() => missing.buildPrintedCard(card.id),
 		(error) =>
@@ -204,9 +218,21 @@ it("a missing illustration identifies the card and a missing rank identifies its
 				error.message.includes(key),
 			),
 	);
+	cards.sheet = sheet;
+	const ranks = deck.ranks;
+	t.after(() => {
+		deck.ranks = ranks;
+	});
+	deck.ranks = ranks.filter(({ rank }) => rank !== card.rank);
+	const missingRank = await import(
+		"../../../../../src/cloudforest/build/content/page-data.mjs?missing-rank"
+	);
+	missingRank.buildPageData();
 	assert.throws(
-		() => buildPrintedRank("absent-rank"),
-		new RegExp(CONFIG_DECK_ABSENT_RANK_PATTERN),
+		() => missingRank.buildPrintedCard(card.id),
+		(error) =>
+			error.message.includes("Missing Forest rank in config/deck.mjs") &&
+			error.message.includes(card.rank),
 	);
 });
 
@@ -243,62 +269,97 @@ it("every printed question card on the Flash rules page carries its area on its 
 	}
 });
 
-it("the rules pages have no obsolete name or preface markup", () => {
-	for (const game of ["last-card", "ladder", "collect", "flash"])
-		assert.doesNotMatch(
-			html[`rules-${game}.html`],
-			CLASS_NAME_DISPLAY_LEAD_PATTERN,
-		);
-});
-
-it("Start uses admission even though Last card has no length menu", async () => {
+it("Start uses admission even though Last card has no length menu", async (test) => {
 	const starts = [];
-	const startGame = runForestModules({
-		paths: ["features/setup/managers/start-table.mjs"],
-		source: "\nstartGame",
-		sandbox: {
-			readChosenSetupValue: () => "2",
-			seatsParameter: "seats",
-			GAME_LAST_CARD: "last-card",
-			START: "start",
-			pageDocument: { getElementById: () => null },
-			readStartButton: () => ({}),
-			paintStartDisabled: noop,
-			paintStartAvailability: noop,
-			setupDialogElement: { dataset: { game: "last-card", page: "2" } },
-			showAreasLine: noop,
-			soundOn: false,
-			gameData: { offers: ruleBook.games },
-			isOfferReady,
-			currentOffer: { counts: [], reasons: [] },
-			loadTable: noop,
-			loadBoardViews: noop,
-			buildSetupPosition: (_, seats) => ({ seats }),
-			startPlaying: (game, draft) => starts.push([game, draft.seats]),
-		},
+	const { dialog } = setup("step=3", test);
+	await Promise.all([loadDecks(readSetupAreas()), applyAnswerIndex()]);
+	applySelectedGame("last-card");
+	showSetup(2);
+	bindStartTable({
+		applyTableResources: noop,
+		loadBoardViews: noop,
+		startPlaying: (game, draft) =>
+			starts.push([game, String(draft.seats.length)]),
 	});
+	assert.equal(dialog.querySelector(".length").hidden, true);
 	await startGame();
 	assert.deepEqual(starts, [["last-card", "2"]]);
 });
 
-it("the presses gate can start Last card from its settings", () => {
-	const scenes = readSceneList("cloudforest", "presses", { required: true });
-	const scene = scenes.find(({ name }) => name === "start Last card");
+it("all four rules pages read the five family notices in their published order and load no external game script", () => {
+	for (const game of ["last-card", "ladder", "collect", "flash"]) {
+		const nodes = [...listMarkupNodes(parseHtml(html[`rules-${game}.html`]))];
+		const notices = nodes.filter((node) =>
+			Object.hasOwn(node.attributes ?? {}, "data-notice"),
+		);
+		assert.deepEqual(
+			notices.map((node) => node.attributes["data-notice"]),
+			["unofficial", "text-licence", "marks", "code-licence", "icons"],
+		);
+		assert.deepEqual(
+			notices.map((node) =>
+				readTextContent(
+					[...listMarkupNodes(node)].find(
+						(child) =>
+							child.name === "span" &&
+							Object.hasOwn(child.attributes ?? {}, "data-label"),
+					),
+				),
+			),
+			[
+				"This site is not affiliated with, endorsed by or sponsored by Amazon Web Services. AWS’s names, marks and icons belong to AWS. The site is provided as it is, for learning; it is not professional advice.",
+				"The passages this page quotes from AWS’s documentation are also under the",
+				"AWS’s names and marks belong to AWS:",
+				"Our code is under the MIT License. Our text is under CC BY-SA 4.0.",
+				"AWS’s icons, unaltered, each only beside the service it names:",
+			],
+		);
+		assert.equal(
+			nodes.some((node) => node.name === "script" && node.attributes.src),
+			false,
+		);
+	}
+});
+
+it("the game menu prints the distinct player ranges", () => {
+	const games = [...listMarkupNodes(parseHtml(html["index.html"]))].filter(
+		(node) =>
+			node.name === "li" && node.attributes?.class?.split(" ").includes("game"),
+	);
 	assert.deepEqual(
-		scene?.steps.map(({ press }) => press),
-		["#start"],
+		games.map((game) => [
+			game.attributes["data-game"],
+			readTextContent(
+				[...listMarkupNodes(game)].find(
+					(node) => node.attributes?.class === "game-seats",
+				),
+			),
+		]),
+		[
+			["last-card", "2–4 players"],
+			["ladder", "1–4 players"],
+			["collect", "2–4 players"],
+			["flash", "1–4 players"],
+		],
 	);
 });
 
-it("the source inventory counts each Diamond rank before the deck filters out empty ranks", () => {
-	const places = forest.places.filter((p) => p.suit === "what");
-	const dealtCards = forest.parts.flatMap((part) => part.cards);
-	assert.equal(places.length, 13);
-	for (const { rank, first, count } of places) {
-		const matching = dealtCards.filter(
-			(card) => card.suit === "what" && card.rank === rank,
-		);
-		assert.equal(first, matching[0]?.id ?? null);
-		assert.equal(count, matching.length);
-	}
+it("Collect gives unknown fragment targets the default four-service reading", () => {
+	const nodes = [...listMarkupNodes(parseHtml(html["rules-collect.html"]))];
+	assert.equal(
+		nodes.some((node) => node.attributes?.id === "services-9"),
+		false,
+	);
+	const defaults = nodes.filter((node) =>
+		Object.hasOwn(node.attributes ?? {}, "data-collect-default"),
+	);
+	assert.equal(defaults.length, 1);
+	assert.match(readTextContent(defaults[0]), FOUR_SERVICE_LIST_PATTERN);
+	const alternatives = nodes.filter(
+		(node) => node.attributes?.class === "collect-list-choice",
+	);
+	assert.deepEqual(
+		alternatives.map((node) => node.attributes.id),
+		["services-3", "services-5"],
+	);
 });

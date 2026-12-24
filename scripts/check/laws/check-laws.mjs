@@ -3,7 +3,7 @@ import {
 	parseHtml,
 	listMarkupNodes,
 	readAncestors,
-	resolveCollapsedText,
+	formatCollapsedText,
 	parseHtmlEntities,
 } from "../../../src/shared/build/html.mjs";
 import {
@@ -25,11 +25,15 @@ import {
 import { readLogicalScriptAddress } from "../../shared/delivery/script-addresses.mjs";
 
 const NON_BARE_IMPORT_PREFIX = /^(?:\.{1,2}\/|\/|[a-z][a-z\d+.-]*:)/i;
+
 const META_REFRESH = /^refresh$/i;
+
 const CSS_TRIVIA_PREFIX = /^\s|^\/\*/;
+
 const LEADING_QUOTE = /^['"]/;
 
 const MARKS = ["data-label", "data-field", "data-supplement"];
+
 const HIDDEN_ELEMENTS = new Set([
 	"head",
 	"template",
@@ -37,6 +41,7 @@ const HIDDEN_ELEMENTS = new Set([
 	"defs",
 	"symbol",
 ]);
+
 const INLINE_ELEMENTS = new Set([
 	"a",
 	"abbr",
@@ -65,6 +70,7 @@ const INLINE_ELEMENTS = new Set([
 	"u",
 	"var",
 ]);
+
 const TEXT_ATTRIBUTES = [
 	"aria-label",
 	"title",
@@ -72,11 +78,13 @@ const TEXT_ATTRIBUTES = [
 	"placeholder",
 	"aria-description",
 ];
-// biome-ignore lint/security/noSecrets: Pattern for public currency symbols.
+
 const CURRENCY_SYMBOL = "[$\u20ac\u00a3\u00a5\u20b9\u20bd\u00a2]";
-// biome-ignore lint/security/noSecrets: Pattern for public currency codes.
+
 const CURRENCY_CODE = "(?:USD|EUR|GBP|CHF|JPY|INR)";
+
 const FIGURE = "\\d[\\d.,]*";
+
 const PRICE = new RegExp(
 	[
 		`${CURRENCY_SYMBOL}\\s?(?:\\d|[.,]\\d)`,
@@ -87,17 +95,24 @@ const PRICE = new RegExp(
 	].join("|"),
 	"i",
 );
+
 const FOREIGN = "(?:(?:https?|wss?|ftp):)?//";
+
 const FOREIGN_ADDRESS = new RegExp(`^(?:${FOREIGN}|(?:https?|wss?|ftp):)`, "i");
+
 const IGNORED_IN_ADDRESS = /[\t\n\r]/g;
+
 // biome-ignore lint/suspicious/noControlCharactersInRegex: URL parsing strips leading ASCII controls and spaces.
 const BEFORE_ADDRESS = /^[\u0000-\u0020]+/;
+
 const BACKSLASH = /\\/g;
+
 // The d flag locates the address itself, which may sit on a later line than its opening.
 const CSS_ADDRESSES = [
 	/url\(\s*['"]?\s*([^'")\s]+)/dgi,
 	/@import\s+(?:url\(\s*)?['"]?\s*([^'")\s;]+)/dgi,
 ];
+
 const SCRIPT_ADDRESS = new RegExp(
 	`(?:${[
 		`\\b(?:fetch|importScripts|sendBeacon)\\s*\\(\\s*['"\`]\\s*${FOREIGN}`,
@@ -112,7 +127,9 @@ const SCRIPT_ADDRESS = new RegExp(
 	].join("|")})[^'"\`\\s)]*`,
 	"gi",
 );
+
 const IMPORT_MAP_ADDRESS = new RegExp(`['"]\\s*${FOREIGN}[^'"\\s]*`, "gi");
+
 const LINK_DECLARES = new Set([
 	"canonical",
 	"alternate",
@@ -124,21 +141,35 @@ const LINK_DECLARES = new Set([
 	"prev",
 	"search",
 ]);
+
 const IMPORT_MAP = "importmap";
+
 const LOADING_ATTRIBUTES = ["src", "poster", "data", "action", "formaction"];
+
 const DRAWING_LOADERS = new Set(["use", "image", "feimage", "script"]);
+
 const REFRESH = /url\s*=\s*(\S+)/i;
+
 const EVENT_ATTRIBUTE = /^on[a-z]+$/;
+
 const WHITE_SPACE = /\s+/;
+
 // Pages need relative resource addresses to work from a file or from a host subfolder.
 const PACKAGE_FOLDER = /\bnode_modules\b/g;
+
 const MACHINE_PATH =
 	/(?<![\w./\\<-])(?:\/(?:Users|home|private|tmp|var|opt|etc|usr|bin|sbin|System|Library|Volumes|Applications|run|dev|proc|sys|mnt|media|root|boot|srv)(?:[/\\][^\s'"`<>)]*|(?=$|[\s'"`<>,;:!?)}\]]|\.(?:\s|$)))|(?:[a-z]:[/\\]|~\/|file:\/\/\/(?=[^\s'"<>/]))[^\s'"`<>)]*)/gi;
+
 const ROOT_ADDRESS = /^\/(?!\/)/;
+
 const PART_LIST_ATTRIBUTE = "data-part-list";
+
 const BOARD_VIEWS_ATTRIBUTE = "data-board-views";
+
 const DEFERRED_SCRIPT_ATTRIBUTES = [PART_LIST_ATTRIBUTE, BOARD_VIEWS_ATTRIBUTE];
+
 const DELIVERY_PROJECT_URL = new URL("https://delivery.invalid/project/");
+
 const RESOURCE_CALLS = new Set([
 	"fetch",
 	"sendBeacon",
@@ -151,9 +182,25 @@ const RESOURCE_CALLS = new Set([
 	"EventSource",
 	"URL",
 ]);
+
 const RESOURCE_ATTRIBUTES = new Set(["src", "href", "action"]);
+
 const CSS_TOKEN =
 	/\s+|\/\*[\s\S]*?\*\/|"(?:\\(?:\r\n|[\s\S])|[^"\\])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\])*'|@?(?:[\w-]|\\(?:[a-f\d]{1,6}(?:\r\n|[ \t\r\n\f])?|[^\r\n\f]))+|[^\s]/giy;
+
+// An address ends at white space, so a comma inside it belongs to it; a trailing comma or a comma after the descriptors ends the candidate.
+const SOURCE_SET_ADDRESS = /[\s,]*(\S+)/y;
+
+const TRAILING_COMMAS = /,+$/;
+
+const MARKUP_OPENING = /<[a-z]/i;
+
+const ADDRESS_ATTRIBUTES = [
+	"href",
+	"data-loader",
+	"data-base",
+	...DEFERRED_SCRIPT_ATTRIBUTES,
+];
 
 const isForeign = (address) =>
 	FOREIGN_ADDRESS.test(
@@ -162,6 +209,7 @@ const isForeign = (address) =>
 			.replace(BEFORE_ADDRESS, "")
 			.replace(BACKSLASH, "/"),
 	);
+
 const isRootAddress = (address) =>
 	ROOT_ADDRESS.test(
 		address
@@ -169,6 +217,7 @@ const isRootAddress = (address) =>
 			.replace(BEFORE_ADDRESS, "")
 			.replace(BACKSLASH, "/"),
 	);
+
 const isBareSpecifier = (address) => !NON_BARE_IMPORT_PREFIX.test(address);
 
 const parseCssAddresses = (text, patterns = CSS_ADDRESSES) =>
@@ -178,9 +227,7 @@ const parseCssAddresses = (text, patterns = CSS_ADDRESSES) =>
 			index: match.indices[1][0],
 		})),
 	);
-// An address ends at white space, so a comma inside it belongs to it; a trailing comma or a comma after the descriptors ends the candidate.
-const SOURCE_SET_ADDRESS = /[\s,]*(\S+)/y;
-const TRAILING_COMMAS = /,+$/;
+
 const skipDescriptors = (value, from) => {
 	let depth = 0;
 
@@ -192,6 +239,7 @@ const skipDescriptors = (value, from) => {
 
 	return value.length;
 };
+
 const parseSourceSet = (value) => {
 	const addresses = [];
 
@@ -505,14 +553,6 @@ const checkDeliveredScriptToken = (
 	checkScriptResourceCalls(tokens, index, { isProperty, next, readTokenRoot });
 };
 
-const MARKUP_OPENING = /<[a-z]/i;
-const ADDRESS_ATTRIBUTES = [
-	"href",
-	"data-loader",
-	"data-base",
-	...DEFERRED_SCRIPT_ATTRIBUTES,
-];
-
 // A page script may build markup from a string; its attributes load like those of the page.
 const checkAttributeAddresses = (node, { readLocation, findings }) => {
 	for (const [attribute, address] of readNodeLoads(node, () => [])) {
@@ -585,14 +625,16 @@ const checkDeliveredScript = (text, { at, where, inspect, findings }) => {
 	}
 };
 
+const isQuotedToken = (token) => LEADING_QUOTE.test(token?.[0] ?? "");
+
+const resolveAddressRange = (start, end) => ({ index: start, end });
+
 const parseDeliveredCssAddresses = (tokens) => {
 	const filteredTokens = tokens.filter(
 		(match) => !CSS_TRIVIA_PREFIX.test(match[0]),
 	);
 
 	const addresses = [];
-	const isQuotedToken = (token) => LEADING_QUOTE.test(token?.[0] ?? "");
-	const resolveAddressRange = (start, end) => ({ index: start, end });
 
 	for (const [index, token] of filteredTokens.entries()) {
 		const next = filteredTokens[index + 1];
@@ -707,12 +749,12 @@ const checkDeliveredText = (
 	node,
 	{ ranges, where, inspect, findings },
 ) => {
-	const resolveSourceOffset = (index) => node.start + index;
+	const resolveNodeOffset = (index) => node.start + index;
 
 	ranges.push([node.start, node.end]);
 	if (node.parent?.name === "style")
 		checkDeliveredCss(node.text, {
-			at: resolveSourceOffset,
+			at: resolveNodeOffset,
 			where,
 			inspect,
 			findings,
@@ -721,23 +763,23 @@ const checkDeliveredText = (
 		const type = (node.parent.attributes.type ?? "").toLowerCase();
 		if (isExecutableScriptType(type))
 			checkDeliveredScript(node.text, {
-				at: resolveSourceOffset,
+				at: resolveNodeOffset,
 				where,
 				inspect,
 				findings,
 			});
 		else if (type === IMPORT_MAP || type.includes("json"))
 			checkDeliveredJson(node.text, {
-				at: resolveSourceOffset,
+				at: resolveNodeOffset,
 				where,
 				inspect,
 				findings,
 				addressProperty: type === IMPORT_MAP ? "*" : undefined,
 			});
-		else inspect(node.text, resolveSourceOffset);
+		else inspect(node.text, resolveNodeOffset);
 	} else
 		checkDecoded(text.slice(node.start, node.end), parseHtmlEntities, {
-			readAddress: resolveSourceOffset,
+			readAddress: resolveNodeOffset,
 			inspect,
 		});
 };
@@ -895,95 +937,6 @@ const buildDeferredScriptCheck = ({
 	};
 };
 
-export const checkDelivered = (
-	{ site: product, pages, assets = [] },
-	partDelivery,
-	{ consumer, distFolder = "dist", settings } = {},
-) => {
-	const findings = [];
-	const paths = new Set(assets.map((asset) => asset.path));
-	const prefix = new URL(`${distFolder}/`, DELIVERY_PROJECT_URL);
-	const checkPageDeferredScripts = buildDeferredScriptCheck({
-		product,
-		consumer,
-		partDelivery,
-		distFolder,
-		settings,
-	});
-
-	for (const file of [...pages, ...assets]) {
-		const path = `${product}: ${file.path}`;
-		const resolveSourceLocation = (index) =>
-			`${path}:${countLineNumber(file.text, index)}`;
-		const packages = new Set();
-		const checkPackageMention = (index) => {
-			if (packages.has(index)) return;
-			packages.add(index);
-			findings.push(
-				`${resolveSourceLocation(index)}: names node_modules; keep packages out of delivered files`,
-			);
-		};
-		const checkInput = (text, at) => {
-			for (const match of text.matchAll(PACKAGE_FOLDER))
-				checkPackageMention(at(match.index));
-			for (const match of text.matchAll(MACHINE_PATH))
-				findings.push(
-					`${resolveSourceLocation(at(match.index))}: machine path ${formatDiagnosticText(match[0])}; keep machine folders out of delivered files`,
-				);
-		};
-		const resolveSourceOffset = (index) => index;
-		// Delivery names count even where they appear outside a decoded value.
-		for (const match of file.text.matchAll(PACKAGE_FOLDER))
-			checkPackageMention(match.index);
-		if (["html", "svg", "xml"].includes(file.kind)) {
-			const tree = file.tree ?? parseHtml(file.text);
-			const page = new URL(file.path, DELIVERY_PROJECT_URL);
-			const evidence = {
-				page,
-				prefix,
-				where: resolveSourceLocation,
-				inspect: checkInput,
-				findings,
-			};
-			checkDeliveredMarkup(file.text, tree, evidence);
-			if (file.kind === "html")
-				checkPageDeferredScripts(tree, {
-					...evidence,
-					paths,
-				});
-		} else if (file.kind === "js" || file.kind === "mjs")
-			checkDeliveredScript(file.text, {
-				at: resolveSourceOffset,
-				where: resolveSourceLocation,
-				inspect: checkInput,
-				findings,
-			});
-		else if (file.kind === "css")
-			checkDeliveredCss(file.text, {
-				at: resolveSourceOffset,
-				where: resolveSourceLocation,
-				inspect: checkInput,
-				findings,
-			});
-		else if (["json", "webmanifest"].includes(file.kind))
-			checkDeliveredJson(file.text, {
-				at: resolveSourceOffset,
-				where: resolveSourceLocation,
-				inspect: checkInput,
-				findings,
-				addressProperty: file.path.endsWith(`/${partDelivery.jsonIndex}`)
-					? "file"
-					: undefined,
-			});
-		else checkInput(file.text, resolveSourceOffset);
-	}
-
-	return {
-		findings,
-		counts: { "delivery files": pages.length + assets.length },
-	};
-};
-
 const isShown = (node) =>
 	![...readAncestors(node.type === "text" ? node.parent : node)].some(
 		(ancestor) => HIDDEN_ELEMENTS.has(ancestor.name),
@@ -1034,7 +987,7 @@ const checkPrice = (page, findings) => {
 	let scanned = 0;
 
 	for (const { line, text } of blocks.values()) {
-		const collapsed = resolveCollapsedText(text);
+		const collapsed = formatCollapsedText(text);
 		if (collapsed === "") continue;
 		scanned++;
 		if (PRICE.test(collapsed))
@@ -1044,6 +997,96 @@ const checkPrice = (page, findings) => {
 	}
 
 	return scanned;
+};
+
+const resolveSourceOffset = (index) => index;
+
+export const checkDelivered = (
+	{ site: product, pages, assets = [] },
+	partDelivery,
+	{ consumer, distFolder = "dist", settings } = {},
+) => {
+	const findings = [];
+	const paths = new Set(assets.map((asset) => asset.path));
+	const prefix = new URL(`${distFolder}/`, DELIVERY_PROJECT_URL);
+	const checkPageDeferredScripts = buildDeferredScriptCheck({
+		product,
+		consumer,
+		partDelivery,
+		distFolder,
+		settings,
+	});
+
+	for (const file of [...pages, ...assets]) {
+		const path = `${product}: ${file.path}`;
+		const resolveSourceLocation = (index) =>
+			`${path}:${countLineNumber(file.text, index)}`;
+		const packages = new Set();
+		const checkPackageMention = (index) => {
+			if (packages.has(index)) return;
+			packages.add(index);
+			findings.push(
+				`${resolveSourceLocation(index)}: names node_modules; keep packages out of delivered files`,
+			);
+		};
+		const checkInput = (text, at) => {
+			for (const match of text.matchAll(PACKAGE_FOLDER))
+				checkPackageMention(at(match.index));
+			for (const match of text.matchAll(MACHINE_PATH))
+				findings.push(
+					`${resolveSourceLocation(at(match.index))}: machine path ${formatDiagnosticText(match[0])}; keep machine folders out of delivered files`,
+				);
+		};
+		// Delivery names count even where they appear outside a decoded value.
+		for (const match of file.text.matchAll(PACKAGE_FOLDER))
+			checkPackageMention(match.index);
+		if (["html", "svg", "xml"].includes(file.kind)) {
+			const tree = file.tree ?? parseHtml(file.text);
+			const page = new URL(file.path, DELIVERY_PROJECT_URL);
+			const evidence = {
+				page,
+				prefix,
+				where: resolveSourceLocation,
+				inspect: checkInput,
+				findings,
+			};
+			checkDeliveredMarkup(file.text, tree, evidence);
+			if (file.kind === "html")
+				checkPageDeferredScripts(tree, {
+					...evidence,
+					paths,
+				});
+		} else if (file.kind === "js" || file.kind === "mjs")
+			checkDeliveredScript(file.text, {
+				at: resolveSourceOffset,
+				where: resolveSourceLocation,
+				inspect: checkInput,
+				findings,
+			});
+		else if (file.kind === "css")
+			checkDeliveredCss(file.text, {
+				at: resolveSourceOffset,
+				where: resolveSourceLocation,
+				inspect: checkInput,
+				findings,
+			});
+		else if (["json", "webmanifest"].includes(file.kind))
+			checkDeliveredJson(file.text, {
+				at: resolveSourceOffset,
+				where: resolveSourceLocation,
+				inspect: checkInput,
+				findings,
+				addressProperty: file.path.endsWith(`/${partDelivery.jsonIndex}`)
+					? "file"
+					: undefined,
+			});
+		else checkInput(file.text, resolveSourceOffset);
+	}
+
+	return {
+		findings,
+		counts: { "delivery files": pages.length + assets.length },
+	};
 };
 
 export const checkStaticLaws = (

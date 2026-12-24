@@ -1,57 +1,57 @@
 // On release the register gives the dated rows their order. Move the existing nodes so open cards and their controls survive.
 
-import { GROUP_GONE_BY } from "../../../consts/register-vocabulary.mjs";
+import { formatWordWithSlots } from "../../../../shared/words/format-word.mjs";
+import { ENDED_BY_GROUP } from "../../../consts/register-vocabulary.mjs";
 import {
+	focusEntryTarget,
 	isEntryHidden,
 	readActiveElement,
 	readAddressedRow,
+	readEntryGroup,
 	readEntrySection,
-	readEntrySubgroup,
-	focusEntryTarget,
 } from "../adapters/addressed-entry.mjs";
 import { readRegisterCounts } from "../adapters/count-index.mjs";
 import { readRegister } from "../adapters/register-page.mjs";
 import { readSearchText } from "../adapters/search-field.mjs";
 import {
-	resolveRegisterOnDay,
 	buildAheadVersionSummary,
+	resolveRegisterOnDay,
 } from "../engine/register-day.mjs";
-import { formatWordSlots } from "../engine/register-days.mjs";
+import { paintEntryParentsOpen } from "../views/entry-context.mjs";
 import {
+	paintEntryGroup,
 	paintPassedGroup,
-	paintSubgroup,
+	paintPassedRows,
 	paintVersionsAhead,
 	paintVersionsEmpty,
-	paintPassedRows,
 } from "../views/group-state.mjs";
 import { paintPeriodLabel } from "../views/selected-day.mjs";
+import { showRegisterCounts } from "./counts.mjs";
 import {
 	readBoundEntryContext,
-	showEntryParents,
 	showUpdatedEntryContext,
-} from "./addressed-entry-context.mjs";
-import { showRegisterCounts } from "./counts.mjs";
+} from "./entry-context.mjs";
 import { applySearchFilter } from "./search-filter.mjs";
 
 let entryOrder;
 
 // each sub-group holds the rows given, in their order; one that holds none stands out of sight
-function showGroupRows(subgroup, ids, registerRows) {
-	paintSubgroup(
-		subgroup,
+const showGroupRows = (entryGroup, ids, registerRows) => {
+	paintEntryGroup(
+		entryGroup,
 		ids.map((id) => registerRows.get(id).listItem),
 		ids.length === 0,
 	);
-}
+};
 
-function showVersionGroups(index, versionsByGroup, counts) {
+const showVersionGroups = (index, versionsByGroup, counts) => {
 	const { formatMonthRange, resolveDayUrgency } = readRegister();
 	const { emptyVersions, registerRows, versionsAhead, versionYears } = counts;
 	const ahead = versionsByGroup.get(versionsAhead.id);
 	showGroupRows(versionsAhead, ahead, registerRows);
 	paintVersionsEmpty(emptyVersions, ahead.length === 0);
-	for (const subgroup of versionYears)
-		showGroupRows(subgroup, versionsByGroup.get(subgroup.id), registerRows);
+	for (const entryGroup of versionYears)
+		showGroupRows(entryGroup, versionsByGroup.get(entryGroup.id), registerRows);
 	const { count, firstEnd, lastEnd } = buildAheadVersionSummary(
 		ahead.map((id) => registerRows.get(id).end),
 	);
@@ -61,9 +61,9 @@ function showVersionGroups(index, versionsByGroup, counts) {
 		formatMonthRange(firstEnd, lastEnd),
 		resolveDayUrgency(index, firstEnd),
 	);
-}
+};
 
-export function showRegisterGroups(index) {
+export const showRegisterGroups = (index) => {
 	const {
 		checkedDayIndex,
 		buildFirstPeriodLabel,
@@ -75,12 +75,11 @@ export function showRegisterGroups(index) {
 	const {
 		datedRecords: { entryRecords, versionRecords },
 		entryGroups,
-		firstQuarterLabel,
+		firstPeriodLabel,
 		goneBy,
 		goneByList,
 		goneByWords,
 		registerRows,
-		subgroups,
 	} = counts;
 	const {
 		row: addressed,
@@ -96,35 +95,35 @@ export function showRegisterGroups(index) {
 		day: index,
 		nextLimit: registerPayload.next,
 	});
-	const groupsInOrder = entryGroups.map((subgroup) =>
-		entriesByGroup.get(subgroup.id),
+	const groupsInOrder = entryGroups.map((entryGroup) =>
+		entriesByGroup.get(entryGroup.id),
 	);
-	const passed = entriesByGroup.get(GROUP_GONE_BY);
+	const passed = entriesByGroup.get(ENDED_BY_GROUP);
 	const order = JSON.stringify([...groupsInOrder, passed]);
 	if (order !== entryOrder) {
 		entryOrder = order;
-		entryGroups.forEach((subgroup, i) => {
-			showGroupRows(subgroup, groupsInOrder[i], registerRows);
+		entryGroups.forEach((entryGroup, i) => {
+			showGroupRows(entryGroup, groupsInOrder[i], registerRows);
 		});
 		paintPassedRows(
 			goneByList,
 			passed.map((id) => registerRows.get(id).listItem),
 		);
 	}
-	if (subgroups.length)
-		paintPeriodLabel(
-			firstQuarterLabel.target,
-			buildFirstPeriodLabel(
-				Math.min(index, checkedDayIndex),
-				groups[0].last,
-				firstQuarterLabel.original,
-			),
-		);
+	paintPeriodLabel(
+		firstPeriodLabel.target,
+		buildFirstPeriodLabel(
+			index,
+			groups.find((group) => group.reachesBack).last,
+			firstPeriodLabel.original,
+		),
+	);
 	paintPassedGroup({
 		target: goneBy,
 		label: goneByWords,
 		visible: passed.length > 0,
-		words: formatWordSlots(registerPayload.goneBy, {
+		isOpen: passed.length > 0 ? undefined : false,
+		words: formatWordWithSlots(registerPayload.goneBy, {
 			date: formatShownDay(index),
 			count: passed.length,
 		}),
@@ -137,21 +136,21 @@ export function showRegisterGroups(index) {
 		showUpdatedEntryContext(readEntrySection(addressed));
 		const focusOpener = keepFocus && active !== readActiveElement();
 		if (
-			(readEntrySubgroup(addressed) !== previousGroup || focusOpener) &&
+			(readEntryGroup(addressed) !== previousGroup || focusOpener) &&
 			!isEntryHidden(addressed)
 		) {
-			showEntryParents(addressed);
+			paintEntryParentsOpen(addressed);
 			if (focusOpener) focusEntryTarget(active);
 		}
 	}
-}
+};
 
-export function startRegisterOrder() {
+export const startRegisterOrder = () => {
 	const { entryGroups } = readRegisterCounts();
 	entryOrder = JSON.stringify([
-		...entryGroups.map((subgroup) =>
-			subgroup.records.map((record) => record.id),
+		...entryGroups.map((entryGroup) =>
+			entryGroup.records.map((record) => record.id),
 		),
 		[],
 	]);
-}
+};

@@ -1,18 +1,25 @@
 import {
-	VERDICT_LATE,
-	ACTION_CHOOSE,
-} from "../../../consts/game-vocabulary.mjs";
-import {
 	JOKER_KIND_ID,
+	KING_KIND,
 	NUMBER_KIND,
-} from "../../../engine/deck/deck-vocabulary.mjs";
+} from "../../../consts/deck-vocabulary.mjs";
+import {
+	ACTION_CHOOSE,
+	EFFECT_PENALTY,
+	VERDICT_LATE,
+	ZONE_LAID,
+} from "../../../consts/game-vocabulary.mjs";
+import { PICKED_CLASS } from "../consts/table-markup.mjs";
+import { formatFlashDelta } from "../engine/games/flash-points.mjs";
+import { resolveLadderMovement } from "../engine/games/ladder-movement.mjs";
 import { resolveQuestionCardEffect } from "../engine/games/last-card-effect.mjs";
 import { renderCollectBoard } from "../views/collect-board.mjs";
 import { renderFlashBoard } from "../views/flash-board.mjs";
 import { renderLadderBoard } from "../views/ladder-board.mjs";
 import { renderLastCardBoard } from "../views/last-card-board.mjs";
+import { formatCardCaption } from "./card-names.mjs";
 
-export function buildCollectBoardPresentation({
+export const buildCollectBoardPresentation = ({
 	tablePosition,
 	activeQuestion,
 	result,
@@ -20,11 +27,9 @@ export function buildCollectBoardPresentation({
 	words,
 	question,
 	serviceName,
-}) {
+}) => {
 	if (!activeQuestion) return { state: tablePosition.phase, html: "" };
 	const place = tablePosition.cardPlaces[activeQuestion.placeId];
-	if (!place)
-		throw new Error(`Collect question has no card: ${activeQuestion.id}`);
 	const difficulty = words(`collect.difficulty.${place.type}`);
 	let service;
 	if (place.kind === JOKER_KIND_ID) {
@@ -36,13 +41,6 @@ export function buildCollectBoardPresentation({
 			service = formatWord("collect.unmarked");
 		}
 	}
-	if (!service)
-		throw new Error(
-			"Collect question card " +
-				place.id +
-				" has no service name: " +
-				place.service,
-		);
 	return renderCollectBoard({
 		state: result?.outcome ?? tablePosition.phase,
 		difficulty,
@@ -50,9 +48,9 @@ export function buildCollectBoardPresentation({
 		words,
 		question,
 	});
-}
+};
 
-export function buildFlashBoardPresentation({
+export const buildFlashBoardPresentation = ({
 	tablePosition,
 	activeQuestion,
 	result,
@@ -60,23 +58,27 @@ export function buildFlashBoardPresentation({
 	card,
 	areaNames,
 	flashWorth,
-	captions = true,
+	captions,
+	formatWord,
 	...drawing
-}) {
+}) => {
 	const answered = new Set(tablePosition.asked);
 	if (activeQuestion && !activeQuestion.judged)
 		answered.delete(activeQuestion.slotId);
-	const slots = tablePosition.zones.laid.map((id, index) => {
+	const slots = tablePosition.zones[ZONE_LAID].map((id, index) => {
 		const record = card(tablePosition.flash.questions[index]);
-		if (!record) throw new Error(`Flash: no reserved face for ${id}`);
 		const area = areaNames[record.area];
-		if (!area) throw new Error(`Flash: missing area for ${id}`);
+		const worth = flashWorth(record);
+		const points = formatWord("score.points", { count: worth }, worth);
 		return {
 			id,
 			record,
-			area,
+			name: formatCardCaption(
+				points,
+				captions && area.trim() ? area : "",
+				formatWord,
+			),
 			spent: answered.has(id),
-			worth: flashWorth(record),
 			intent: actions.find(
 				(action) => action.type === ACTION_CHOOSE && action.id === id,
 			),
@@ -98,7 +100,7 @@ export function buildFlashBoardPresentation({
 	}
 	const effect = result
 		? {
-				count: result.delta > 0 ? `+${result.delta}` : result.delta,
+				count: formatFlashDelta(result.delta),
 				magnitude: Math.abs(result.delta),
 			}
 		: null;
@@ -110,28 +112,20 @@ export function buildFlashBoardPresentation({
 		captions,
 		effect,
 	});
-}
+};
 
-export function buildLadderBoardPresentation({
+export const buildLadderBoardPresentation = ({
 	tablePosition,
 	activeQuestion,
 	result,
 	question,
-}) {
+}) => {
 	let state;
 	if (result) {
 		if (result.outcome === VERDICT_LATE) {
 			state = VERDICT_LATE;
 		} else {
-			if (result.delta > 0) {
-				state = "up";
-			} else {
-				if (result.delta < 0) {
-					state = "down";
-				} else {
-					state = "stay";
-				}
-			}
+			state = resolveLadderMovement(result.delta);
 		}
 	} else {
 		state = tablePosition.phase;
@@ -141,15 +135,15 @@ export function buildLadderBoardPresentation({
 		showQuestion: Boolean(activeQuestion),
 		question,
 	});
-}
+};
 
-export function buildLastCardBoardPresentation({
+export const buildLastCardBoardPresentation = ({
 	tablePosition,
 	activeQuestion,
 	result,
 	words,
 	question,
-}) {
+}) => {
 	if (!activeQuestion) return { state: tablePosition.phase, html: "" };
 	const effects = [];
 	if (result) {
@@ -157,7 +151,7 @@ export function buildLastCardBoardPresentation({
 		if (result.outcome === VERDICT_LATE)
 			effects.push({ key: "verdict.lateRule", className: "late-rule" });
 		if (
-			pending?.kind === "penalty" &&
+			pending?.kind === EFFECT_PENALTY &&
 			tablePosition.cardPlaces[activeQuestion.placeId].kind !== NUMBER_KIND
 		)
 			effects.push({
@@ -165,7 +159,7 @@ export function buildLastCardBoardPresentation({
 				className: "effect",
 				label: true,
 			});
-		if (pending && !["penalty", "king"].includes(pending.kind))
+		if (pending && ![EFFECT_PENALTY, KING_KIND].includes(pending.kind))
 			effects.push({
 				key: `card.effect.${pending.kind}`,
 				className: "effect",
@@ -177,10 +171,10 @@ export function buildLastCardBoardPresentation({
 			return "shown";
 		}
 		if (activeQuestion.picks.length) {
-			return "picked";
+			return PICKED_CLASS;
 		}
 		return "played";
 	};
 	const state = result?.outcome ?? resolveQuestionMark();
 	return renderLastCardBoard({ state, effects, words, question });
-}
+};

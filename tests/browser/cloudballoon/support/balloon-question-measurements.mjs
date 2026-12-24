@@ -97,7 +97,7 @@ export const checkBalloonQuestion = ({
 			card.firstElementChild,
 		);
 		require(paddingBlockStart ===
-			paddingBlockEnd, "OW.05 the question card has equal top and bottom padding");
+			paddingBlockEnd, "the question card has equal top and bottom padding");
 		const offCentre = choices.flatMap((choice) => {
 			const mark = choice.querySelector(".choice-mark").getBoundingClientRect();
 			const face = choice.querySelector(".choice-face").getBoundingClientRect();
@@ -147,7 +147,7 @@ export const checkBalloonQuestion = ({
 				require(getComputedStyle(reading).overflowY ===
 					"visible", "the verdict scrolls with the page");
 				require(getComputedStyle(row).position ===
-					"sticky", "OW.06 the action row stays at the foot of the screen while the answer scrolls");
+					"sticky", "the action row stays at the foot of the screen while the answer scrolls");
 			}
 			cardBody.scrollIntoView({ block: "end" });
 			const rowBox = row.getBoundingClientRect();

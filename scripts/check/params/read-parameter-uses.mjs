@@ -17,6 +17,7 @@ const QUERY_RECEIVERS = new Set([
 	"reviewQuery",
 	"soundQuery",
 ]);
+
 const QUERY_METHODS = new Set([
 	"get",
 	"getAll",
@@ -25,9 +26,13 @@ const QUERY_METHODS = new Set([
 	"append",
 	"delete",
 ]);
+
 const QUERY_NAME = /^[a-zA-Z][\w-]*$/;
+
 const WEB_URL = /^https?:\/\//;
+
 const ADDRESS_NAMES = /[?&]([a-zA-Z][\w-]*)(?:=|(?=[&#]|$))/g;
+
 const INLINE_QUERY_CALL =
 	/\b(?:query|params|parameters|address|reviewQuery)\s*\.\s*(?:get|getAll|has|set|append|delete)\(\s*['"]([\w-]+)['"]/g;
 

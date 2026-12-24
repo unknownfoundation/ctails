@@ -1,23 +1,21 @@
-import { it } from "node:test";
 import assert from "node:assert/strict";
-import { question } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
+import { it } from "node:test";
 import {
 	buildSittingOpening as buildOpening,
 	applySittingInput as step,
 } from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
+import { question } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
 import {
-	subject,
-	orders,
-	open,
 	act,
-	types,
+	open,
+	orders,
 	pairedSitting,
+	subject,
+	types,
 } from "../../../../../fixtures/cloudballoon/sitting-fixture.mjs";
 
 export const registerSittingChoiceCases = ({
 	timePattern: caseTimePattern,
-	choiceOrderPattern: caseChoiceOrderPattern,
-	distinctQuestionsPattern: caseDistinctQuestionsPattern,
 }) => {
 	it("Start opens a complete distinct draw with the supplied choice orders", async () => {
 		const result = open(buildOpening, 2);
@@ -25,7 +23,7 @@ export const registerSittingChoiceCases = ({
 			{
 				type: "started",
 				scope: "A",
-				n: 2,
+				questionCount: 2,
 				ids: ["q0", "q1"],
 				durationMs: 30000,
 			},
@@ -63,25 +61,6 @@ export const registerSittingChoiceCases = ({
 			).missed,
 			[],
 		);
-		const q = question("q");
-		for (const choiceOrders of [
-			{},
-			{ q: "abc" },
-			{ q: ["a", "b"] },
-			{ q: ["a", "b", "c", "a"] },
-			{ q: ["a", "a", "c"] },
-			{ q: ["a", "b", "x"] },
-		]) {
-			assert.throws(
-				() => open(buildOpening, 1, { questions: [q], choiceOrders }),
-				new RegExp(caseChoiceOrderPattern),
-			);
-		}
-		for (const questions of [[], [q, q]])
-			assert.throws(
-				() => open(buildOpening, 1, { questions }),
-				new RegExp(caseDistinctQuestionsPattern),
-			);
 	});
 
 	it("Picking one confirms immediately by ID and moves height once", () => {

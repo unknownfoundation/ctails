@@ -41,14 +41,20 @@ it("recognizes overlap in both directions and through an existing symlink ancest
 });
 
 const preparedRoot = "/checked-repository";
+
 const allowed = join(preparedRoot, "ignored/alternate");
+
 const denied = join(preparedRoot, "src/current");
+
 const acceptedLink = join(preparedRoot, "accepted-scratch");
+
 const refusedLink = join(preparedRoot, "source-link");
+
 const aliases = new Map([
 	[acceptedLink, allowed],
 	[refusedLink, denied],
 ]);
+
 const directories = new Set([
 	"/",
 	preparedRoot,
@@ -57,11 +63,13 @@ const directories = new Set([
 	acceptedLink,
 	refusedLink,
 ]);
+
 const resolvePath = (path) =>
 	resolvePhysicalPath(path, {
 		exists: (candidate) => directories.has(candidate),
 		realPath: (candidate) => aliases.get(candidate) ?? candidate,
 	});
+
 const choose = (requested) =>
 	chooseScratchParent(preparedRoot, REPOSITORY_SCRATCH, {
 		requested,
@@ -74,6 +82,7 @@ const choose = (requested) =>
 				listIndexed: () => ({ status: 0, stdout: "" }),
 			}),
 	});
+
 const fallback = join(preparedRoot, REPOSITORY_SCRATCH.defaultDirectory);
 
 it("a temporary folder in unignored source cannot become mutation scratch", () => {

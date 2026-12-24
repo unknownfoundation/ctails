@@ -15,12 +15,16 @@ import { buildBuiltCheckValues } from "../../../../shared/testing/fixtures/built
 
 const UNREADABLE_SOUP_SCRIPT_PATTERN =
 	/^NOREAD dist\/cloudsoup\/later\/invalid\.js:/;
+
 const EXPECTED_1_PAGES_READ_PARTS_2_ENTRIES_PATTERN =
 	/1 pages read, 1 parts read, 2 entries read/;
+
 const EMPTY_BUILT_EVIDENCE_FINDING_PATTERN =
 	/0 sites held, 0 pages read, 0 entries read, 1 finding/;
+
 const SOUP_DELIVERY_FINDINGS_PATTERN =
 	/2 delivery files read, 3 findings in cloudsoup/;
+
 const EXPECTED_1_SITES_HELD_PAGES_READ_PATTERN = /1 sites held, 1 pages read/;
 
 const inspectReviewText = (files, { args }) => {
@@ -30,12 +34,14 @@ const inspectReviewText = (files, { args }) => {
 };
 
 const PAGE = "<p>x</p>";
+
 const runPlant = (name, expect, extra = {}) => ({
 	name,
 	pages: { "index.html": PAGE },
 	expect,
 	...extra,
 });
+
 const checkGiving =
 	(...findings) =>
 	() => ({ findings, counts: {} });
@@ -167,8 +173,10 @@ it("reads product and family locale keys, supplements and the product's credit r
 		"src/cloudsoup/supplements/notes.json": { values: { caption: "Product" } },
 		"src/shared/supplements/notes.json": { values: { caption: "Family" } },
 		"src/shared/supplements/aside.json": { values: { caption: "Shared" } },
-		"data/cloudsoup/schemas/index.schema.json": { type: "object" },
-		"data/cloudsoup/index.json": { aws: { copyright: "Copyright" } },
+		"src/cloudsoup/config/records/index.schema.json": { type: "object" },
+		"src/cloudsoup/config/records/index.mjs": {
+			aws: { copyright: "Copyright" },
+		},
 	});
 	const reader = readBuiltCheckContext("cloudsoup", checkContext);
 
@@ -273,6 +281,7 @@ const checkFixturePages = ({ pages }) => ({
 	),
 	counts: { entries: pages.length },
 });
+
 const runEvidence = (checkContext, options = {}) =>
 	runBuilt({
 		checkContext,

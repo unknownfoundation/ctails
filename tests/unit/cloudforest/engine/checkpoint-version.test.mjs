@@ -1,24 +1,15 @@
 // keeps the same checkpoint identity across presentation changes.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-	isCheckpointRecord,
-	isSamePosition,
-} from "../../../../src/cloudforest/engine/checkpoint-version.mjs";
+import { isSamePosition } from "../../../../src/cloudforest/engine/checkpoint-version.mjs";
+import { game } from "../../../fixtures/cloudforest/sheet-table.mjs";
 
 it("keeps the same checkpoint identity across presentation changes", () => {
 	const checkpoint = {
-		game: "collect",
-		v: 18,
+		...game({ id: "collect", seats: 2 }).table,
 		tableId: "a",
 		revision: 7,
-		phase: "ready",
-		seats: [],
-		areas: [],
-		answerMs: 30000,
 	};
-	assert.equal(isCheckpointRecord(checkpoint), true);
-	assert.equal(isCheckpointRecord({ ...checkpoint, v: 17 }), false);
 	assert.equal(
 		isSamePosition(checkpoint, { ...checkpoint, phase: "question" }),
 		true,

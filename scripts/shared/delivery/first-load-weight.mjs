@@ -8,10 +8,13 @@ import {
 
 const FIRST_LOAD_LINK_RELATION =
 	/\b(?:stylesheet|icon|preload|modulepreload)\b/;
+
 const QUERY_OR_FRAGMENT = /[?#]/;
 
 const FONT = /\.(?:woff2?|[ot]tf|eot)$/i;
+
 const REMOTE = /^(?:[\w+.-]+:|\/\/)/;
+
 const CSS_URL =
 	/url\(\s*(?<quote>['"]?)(?<url>[^'")]+)\k<quote>\s*\)|@import\s+(?<delimiter>['"])(?<sheet>[^'"]+)\k<delimiter>/g;
 

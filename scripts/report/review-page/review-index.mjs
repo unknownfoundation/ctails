@@ -15,16 +15,21 @@ import {
 } from "../../shared/browser-preview/load-preview-page.mjs";
 import { reviewPixels } from "../../shared/testing/pixels.mjs";
 import { writeProblemLine } from "../../shared/repository/output-lines.mjs";
-
 import { BYTE_LIMIT, LOCK_RETRY_MS, LOCK_TIMEOUT_MS } from "./settings.mjs";
+
 const lockWait = new Int32Array(
 	new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT),
 );
+
 const RUNNERS = ["frames", "presses", "motion", "profiles"];
+
 const hash = /^[a-f0-9]{64}$/;
+
 const natural = (n) => Number.isSafeInteger(n) && n >= 0;
+
 const dimensions = (s) =>
 	Array.isArray(s) && s.length === 2 && s.every((n) => natural(n) && n > 0);
+
 // Reserve room to report further omissions even when the last complete pair exactly filled the budget.
 const requiredBytes = (index) =>
 	index.bytes +
@@ -63,46 +68,6 @@ const validMeasure = (pair, stem) => {
 		pixels <= (box.x1 - box.x0 + 1) * (box.y1 - box.y0 + 1)
 	);
 };
-
-export const parseReviewIndex = (text) => {
-	const index = JSON.parse(text);
-	if (
-		index?.version !== 1 ||
-		typeof index.run !== "string" ||
-		!natural(index.bytes) ||
-		!natural(index.omitted) ||
-		!natural(index.limit) ||
-		index.bytes > index.limit ||
-		!Array.isArray(index.pairs)
-	)
-		throw new Error("invalid review index");
-	for (const [i, p] of index.pairs.entries()) {
-		const stem = `pair-${i + 1}`;
-		const hasSide = (name, side, size) =>
-			name === null
-				? size === null
-				: name === `${stem}-${side}.png` && dimensions(size);
-		if (
-			!p ||
-			p.id !== stem ||
-			!RUNNERS.includes(p.runner) ||
-			![p.site, p.state, p.step, p.kind, p.detail].every(
-				(v) => typeof v === "string",
-			) ||
-			!natural(p.width) ||
-			!hasSide(p.a, "A", p.sizeA) ||
-			!hasSide(p.b, "B", p.sizeB) ||
-			!(p.a || p.b) ||
-			!validMeasure(p, stem)
-		) {
-			throw new Error(`invalid review pair ${i + 1}`);
-		}
-	}
-	return index;
-};
-
-export const readIndex = (dir) =>
-	parseReviewIndex(readFileSync(file(dir, "index.json"), "utf8"));
 
 const acquireReviewLock = (lock) => {
 	const deadline = performance.now() + LOCK_TIMEOUT_MS;
@@ -144,6 +109,46 @@ const writeReviewImages = (pair, images, { dir, written }) => {
 		written.push(target);
 	}
 };
+
+export const parseReviewIndex = (text) => {
+	const index = JSON.parse(text);
+	if (
+		index?.version !== 1 ||
+		typeof index.run !== "string" ||
+		!natural(index.bytes) ||
+		!natural(index.omitted) ||
+		!natural(index.limit) ||
+		index.bytes > index.limit ||
+		!Array.isArray(index.pairs)
+	)
+		throw new Error("invalid review index");
+	for (const [i, p] of index.pairs.entries()) {
+		const stem = `pair-${i + 1}`;
+		const hasSide = (name, side, size) =>
+			name === null
+				? size === null
+				: name === `${stem}-${side}.png` && dimensions(size);
+		if (
+			!p ||
+			p.id !== stem ||
+			!RUNNERS.includes(p.runner) ||
+			![p.site, p.state, p.step, p.kind, p.detail].every(
+				(v) => typeof v === "string",
+			) ||
+			!natural(p.width) ||
+			!hasSide(p.a, "A", p.sizeA) ||
+			!hasSide(p.b, "B", p.sizeB) ||
+			!(p.a || p.b) ||
+			!validMeasure(p, stem)
+		) {
+			throw new Error(`invalid review pair ${i + 1}`);
+		}
+	}
+	return index;
+};
+
+export const readIndex = (dir) =>
+	parseReviewIndex(readFileSync(file(dir, "index.json"), "utf8"));
 
 export const reviewIndex = (output, runner, byteLimit) => {
 	if (!output) return null;

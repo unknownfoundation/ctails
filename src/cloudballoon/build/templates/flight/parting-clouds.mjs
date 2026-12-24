@@ -3,14 +3,14 @@
 // desktop's, two clouds in the sky beside the panel and behind it, the taller going right, the lower sinking.
 
 const renderPartingClouds = (
-	drawing,
+	renderDrawing,
 ) => `  <div class="parting" aria-hidden="true">
-    ${drawing("cloud-mirrored", { class: "parting-cloud parting-cloud-left" })}
-    ${drawing("cloud", { class: "parting-cloud parting-cloud-right" })}
+    ${renderDrawing("cloud-mirrored", { class: "parting-cloud parting-cloud-left" })}
+    ${renderDrawing("cloud", { class: "parting-cloud parting-cloud-right" })}
   </div>
   <div class="parting parting-desktop" aria-hidden="true">
-    ${drawing("cloud", { class: "desktop-parting-cloud desktop-parting-cloud-low" })}
-    ${drawing("cloud", { class: "desktop-parting-cloud desktop-parting-cloud-tall" })}
+    ${renderDrawing("cloud", { class: "desktop-parting-cloud desktop-parting-cloud-low" })}
+    ${renderDrawing("cloud", { class: "desktop-parting-cloud desktop-parting-cloud-tall" })}
   </div>`;
 
 export { renderPartingClouds };

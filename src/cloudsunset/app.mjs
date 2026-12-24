@@ -10,7 +10,7 @@ import {
 	hasPageSound,
 	readPageRoot,
 } from "./adapters/opening-page.mjs";
-import { bindAboutDialog } from "./features/about/about.mjs";
+import { buildAboutDialogControls } from "./features/about/about.mjs";
 import { readFootHeron } from "./features/foot/foot.mjs";
 import { buildLayout } from "./features/layout/layout.mjs";
 import {
@@ -20,7 +20,7 @@ import {
 	bindRegisterFocus,
 	bindRegisterSearch,
 	startRegisterPage,
-	scrollToAddressedSearch,
+	applyAddressedSearchLanding,
 	startLiveCounts,
 	showAddressedEntry,
 	showRegisterVisibility,
@@ -41,7 +41,7 @@ import {
 	paintSoundAvailable,
 } from "./shared/page-state.mjs";
 
-export function startPage(settings) {
+export const startPage = (settings) => {
 	const { params: parameters, reviewQuery } = settings;
 	startRegisterPage(settings, showSceneDay);
 	bindKeyboard(settings.familyBindings, settings.productBindings);
@@ -55,7 +55,9 @@ export function startPage(settings) {
 	});
 	bindEntryDisclosure();
 	bindRegisterSearch();
-	const about = bindAboutDialog(reviewQuery.get(parameters.dialog) === "about");
+	const about = buildAboutDialogControls(
+		reviewQuery.get(parameters.dialog) === "about",
+	);
 	bindRegisterFocus();
 	bindGroupDrawings(readGroupDrawings);
 
@@ -69,9 +71,9 @@ export function startPage(settings) {
 	applyAddressedSearch(addressedSearch);
 	startLiveCounts();
 	scheduleAfterOpeningFonts(() => {
-		scrollToAddressedSearch(addressedSearch);
+		applyAddressedSearchLanding(addressedSearch);
 		showAddressedEntry();
 		paintPageLive(readPageRoot());
 	});
 	bindSceneEntrance(buildAddressedWalk(reviewQuery.get(parameters.walk)));
-}
+};

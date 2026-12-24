@@ -14,6 +14,7 @@ import {
 import { ZOOM_VIEW } from "../../cloudsunset/support/zoom-geometry.mjs";
 import { addressIdentity, planAddresses } from "./addresses/plan.mjs";
 import { reachedState } from "./addresses/registered.mjs";
+import { sampledStates } from "./frames/states.mjs";
 import { forestStateLabels } from "./addresses/forest-state-labels.mjs";
 import { runAddressCases } from "./addresses/run.mjs";
 import { measureGeometry } from "./geometry/run.mjs";
@@ -27,11 +28,13 @@ import { PHONE_BELOW, viewsOf } from "./viewports.mjs";
 
 // A sweep test measures this many states; a longer one would come near the hang guard of the configuration.
 const STATES_PER_GEOMETRY_TEST = 16;
+
 const REACHED_STATE_WAIT_MS = 30_000;
+
 const KEY_STATE_VIEWS = "360,1440";
-const SWEEP_SITES = new Set(["cloudsoup"]);
 
 const deviceTag = (width) => (width < PHONE_BELOW ? "@phone" : "@desktop");
+
 const title = ({ product, address, width, height, action }) =>
 	`${product} ${address} ${width}x${height} ${action}`;
 
@@ -62,6 +65,7 @@ const windowObservations = {
 	cloudforest:
 		/^(every Forest window keeps|Forest's setup, on both steps|no pressable of Forest is an oval|no Forest control has a dashed border)/,
 };
+
 const isWindowObservation = ({ observation }) =>
 	windowObservations[observation.product]?.test(observation.action) ?? false;
 
@@ -110,6 +114,7 @@ export const registerJourneyCases = async (site, names) => {
 
 const keyStateFile = (site, name) =>
 	join(ROOT, "tests/browser", site, "pages", name);
+
 const readStateList = (file) =>
 	existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
 
@@ -163,16 +168,75 @@ const scanAccessibility = async ({
 	assert.deepEqual(pageErrors, [], "the page raised script errors");
 };
 
-// A visit of a key state: one test per state and width, each step reported on its own, all steps run before it fails.
+// A state visit runs the applicable steps even if an earlier step finds a fault.
+const registerState = ({
+	site,
+	state,
+	view,
+	observations,
+	labels,
+	keyState,
+	compareFrame,
+}) => {
+	const address = knownAs(state);
+	const [, width] = view;
+	const work = async ({ page, test: step, attach }) => {
+		const failures = [];
+		const visit = async (name, action) => {
+			try {
+				await step(name, action);
+			} catch (error) {
+				failures.push(`${name}: ${error.message}`);
+			}
+		};
+		if (observations.length)
+			await visit("family rules and address observations", async () => {
+				const result = await runAddressCases(
+					[site],
+					observations.map(addressIdentity),
+				);
+				assert.equal(result, 0, `address observations exited ${result}`);
+			});
+		await visit("geometry", async () => {
+			const result = await measureGeometry([site], [state], [view]);
+			assert.equal(result, 0, `geometry exited ${result}`);
+		});
+		if (compareFrame)
+			await visit("frame against the reference", () =>
+				compareKeyStateFrame(site, state, String(width)),
+			);
+		if (keyState)
+			await visit("accessibility scan", () =>
+				scanAccessibility({ page, site, state, view, labels, attach }),
+			);
+		assert.deepEqual(failures, [], failures.join("\n"));
+	};
+	test(
+		`${keyState ? "key" : "registered"} state ${address} at ${width} ${deviceTag(width)}`,
+		keyState ? usingPlaywrightPage(work) : usingBrowser(work),
+	);
+};
+
 export const registerKeyStates = async (site) => {
 	const plan = await planAddresses(site, { root: ROOT });
-	const states = keyStatesOf(site);
+	const registryStates = registry(site, ROOT);
+	const keys = new Set(keyStatesOf(site).map(knownAs));
+	const frames = new Set(
+		(site === "cloudsoup"
+			? sampledStates(
+					registryStates,
+					readStateList(keyStateFile(site, "key-states.json")),
+				)
+			: registryStates.states
+		).map(knownAs),
+	);
 	const labels = site === "cloudforest" ? forestStateLabels(ROOT) : undefined;
 	const framesPrepared = hasPreparedReference();
 	if (!framesPrepared) requirePreparedReference(test, `${site} key states`);
 	const views = viewsOf(KEY_STATE_VIEWS);
-	for (const state of states) {
+	for (const state of registryStates.states) {
 		const address = knownAs(state);
+		const keyState = keys.has(address);
 		for (const view of views) {
 			const [, width, height] = view;
 			const observations = plan.visits.filter(
@@ -182,58 +246,44 @@ export const registerKeyStates = async (site) => {
 					visit.width === width &&
 					visit.height === height,
 			);
-			test(
-				`key state ${address} at ${width} ${deviceTag(width)}`,
-				usingPlaywrightPage(async ({ page, test: step, attach }) => {
-					const failures = [];
-					const visit = async (name, work) => {
-						try {
-							await step(name, work);
-						} catch (error) {
-							failures.push(`${name}: ${error.message}`);
-						}
-					};
-					if (observations.length)
-						await visit("family rules and address observations", async () => {
-							const result = await runAddressCases(
-								[site],
-								observations.map(addressIdentity),
-							);
-							assert.equal(result, 0, `address observations exited ${result}`);
-						});
-					await visit("geometry", async () => {
-						const result = await measureGeometry([site], [state], [view]);
-						assert.equal(result, 0, `geometry exited ${result}`);
-					});
-					if (framesPrepared)
-						await visit("frame against the reference", () =>
-							compareKeyStateFrame(site, state, String(width)),
-						);
-					await visit("accessibility scan", () =>
-						scanAccessibility({ page, site, state, view, labels, attach }),
-					);
-					assert.deepEqual(failures, [], failures.join("\n"));
-				}),
-			);
+			registerState({
+				site,
+				state,
+				view,
+				observations,
+				labels,
+				keyState,
+				compareFrame: framesPrepared && (keyState || frames.has(address)),
+			});
 		}
 	}
-	if (SWEEP_SITES.has(site)) registerGeometrySweep(site, views);
-	if (site === "cloudsunset") registerZoomGeometry(site, states);
+	registerOtherViews(site, plan, views);
+	registerGeometrySweep(site, viewsOf("768"));
+	if (site === "cloudsunset") registerGeometrySweep(site, [ZOOM_VIEW]);
 };
 
-// Sunset’s home also stands the 200 percent zoom of the matrix.
-const registerZoomGeometry = (site, states) => {
-	const home = states.find(
-		(state) => state.page === "cloudsunset/index.html" && !state.state,
+// The narrow Balloon probe and other nonstandard views have their own address observations.
+const registerOtherViews = (site, plan, views) => {
+	const planned = new Set(
+		registry(site, ROOT).states.flatMap((state) =>
+			views.map(([, width, height]) =>
+				JSON.stringify([knownAs(state), width, height]),
+			),
+		),
 	);
-	const [, width, height] = ZOOM_VIEW;
-	test(
-		`geometry of ${knownAs(home)} at ${width}x${height} ${deviceTag(width)}`,
-		usingBrowser(async () => {
-			const result = await measureGeometry([site], [home], [ZOOM_VIEW]);
-			assert.equal(result, 0, `geometry exited ${result}`);
-		}),
+	const remaining = plan.visits.filter(
+		(visit) =>
+			visit.kind !== "interface words" &&
+			!planned.has(JSON.stringify([visit.address, visit.width, visit.height])),
 	);
+	for (const visits of Map.groupBy(remaining, ({ address, width, height }) =>
+		JSON.stringify([address, width, height]),
+	).values())
+		registerObservations({
+			site,
+			selected: visits,
+			tagline: deviceTag(visits[0].width),
+		});
 };
 
 // Every registered state of the site at both widths, no frame: a card name that is data can clip on a state that is no key state.

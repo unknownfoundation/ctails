@@ -23,6 +23,14 @@ export default {
 					$type: "color",
 				},
 				{
+					name: "--scroll-thumb",
+					$value: "var(--paper-edge)",
+				},
+				{
+					name: "--scroll-track",
+					$value: "var(--paper-dark)",
+				},
+				{
 					name: "--paper-ink",
 					$value: "var(--card-ink)",
 					$type: "color",
@@ -165,20 +173,6 @@ export default {
 					$value: "var(--firefly-on)",
 				},
 				{
-					name: "--pool-alpha-2",
-					$value: ".36",
-					$type: "number",
-					$description:
-						"the share of the fireflies' cream that every light on the bark takes: the lantern's glow and the pool under the open hand",
-				},
-				{
-					name: "--breathe-grow",
-					$value: "1.06",
-					$type: "number",
-					$description:
-						"How much larger the lantern's glow grows as it breathes.",
-				},
-				{
 					name: "--glass-out",
 					$value: "#13261c",
 					$type: "color",
@@ -201,7 +195,7 @@ export default {
 					$value: "var(--shade-wood)",
 				},
 				{
-					$comment: "the creatures of the corners",
+					$comment: "the critters of the corners",
 				},
 				{
 					name: "--owl",
@@ -311,12 +305,6 @@ export default {
 					$value: "var(--space-1)",
 				},
 				{
-					name: "--seal",
-					$value: "var(--space-6)",
-					$description:
-						"the seal of a card with an effect, one size on every card",
-				},
-				{
 					name: "--place-diameter",
 					$value: "var(--space-5)",
 					$description: "the place's medal on a portrait",
@@ -332,6 +320,10 @@ export default {
 				{
 					name: "--drop-offset-big",
 					$value: "var(--space-3)",
+				},
+				{
+					name: "--sheet-shadow-offset",
+					$value: "var(--drop-offset-big) var(--drop-offset-big) 0 0",
 				},
 				{
 					name: "--sheet-corner",
@@ -365,22 +357,15 @@ export default {
 					$value: "var(--space-5)",
 				},
 				{
-					name: "--icon-extra-large",
-					$value: "var(--space-6)",
-				},
-				{
 					name: "--chip-height",
 					$value: "var(--space-6)",
 				},
-				{
-					name: "--mini-width",
-					$value: "var(--space-3)",
-				},
-				{
-					name: "--mini-height",
-					$value: "var(--space-4)",
-				},
 			],
+		},
+		{
+			selector: ":root",
+			media: "(--condition-small-screen)",
+			tokens: [{ name: "--notice-offset", $value: "var(--drop-offset-big)" }],
 		},
 	],
 };

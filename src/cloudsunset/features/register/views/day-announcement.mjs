@@ -1,12 +1,9 @@
-// Putting the spoken line first keeps its hidden box out of the register's height.
-export function buildDayAnnouncement(pageDocument) {
-	const line = pageDocument.createElement("p");
-	line.className = "visually-hidden";
-	line.setAttribute("aria-live", "polite");
-	pageDocument.body.prepend(line);
-	return line;
-}
+// The spoken line stays first so its hidden box cannot affect the register's height.
+import { DAY_ANNOUNCEMENT_ID } from "../consts/register-selectors.mjs";
 
-export function paintDayAnnouncement(line, text) {
+export const renderDayAnnouncement = () =>
+	`<p id="${DAY_ANNOUNCEMENT_ID}" class="visually-hidden" aria-live="polite"></p>`;
+
+export const paintDayAnnouncement = (line, text) => {
 	line.textContent = text;
-}
+};

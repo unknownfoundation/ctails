@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { bindHistory } from "../../../../../../src/cloudsoup/features/reference/managers/history.mjs";
 
-function setup({
+const setup = ({
 	isCard = false,
 	inSide = false,
 	isCurrent = false,
 	hash = "",
 	href = "#section",
 	onAddressChange = () => undefined,
-} = {}) {
+} = {}) => {
 	const target = {};
 	const link = {};
 	const actions = [];
@@ -25,11 +25,10 @@ function setup({
 			change = handler;
 		},
 		readLink: () => link,
-		isSkipLink: () => false,
 		readHref: () => href,
 		isInSide: () => inSide,
 		isCurrentPageLink: () => isCurrent,
-		resolveViewFragment: (id) => (id === "#section" ? target : null),
+		readViewFragment: (id) => (id === "#section" ? target : null),
 		readHeading: () => target,
 		isFromResults: () => false,
 		isRow: () => false,
@@ -62,7 +61,7 @@ function setup({
 			}),
 		change: () => change(),
 	};
-}
+};
 
 it("reports an unmodified link to a local target", () => {
 	const { actions, click } = setup();

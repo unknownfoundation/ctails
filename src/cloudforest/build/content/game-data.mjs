@@ -1,34 +1,29 @@
 // The built table reads the checked game offers and deals cards from these deferred area parts.
-import { formatScriptJson } from "../../../shared/build/format-script-json.mjs";
-import { GAME_DATA_ID } from "../../consts/page-markup.mjs";
+
+import { resolveRulesFileName } from "../paths.mjs";
+import { animals, applyLeftOutCard, typing } from "./content.mjs";
+import { owlBoardLines } from "./locales.mjs";
 import {
-	forest,
 	buildPrintedCard,
-	ruleBook,
 	buildSoupCardAddress,
+	forest,
+	ruleBook,
 } from "./page-data.mjs";
-import { SERVICE_ICON_SIZE } from "../../shared/card.mjs";
-import {
-	renderPlainCard,
-	renderServiceTile,
-} from "../templates/markup-inputs.mjs";
-import { config, tableLayout } from "./page-settings.mjs";
-import { animals, owlBoardLines, typing } from "./content.mjs";
-import { resolveRulesFileName } from "../../features/rules/rules.mjs";
+import { config, tableLayoutSettings } from "./page-settings.mjs";
 import { listSupportingServices } from "./supporting-services.mjs";
 
 let serviceNames;
 
-export function startPageGameData() {
+export const buildGameDataInputs = () => {
 	serviceNames = new Map(
 		forest.cards.map((card) => [
 			card.service,
 			forest.pages[card.id].service.name,
 		]),
 	);
-}
+};
 
-export const buildAreaCardRecords = (cards) =>
+export const buildAreaCardInputs = (cards) =>
 	cards.map((record) => {
 		const printed = {
 			...buildPrintedCard(record.id, record.suit),
@@ -36,7 +31,12 @@ export const buildAreaCardRecords = (cards) =>
 		};
 		const { prompt, explanation, quote, service, thread } = printed.page;
 		const source = quote?.page_address ?? thread.flatMap((row) => row.pages)[0];
-		if (!source) throw new Error(`No AWS page for ${record.id}`);
+		if (!source)
+			applyLeftOutCard({
+				file: "deck/pages.json.thread.pages",
+				id: record.id,
+				error: "No AWS page; source link left out",
+			});
 		// Public deck parts have a fixed field order, independent of the JSON file's key order.
 		const {
 			id,
@@ -56,7 +56,22 @@ export const buildAreaCardRecords = (cards) =>
 			right,
 			wrong,
 		} = record;
-		const soup = listSupportingServices(thread, {
+		const supportingThread = thread.filter(({ card }) => {
+			if (
+				card.service === undefined ||
+				forest.cards.some(
+					(held) => held.service === card.service && held.area === card.area,
+				)
+			)
+				return true;
+			applyLeftOutCard({
+				file: "deck/pages.json.thread.card",
+				id: record.id,
+				followed: [`service ${card.service} in area ${card.area}`],
+			});
+			return false;
+		});
+		const soup = listSupportingServices(supportingThread, {
 			serviceNames,
 			buildCardAddress: buildSoupCardAddress,
 		});
@@ -81,21 +96,21 @@ export const buildAreaCardRecords = (cards) =>
 			wrong,
 			choiceVersion: record.choiceVersion,
 			choiceLabels: record.choiceLabels,
-			face: renderPlainCard(printed),
+			face: printed,
 			print: printed.print,
 			page: {
 				prompt,
 				explanation,
 				service: service.name,
-				tile: renderServiceTile(service, SERVICE_ICON_SIZE, area),
+				tile: service,
 				soup: soup.map(([address]) => address),
 				soupNames: soup.map(([, name]) => name),
-				sources: [source],
+				sources: source ? [source] : [],
 			},
 		};
 	});
 
-function buildGameData() {
+export const buildGameData = () => {
 	const offers = Object.fromEntries(
 		Object.entries(ruleBook.games).map(([id, rule]) => {
 			const { dataGame, ...offer } = rule;
@@ -108,6 +123,8 @@ function buildGameData() {
 	);
 	return {
 		games: config.games,
+		firstGame: config.firstGame,
+		seats: config.seats,
 		rulesPages,
 		offers,
 		fingerprint: forest.fingerprint,
@@ -116,9 +133,6 @@ function buildGameData() {
 		animals,
 		typing,
 		pauseOwlLookMilliseconds: config.pauseOwlLookMilliseconds,
-		layout: tableLayout,
+		layout: tableLayoutSettings,
 	};
-}
-
-export default () => `<script type="application/json" id="${GAME_DATA_ID}">${formatScriptJson(buildGameData())}</script>
-`;
+};

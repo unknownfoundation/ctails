@@ -1,28 +1,9 @@
 // The all-areas quiz is offered only when more than one area has eligible questions.
 import { ALL_AREAS_SCOPE } from "../../../consts/quiz-vocabulary.mjs";
-import {
-	countAvailableQuestions,
-	selectCorrectChoices,
-} from "../../../features/quiz/quiz.mjs";
+import { countAvailableQuestions } from "../../../features/quiz/quiz.mjs";
 
-export const countCorrectChoices = (question) =>
-	selectCorrectChoices(question).length;
-
-export function buildQuestionPool({
-	catalogue,
-	areaFiles,
-	shouldOfferTwoAnswerQuestions,
-	defaultArea,
-}) {
-	const eligibleAreas = shouldOfferTwoAnswerQuestions
-		? areaFiles
-		: areaFiles.map((area) => ({
-				...area,
-				questions: area.questions.filter(
-					(question) => countCorrectChoices(question) === 1,
-				),
-			}));
-	const areas = eligibleAreas.map(({ id, name, field, questions }) => ({
+export const buildQuestionPool = ({ catalogue, areaFiles, defaultArea }) => {
+	const areas = areaFiles.map(({ id, name, field, questions }) => ({
 		id,
 		name,
 		field,
@@ -31,9 +12,7 @@ export function buildQuestionPool({
 	const areaNames = Object.fromEntries(
 		areas.map(({ id, name, field }) => [id, { name, field }]),
 	);
-	const parts = Object.fromEntries(
-		eligibleAreas.map((area) => [area.id, area]),
-	);
+	const parts = Object.fromEntries(areaFiles.map((area) => [area.id, area]));
 	const partIds = catalogue.quizzes
 		.filter((row) => row.id !== ALL_AREAS_SCOPE)
 		.map((row) => row.id);
@@ -75,4 +54,4 @@ export function buildQuestionPool({
 		quizzes,
 		quiz,
 	};
-}
+};

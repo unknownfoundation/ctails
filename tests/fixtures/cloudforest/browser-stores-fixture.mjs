@@ -1,19 +1,50 @@
 // Stores, tables and checkpoint helpers that the Forest browser store tests share.
-import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+import { bindPauseControls } from "../../../src/cloudforest/adapters/board-page.mjs";
+
 import assert from "node:assert/strict";
-import { buildTableSettings } from "../../../src/cloudforest/adapters/table-settings.mjs";
 import { buildAnswerHistory } from "../../../src/cloudforest/adapters/answer-history.mjs";
+import {
+	bindTableSeats,
+	gameData,
+} from "../../../src/cloudforest/adapters/game-tables.mjs";
+import { loadDecks } from "../../../src/cloudforest/adapters/parts.mjs";
+import { buildTableSettings } from "../../../src/cloudforest/adapters/table-settings.mjs";
+import { readPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+} from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { startBoardViews } from "../../../src/cloudforest/deferred-table.mjs";
+import { applyAnswerIndex } from "../../../src/cloudforest/adapters/answer-index.mjs";
+import { readSetupAreas } from "../../../src/cloudforest/features/setup/managers/areas.mjs";
+import {
+	applySelectedGame,
+	hideSetup,
+	showSetup,
+} from "../../../src/cloudforest/features/setup/managers/setup.mjs";
+import { buildSetupDraft } from "../../../src/cloudforest/features/setup/managers/setup-draft.mjs";
+import {
+	bindBoardViews,
+	readDeferredGames,
+} from "../../../src/cloudforest/features/table/managers/deferred-board-views.mjs";
 import { buildPlaySession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
+import {
+	bindTableOpening,
+	playing,
+	playingCards,
+	startPlaying,
+} from "../../../src/cloudforest/features/table/managers/table-opening.mjs";
+import { paintPlayingTable } from "../../../src/cloudforest/features/table/views/playing-table.mjs";
+import { applyTableWords } from "../../../src/cloudforest/shared/script-word-book.mjs";
 import { makeDeck, startBoardGame } from "./board-game-position.mjs";
+import { chunks, setup } from "./compose-pages-fixture.mjs";
 import {
 	buildCheckpointStore,
 	makeSeats,
 	storeFixture,
 } from "./table-fixtures.mjs";
 
-startPageInputs();
+readPageInputs();
 
 export const current = "cloudforest.current-table-key";
 
@@ -35,17 +66,15 @@ const DEFAULT_ANSWER_SECONDS = 60;
 
 const TABLE_SEED = 9;
 
-const MAXIMUM_NAME_LENGTH = 20;
+const MAXIMUM_NAME_LENGTH = 14;
 
 const MAXIMUM_SEATS = 4;
 
-export const MILLISECONDS_PER_SECOND = 1000;
-
-export const cards = makeDeck(TEST_DECK_SIZE);
+const cards = makeDeck(TEST_DECK_SIZE);
 
 export const ids = cards.map((card) => card.id);
 
-export const seats = makeSeats(2);
+const seats = makeSeats(2);
 
 export const BOARD_SIZE = 20;
 
@@ -86,7 +115,7 @@ export const ladderEngine = startBoardGame(ladder, {
 	cards,
 }).engine;
 
-export const exclusive = (operation) => operation();
+const exclusive = (operation) => operation();
 
 export const startInputs = { seed: TABLE_SEED, tableId: "first-table", now: 0 };
 
@@ -102,13 +131,13 @@ export const defaults = {
 export const newKeeper = (
 	store,
 	isCheckpointValid = engine.isCheckpointValid,
-) => buildCheckpointStore({ store, exclusive, isCheckpointValid });
+) => buildCheckpointStore({ store, exclusive, validate: isCheckpointValid });
 
-export function visit(
+export const visit = (
 	store = storeFixture(),
 	tableEngine = engine,
 	tableId = startInputs.tableId,
-) {
+) => {
 	const keeper = newKeeper(store, tableEngine.isCheckpointValid);
 	const preferences = buildTableSettings({
 		store,
@@ -127,9 +156,9 @@ export function visit(
 		paint: () => undefined,
 	});
 	return { store, keeper, preferences, history, play };
-}
+};
 
-export async function act(play, type, fields = {}) {
+export const act = async (play, type, fields = {}) => {
 	const action = play
 		.actions()
 		.find(
@@ -139,23 +168,120 @@ export async function act(play, type, fields = {}) {
 		);
 	assert.ok(action, `${type} at ${play.table.phase}`);
 	return play.applyPlayAction(action);
-}
+};
 
-export async function active() {
-	const table = visit();
-	await table.play.start(draft);
-	assert.ok(table.play.table, "the table started");
-	table.history.saveAnsweredId("one", ids[0]);
-	return table;
-}
+export const mountTableBoard = (page) => {
+	const surface = page.getElementById("table");
+	surface.innerHTML = chunks.table.board + chunks.table.cover;
+	bindPauseControls(
+		surface.querySelector(".heap .lantern"),
+		page.getElementById("pause"),
+		page.getElementById("lamp"),
+	);
+	bindTableSeats(surface.querySelectorAll(".seat"));
+	applyTableWords(chunks.table.words);
+	startBoardViews();
+	bindBoardViews({
+		readSetupNameSuggestions: () => ["Ada", "Bee", "Cee", "Dee"],
+		readSetupAreaNames: () => ({}),
+	});
+	return surface;
+};
 
-export async function finished() {
-	const table = await active();
-	await finish(table.play);
-	return table;
-}
+export const active = async ({
+	test,
+	gameId = "flash",
+	paint = () => undefined,
+	query = "step=3&seed=17",
+	names = ["Ada", "Bee", "Cee", "Dee"],
+	way,
+	drawReady = false,
+} = {}) => {
+	if (!test) {
+		const table = visit();
+		await table.play.start(draft);
+		if (!table.play.table) throw new Error("the table did not start");
+		table.history.saveAnsweredId("one", ids[0]);
+		return table;
+	}
+	const { page, dialog, state, notices } = setup(query, test);
+	const surface = mountTableBoard(page);
+	await Promise.all([loadDecks(readSetupAreas()), applyAnswerIndex()]);
+	applySelectedGame(gameId);
+	showSetup(2);
+	const noop = () => undefined;
+	bindTableOpening({
+		readDeferredGames,
+		applyBackCover: noop,
+		clearPreviousView: noop,
+		clearTurnLightHold: noop,
+		applyPlayingPosition: paint,
+		applySetupPrompt: noop,
+		readAreaOrder: readSetupAreas,
+		readCheckpointStore: () => state.checkpointStore,
+		readPreferences: () => state.tableSettingsStore,
+		readAnswerHistory: () => state.answerHistory,
+		applyPlayHistoryGuard: noop,
+		startPlayClock: noop,
+	});
+	for (const [index, field] of dialog.querySelectorAll(".name-in").entries())
+		field.value = names[index] ?? "";
+	if (way)
+		for (const field of dialog.querySelectorAll('input[name="answers"]'))
+			field.checked = field.value === way;
+	const selected = { ...buildSetupDraft(gameId, "2"), names };
+	await startPlaying(gameId, selected);
+	if (!playing.table) throw new Error(JSON.stringify(selected));
+	hideSetup(true);
+	paintPlayingTable({
+		main: page.getElementById("main"),
+		table: surface,
+		game: gameId,
+		hasHand: Boolean(playing.table.rules.game.handSize),
+		seatCount: playing.table.seats.length,
+	});
+	// Prepare a legal forced draw by missing Ladder questions.
+	if (drawReady) {
+		for (
+			let step = 0;
+			step < 150 && !playing.actions().some((action) => action.type === "draw");
+			step++
+		) {
+			const actions = playing.actions();
+			const accepted = {
+				pick: (row) =>
+					!playingCards
+						.get(playing.table.question.id)
+						.right.includes(row.choice),
+				mark: (row) => row.outcome === "wrong",
+			};
+			const action = ["confirm", "next", "play", "pick", "show", "mark"]
+				.map((type) =>
+					actions
+						.filter((row) => row.type === type)
+						.find(accepted[type] ?? (() => true)),
+				)
+				.find(Boolean);
+			if (!action) throw new Error(playing.table.phase);
+			await playing.applyPlayAction(action);
+		}
+		if (!playing.actions().some((action) => action.type === "draw"))
+			throw new Error("Ladder did not reach a draw");
+	}
+	return {
+		page,
+		dialog,
+		store: globalThis.window.localStorage,
+		keeper: state.checkpointStore,
+		preferences: state.tableSettingsStore,
+		history: state.answerHistory,
+		play: playing,
+		notices,
+		gameData,
+	};
+};
 
-export async function finish(play, check = () => undefined) {
+export const finish = async (play, check = () => undefined) => {
 	for (let turn = 0; !play.table.report && turn < BOARD_SIZE; turn++) {
 		await act(play, "choose");
 		await act(play, "show");
@@ -164,4 +290,10 @@ export async function finish(play, check = () => undefined) {
 		check();
 	}
 	assert.ok(play.table.report, "the longest board finished");
-}
+};
+
+export const finished = async (options) => {
+	const table = await active(options);
+	await finish(table.play);
+	return table;
+};

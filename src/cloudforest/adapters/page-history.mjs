@@ -1,4 +1,4 @@
-export const readVisitState = (view = window) => view.history?.state;
+export const readVisitState = (view = window) => view.history.state;
 
 export const readVisitCount = (view = window) => view.history.length;
 
@@ -22,7 +22,7 @@ export const bindHistoryReturn = (onReturn, view = window) =>
 export const writePageAddress = (address, current = location) =>
 	current.assign(address);
 
-export const readAddressFragment = (view = window) => view.location?.hash;
+export const readAddressFragment = (view = window) => view.location.hash;
 
 export const buildCurrentAddress = (query, current = location) =>
 	current.pathname + (query ? `?${query}` : "") + current.hash;

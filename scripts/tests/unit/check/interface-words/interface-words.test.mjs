@@ -10,17 +10,17 @@ import {
 	prepareInterfaceSources,
 	formatSourceReceipt,
 } from "./fixtures/interface-sources.mjs";
-
-import {
-	checkInterfaceSources,
-	checkLocaleGuide,
-} from "../../../../check/interface-words/interface-words.mjs";
+import { checkInterfaceSources } from "../../../../check/interface-words/interface-words.mjs";
 
 const EXPECTED_1_FINDING_BOUNDARY_PATTERN = /1 finding\b/;
+
 const EXPECTED_19_FINDINGS_PATTERN = /19 findings/;
+
 const INTERFACE_WORDS_0_FINDINGS_PATTERN = /interface-words: .*0 findings/;
+
 const UNREGISTERED_SERVICE_SELECTION_PATTERN =
 	/card\.mjs:7: textContent "Service selection"/;
+
 const TRAILING_0_FINDINGS_PATTERN = /0 findings$/;
 
 const check = (files, selectedProduct, hasSelectedSite = !selectedProduct) => {
@@ -30,6 +30,7 @@ const check = (files, selectedProduct, hasSelectedSite = !selectedProduct) => {
 		(rule, findings, reads) => formatCheckSummary(rule, findings, { reads }),
 	);
 };
+
 const runWithSources = (files, examine) =>
 	examine(formatSourceReceipt(check(files)));
 
@@ -41,8 +42,11 @@ const checkInlineWords = (html) => {
 	assert.ok(report);
 	return { ...report, last: report.lines.at(-1) };
 };
+
 const script = 'node.title = "Return to cards";';
+
 const inlineFinding = /control\.html:\d+: title "Return to cards"$/;
+
 const inlineCount =
 	/1 shared sources read, 1 site sources read, 0 build sources read, 1 finding$/;
 
@@ -74,34 +78,6 @@ test("refuses a site that the selected root does not supply", () => {
 	assert.equal(result.code, 1);
 	assert.ok(
 		result.lines.includes("interface-words: missing-site: unknown site"),
-	);
-});
-
-test("the locales guide names the source and browser checks and identifies record words", () => {
-	const command =
-		"tests/browser/shared/support/addresses/interface-words/run.mjs";
-	const guide = [
-		"npm run check -- interface-words",
-		`node ${command} all`,
-		"Generated product records provide the words that a page marks with data-field.",
-	].join("\n");
-	assert.deepEqual(
-		checkLocaleGuide(guide, (path) => path === command),
-		[],
-	);
-	assert.deepEqual(
-		checkLocaleGuide(guide, () => false),
-		[
-			"docs/family/locales.md: name the available browser interface-word command",
-		],
-	);
-	assert.deepEqual(
-		checkLocaleGuide("", () => false),
-		[
-			"docs/family/locales.md: name the source interface-word command",
-			"docs/family/locales.md: name the available browser interface-word command",
-			"docs/family/locales.md: explain which words come from records and how to mark their source",
-		],
 	);
 });
 

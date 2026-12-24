@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { buildComparisonFitting } from "../../../../../../src/cloudsoup/features/reference/managers/fit-comparison-tables.mjs";
 
-function setup({ width = 40, scrollWidth = 50, isStacked = false } = {}) {
+const setup = ({ width = 40, scrollWidth = 50, isStacked = false } = {}) => {
 	const frame = { scroll: 7, overflowing: true };
 	const table = {};
 	const painted = new Map();
@@ -56,35 +56,35 @@ function setup({ width = 40, scrollWidth = 50, isStacked = false } = {}) {
 		resize: () => onResize(),
 		readPanelUpdates: () => updated,
 	};
-}
+};
 
 it("removes fitted widths and the keyboard stop from a stacked table", () => {
-	const { applyTableFit, frame, table, painted } = setup({ isStacked: true });
-	applyTableFit(frame);
+	const { applyTableFits, frame, table, painted } = setup({ isStacked: true });
+	applyTableFits();
 	assert.equal(painted.get(table), null);
 	assert.equal(frame.overflowing, false);
 });
 
 it("fits equal columns to their minimums when the frame is smaller", () => {
-	const { applyTableFit, frame, table, painted } = setup();
-	applyTableFit(frame);
+	const { applyTableFits, frame, table, painted } = setup();
+	applyTableFits();
 	assert.deepEqual(painted.get(table), { columns: [25, 25], total: 50 });
 	assert.equal(frame.overflowing, true);
 });
 
 it("uses spare room without adding a keyboard stop", () => {
-	const { applyTableFit, frame, table, painted } = setup({
+	const { applyTableFits, frame, table, painted } = setup({
 		width: 80,
 		scrollWidth: 80,
 	});
-	applyTableFit(frame);
+	applyTableFits();
 	assert.deepEqual(painted.get(table), { columns: [40, 40], total: 80 });
 	assert.equal(frame.overflowing, false);
 });
 
 it("restores the reader's horizontal scroll after the layout resets it", () => {
-	const { applyTableFit, frame } = setup();
-	applyTableFit(frame);
+	const { applyTableFits, frame } = setup();
+	applyTableFits();
 	assert.equal(frame.scroll, 7);
 });
 

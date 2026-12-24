@@ -1,34 +1,39 @@
 // Tables, plays and helpers that the tests of play-session share.
-import { startPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
-import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
-import { buildPlaySession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
+
 import {
 	forest,
 	ruleBook,
 } from "../../../src/cloudforest/build/content/page-data.mjs";
+import { readPageInputs } from "../../../src/cloudforest/build/page-inputs.mjs";
+import {
+	flashGame as flash,
+	ladderGame as ladder,
+} from "../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../src/cloudforest/config/checkpoint.mjs";
+import { buildTableEngine as tableEngine } from "../../../src/cloudforest/features/table/engine/table.mjs";
+import { buildPlaySession } from "../../../src/cloudforest/features/table/managers/play-session.mjs";
+import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
+import { makeDeck } from "./board-game-position.mjs";
 import {
 	buildCheckpointStore,
 	makeSeats,
 	storeFixture,
 } from "./table-fixtures.mjs";
-import { ladderGame as ladder } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { flashGame as flash } from "../../../src/cloudforest/build/review-states/deferred-rules.mjs";
-import { buildSeededRandom } from "../../../src/shared/adapters/build-seeded-random.mjs";
-import { makeDeck } from "./board-game-position.mjs";
 
-startPageInputs();
+readPageInputs();
 
-export function flashSession({
+export const flashSession = ({
 	paint = () => undefined,
 	history,
 	preferences,
 	game = flash,
-} = {}) {
+} = {}) => {
 	const cards = makeDeck(40).map((card, index) => ({
 		...card,
 		area: index < 20 ? "one" : "two",
 	}));
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		game,
 		rule: ruleBook.games.flash,
 		cards,
@@ -41,7 +46,7 @@ export function flashSession({
 	const keeper = buildCheckpointStore({
 		store,
 		exclusive: (operation) => operation(),
-		isCheckpointValid: engine.isCheckpointValid,
+		validate: engine.isCheckpointValid,
 	});
 	const draft = {
 		game: "flash",
@@ -68,20 +73,21 @@ export function flashSession({
 			instant = at;
 		},
 	};
-}
+};
 
 export const chooseFlashCard = (page) =>
 	page.applyPlayAction(
 		page.actions().find((action) => action.type === "choose"),
 	);
 
-export async function openSession() {
+export const openSession = async () => {
 	const game = ladder,
 		cards = forest.cards,
 		areaOrder = forest.parts.map((part) => part.id);
 	const rule = ruleBook.games[game.id],
 		shared = ruleBook.shared;
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		game,
 		rule,
 		cards,
@@ -97,7 +103,7 @@ export async function openSession() {
 		const keeper = buildCheckpointStore({
 			store,
 			exclusive: (operation) => operation(),
-			isCheckpointValid: engine.isCheckpointValid,
+			validate: engine.isCheckpointValid,
 		});
 		return buildPlaySession({
 			engine,
@@ -125,4 +131,4 @@ export async function openSession() {
 			instant = time;
 		},
 	};
-}
+};

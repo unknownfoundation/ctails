@@ -3,11 +3,11 @@ import {
 	resolveReadingPanel,
 } from "../engine/select-reading-panel.mjs";
 
-export function buildPanelTabs(layout, view) {
+export const buildPanelTabs = (layout, view) => {
 	let isUpdateScheduled = false;
 	let isMovingByTab = false;
 
-	function applyCurrentPanel() {
+	const applyCurrentPanel = () => {
 		isUpdateScheduled = false;
 		const marks = layout.readMarks();
 		if (!marks) return;
@@ -19,30 +19,29 @@ export function buildPanelTabs(layout, view) {
 		);
 		const panels = layout.readPanels();
 		const target = layout.readPanelTarget();
-		function* listMeasuredPanels() {
-			for (const panel of panels)
-				yield { panel, bounds: layout.readBounds(panel) };
-		}
-		function findLastPanelAtPageEnd() {
-			return layout.readViewportHeight() + layout.readScrollY() >=
-				layout.readPageHeight() - layout.readReadingGap()
-				? panels.at(-1) || null
+		const measuredPanels = panels.map((panel) => ({
+			panel,
+			bounds: layout.readBounds(panel),
+		}));
+		const atEnd =
+			layout.readViewportHeight() + layout.readScrollY() >=
+			layout.readPageHeight() - layout.readReadingGap()
+				? panels.at(-1)
 				: null;
-		}
 		const current = resolveReadingPanel({
-			panels: listMeasuredPanels,
+			panels: measuredPanels,
 			line,
 			targetPanel: target.panel,
 			targetBounds: target.bounds,
 			top,
 			viewportHeight: layout.readViewportHeight(),
 			gap: target.panel && layout.readReadingGap(),
-			atEnd: findLastPanelAtPageEnd,
+			atEnd,
 		});
 		view.paintCurrentPanel(marks, current && `#${layout.readPanelId(current)}`);
-	}
+	};
 
-	function bindPanelTabs() {
+	const bindPanelTabs = () => {
 		layout.onScroll(() => {
 			if (!isUpdateScheduled) {
 				isUpdateScheduled = true;
@@ -65,7 +64,7 @@ export function buildPanelTabs(layout, view) {
 			if (menu.top <= 0 && bounds.top < menu.bottom && bounds.bottom > 0)
 				layout.scrollTo(target, { block: "start" });
 		});
-	}
+	};
 
 	return { bindPanelTabs, applyCurrentPanel };
-}
+};

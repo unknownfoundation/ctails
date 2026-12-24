@@ -1,4 +1,10 @@
 // Window content is marked HTML from the calling template. IDs connect it to the native dialog.
+
+import { PAGE_MAIN_ATTRIBUTE } from "../consts/focus.mjs";
+import {
+	SHEET_ACTION_ATTRIBUTE,
+	SHEET_CLOSE_ACTION,
+} from "../consts/window-state.mjs";
 import { formatHtmlText } from "../markup/escape.mjs";
 
 const renderSheetAction = ({
@@ -8,7 +14,7 @@ const renderSheetAction = ({
 	autofocus = false,
 	main: isMainAction = false,
 }) => {
-	return `<button class="action-button${isQuiet ? " quiet-button" : ""}" type="button" data-do="${formatHtmlText(action)}"${autofocus ? " autofocus" : ""}${isMainAction ? " data-page-main" : ""}><span>${label}</span></button>`;
+	return `<button class="action-button${isQuiet ? " quiet-button" : ""}" type="button" ${SHEET_ACTION_ATTRIBUTE}="${formatHtmlText(action)}"${autofocus ? " autofocus" : ""}${isMainAction ? ` ${PAGE_MAIN_ATTRIBUTE}` : ""}><span>${label}</span></button>`;
 };
 
 const renderSheet = ({ id, shape, heading, body, attributes = "" }) => {
@@ -44,7 +50,7 @@ export const renderReadingSheet = ({
 }) => {
 	const closeAction = renderSheetAction({
 		label: close,
-		action: "close",
+		action: SHEET_CLOSE_ACTION,
 		quiet: true,
 		main: true,
 	});

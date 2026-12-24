@@ -1,9 +1,5 @@
 export default {
 	choose: "Pick a card to climb. {detail}",
-	drawReceipt: {
-		one: "You drew {count} card to find a play.",
-		many: "You drew {count} cards to find a play.",
-	},
 	stakes: {
 		one: "This card moves you {count} rung. {rung}",
 		many: "This card moves you {count} rungs. {rung}",

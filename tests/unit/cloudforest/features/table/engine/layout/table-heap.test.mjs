@@ -1,15 +1,16 @@
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { calculateTableLayout } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import { tableLayout as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
+import { tableLayoutSettings as config } from "../../../../../../../src/cloudforest/build/content/page-settings.mjs";
 import {
-	TALL as desktopLayoutTall,
-	LOW as desktopLayoutLow,
+	calculateTableLayout,
 	BOXES as desktopLayoutBoxes,
 	GAMES_WITH_HANDS as desktopLayoutGamesWithHands,
 	LARGE_STEP as desktopLayoutLargeStep,
+	LOW as desktopLayoutLow,
+	TALL as desktopLayoutTall,
 	turnLayout as desktopLayoutTurnLayout,
 } from "../../../../../../fixtures/cloudforest/desktop-layout-fixture.mjs";
-import assert from "node:assert/strict";
+import { proofBoxes } from "../../../../../../fixtures/cloudforest/table-proof-boxes.mjs";
 
 {
 	const TALL = desktopLayoutTall,
@@ -109,16 +110,16 @@ import assert from "node:assert/strict";
 it("gives Ladder a pile, an unobstructed middle and the common owl beside the hands", () => {
 	const table = calculateTableLayout(config, {
 		game: "ladder",
-		box: config.proofBoxes[2],
+		box: proofBoxes[2],
 		seatCount: 4,
 		turn: 0,
 		counts: [1, 6, 12, 20],
 	});
 	assert.equal(table.board, null);
 	assert.ok(table.centre.pile);
-	assert.equal(table.creatures.owl.y, config.creatures.owl.top);
+	assert.equal(table.critters.owl.y, config.critters.owl.top);
 	assert.equal(
-		table.box.width - table.creatures.owl.x - table.creatures.owl.width,
+		table.box.width - table.critters.owl.x - table.critters.owl.width,
 		64,
 	);
 });
@@ -126,7 +127,7 @@ it("gives Ladder a pile, an unobstructed middle and the common owl beside the ha
 it("keeps the solo centre at the place reserved by its table, regardless of the turn hand", () => {
 	const input = {
 		game: "ladder",
-		box: config.proofBoxes[0],
+		box: proofBoxes[0],
 		seatCount: 1,
 		turn: 0,
 		counts: [1],

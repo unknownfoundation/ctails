@@ -1,76 +1,97 @@
-// The owners' final review measures the rendered subjects and their unchanged neighbours.
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { test, usingBrowser } from "../support/register-case.mjs";
 import { sleep } from "../support/browser-session.mjs";
 import { loadPreviewPage } from "../support/load-preview-page.mjs";
 import { builtAddress, VIEWS } from "../support/look/catalogue-page.mjs";
-
-import { registerFamilySourceAndForestRemarks } from "./register-family-source-and-forest-remarks.mjs";
-import { registerFamilyMotionAndRegisterRemarks } from "./register-family-motion-and-register-remarks.mjs";
+import { test, usingBrowser } from "../support/register-case.mjs";
+import { registerSourceMotionAndSunsetCases } from "./register-source-motion-and-sunset-cases.mjs";
+import { registerFamilySourceAndForestCases } from "./register-family-source-and-forest-cases.mjs";
 
 const QUERY_OR_FRAGMENT_PATTERN = /[?#]/;
+
 const CLOCK_TEXT_PATTERN = /\d+:\d{2}/;
 
-const FRAME_DIR = process.env.OWNER_FRAMES;
-const OWNER_BUILD = process.env.OWNER_BUILD;
-const PLANT = process.env.OWNER_PLANT === "1";
+const FRAME_DIR = process.env.FAMILY_ELEMENT_FRAMES;
+
+const FAMILY_ELEMENT_BUILD = process.env.FAMILY_ELEMENT_BUILD;
+
+const PLANT = process.env.FAMILY_ELEMENT_PLANT === "1";
+
 const TOLERANCE = 1;
+
 const NEXT_SLOTS = 3;
+
 const RETIREMENT_COLUMNS = 4;
+
 const CHIME_RIGHT_COLUMN = 528;
+
 const LINK_GAP = 8;
+
 const COMPACT_LINK_GAP = 1;
+
 const COMPACT_LINK_MAX_WIDTH = 384;
+
 const ANIMATED_DRAWINGS = {
 	cloudsoup: 1,
 	cloudballoon: 3,
 	cloudforest: 5,
 	cloudsunset: 9,
 };
+
 const SUNSET_REGISTER_ENTRIES = 142;
+
 const WAIT_ATTEMPTS = 60;
+
 const WAIT_INTERVAL = 30;
+
 const S3 = "storage/amazon-s3/index.html";
+
 const TABLE = "?state=choose";
+
 const LADDER = "?game=ladder&state=choose";
+
 const GAMES = [
 	["last-card", TABLE],
 	["ladder", LADDER],
 	["collect", "?game=collect&state=ready"],
 	["flash", "?game=flash&state=pick&seats=4"],
 ];
+
 const CHIME_LINKS = [
 	"AWS page",
 	"AWS lifecycle list",
 	"Further reading",
 	"Search the web",
 ];
+
 const SUNSET_DAYS = ["", "?at=2027-05"];
+
 const SOURCE_PAGES = [
 	["cloudsoup", S3, "#amazon-s3--data-protection [data-web-search]"],
 	["cloudballoon", "?state=right", ".source-links-compact"],
 	["cloudforest", "?state=right", ".source-links-large"],
 	["cloudsunset", "#snowball-edge", null],
 ];
+
 const RETIREMENTS = ["s3-object-lambda", "s3-select"];
 
 const FAULTS = {
-	"OX.01": ".retire.is-part {display:block !important}",
-	"OX.02":
+	"retired-feature-columns": ".retire.is-part {display:block !important}",
+	"source-link-insets":
 		'.source-link::before {content:"" !important; display:block !important; flex:0 0 var(--sign)}',
-	"OX.03": "#amazon-s3--choosing {margin-block-start:5rem !important}",
-	"OX.05": "#over {order:-1}",
-	"OX.06":
-		'.table[data-engine="ladder"] .table-speech {inset-inline-end:0 !important;inset-block-end:calc(100% + 8px) !important}',
-	"OX.07":
+	"subsection-spacing":
+		"#amazon-s3--choosing {margin-block-start:5rem !important}",
+	"table-tool-order": "#over {order:-1}",
+	"ladder-speech-left":
+		'.table[data-game="ladder"] .table-speech {inset-inline-end:0 !important;inset-block-end:calc(100% + 8px) !important}',
+	"rule-card-icon-paint":
 		".rules .rule-picture .card-back::before {box-shadow:0 2px 2px black !important}",
-	"OX.08":
+	"chime-link-row":
 		"#amazon-chime .source-links > li:last-child {flex-basis:100%}" +
 		"@media (max-width:24rem) { #amazon-chime .source-links {display:flex;flex-wrap:nowrap} }",
-	"OX.09":
-		'.table[data-engine="ladder"] .seat.is-turn .hand > li:nth-child(2) { transform:translateX(-100%) }',
+	"hand-step-and-corners":
+		'.table[data-game="ladder"] .seat.is-turn .hand > li:nth-child(2) { transform:translateX(-100%) }',
 };
 
 const handFaces = () => {
@@ -173,7 +194,7 @@ const linkPaint = () => {
 };
 
 const owlPlacement = () => {
-	const owl = document.querySelector(".creature-owl").getBoundingClientRect();
+	const owl = document.querySelector(".critter-owl").getBoundingClientRect();
 	const speech = document.querySelector(".owl-line").getBoundingClientRect();
 	const overlaps = (box) =>
 		speech.left < box.right &&
@@ -319,7 +340,7 @@ const nextStops = async () => {
 	};
 };
 
-test.describe("Final owners’ remarks", () => {
+test.describe("Family source links, table controls and motion", () => {
 	let page;
 	test.beforeAll(() => {
 		if (FRAME_DIR) mkdirSync(FRAME_DIR, { recursive: true });
@@ -336,10 +357,10 @@ test.describe("Final owners’ remarks", () => {
 		page.js(`(${probe})(...${JSON.stringify(args)})`);
 	const visit = async ({ product, address, view, id }) => {
 		const path = address.split(QUERY_OR_FRAGMENT_PATTERN, 1)[0];
-		const url = OWNER_BUILD
+		const url = FAMILY_ELEMENT_BUILD
 			? new URL(
 					`${product}/${path || "index.html"}${address.slice(path.length)}`,
-					OWNER_BUILD,
+					FAMILY_ELEMENT_BUILD,
 				).href
 			: builtAddress(product, address);
 		if (!(await page.load(url, view))) throw new Error(`Could not load ${url}`);
@@ -374,7 +395,7 @@ test.describe("Final owners’ remarks", () => {
 	const frame = async ({ id, view, name, selector }) => {
 		if (!FRAME_DIR) return;
 		await page.settle({ holdLoops: true });
-		if (id === "OX.06")
+		if (id === "ladder-speech-left")
 			await read(() => {
 				for (const animation of document
 					.querySelector(".table-speech")
@@ -395,7 +416,7 @@ test.describe("Final owners’ remarks", () => {
 			await page.captureFrame(),
 		);
 	};
-	const ownerCase = (id, title, check) => {
+	const registerViewportCase = (id, title, check) => {
 		const createFamilyElementObservationsViewCase =
 			({ view }) =>
 			async (context) => {
@@ -409,8 +430,8 @@ test.describe("Final owners’ remarks", () => {
 			);
 	};
 
-	registerFamilySourceAndForestRemarks({
-		ownerCase,
+	registerFamilySourceAndForestCases({
+		registerViewportCase,
 		visit,
 		s3: S3,
 		read,
@@ -435,8 +456,8 @@ test.describe("Final owners’ remarks", () => {
 		rulePaint,
 	});
 
-	registerFamilyMotionAndRegisterRemarks({
-		ownerCase,
+	registerSourceMotionAndSunsetCases({
+		registerViewportCase,
 		sunsetDays: SUNSET_DAYS,
 		visit,
 		read,

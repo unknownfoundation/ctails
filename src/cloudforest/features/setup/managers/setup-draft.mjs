@@ -1,24 +1,24 @@
-import { animals, gameData } from "../../../game-tables.mjs";
-import { ANSWERS_ALOUD, GAME } from "../../../consts/game-vocabulary.mjs";
+import { gameData } from "../../../adapters/game-tables.mjs";
+import { ANSWER_MODE_ALOUD } from "../../../consts/game-vocabulary.mjs";
+import { selectGameSettingsFields } from "../../../engine/game-settings-fields.mjs";
 import {
 	buildEngineDraft,
-	hasValidSeatPortraits,
 	buildSeatsForTable,
 } from "../../../engine/table-seats.mjs";
-import { lengthChoice, readSelectedAreas } from "./areas.mjs";
-import {
-	formatCappedSeatName,
-	readSetupDecks,
-	setupDialogElement,
-	readSetupSeconds,
-	isSpokenWay,
-} from "./setup.mjs";
 import {
 	readCaptionChoice,
 	readSetupPlayers,
 } from "../adapters/setup-fields.mjs";
+import { lengthChoice, readSelectedAreas } from "./areas.mjs";
+import {
+	formatCappedSeatName,
+	isSpokenWay,
+	readSetupDecks,
+	readSetupSeconds,
+	setupDialogElement,
+} from "./setup.mjs";
 
-export function buildSetupPosition(game, value) {
+export const buildSetupDraft = (game, value) => {
 	const count = Number(value);
 	const players = readSetupPlayers(setupDialogElement, count);
 	const seats = buildSeatsForTable(count, players.animals);
@@ -28,12 +28,14 @@ export function buildSetupPosition(game, value) {
 		game,
 		seats,
 		names,
-		way: isSpokenWay() ? ANSWERS_ALOUD : offer.ways[0],
-		...(offer.captionShown !== undefined && {
-			captionShown: readCaptionChoice(setupDialogElement),
+		way: isSpokenWay() ? ANSWER_MODE_ALOUD : offer.ways[0],
+		...selectGameSettingsFields(game, {
+			...(offer.captionShown !== undefined && {
+				captionShown: readCaptionChoice(setupDialogElement),
+			}),
+			height: lengthChoice?.value,
+			services: lengthChoice?.value,
 		}),
-		...(game === GAME.ladder && { height: lengthChoice?.value }),
-		...(game === GAME.collect && { services: lengthChoice?.value }),
 		...(offer.deckChoices && { decks: readSetupDecks() }),
 		areas: readSelectedAreas(),
 		answerSeconds: readSetupSeconds(),
@@ -42,7 +44,4 @@ export function buildSetupPosition(game, value) {
 		settings,
 		(_value, slot) => names[slot] || players.readDefaultName(slot),
 	);
-}
-
-export const hasValidSetupPortraits = (rows) =>
-	hasValidSeatPortraits(rows, animals);
+};

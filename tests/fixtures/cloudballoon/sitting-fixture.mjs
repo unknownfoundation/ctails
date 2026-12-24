@@ -12,7 +12,7 @@ export const subject = () =>
 export const orders = (questions) =>
 	Object.fromEntries(questions.map((q) => [q.id, q.choices.map((c) => c.id)]));
 
-export function open(createOpening, count, changes = {}) {
+export const open = (createOpening, count, changes = {}) => {
 	const questions = Array.from({ length: count }, (_, i) => question(`q${i}`));
 	return createOpening({
 		sittingId: "s",
@@ -24,9 +24,9 @@ export function open(createOpening, count, changes = {}) {
 		at: 0,
 		...changes,
 	});
-}
+};
 
-export function act({ currentStep, state, type, changes = {} }) {
+export const act = ({ currentStep, state, type, changes = {} }) => {
 	return currentStep(state, {
 		type,
 		sittingId: state.sittingId,
@@ -35,7 +35,7 @@ export function act({ currentStep, state, type, changes = {} }) {
 		at: state.lastAt,
 		...changes,
 	});
-}
+};
 
 export const types = (result) => result.events.map((e) => e.type);
 
@@ -45,7 +45,7 @@ export const pair = () => {
 	return q;
 };
 
-export async function pairedSitting() {
+export const pairedSitting = async () => {
 	const currentQuestion = pair();
 	const draw = {
 		questions: [currentQuestion],
@@ -53,4 +53,4 @@ export async function pairedSitting() {
 	};
 	const begin = () => open(buildOpening, 1, draw).state;
 	return { step, begin };
-}
+};

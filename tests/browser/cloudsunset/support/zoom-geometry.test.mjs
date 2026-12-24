@@ -6,11 +6,17 @@ import { checkEntrySpacing } from "./zoom-geometry.mjs";
 import { builtDocument } from "../../../fixtures/shared/built-document.mjs";
 
 const ENTRY_TILES_NO_GAP_PATTERN = /entry tiles.*no .*gap/i;
+
 const ENTRY_HEAD_OVERLAP_PATTERN = /entry head.*overlap/i;
+
 const JOIN_6PX_PATTERN = /entry head.*6px/i;
+
 const ENTRY_LINKS_OVERLAP_PATTERN = /entry links.*overlap/i;
+
 const ENTRY_LINKS_EXPECTED_PATTERN = /entry links.*expected/i;
+
 const JOIN_6PX_EXPRESSION = /entry links.*6px/i;
+
 const ENTRY_TILES_OVERLAP_PATTERN = /entry tiles.*overlap/i;
 
 const measure = (html, address, positions) => {
@@ -46,7 +52,9 @@ const measure = (html, address, positions) => {
 const head =
 	'<div id="qldb"><div class="row-head"><div class="row-main"><b class="row-name">QLDB</b>' +
 	'<div class="row-metadata"><b class="row-when">Ends</b><b class="row-move">Move to</b></div></div></div></div>';
+
 const headFields = ".row-name, .row-when, .row-move";
+
 it("measures both gaps in the narrow entry head and rejects an overlap or extra name margin", () => {
 	const spacing = (points) => measure(head, "#qldb", [[headFields, points]]);
 	assert.equal(
@@ -86,6 +94,7 @@ it("measures both gaps in the narrow entry head and rejects an overlap or extra 
 const list =
 	'<ul class="rows"><li>First</li><li>Second</li></ul><div class="ends-bar">' +
 	"<button>One</button><button>Two</button><button>Three</button><button>Four</button><button>Five</button></div>";
+
 it("measures entry tiles separately from period tiles and rejects coincident list rows", () => {
 	const spacing = (points) =>
 		measure(list, "", [
@@ -124,6 +133,7 @@ const links =
 		.map((name) => `<a href="#source">${name}</a>`)
 		.join("") +
 	"</div></div></div>";
+
 it("measures each entry link and rejects coincident links, displaced links and links outside the group", () => {
 	const spacing = (points, html = links) =>
 		measure(html, "#snowball-edge", [[".card a", points]]);

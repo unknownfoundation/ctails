@@ -1,21 +1,37 @@
 import { COMPARISON_FRAME } from "../consts/reference-selectors.mjs";
 
-export function buildComparisonControls(
-	{
-		findElement,
-		selectElements,
-		readComputedStyle,
-		layout,
-		pageDocument,
-		readingElement,
-	},
-	buildComparisonProbe,
-) {
+const buildComparisonProbe = (pageDocument, element) => {
+	const node = pageDocument.createElement("span");
+	node.className = "comparison-probe";
+	node.textContent = element.textContent.trim();
+	element.appendChild(node);
+	return {
+		node,
+		minimize: () => node.classList.add("probe-minimum"),
+		paintWidth(width) {
+			node.style.setProperty("--column-width", `${width}px`);
+			node.classList.remove("probe-minimum");
+		},
+		remove: () => node.remove(),
+	};
+};
+
+export const buildComparisonControls = ({
+	readReferenceElement,
+	listReferenceElements,
+	readComputedStyle,
+	layout,
+	pageDocument,
+	readingElement,
+}) => {
 	return {
 		frames: (inView) =>
-			selectElements(COMPARISON_FRAME, inView ? readingElement : pageDocument),
-		onResize: layout?.onViewportResize,
-		tableIn: (frame) => findElement("table", frame),
+			listReferenceElements(
+				COMPARISON_FRAME,
+				inView ? readingElement : pageDocument,
+			),
+		onResize: layout.onViewportResize,
+		tableIn: (frame) => readReferenceElement("table", frame),
 		readScroll: (frame) => frame.scrollLeft,
 		restoreScroll: (frame, position) => {
 			frame.scrollLeft = position;
@@ -25,7 +41,7 @@ export function buildComparisonControls(
 			readComputedStyle(table.tHead).position === "absolute",
 		hasOverflow: (frame) => frame.scrollWidth > frame.clientWidth,
 		readColumns(table) {
-			const rows = selectElements("tbody tr.type-row", table);
+			const rows = listReferenceElements("tbody tr.type-row", table);
 			return Array.from(table.tHead.rows[0].cells, (head, index) => ({
 				head,
 				cells: rows.map((row) => row.cells[index]),
@@ -51,16 +67,16 @@ export function buildComparisonControls(
 			);
 		},
 		readCell(cell) {
-			const text = findElement(
+			const text = readReferenceElement(
 				".type-name, .cell-figure, .yn-w, .cell-value > :first-child:not(svg)",
 				cell,
 			);
 			if (!text) return null;
-			const flag = findElement(".flag-mark", cell);
+			const flag = readReferenceElement(".flag-mark", cell);
 			return {
 				text,
 				isNumber: text.matches(".cell-figure"),
-				condition: findElement(".condition", cell),
+				condition: readReferenceElement(".condition", cell),
 				flag,
 			};
 		},
@@ -68,4 +84,4 @@ export function buildComparisonControls(
 			flag.getBoundingClientRect().width +
 			parseFloat(readComputedStyle(flag.parentElement).columnGap),
 	};
-}
+};

@@ -45,8 +45,42 @@ const scriptLayers = [
 	["run"],
 	["report", "release", "serve"],
 ];
-const toolTestInputs = "[.]test[.]mjs$|/fixtures/|^scripts/shared/testing/";
-const products = ["cloudballoon", "cloudforest", "cloudsoup", "cloudsunset"];
+// Shared proof fixtures may invoke only the specific check entries whose inputs they prepare.
+const proofCheckImports = {
+	"scripts/shared/testing/fixtures/browser-source-delivery.mjs": [
+		"scripts/check/built-evidence/settings.mjs",
+		"scripts/check/source-links/render-browser-sources.mjs",
+	],
+	"scripts/shared/testing/fixtures/browser-source-inputs.mjs": [
+		"scripts/check/built-evidence/settings.mjs",
+	],
+	"scripts/shared/testing/fixtures/built-check-values.mjs": [
+		"scripts/check/built-evidence/settings.mjs",
+	],
+	"scripts/shared/testing/fixtures/check-selection-values.mjs": [
+		"scripts/check/all.mjs",
+	],
+	"scripts/shared/testing/fixtures/installed-record-values.mjs": [
+		"scripts/check/product-records/product-records.mjs",
+	],
+	"scripts/shared/testing/fixtures/number-check-values.mjs": [
+		"scripts/check/bare-numbers/bare-numbers.mjs",
+	],
+	"scripts/shared/testing/fixtures/source-link-values.mjs": [
+		"scripts/check/built-evidence/settings.mjs",
+		"scripts/check/source-links/source-links.mjs",
+	],
+	"scripts/shared/testing/fixtures/text-marking-values.mjs": [
+		"scripts/check/texts/texts.mjs",
+	],
+	"scripts/shared/testing/fixtures/type-check-values.mjs": [
+		"scripts/check/check-policies/read-check-policy.mjs",
+		"scripts/check/types/read-scope.mjs",
+		"scripts/check/types/type-compiler.mjs",
+		"scripts/check/types/types.mjs",
+	],
+};
+const products = Object.keys(SITES);
 const sitesWithFeatureBoundaries = products;
 const forestBoardFactory = "^src/cloudforest/features/table/board-views[.]mjs$";
 const forestDeferredEntry = `^${RegExp.escape(SITES.cloudforest.scripts.deferred.entry)}$`;
@@ -86,18 +120,47 @@ export default {
 		},
 		...scriptLayers.flatMap((layer, index) => {
 			const currentAndAbove = scriptLayers.slice(index).flat();
-			return layer.map((folder) => ({
-				name: `script-dependencies-point-down-from-${folder}`,
-				severity: "error",
-				comment: "Shared code and lower tool layers are available to callers.",
-				from: { path: `^scripts/${folder}/`, pathNot: toolTestInputs },
-				to: {
-					path:
-						"^scripts/(?:" +
-						currentAndAbove.filter((peer) => peer !== folder).join("|") +
-						")/",
-				},
-			}));
+			return layer.flatMap((folder) => {
+				const forbiddenTargets =
+					"^scripts/(?:" +
+					currentAndAbove.filter((peer) => peer !== folder).join("|") +
+					")/";
+				const proofs = Object.entries(proofCheckImports).filter(([path]) =>
+					path.startsWith(`scripts/${folder}/`),
+				);
+				return [
+					{
+						name: `script-dependencies-point-down-from-${folder}`,
+						severity: "error",
+						comment:
+							"Shared code and lower tool layers are available to callers.",
+						from: {
+							path: `^scripts/${folder}/`,
+							...(proofs.length
+								? {
+										pathNot: proofs
+											.map(([path]) => `^${RegExp.escape(path)}$`)
+											.join("|"),
+									}
+								: {}),
+						},
+						to: { path: forbiddenTargets },
+					},
+					...proofs.map(([path, targets]) => ({
+						name: `script-dependencies-point-down-from-${path.split("/").at(-1).replace(".mjs", "")}`,
+						severity: "error",
+						comment:
+							"The proof fixture may only call its declared check inputs.",
+						from: { path: `^${RegExp.escape(path)}$` },
+						to: {
+							path: forbiddenTargets,
+							pathNot: targets
+								.map((target) => `^${RegExp.escape(target)}$`)
+								.join("|"),
+						},
+					})),
+				];
+			});
 		}),
 		...products.map((product) => ({
 			name: `${product}-owns-its-source`,
@@ -170,16 +233,8 @@ export default {
 		...sitesWithFeatureBoundaries.flatMap((site) => {
 			const sitePath = `^src/${site}/`;
 			const featurePath = `${sitePath}features/`;
-			const entryPaths = [
-				`${featurePath}([^/]+)/\\1[.]mjs$`,
-				`${featurePath}foot/foot-view[.]mjs$`,
-			];
+			const entryPaths = [`${featurePath}([^/]+)/\\1[.]mjs$`];
 			if (site === "cloudforest") entryPaths.push(forestBoardFactory);
-			if (site === "cloudballoon") {
-				entryPaths.push(
-					`${featurePath}(?:flight/flight-page|quiz/quiz-page)[.]mjs$`,
-				);
-			}
 			return [
 				{
 					name: `${site}-uses-feature-entries`,
@@ -246,6 +301,7 @@ export default {
 			path: "^(?!(?:scripts|tests|src)(?:/|$))|(^|/)(?:node_modules|data|dist|docs|[.]tmp|coverage|[.]cache|[.]claude|[.]codex|[.]agents|[.]gemini|__pycache__)(?:/|$)",
 		},
 		baseline: { staleEntriesSeverity: "error" },
+		// Edges outside all declared rules need no additional analysis.
 		skipAnalysisNotInRules: true,
 	},
 };

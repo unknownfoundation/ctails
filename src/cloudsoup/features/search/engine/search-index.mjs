@@ -1,7 +1,5 @@
 import { buildDomId } from "../../../../shared/addresses/addresses.mjs";
-import { readFirstDefinition } from "../../../engine/area-services.mjs";
-
-export const formatLowerSearchText = (text) => text.toLowerCase();
+import { readFirstDefinition } from "../../../engine/read-first-definition.mjs";
 
 const isText = (value) => typeof value === "string";
 
@@ -26,28 +24,27 @@ export const isSearchIndex = (content) =>
 	Array.isArray(content.uncovered) &&
 	content.uncovered.every(isUncoveredEntry);
 
-export function buildPreparedSearchIndex(
+export const buildPreparedSearchIndex = (
 	searchAreas,
 	uncovered,
 	{ resolveAreaCycle },
-) {
+) => {
 	const areas = searchAreas.map((area) => ({
 		headingId: buildDomId(`results-${area.id}`),
 		name: { text: area.name.text, ref: area.name.ref },
 		cycle: resolveAreaCycle(area.id),
 		area,
 		cards: area.services.map((card) => ({
-			status: card.notes[0]?.status.value ?? null,
-			names: formatLowerSearchText(
-				[
-					card.name.text,
-					card.shortName.text,
-					...card.formerNames.map((name) => name.text),
-				].join(" "),
-			),
+			names: [
+				card.name.text,
+				card.shortName.text,
+				...card.formerNames.map((name) => name.text),
+			]
+				.join(" ")
+				.toLowerCase(),
 			definition: readFirstDefinition(card)?.claim,
 			card,
 		})),
 	}));
 	return { areas, uncovered };
-}
+};

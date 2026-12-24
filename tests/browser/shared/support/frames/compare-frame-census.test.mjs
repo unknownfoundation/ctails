@@ -20,7 +20,6 @@ import {
 	PROFILE_SAMPLE,
 	writeProfileComparisonSample,
 } from "../../../../../scripts/shared/testing/fixtures/profile-comparison-sample.mjs";
-
 import {
 	work,
 	SAMPLE_MEDIA,
@@ -28,11 +27,17 @@ import {
 } from "../../../../../scripts/shared/testing/fixtures/frame-profile-fixture.mjs";
 
 const UNSUPPORTED_PATTERN = /unsupported/;
+
 const INVALID_REVIEW_ADDRESS_PATTERN = /invalid review address/;
+
 const ERROR_REVIEW_PLAIN_PATTERN = /error|review|plain/;
+
 const PIXELS_PATTERN = /1 pixels/;
+
 const CANDIDATE_FONTS_MISSING_PATTERN = /candidate: fonts missing/;
+
 const INVALID_PATTERN = /invalid/;
+
 const POINTER_PROFILE_MISMATCH_PATTERN = /pointer profile mismatch/;
 
 const page = PROFILE_SAMPLE.address,
@@ -208,7 +213,7 @@ test("each side opens its own build and the same query and fragment", () => {
 		[secondReview, true],
 	])
 		put(
-			join(root, "dist/.ctales-build.json"),
+			join(root, ".tmp", "dist", ".ctales-build.json"),
 			JSON.stringify({
 				[page]: "page-hash",
 				...(review

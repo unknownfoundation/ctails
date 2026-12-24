@@ -226,6 +226,7 @@ const games = {
 	collect: "?game=collect&state=ready",
 	flash: "?game=flash&state=pick",
 };
+
 const current =
 	"document.querySelector('#question-window').hidden && document.querySelector('.seat[aria-current=true]')?.dataset.seat";
 
@@ -254,6 +255,7 @@ const playableEdges = () => {
 		decks: decks.map(edge),
 	};
 };
+
 // Read the face and its slot: hand rows lift the slot, board cards lift the face.
 const cardAppearance = (button) => {
 	const face = button.querySelector(".card"),
@@ -288,6 +290,7 @@ const cardAppearance = (button) => {
 		ring: getComputedStyle(button).outlineStyle,
 	};
 };
+
 const livePicks = () => {
 	return [...document.querySelectorAll("#table .pick:enabled")].filter(
 		(button) =>
@@ -295,6 +298,7 @@ const livePicks = () => {
 			button.checkVisibility({ visibilityProperty: true }),
 	);
 };
+
 const appearances = `(${livePicks})().map(${cardAppearance})`;
 
 const reachablePoint = (selector) => {
@@ -321,6 +325,7 @@ const reachablePoint = (selector) => {
 		id: button.closest("li")?.dataset.card,
 	};
 };
+
 const tap = async (page, selector) => {
 	const { x, y, id } = await page.js(
 		`(${reachablePoint})(${JSON.stringify(selector)})`,
@@ -336,6 +341,7 @@ const tap = async (page, selector) => {
 	await page.settle();
 	return id;
 };
+
 test.describe("Playable cards at the table", () => {
 	const previewSession = { page: undefined };
 	openTablePreview((preview) => {

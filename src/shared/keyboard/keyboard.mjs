@@ -1,23 +1,14 @@
 // Native controls keep their own keys. A page can supply the current layer or action as its state changes.
+
+import { PAGE_MAIN_ATTRIBUTE } from "../consts/focus.mjs";
+
 const keyActions = new Map();
+
 const keyObservers = [];
+
 const keyFocusObservers = [];
+
 let closePageLayer, findPageMainAction;
-export const bindKeyAction = (action, runAction) => {
-	keyActions.set(action, runAction);
-};
-export const bindKeyboardInput = (observe) => {
-	keyObservers.push(observe);
-};
-export const bindKeyboardFocus = (observe) => {
-	keyFocusObservers.push(observe);
-};
-export const bindPageLayerCloser = (close) => {
-	closePageLayer = close;
-};
-export const bindPageMainAction = (findAction) => {
-	findPageMainAction = findAction;
-};
 
 const findTopKeyWindow = () => {
 	return (
@@ -26,9 +17,29 @@ const findTopKeyWindow = () => {
 	);
 };
 
+export const bindKeyAction = (action, runAction) => {
+	keyActions.set(action, runAction);
+};
+
+export const bindKeyboardInput = (observe) => {
+	keyObservers.push(observe);
+};
+
+export const bindKeyboardFocus = (observe) => {
+	keyFocusObservers.push(observe);
+};
+
+export const bindPageLayerCloser = (close) => {
+	closePageLayer = close;
+};
+
+export const bindPageMainAction = (findAction) => {
+	findPageMainAction = findAction;
+};
+
 export const findVisibleMainAction = (scope) => {
-	return [...scope.querySelectorAll("[data-page-main]")].find((control) =>
-		control.checkVisibility({ visibilityProperty: true }),
+	return [...scope.querySelectorAll(`[${PAGE_MAIN_ATTRIBUTE}]`)].find(
+		(control) => control.checkVisibility({ visibilityProperty: true }),
 	);
 };
 
@@ -36,7 +47,7 @@ const pageKeyActions = {
 	closeTopLayer: (event) => {
 		const dialog = findTopKeyWindow();
 
-		if (dialog?.requestClose && dialog.contains(document.activeElement)) {
+		if (dialog?.contains(document.activeElement)) {
 			event.preventDefault();
 			dialog.requestClose();
 		} else if (!dialog && closePageLayer?.()) {
@@ -47,7 +58,7 @@ const pageKeyActions = {
 		if (
 			event.repeat ||
 			event.shiftKey ||
-			event.target.closest?.(
+			event.target.closest(
 				"input,textarea,select,[contenteditable],a[href],button,summary",
 			)
 		)
@@ -67,7 +78,6 @@ const pageKeyActions = {
 		}
 		if (
 			!action ||
-			// biome-ignore lint/security/noSecrets: These public selectors identify a disabled control.
 			action.matches(':disabled, [aria-disabled="true"]') ||
 			!action.checkVisibility({ visibilityProperty: true })
 		)
@@ -85,15 +95,11 @@ export const bindKeyboard = (
 	productKeyboard,
 	registerProductActions = () => undefined,
 ) => {
-	for (const { action } of familyKeyboard) {
+	registerProductActions();
+
+	for (const { action } of familyKeyboard)
 		if (!Object.hasOwn(pageKeyActions, action))
 			throw new Error(`Unknown family keyboard action "${action}"`);
-	}
-	registerProductActions();
-	for (const { action } of productKeyboard) {
-		if (!keyActions.has(action))
-			throw new Error(`Unregistered product keyboard action "${action}"`);
-	}
 
 	document.addEventListener("keydown", (event) => {
 		for (const observe of keyObservers) observe(event);

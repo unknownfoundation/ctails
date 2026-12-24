@@ -1,25 +1,30 @@
 // Plan a winning review deal so the keyboard sweep spends each press on a legal move.
-import { startPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+
 import assert from "node:assert/strict";
 import {
 	forest,
 	ruleBook,
 } from "../../../../src/cloudforest/build/content/page-data.mjs";
-import { buildReviewTable as frozenTable } from "../../../../src/cloudforest/build/review-states/table-reviews.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
 import { buildCollectReviewPosition } from "../../../../src/cloudforest/build/review-states/collect-review.mjs";
+import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-games.mjs";
+import { CHECKPOINT_INTERVAL_MS } from "../../../../src/cloudforest/config/checkpoint.mjs";
 import { collectGame as collect } from "../../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
-import { lastCardGame } from "../../../../src/cloudforest/build/review-states/deferred-rules.mjs";
 import { buildTableEngine as tableEngine } from "../../../../src/cloudforest/features/table/engine/table.mjs";
 import { buildSeededRandom } from "../../../../src/shared/adapters/build-seeded-random.mjs";
+import { buildReviewTable as frozenTable } from "../../../fixtures/cloudforest/review-table-fixture.mjs";
 
-startPageInputs();
+readPageInputs();
 
 const LAST_CARD_ORDER = ["queen", "number", "ace", "jack", "joker", "king"];
+
 const MOVE_LIMIT = 1000;
+
 const GAMES = new Map([
 	["last-card", [lastCardGame, (params) => frozenTable("last-card", params)]],
 	["collect", [collect, buildCollectReviewPosition]],
 ]);
+
 const questions = new Map(forest.cards.map((card) => [card.id, card]));
 
 const plannedMove = (table, legal) => {
@@ -59,6 +64,7 @@ export const podiumMoves = (gameId, query) => {
 	const [game, open] = GAMES.get(gameId);
 	let table = open(new URLSearchParams(query));
 	const engine = tableEngine({
+		checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
 		game,
 		rule: ruleBook.games[gameId],
 		shared: ruleBook.shared,

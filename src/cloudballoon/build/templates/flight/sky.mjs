@@ -3,24 +3,24 @@ import { renderSun } from "./sun.mjs";
 
 const layers = ["layer-back", "layer-middle", "layer-front"];
 
-const renderFlightLayer = (id, drawing) =>
-	`    <div class="layer ${id}" aria-hidden="true">${drawing("layer", { layer: id })}</div>`;
+const renderFlightLayer = (id, renderDrawing) =>
+	`    <div class="layer ${id}" aria-hidden="true">${renderDrawing("layer", { layer: id })}</div>`;
 
-const renderSky = (drawing) => `  <div class="sky">
+const renderSky = (renderDrawing) => `  <div class="sky">
     <div class="band band-high" aria-hidden="true"></div>
     <div class="band band-low" aria-hidden="true"></div>
-    ${renderSun(drawing)}
-${layers.map((id) => renderFlightLayer(id, drawing)).join("\n")}
+    ${renderSun(renderDrawing)}
+${layers.map((id) => renderFlightLayer(id, renderDrawing)).join("\n")}
 
     <div class="gauge">
       <div class="flyer motion-climb" aria-hidden="true">
         <div class="lift">
-          ${drawing("aerostat")}
+          ${renderDrawing("aerostat")}
         </div>
       </div>
     </div>
     <div class="flag" aria-hidden="true">
-      ${drawing("cloud", { class: "flag-cloud" })}
+      ${renderDrawing("cloud", { class: "flag-cloud" })}
       <span class="flag-pole"></span>
       <span class="flag-cloth"><span class="flag-number"></span></span>
     </div>

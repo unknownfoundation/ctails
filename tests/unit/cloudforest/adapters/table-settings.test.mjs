@@ -1,9 +1,16 @@
 // Cloud Forest contract cases for settings.
-import { buildOpeningSettings } from "../../../../src/cloudforest/engine/offer.mjs";
-import { it } from "node:test";
+
 import assert from "node:assert/strict";
+import { it } from "node:test";
 import { buildTableSettings } from "../../../../src/cloudforest/adapters/table-settings.mjs";
+import { ruleBook } from "../../../../src/cloudforest/build/content/page-data.mjs";
+import { readPageInputs } from "../../../../src/cloudforest/build/page-inputs.mjs";
+import { buildOpeningSettings } from "../../../../src/cloudforest/engine/offer.mjs";
 import { storeFixture } from "../../../fixtures/cloudforest/table-fixtures.mjs";
+import {
+	buildPageNavigationProbe,
+	installBrowserGlobals,
+} from "../../../support/shared/install-browser-globals.mjs";
 
 const flashDraft = () => ({
 	game: "flash",
@@ -14,6 +21,7 @@ const flashDraft = () => ({
 	answerSeconds: 60,
 	captionShown: false,
 });
+
 const options = {
 	areas: ["storage", "networking"],
 	names: ["One", "A longer name"],
@@ -28,7 +36,7 @@ const options = {
 	offer: { counts: [5, 10, 15] },
 	shared: { timer: { chosen: 120, choices: [60, 120, 180] } },
 };
-const FRESH_ANSWER_SECONDS = 120;
+
 it("opens empty when only v6 settings exist and saves current settings under the stable key", () => {
 	const store = storeFixture();
 	store.setItem(
@@ -84,14 +92,15 @@ it("checks each stored setting before the setup reads it", () => {
 			"cloudforest.settings",
 			JSON.stringify({
 				v: 7,
-				names: "Kay",
+				names: ["Kay"],
 				table: {
 					game: "ladder",
 					areas,
 					seats: [],
 					way: "pick",
 					answerSeconds: 120,
-					length: { unit: "climbs", value: 1 },
+					height: 5,
+					captionShown: true,
 				},
 			}),
 		);
@@ -105,13 +114,31 @@ it("checks each stored setting before the setup reads it", () => {
 			"pick",
 		);
 	}
+	raw.setItem(
+		"cloudforest.settings",
+		JSON.stringify({
+			v: 7,
+			names: ["Kay"],
+			table: {
+				game: "ladder",
+				areas: ["storage"],
+				seats: [],
+				way: "pick",
+				answerSeconds: 120,
+				height: 5,
+				captionShown: true,
+			},
+		}),
+	);
+	assert.deepEqual(s.read().table?.areas, ["storage"]);
 });
+
 it("a game with decks starts from its config\u2019s decks and keeps the number a table chose; a game without has none", () => {
 	const raw = storeFixture();
 	const preferences = buildTableSettings({ store: raw });
 	const decked = {
 		...options,
-		rule: { ...options.rule, deckRebuildLimit: 3, deckChoices: [1, 2, 3] },
+		rule: { ...options.rule, deckCount: 3, deckChoices: [1, 2, 3] },
 	};
 	assert.equal(
 		preferences.buildNewTableSettings(buildOpeningSettings(decked)).decks,
@@ -154,11 +181,15 @@ it("a game with decks starts from its config\u2019s decks and keeps the number a
 });
 
 it("a fresh visitor with an empty store gets the answer picked on screen and two minutes", () => {
+	readPageInputs();
 	const s = buildTableSettings({ store: storeFixture() });
-	const draft = s.buildNewTableSettings(buildOpeningSettings(options));
+	const draft = s.buildNewTableSettings(
+		buildOpeningSettings({ ...options, shared: ruleBook.shared }),
+	);
 	assert.equal(draft.way, "pick");
-	assert.equal(draft.answerSeconds, FRESH_ANSWER_SECONDS);
+	assert.equal(draft.answerSeconds, 120);
 });
+
 it("a fresh setup selects the middle height when the table can start", () => {
 	const s = buildTableSettings({ store: storeFixture() });
 	const draftFor = (counts) =>
@@ -168,15 +199,11 @@ it("a fresh setup selects the middle height when the table can start", () => {
 	assert.equal(draftFor([5, 10, 15]).height, 10);
 	assert.equal(draftFor([]).height, null);
 });
+
 it("a fresh Collect setup keeps its configured list size regardless of service supply", () => {
 	const preferences = buildTableSettings({ store: storeFixture() });
-	const rule = {
-		id: "collect",
-		unit: "services",
-		ways: ["pick"],
-		defaultListEntries: 4,
-		listKits: [{ services: 3 }, { services: 4 }, { services: 5 }],
-	};
+	readPageInputs();
+	const rule = ruleBook.games.collect;
 	for (const counts of [[], [3], [3, 4], [3, 4, 5]]) {
 		assert.equal(
 			preferences.buildNewTableSettings(
@@ -191,6 +218,7 @@ it("a fresh Collect setup keeps its configured list size regardless of service s
 		);
 	}
 });
+
 it("remembers typed names and chooses the configured answer defaults for a new table", () => {
 	const raw = storeFixture();
 	const preferences = buildTableSettings({ store: raw });
@@ -361,8 +389,8 @@ it("two trips to game choice keep current names by slot and reset the table sett
 	});
 });
 
-const oldSettings = "cloudforest.settings.v7";
 const settings = "cloudforest.settings";
+
 const profile = {
 	v: 7,
 	names: ["Ada"],
@@ -377,37 +405,57 @@ const profile = {
 	},
 	tableId: "table",
 };
+
 const openSettings = (store) =>
 	buildTableSettings({ store, maximumSeats: 4, maximumCharacters: 14 });
-
-it("migrates valid settings once and keeps typed names and the whole table configuration", () => {
-	const store = storeFixture();
-	store.setItem(oldSettings, JSON.stringify(profile));
-	assert.deepEqual(openSettings(store).readSettingsForTable("table"), {
-		...profile.table,
-		names: profile.names,
-	});
-	assert.equal(store.getItem(oldSettings), null);
-	assert.deepEqual(JSON.parse(store.getItem(settings)), profile);
-	const before = [...store.writes];
-	assert.deepEqual(openSettings(store).read().names, profile.names);
-	assert.deepEqual(store.writes, before);
-});
-
-it("invalid old settings are removed and their valid-looking names are not half-used", () => {
-	const store = storeFixture();
-	store.setItem(
-		oldSettings,
-		JSON.stringify({ ...profile, table: { ...profile.table, areas: false } }),
-	);
-	assert.deepEqual(openSettings(store).read(), { names: [], table: null });
-	assert.equal(store.getItem(oldSettings), null);
-	assert.equal(store.getItem(settings), null);
-});
 
 it("a malformed current settings record is removed on read", () => {
 	const store = storeFixture();
 	store.setItem(settings, JSON.stringify({ ...profile, names: ["Ada", 1] }));
 	assert.deepEqual(openSettings(store).read(), { names: [], table: null });
 	assert.equal(store.getItem(settings), null);
+});
+
+it("malformed or earlier settings give lawful names and setup without navigation", (test) => {
+	const { location, requests: navigation } = buildPageNavigationProbe();
+	installBrowserGlobals(test, { location });
+	const valid = { v: 7, names: ["Ada"], table: null };
+	for (const [key, raw, names, remaining] of [
+		[settings, "{", [], null],
+		[settings, "[]", [], null],
+		[settings, '{"v":7,"names":["Ada"]}', [], null],
+		[
+			settings,
+			'{"v":7,"names":["Ada"],"table":null,"extra":7}',
+			["Ada"],
+			'{"v":7,"names":["Ada"],"table":null,"extra":7}',
+		],
+		[
+			settings,
+			'{"v":7,"names":["abcdefghijklmnopq"],"table":null}',
+			["abcdefghijklmn"],
+			'{"v":7,"names":["abcdefghijklmnopq"],"table":null}',
+		],
+		[settings, JSON.stringify(valid), ["Ada"], JSON.stringify(valid)],
+	]) {
+		const store = storeFixture();
+		store.setItem(key, raw);
+		store.setItem("sound", "off");
+		const notices = [];
+		const preferences = buildTableSettings({
+			store,
+			maximumSeats: 4,
+			maximumCharacters: 14,
+			notice: () => notices.push("unavailable"),
+		});
+		assert.deepEqual(preferences.read(), { names, table: null }, raw);
+		assert.equal(store.getItem(key), remaining);
+		assert.equal(
+			preferences.buildNewTableSettings({ game: "ladder", way: "pick" }).way,
+			"pick",
+		);
+		assert.deepEqual(notices, []);
+		assert.equal(store.getItem("sound"), "off");
+		assert.deepEqual(navigation, []);
+	}
 });

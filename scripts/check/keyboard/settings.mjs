@@ -5,8 +5,8 @@ import { COMMAND_PATHS } from "../check-policies/settings.mjs";
 export const MANAGER = "src/shared/keyboard/keyboard.mjs";
 
 const CORE = {
-	cloudballoon: "adapters/core.mjs",
-	cloudforest: "board-page.mjs",
+	cloudballoon: "adapters/page-elements.mjs",
+	cloudforest: "adapters/board-page.mjs",
 	cloudsoup: "adapters/reference-page.mjs",
 	cloudsunset: "features/register/register.mjs",
 };

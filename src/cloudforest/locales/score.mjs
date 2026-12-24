@@ -5,7 +5,6 @@ export default {
 	rightEach: "{count} right each",
 	shared: "Shared {count}{suffix}",
 	place: "{count}{suffix}",
-	missed: "{count} missed",
 	points: {
 		one: "{count} point",
 		many: "{count} points",

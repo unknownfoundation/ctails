@@ -5,6 +5,7 @@ import {
 	bindOpeningSelection,
 } from "../../../../src/cloudsunset/adapters/opening-page.mjs";
 import { registerFixture } from "../../../fixtures/cloudsunset/register-fixture.mjs";
+import { installBrowserGlobals } from "../../../support/shared/install-browser-globals.mjs";
 
 test("the opening callback waits for load, fonts and two frames", async (t) => {
 	const page = registerFixture(t, { globals: true, loaded: false });
@@ -35,4 +36,32 @@ test("selection in the supplied part of the register is observed after binding",
 		target: pressed,
 	});
 	assert.equal(selected, true);
+});
+
+test("selecting a source label is safe when the register has no schedules", (t) => {
+	const page = registerFixture(t, {
+		globals: true,
+		html: '<html><body><main><a class="source-link" href="/guide"><span>Guide</span></a></main></body></html>',
+	});
+	installBrowserGlobals(t, { Node: { ELEMENT_NODE: 1 } });
+	const container = page.find(".section-lists");
+	const link = page.find(".source-link");
+	const label = page.find(".source-link > span");
+	assert.equal(container, null);
+	assert.ok(label);
+	const element = {
+		nodeType: 1,
+		closest: (selector) => (selector === ".source-link > span" ? label : null),
+	};
+	page.document.getSelection = () => ({
+		isCollapsed: false,
+		getRangeAt: () => ({ commonAncestorContainer: element }),
+	});
+
+	bindOpeningSelection(container);
+	assert.doesNotThrow(() =>
+		page.emit(page.document, "selectionchange", {
+			target: link,
+		}),
+	);
 });

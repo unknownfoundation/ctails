@@ -1,6 +1,7 @@
 // Visit the public page registries at the review sizes with fresh storage for each load.
 import { listProductsInBarOrder } from "../../../../../src/shared/build/places.mjs";
-import { registeredAddresses, reachedState } from "../addresses/registered.mjs";
+import { reachedState } from "../addresses/registered.mjs";
+import { registeredAddresses } from "../addresses/registered-addresses.mjs";
 import {
 	pageAndRest,
 	knownAs,
@@ -9,11 +10,17 @@ import {
 import { browser, viewsOf, sleep } from "../browser-session.mjs";
 
 export const DEFAULT_ORIGIN = "http://127.0.0.1:8080/";
-export const VIEWS = viewsOf("360,1440");
+
+const VIEWS = viewsOf("360,1440");
+
 const [, PHONE_WIDTH] = VIEWS[0];
+
 const BASE_WAIT = 120;
+
 const STATE_ATTEMPTS = 80;
+
 const STATE_WAIT = 50;
+
 const PAGE_PORT = 9781;
 
 export const reviewViews = (root = ROOT) => {

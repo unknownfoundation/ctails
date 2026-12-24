@@ -1,3 +1,4 @@
+// Measure window, reference and keyboard rules on the built public sites.
 import {
 	registerFamilyWindowCases,
 	TOLERANCE,
@@ -5,7 +6,6 @@ import {
 import { openFamilyRulePreview } from "../support/look/family-rule-preview.mjs";
 import { VIEWS } from "../support/look/catalogue-page.mjs";
 import { registerRemainingFamilyObservations } from "../support/remaining-family-observations.mjs";
-// Measure window, reference and keyboard rules on the built public sites.
 import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";
 import { iconAppearance } from "../support/look/read-icon-appearance.mjs";
@@ -321,8 +321,11 @@ const registerSpaceTypesFieldAdvancesBalloonCases = ({
 const HTTPS_PATTERN = /^https:/;
 
 const SCHEDULE_COUNT = 4;
+
 const LINK_LEADING = 1.9;
+
 const LEADING_TOLERANCE = 0.01;
+
 const labelOffsets = (selector, labelSelector) => {
 	const controls = [...document.querySelectorAll(selector)].filter((control) =>
 		control.checkVisibility({

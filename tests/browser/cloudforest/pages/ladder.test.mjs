@@ -9,6 +9,7 @@ import { startGame } from "../support/live-table.mjs";
 import { tableWithSeats } from "../support/table-page.mjs";
 
 const RUNG_PATTERN = /^Rung \d+ of \d+$/;
+
 const SCORE_PATTERN = / of \d+$/;
 
 test.describe("The rung under a Ladder plate", () => {
@@ -63,6 +64,7 @@ test.describe("The rung under a Ladder plate", () => {
 });
 
 const WIDTHS = [360, 1440];
+
 const SEAT_COUNTS = [2, 3, 4];
 
 const assertVisibleRungs = ({ scores, width, seats, state }) => {
@@ -82,7 +84,7 @@ const assertVisibleRungs = ({ scores, width, seats, state }) => {
 };
 
 const registerReviewRungs = () => {
-	test.describe("Cloud Forest review mends for cards and results", () => {
+	test.describe("Cloud Forest Ladder progress", () => {
 		const { open, read } = openTableReview();
 		test("matches each visible rung to its progress bar", async () => {
 			for (const width of WIDTHS)

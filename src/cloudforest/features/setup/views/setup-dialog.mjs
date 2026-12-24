@@ -1,19 +1,31 @@
-import { SET_CHOICE, SET_NEXT, START } from "../consts/setup-markup.mjs";
-import { ring } from "../../../consts/game-vocabulary.mjs";
+import { formatPortraitAddress } from "../../../shared/format-portrait-address.mjs";
+import {
+	DRAW_ANIMAL_CLASS,
+	DRAW_NAME_CLASS,
+	PORTRAIT_OWNER_CLASS,
+	SET_CHOICE,
+	SET_GAME_CLASS,
+	SET_MARK_CLASS,
+	SET_NEXT,
+	SET_OF_CLASS,
+	SET_PAGES_CLASS,
+	SETUP_OWL_CLASS,
+	START,
+} from "../consts/setup-markup.mjs";
 
 export const paintSetupOwl = (dialog, findElement, text) => {
-	findElement(".setup-owl", dialog).textContent = text;
+	findElement(`.${SETUP_OWL_CLASS}`, dialog).textContent = text;
 };
 
-export function paintSetupSeatCount(dialog, count) {
+export const paintSetupSeatCount = (dialog, count) => {
 	dialog.dataset.seats = count;
-}
+};
 
-export function paintStumpPortrait({ dialog, findElement, index, image }) {
-	findElement(`.ring .at-${ring[index]}`, dialog).src = image.src;
-}
+export const paintStumpPortrait = ({ dialog, findElement, place, image }) => {
+	findElement(`.ring .at-${place}`, dialog).src = image.src;
+};
 
-export function paintSetupGame({
+export const paintSetupGame = ({
 	dialog,
 	setup,
 	findElement,
@@ -23,16 +35,16 @@ export function paintSetupGame({
 	title,
 	allowed,
 	seatsParameter,
-}) {
+}) => {
 	dialog.dataset.game = game;
-	if (setup) setup.dataset.game = game;
+	setup.dataset.game = game;
 	if (ways) dialog.dataset.ways = ways;
 	else delete dialog.dataset.ways;
-	findElement(".set-mark use", dialog).setAttribute(
+	findElement(`.${SET_MARK_CLASS} use`, dialog).setAttribute(
 		"href",
 		`#game-mark-${game}`,
 	);
-	const name = findElement(".set-game", dialog);
+	const name = findElement(`.${SET_GAME_CLASS}`, dialog);
 	name.textContent = title;
 	name.dataset.label = `game.${game}`;
 	for (const input of selectElements(
@@ -41,48 +53,66 @@ export function paintSetupGame({
 	)) {
 		input.closest(SET_CHOICE).hidden = !allowed.includes(input.value);
 	}
-}
+};
 
-export function paintPortraitChoice(image, animal) {
+export const paintPortraitChoice = (image, animal) => {
 	image.dataset.animal = animal;
-	image.src = `../shared/animals/${animal}.svg`;
-}
+	image.src = formatPortraitAddress(animal);
+};
 
-export function paintPortraitOption({
+export const paintPortraitOption = ({
 	findElement,
 	option,
 	held,
 	selected,
 	title,
 	owner,
-}) {
+}) => {
 	option.disabled = held;
 	option.setAttribute("aria-pressed", String(selected));
 	option.setAttribute("aria-label", title);
-	findElement(".portrait-owner", option).textContent = held ? owner : "";
-}
+	findElement(`.${PORTRAIT_OWNER_CLASS}`, option).textContent = held
+		? owner
+		: "";
+};
 
-export function paintSetupPage({ dialog, page, findElement, section, last }) {
+export const paintSetupPage = ({
+	dialog,
+	page,
+	findElement,
+	section,
+	last,
+}) => {
 	dialog.dataset.page = section;
 	findElement(SET_NEXT, dialog).hidden = last;
 	page.getElementById(START).hidden = !last;
-}
+};
 
-export function paintSetupPageMove({ dialog, findElement, label, direction }) {
-	findElement(".set-of", dialog).textContent = label;
+export const paintSetupPageMove = ({
+	dialog,
+	findElement,
+	label,
+	direction,
+}) => {
+	findElement(`.${SET_OF_CLASS}`, dialog).textContent = label;
 	dialog.classList.remove("page-turn-forward", "page-turn-back");
 	const _layoutWidth = dialog.offsetWidth;
 	if (direction) dialog.classList.add(direction);
-	findElement(".set-pages", dialog).scrollTop = 0;
-}
+	findElement(`.${SET_PAGES_CLASS}`, dialog).scrollTop = 0;
+};
 
-export function paintSeatNameLabels({ findElement, field, name, animalLabel }) {
+export const paintSeatNameLabels = ({
+	findElement,
+	field,
+	name,
+	animalLabel,
+}) => {
 	const row = field.closest("li");
-	const animal = findElement(".draw-animal .visually-hidden", row);
-	if (animal) animal.textContent = animalLabel();
-	const badge = findElement(".draw-name .name-say", row);
-	if (badge) badge.textContent = name;
-}
+	const animal = findElement(`.${DRAW_ANIMAL_CLASS} .visually-hidden`, row);
+	animal.textContent = animalLabel();
+	const badge = findElement(`.${DRAW_NAME_CLASS} .name-say`, row);
+	badge.textContent = name;
+};
 
 export const paintNameSuggestion = (field, name) => {
 	field.placeholder = name;

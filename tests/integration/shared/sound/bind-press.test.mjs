@@ -1,11 +1,13 @@
 // The shipped sound script connects the captured click to preference storage and the switch state.
-import { BUNDLE_SETTINGS } from "../../../../scripts/shared/config/bundles.mjs";
-import { ROOT as REPOSITORY_ROOT } from "../../../../scripts/shared/testing/roots.mjs";
-import { DELIVERY_SUPPORT } from "../../../../scripts/shared/config/delivery-support.mjs";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { runInNewContext } from "node:vm";
 import { buildPressScript } from "../../../../scripts/shared/browser-bundles/build-sound-script.mjs";
+import { BUNDLE_SETTINGS } from "../../../../scripts/shared/config/bundles.mjs";
+import { DELIVERY_SUPPORT } from "../../../../scripts/shared/config/delivery-support.mjs";
+import { ROOT as REPOSITORY_ROOT } from "../../../../scripts/shared/testing/roots.mjs";
+import { buildSoundContext } from "../../../fixtures/shared/sound-context.mjs";
+import { buildMemoryStorage } from "../../../support/shared/install-browser-globals.mjs";
 
 const loadPressPage = () => {
 	const stored = new Map();
@@ -28,16 +30,13 @@ const loadPressPage = () => {
 	class Element {}
 	Object.setPrototypeOf(switchButton, Element.prototype);
 	const context = {
-		window: {},
+		window: { AudioContext: buildSoundContext() },
+		getComputedStyle: () => ({ getPropertyValue: () => "1ms" }),
 		document,
 		Element,
 		URLSearchParams,
 		location: { search: "" },
-		localStorage: {
-			getItem: (key) => stored.get(key) ?? null,
-			setItem: (key, value) => stored.set(key, value),
-			removeItem: (key) => stored.delete(key),
-		},
+		localStorage: buildMemoryStorage(stored),
 	};
 	runInNewContext(
 		buildPressScript(REPOSITORY_ROOT, BUNDLE_SETTINGS, {

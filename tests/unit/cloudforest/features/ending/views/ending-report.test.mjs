@@ -21,7 +21,7 @@ it("publishes the accepted game and sends each ending control to its distinct in
 		control.onclick({ preventDefault: () => calls.push("prevent") });
 	assert.deepEqual(report, {
 		hidden: false,
-		dataset: { engine: "flash", game: "flash", seats: 3 },
+		dataset: { game: "flash", seats: 3 },
 	});
 	assert.deepEqual(calls, ["prevent", "again", "prevent", "other"]);
 });

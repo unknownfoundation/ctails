@@ -7,17 +7,26 @@ import { sleep } from "../../shared/support/browser-session.mjs";
 export const forestBuildIndex = process.env.FOREST_TEST_BUILD
 	? pathToFileURL(join(process.env.FOREST_TEST_BUILD, "cloudforest/index.html"))
 	: new URL("../../../../dist/cloudforest/index.html", import.meta.url);
+
 export const forestIndex = process.env.FOREST_TEST_ORIGIN
 	? new URL("cloudforest/index.html", process.env.FOREST_TEST_ORIGIN)
 	: forestBuildIndex;
+
 export const forestOrigin =
 	forestIndex.protocol === "file:" ? "file://" : forestIndex.origin;
+
 const OPENING_TRIES = 100;
+
 const OPENING_STEP = 30;
+
 const LOAD_WAIT = 300;
+
 const PHONE_WIDTH = 360;
+
 const PHONE_HEIGHT = 740;
+
 const DESKTOP_HEIGHT = 900;
+
 // the time the page takes to lay a table out again after its window or a hand changed
 const LAYOUT_SETTLE = 60;
 

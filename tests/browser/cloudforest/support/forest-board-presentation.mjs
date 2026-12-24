@@ -48,7 +48,7 @@ export const checkForestBoardPresentation = ({
 				return near(left.width, right.width);
 			})();
 			check(
-				"T.07",
+				"side-seat-alignment",
 				edges.every((edge) => edge >= 0) &&
 					near(leftEdge, calculateRightEdge) &&
 					near(leftPlateEdge, rightPlateEdge) &&
@@ -93,7 +93,7 @@ export const checkForestBoardPresentation = ({
 				(cardHeight * spread) / poolHeightShare,
 			);
 			check(
-				"F05 T.01",
+				"turn-light-fits-hand",
 				cards.length > 1 &&
 					Math.abs(spotlight.width - expectedWidth) <= board.tiltReach &&
 					near(spotlight.height, spotlight.width * poolHeightShare) &&
@@ -106,7 +106,7 @@ export const checkForestBoardPresentation = ({
 				},
 			);
 			check(
-				"T.01",
+				"lantern-and-hand-light",
 				light.every(
 					(value, index) => Math.abs(value - board.lights[index]) < 0.02,
 				),
@@ -120,7 +120,7 @@ export const checkForestBoardPresentation = ({
 						"none",
 			);
 			check(
-				"T.02",
+				"playable-card-appearance",
 				picks.some((pick) => pick.matches(":enabled:has([data-playable])")) &&
 					!faded.length &&
 					picks.every(
@@ -128,16 +128,16 @@ export const checkForestBoardPresentation = ({
 					),
 				{ picks: picks.length, faded: faded.length },
 			);
-			const hedgehog = find(".creature-hedgehog");
+			const hedgehog = find(".critter-hedgehog");
 			const cloud = hedgehog.querySelector(".hedgehog-cloud");
 			const hog = hedgehog.querySelector(".hedgehog-drawing");
 			const cloudOffset =
 				cloud && hog ? centreX(box(cloud)) - centreX(box(hog)) : null;
 			check(
-				"T.03",
+				"hedgehog-cloud-alignment",
 				cloudOffset !== null &&
 					near(cloudOffset, 0) &&
-					!hedgehog.querySelector(".creature-ground") &&
+					!hedgehog.querySelector(".critter-ground") &&
 					getComputedStyle(hog).filter.includes("drop-shadow"),
 				cloudOffset,
 			);
@@ -147,7 +147,7 @@ export const checkForestBoardPresentation = ({
 			const left = rect(".deck .deck-left");
 			const front = rect(".deck .stack .card-back:nth-child(3)");
 			check(
-				"T.08",
+				"stock-count-and-pile-mark",
 				!find(".deck .sp-suit") &&
 					(!mark ||
 						(mark.left >= pile.left &&
@@ -180,7 +180,7 @@ export const checkForestBoardPresentation = ({
 			];
 			if (state === "exchanged")
 				check(
-					"T.04",
+					"collect-aim-mark",
 					aimMeasure.join("|") === "24|rgba(0, 0, 0, 0)|3px|7px|2px|2px|none",
 					aimMeasure,
 				);
@@ -274,7 +274,7 @@ export const checkForestBoardPresentation = ({
 					alpha(icon.ground) === 0,
 			);
 			check(
-				"T.05",
+				"collect-service-icon-fit",
 				icons.some((icon) => icon.acting) && invalidIcons.length === 0,
 				{ coveredLeft, invalidIcons },
 			);
@@ -285,7 +285,7 @@ export const checkForestBoardPresentation = ({
 					.slice(1)
 					.map((card, index) => card.left - cards[index].left);
 				check(
-					"T.06",
+					"phone-collect-hand",
 					cards.length === board.collectCount &&
 						cards.every(
 							(card) =>

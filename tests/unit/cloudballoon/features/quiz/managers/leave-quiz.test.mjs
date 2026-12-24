@@ -6,7 +6,7 @@ import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser
 import { bindQuizDialogs } from "../../../../../../src/cloudballoon/features/quiz/managers/dialogs.mjs";
 import { applySitting } from "../../../../../../src/cloudballoon/features/quiz/managers/sitting-state.mjs";
 
-function watchLeavingDuringQuestion(test) {
+const watchLeavingDuringQuestion = (test) => {
 	const leave = { addEventListener: () => undefined };
 	const document = supplyQuizDocument(test, {
 		nodes: { '[data-do="leave"]': leave },
@@ -48,7 +48,7 @@ function watchLeavingDuringQuestion(test) {
 				...modifiers,
 			}),
 	};
-}
+};
 
 it("lets modified masthead clicks pass and intercepts the same link during a question", (test) => {
 	const { focus, click, readIntercepted } = watchLeavingDuringQuestion(test);

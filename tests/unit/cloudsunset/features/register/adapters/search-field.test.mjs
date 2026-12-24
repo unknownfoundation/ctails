@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	bindSearchInput,
-	readSearchField,
+	buildSearchBindings,
 	readSearchNames,
 	readSearchText,
-	scrollToFinder,
+	scrollToSearchContainer,
 	writeSearchText,
 } from "../../../../../../src/cloudsunset/features/register/adapters/search-field.mjs";
 import { startRegisterPage } from "../../../../../../src/cloudsunset/features/register/register.mjs";
@@ -14,7 +14,7 @@ import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fi
 test("only the live field’s entered text is reported to the finder", (t) => {
 	const page = registerFixture(t);
 	startRegisterPage(page.settings, undefined, page.browser);
-	readSearchField(page.find(".gone-by"));
+	buildSearchBindings(page.find(".gone-by"));
 	const typed = [];
 	bindSearchInput(
 		(text) => typed.push(text),
@@ -30,8 +30,8 @@ test("only the live field’s entered text is reported to the finder", (t) => {
 test("landing the finder scrolls to the finder itself", (t) => {
 	const page = registerFixture(t);
 	startRegisterPage(page.settings, undefined, page.browser);
-	readSearchField(page.find(".gone-by"));
-	scrollToFinder();
+	buildSearchBindings(page.find(".gone-by"));
+	scrollToSearchContainer();
 	assert.deepEqual(page.landings, [["finder", "start"]]);
 });
 

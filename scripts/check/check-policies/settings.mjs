@@ -1,13 +1,19 @@
 // Each check reads the source and delivery records it holds.
+import { BALLOON_CATALOGUE } from "../../shared/config/balloon-catalogue.mjs";
+import {
+	ICON_DIRECTORY,
+	AWS_ICON_SUBDIRECTORY,
+} from "../../../src/shared/consts/icon-paths.mjs";
+
 export const COMMAND_PATHS = Object.freeze({
-	awsFolder: "aws",
+	awsFolder: AWS_ICON_SUBDIRECTORY,
 	awsIconManifest: "src/shared/config/aws-icon-files.mjs",
 	awsIconManifestName: "aws-icon-files.mjs",
 	buildFolder: "scripts/build",
 	buildToolPrefix: "scripts/build/",
 	cardsFolder: "../cards",
-	catalogueFile: "catalogue.json",
-	cloudforestContentPrefix: "data/cloudforest/content/",
+	catalogueFile: BALLOON_CATALOGUE.catalogueFile,
+	cloudforestContentPrefix: "src/cloudforest/config/records/content/",
 	cloudsunsetRegisterFolder: "data/cloudsunset/register",
 	compilerScratchPrefix: "ctales-types-",
 	contentFolder: "content",
@@ -18,14 +24,12 @@ export const COMMAND_PATHS = Object.freeze({
 	familyTemplatesFolder: "navigation",
 	featuresCoreModule: "features/core.mjs",
 	glossaryFile: "glossary.md",
-	iconsFolder: "icons",
+	iconsFolder: ICON_DIRECTORY,
 	indexFile: "index.json",
 	pagesQuizRulesModule: "build/content/quiz-rules.mjs",
 	publicationModule: "publication.mjs",
-	quizCatalogue: "data/cloudballoon/catalogue.json",
 	referenceAreaFolder: "data/cloudsoup/areas",
 	referenceCardFolder: "data/cloudsoup/cards",
-	referenceIndex: "data/cloudsoup/index.json",
 	renamesFile: "renames.json",
 	renderPagesModule: "render-pages.mjs",
 	rulesFile: "rules.json",

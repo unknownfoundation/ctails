@@ -8,6 +8,7 @@ import {
 } from "../../../../shared/testing/fixtures/inline-script-values.mjs";
 
 const UNKNOWN_PRODUCT_PATTERN = /cloudsop/;
+
 const TITLE_PLAIN_WITH_NO_KEY_OF_ITS_WORD_PATTERN =
 	/title="Plain title" with no key of its word/;
 
@@ -22,7 +23,8 @@ const inspectLocales = (files, { args = [] } = {}) => {
 };
 
 const buildTree = (changes = {}) => ({
-	"src/shared/locales/control.mjs": { skip: "Skip to the content" },
+	"src/shared/locales/control.mjs": { back: "Back" },
+	"scripts/build/read-caption.mjs": 'export const key = "common.back";',
 	"src/soup/locales/menu.json": { action: "Menu" },
 	"src/soup/x.mjs": "// x\nconst label = T('menu.action');\n",
 	...changes,
@@ -48,7 +50,7 @@ describe("locales check", () => {
 		assert.equal(planted.code, 1, planted.stderr);
 		assert.deepEqual(planted.lines, [
 			'locales: src/soup/x.mjs: the key "menu.dialog.action" names no word',
-			"locales: 3 words read, 2 keys named in code read, 0 shared markup files read, 1 finding",
+			"locales: 3 words read, 2 keys named in code read, 0 shared markup files read, 1 family words read, 5 family word readers read, 1 finding",
 		]);
 
 		const lawful = run({ dialog: { action: "Browse" } });
@@ -56,7 +58,7 @@ describe("locales check", () => {
 		assert.equal(lawful.code, 0, lawful.stderr);
 		assert.equal(
 			lawful.last,
-			"locales: 4 words read, 2 keys named in code read, 0 shared markup files read, 0 findings",
+			"locales: 4 words read, 2 keys named in code read, 0 shared markup files read, 1 family words read, 5 family word readers read, 0 findings",
 		);
 	});
 
@@ -76,7 +78,7 @@ describe("locales check", () => {
 		assert.equal(result.code, 0, result.stderr || result.lines.join("\n"));
 		assert.equal(
 			result.last,
-			"locales: 2 words read, 0 keys named in code read, 0 shared markup files read, 0 findings",
+			"locales: 2 words read, 0 keys named in code read, 0 shared markup files read, 1 family words read, 3 family word readers read, 0 findings",
 		);
 	});
 
@@ -90,7 +92,7 @@ describe("locales check", () => {
 		assert.equal(result.code, 1, result.stderr);
 		assert.deepEqual(result.lines, [
 			'locales: src/soup/x.mjs: the key "menu.other.action" names no word',
-			"locales: 2 words read, 1 keys named in code read, 0 shared markup files read, 1 finding",
+			"locales: 2 words read, 1 keys named in code read, 0 shared markup files read, 1 family words read, 3 family word readers read, 1 finding",
 		]);
 	});
 
@@ -101,14 +103,14 @@ describe("locales check", () => {
 				"src/soup/locales/menu.json": { action: "Soup menu" },
 				"src/sunset/locales/menu.json": { action: "Sunset menu" },
 				[markup]:
-					'<a data-label="menu.action:first" data-label-aria="common.skip" aria-label="Skip">Menu</a>',
+					'<a data-label="menu.action:first" data-label-aria="common.back" aria-label="Back">Menu</a>',
 			}),
 		);
 
 		assert.equal(result.code, 0, result.stderr || result.lines.join("\n"));
 		assert.equal(
 			result.last,
-			"locales: 3 words read, 1 keys named in code read, 1 shared markup files read, 0 findings",
+			"locales: 3 words read, 1 keys named in code read, 1 shared markup files read, 1 family words read, 5 family word readers read, 0 findings",
 		);
 	});
 
@@ -135,7 +137,7 @@ describe("locales check", () => {
 			assert.equal(result.code, 1, result.stderr);
 			assert.deepEqual(result.lines, [
 				`locales: ${markup}: ${finding}`,
-				"locales: 2 words read, 1 keys named in code read, 1 shared markup files read, 1 finding",
+				"locales: 2 words read, 1 keys named in code read, 1 shared markup files read, 1 family words read, 4 family word readers read, 1 finding",
 			]);
 		});
 	}
@@ -159,21 +161,21 @@ describe("locales check", () => {
 			"locales: menu.action: the same word in soup, sunset: it lives once, in the family",
 			"locales: menu.pointer: the same word in soup, sunset: it lives once, in the family",
 			'locales: the same word "Menu" under soup:menu.action, sunset:menu.action: it lives once, in the family',
-			"locales: 5 words read, 1 keys named in code read, 0 shared markup files read, 3 findings",
+			"locales: 5 words read, 1 keys named in code read, 0 shared markup files read, 1 family words read, 4 family word readers read, 3 findings",
 		]);
 	});
 
 	it("permits different locale keys pointing to the same source word", () => {
 		const result = inspectLocales(
 			buildTree({
-				"src/soup/locales/menu.json": { action: "@family:common.skip" },
-				"src/sunset/locales/menu.json": { back: "@family:common.skip" },
+				"src/soup/locales/menu.json": { action: "@family:common.back" },
+				"src/sunset/locales/menu.json": { back: "@family:common.back" },
 			}),
 		);
 
 		assert.equal(result.code, 0);
 		assert.deepEqual(result.lines, [
-			"locales: 3 words read, 1 keys named in code read, 0 shared markup files read, 0 findings",
+			"locales: 3 words read, 1 keys named in code read, 0 shared markup files read, 1 family words read, 4 family word readers read, 0 findings",
 		]);
 	});
 
@@ -191,7 +193,7 @@ describe("locales check", () => {
 		assert.equal(result.code, 0);
 		assert.equal(
 			result.last,
-			"locales: 2 words read, 1 keys named in code read, 0 shared markup files read, 0 findings",
+			"locales: 2 words read, 1 keys named in code read, 0 shared markup files read, 1 family words read, 3 family word readers read, 0 findings",
 		);
 	});
 
@@ -231,7 +233,7 @@ describe("locales check", () => {
 		assert.deepEqual(result.lines, [
 			'locales: src/soup/x.mjs: the key "side.double" names no word',
 			'locales: src/soup/x.mjs: the key "side.single" names no word',
-			"locales: 2 words read, 3 keys named in code read, 0 shared markup files read, 2 findings",
+			"locales: 2 words read, 3 keys named in code read, 0 shared markup files read, 1 family words read, 3 family word readers read, 2 findings",
 		]);
 	});
 
@@ -269,12 +271,12 @@ describe("locales check", () => {
 
 	it("finds an app word whose key the family holds", () => {
 		const result = inspectLocales(
-			buildTree({ "src/soup/locales/common.json": { skip: "Skip" } }),
+			buildTree({ "src/soup/locales/common.json": { back: "Back" } }),
 		);
 
 		assert.ok(
 			result.lines.includes(
-				'locales: src/soup/locales/common.json: "common.skip" redefines the family\'s word',
+				'locales: src/soup/locales/common.json: "common.back" redefines the family\'s word',
 			),
 		);
 	});
@@ -300,7 +302,8 @@ it("reports a missing selected locale input and the dependent key it cannot asse
 	const run = (files) =>
 		inspectLocales(
 			{
-				"src/shared/locales/control.mjs": { skip: "Skip to content" },
+				"src/shared/locales/control.mjs": { back: "Back" },
+				"scripts/build/read-caption.mjs": `export const key = "common.back";`,
 				"src/soup/x.mjs": "T('menu.action');",
 				...files,
 			},
@@ -311,7 +314,7 @@ it("reports a missing selected locale input and the dependent key it cannot asse
 	assert.equal(clean.code, 0, clean.stderr || clean.lines.join("\n"));
 	assert.equal(
 		clean.last,
-		"locales: 2 words read, 1 keys named in code read, 0 shared markup files read, 0 findings in soup",
+		"locales: 2 words read, 1 keys named in code read, 0 shared markup files read, 1 family words read, 3 family word readers read, 0 findings in soup",
 	);
 
 	const plant = run({});
@@ -320,7 +323,7 @@ it("reports a missing selected locale input and the dependent key it cannot asse
 	assert.deepEqual(plant.lines, [
 		"locales: src/soup/locales: the site's locales are missing",
 		'locales: src/soup/x.mjs: cannot check the key "menu.action" without the site\'s locales',
-		"locales: 1 words read, 1 keys named in code read, 0 shared markup files read, 2 findings in soup",
+		"locales: 1 words read, 1 keys named in code read, 0 shared markup files read, 1 family words read, 2 family word readers read, 2 findings in soup",
 	]);
 });
 
@@ -328,21 +331,21 @@ it("reads words and accessible marks in single-quoted shared markup", () => {
 	const path = "src/shared/navigation/site-bar.html";
 	const run = (html) => inspectLocales(buildTree({ [path]: html }));
 	const clean = run(
-		"<button aria-label='Skip' data-word-aria='common.skip'></button>",
+		"<button aria-label='Back' data-word-aria='common.back'></button>",
 	);
 
 	assert.equal(clean.code, 0, clean.stderr || clean.lines.join("\n"));
 	assert.equal(
 		clean.last,
-		"locales: 2 words read, 1 keys named in code read, 1 shared markup files read, 0 findings",
+		"locales: 2 words read, 1 keys named in code read, 1 shared markup files read, 1 family words read, 4 family word readers read, 0 findings",
 	);
 
-	const plant = run("<button aria-label='Skip'></button>");
+	const plant = run("<button aria-label='Back'></button>");
 
 	assert.equal(plant.code, 1, plant.stderr || plant.lines.join("\n"));
 	assert.deepEqual(plant.lines, [
-		`locales: ${path}: <button> aria-label="Skip" with no key of its word`,
-		"locales: 2 words read, 1 keys named in code read, 1 shared markup files read, 1 finding",
+		`locales: ${path}: <button> aria-label="Back" with no key of its word`,
+		"locales: 2 words read, 1 keys named in code read, 1 shared markup files read, 1 family words read, 4 family word readers read, 1 finding",
 	]);
 });
 
@@ -352,6 +355,8 @@ it("checks keys named through a product's own word renderer", () => {
 		inspectLocales(
 			{
 				[renderer]: "export function renderWord(key) { return key; }",
+				"src/shared/locales/control.mjs": { back: "Back" },
+				"scripts/build/read-caption.mjs": `export const key = "common.back";`,
 				"src/cloudsunset/build/templates/page.mjs":
 					"import { renderWord } from './locales.mjs'; renderWord(" +
 					JSON.stringify(key) +
@@ -380,27 +385,31 @@ it("ignores an unknown word in a Markdown example", () => {
 	);
 	assert.equal(result.code, 0, result.stderr);
 	assert.deepEqual(result.lines, [
-		"locales: 2 words read, 1 keys named in code read, 0 shared markup files read, 0 findings",
+		"locales: 2 words read, 1 keys named in code read, 0 shared markup files read, 1 family words read, 3 family word readers read, 0 findings",
 	]);
 });
 
 it("app locale keys are read inside plain text scripts", () => {
 	for (const { attributes } of listScriptAttributes()) {
 		const result = inspectLocales({
+			"src/shared/locales/control.mjs": { back: "Back" },
+			"scripts/build/read-caption.mjs": `export const key = "common.back";`,
 			"src/example/locales/menu.json": { action: "Menu" },
 			"src/example/components/page.html": `<script${attributes}>T("menu.absent")</script>`,
 		});
 		assert.deepEqual(result.lines, [
 			'locales: src/example/components/page.html: the key "menu.absent" names no word',
-			"locales: 1 words read, 1 keys named in code read, 0 shared markup files read, 1 finding",
+			"locales: 2 words read, 1 keys named in code read, 0 shared markup files read, 1 family words read, 3 family word readers read, 1 finding",
 		]);
 		assert.equal(result.code, 1);
 	}
 });
+
 it("shared markup locale keys retains its observation beside inert prose", () => {
 	const verify = (note, attributes) => {
 		const result = inspectLocales({
-			"src/shared/locales/control.json": { skip: "Skip to the content" },
+			"src/shared/locales/control.json": { back: "Back" },
+			"scripts/build/read-caption.mjs": 'export const key = "common.back";',
 			"src/soup/locales/menu.json": { action: "Menu" },
 			"src/soup/x.mjs": "const label = T('menu.action');",
 			"src/shared/navigation/site-bar.html":
@@ -413,7 +422,7 @@ it("shared markup locale keys retains its observation beside inert prose", () =>
 		assert.equal(result.code, 1, result.stderr);
 		assert.equal(
 			result.last,
-			"locales: 2 words read, 1 keys named in code read, 1 shared markup files read, 1 finding",
+			"locales: 2 words read, 1 keys named in code read, 1 shared markup files read, 1 family words read, 4 family word readers read, 1 finding",
 		);
 		assert.match(result.lines[0], TITLE_PLAIN_WITH_NO_KEY_OF_ITS_WORD_PATTERN);
 	};

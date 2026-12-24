@@ -1,5 +1,5 @@
 // Change only the Tab transitions that cross the result group.
-function onSearchResultTab(event, page, isSearchOpen) {
+const onSearchResultTab = (event, page, isSearchOpen) => {
 	if (event.key !== "Tab" || !page.readQuery().trim()) return false;
 	const links = page.readResultLinks();
 	if (!links.length) return false;
@@ -19,15 +19,14 @@ function onSearchResultTab(event, page, isSearchOpen) {
 	event.preventDefault();
 	page.focus(target);
 	return true;
-}
+};
 
-export function onLayerTab(event, page, layer) {
+const onLayerTab = (event, page, layer) => {
 	if (event.key !== "Tab") return;
 	const stops = page.readLayerStops(layer);
 	stops.push(...page.readNoticeStops());
 	const first = stops[0],
 		last = stops.at(-1);
-	if (!first) return;
 	const current = page.readFocus();
 	if (
 		!stops.includes(current) ||
@@ -37,14 +36,14 @@ export function onLayerTab(event, page, layer) {
 		event.preventDefault();
 		page.focus(event.shiftKey ? last : first);
 	}
-}
+};
 
-export function bindLayerKeys({
+export const bindLayerKeys = ({
 	page,
 	layers,
 	keyboard,
 	actions: { clearSearch, isAboutOpen },
-}) {
+}) => {
 	keyboard.registerCloser(() => {
 		if (layers.isDrawerOpen()) {
 			layers.hideDrawer(true);
@@ -70,4 +69,4 @@ export function bindLayerKeys({
 		if (!onSearchResultTab(event, page, isSearchOpen) && isSearchOpen)
 			onLayerTab(event, page, page.search);
 	});
-}
+};

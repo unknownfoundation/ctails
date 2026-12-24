@@ -151,10 +151,11 @@ const checkViewportDesktopViewportPhoneViewport = ({
 						const areas = region.querySelector("#areas-head");
 						const limit = region.getBoundingClientRect().bottom;
 						const first = chips[0]?.getBoundingClientRect();
-						const orphan =
-							first &&
-							areas.getBoundingClientRect().bottom <= limit &&
-							first.bottom > limit;
+						const firstRowWhole =
+							!first ||
+							(areas.getBoundingClientRect().top >=
+								region.getBoundingClientRect().top &&
+								first.bottom <= limit);
 						const after = heading.nextElementSibling;
 						region.scrollTop = region.scrollHeight;
 						// the window pads by the family inset and parts its footer by a gap and a rule, which the page's room gives up
@@ -173,7 +174,7 @@ const checkViewportDesktopViewportPhoneViewport = ({
 								after.getBoundingClientRect().top -
 								heading.getBoundingClientRect().bottom,
 							footerRoom,
-							orphan,
+							firstRowWhole,
 							lastArea:
 								!chips.length ||
 								chips.at(-1).getBoundingClientRect().bottom <= limit,
@@ -184,7 +185,10 @@ const checkViewportDesktopViewportPhoneViewport = ({
 						};
 					}, step);
 					heights.push(layout.gap);
-					assert.ok(!layout.orphan && layout.lastArea, JSON.stringify(layout));
+					assert.ok(
+						layout.firstRowWhole && layout.lastArea,
+						JSON.stringify(layout),
+					);
 					assert.equal(layout.footAfter, layout.foot);
 				}
 				if (!viewport.mobile) assert.equal(heights[0], heights[1]);

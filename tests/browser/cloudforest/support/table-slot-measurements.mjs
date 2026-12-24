@@ -1,5 +1,5 @@
 // A table slot lies inside the table; on a desktop the whole table is one screen, on a phone the first screen holds the
-// title, the tools, the centre and the acting seat, and the waiting seats and creatures follow below it. Where the centre is a board of
+// title, the tools, the centre and the acting seat, and the waiting seats and critters follow below it. Where the centre is a board of
 // cards longer than the screen (Flash's twenty cards on a phone), the first screen holds the title, the tools and the top of the board, the
 // rest of the page follows below it, and a card is a target where the screen holds it.
 // biome-ignore lint/complexity/useMaxParams: serialized into the page by addressPage.read, which passes function arguments positionally and drops functions inside objects

@@ -12,4 +12,4 @@ These rules govern document names, form and ownership.
 - `document-home` — Give each subject one document home and each fact one section home; point to that home instead of repeating the fact. (review)
 - `document-lead` — Every heading opens with one line saying what it governs. (review)
 - `document-entry` — Introduce the project in its entry document. Keep subject-owned data and configuration references and generated registry views with their subject. (review)
-- `document-rules` — Keep rules with the subject they govern. Explain actions, timing, outcomes and exceptions where applicable. Generate settings tables from the rules configuration; refresh generated views with their owning command. [documentation check; review]
+- `document-rules` — Keep rules with the subject they govern. Explain actions, timing, outcomes and exceptions where applicable. A player's rules agree with what the site shows. Leave executable settings in their owning configuration. Refresh generated views with their owning command. (review)

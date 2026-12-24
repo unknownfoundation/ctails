@@ -1,5 +1,4 @@
 export default {
-	title: "{game}",
 	heading: {
 		turn: "A turn",
 		game: "The game",
@@ -46,11 +45,11 @@ export default {
 		jack: "A right jack sets its suit and skips {jackSkipCount}.",
 		queen:
 			"A right queen sets its suit. If you have cards left, choose {queenExtraCount} to drop on the pile. It asks no question.",
-		king: "A right king sets its suit, and the next seat draws {kingDrawCount} before playing or finishing. A missed king makes you take {kingDrawCount}.",
+		king: "A right king sets its suit, and the next seat draws {kingDrawCount} before their turn. A missed king makes you take {kingDrawCount}.",
 		ace: "A right ace sets its suit and reverses play. With {aceReplaySeatCount}, you play again.",
 		joker:
 			"The deck has {jokerCount}. Answer right and choose the next suit if you have cards left.",
-		win: "Empty your hand to finish. The seats after you, up to the starter, still play.",
+		win: "Empty your hand to finish. Every seat that has not played in the current round plays once, in the current direction. Jack and ace cannot skip or reverse that order. With {aceReplaySeatCount}, a right jack or ace lets the same seat play again.",
 		rank: "Finishers rank highest, then more right answers. Equal seats share a place. Seats that finish before play stops are ranked by right answers, and equal seats share the highest place.",
 	},
 	ladder: {
@@ -76,7 +75,7 @@ export default {
 		board:
 			"A board holds {forSeats1} cards, {forSeats3} with {seat3} seats. With {seat4} seats, play {boards4} boards.",
 		chooseCard:
-			"{pick} a lit card and answer it: right adds its points, wrong or late adds none. Choose an answer or say it aloud.",
+			"{pick} a lit card and answer it: right adds its points, wrong or late subtracts its points, down to zero. Choose an answer or say it aloud.",
 		end: "The game ends with the last board.",
 		rank: "More points rank higher, then more right answers. Equal seats share a place.",
 	},
@@ -89,7 +88,7 @@ export default {
 				"A card with a service fills its place, and a joker fills any place.",
 		},
 		turn: {
-			play: "{play} a card you don't need and answer it: right swaps it for the deck's top card. Wrong or late keeps your card and burns the deck's top card.",
+			play: "{play} a card that leaves your filled places intact and answer it: right swaps it for the deck's top card. Wrong or late keeps your card and burns the deck's top card.",
 		},
 		knowing: {
 			joker:

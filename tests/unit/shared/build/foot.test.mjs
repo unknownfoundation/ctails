@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
 	renderFoot,
+	buildFootPresentation,
 	renderFootScene,
 } from "../../../../src/shared/build/foot.mjs";
 import {
@@ -12,17 +13,27 @@ import {
 } from "../../../../src/shared/build/html.mjs";
 
 const FOOTER_CLASS_FOOT_PATTERN = /<footer class="foot">/;
+
 const RENDER_FOOT_LINK_NEEDS_HREF_PATTERN =
 	/renderFoot: a link needs an href and a word/;
+
 const FOOT_BUILD_PUBLISH_DATE_PATTERN = /foot-build|publish-date|revision/;
+
 const BUILD_SLOT_PATTERN = /build slot/;
+
 const LI_TODAY_PATTERN = /<li>1234567 \(today\)<\/li>/;
+
 const LI_CLASS_FOOT_VERSION_PATTERN =
 	/<li class="foot-version" data-label="about\.foot\.version"[^>]*>v1\.0\.0<\/li>\s*<\/ul>/;
+
 const FOOT_VERSION_PATTERN = /foot-version/;
+
 const LI_A11CE55_PATTERN = /<li[^>]*>2026-12-03 · a11ce55<\/li>/;
+
 const LI_A11CE55_EXPRESSION = /<li>a11ce55<\/li>/;
+
 const FOOT_BUILD_PATTERN = /foot-build/;
+
 const LI_PATTERN = /<li>2030-01-03<\/li>/;
 
 const aboutWords = {
@@ -34,14 +45,17 @@ const aboutWords = {
 		makerAddress: "https://maker.example/",
 	},
 };
+
 const TERMS = {
 	href: "../../terms/index.html#tg-storage",
 	word: "Terms & <conditions>",
 };
+
 const LICENCE = {
 	href: "../../licence/index.html",
 	word: "Licence",
 };
+
 const LINK_ITEM = /\s*<li class="foot-link-list-item">[\s\S]*?<\/li>/g;
 
 const template = readFileSync(
@@ -49,8 +63,8 @@ const template = readFileSync(
 	"utf8",
 );
 
-const renderFootWithOptions = (options = {}) =>
-	renderFoot({
+const renderFootWithOptions = (options = {}) => {
+	const input = {
 		template,
 		page: "cloudsoup/storage/service/index.html",
 		aboutWords,
@@ -58,7 +72,16 @@ const renderFootWithOptions = (options = {}) =>
 		scene: renderFootScene("<svg></svg>"),
 		newTab: "(opens a new tab)",
 		...options,
+	};
+	return renderFoot({
+		...input,
+		recordWord: (key) => {
+			input.used.add(key);
+		},
+		presentation: buildFootPresentation(input),
 	});
+};
+
 const listFootItems = (markup) =>
 	[...listMarkupNodes(parseHtml(markup))]
 		.filter((node) => node.name === "li")
@@ -134,7 +157,7 @@ describe("foot", () => {
 		const link = findLink(markup, externalLink.href);
 
 		assert.equal(link.attributes.target, "_blank");
-		assert.ok(link.attributes.rel.split(" ").includes("noopener"));
+		assert.ok(link.attributes.rel === "noopener noreferrer");
 
 		const { svg, says } = findBrandMark(link);
 
@@ -180,7 +203,7 @@ describe("foot", () => {
 			);
 
 			assert.equal(link.attributes.target, "_blank");
-			assert.equal(link.attributes.rel, "noopener");
+			assert.equal(link.attributes.rel, "noopener noreferrer");
 			assert.equal(findBrandMark(link).svg.attributes.class, "foot-out");
 		});
 	}

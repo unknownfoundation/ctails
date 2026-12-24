@@ -8,6 +8,7 @@ const format = async (events) => {
 	for await (const line of formatMutationTestEvents(events)) output += line;
 	return output;
 };
+
 const passed = (details = {}) => ({
 	type: "test:pass",
 	data: {
@@ -16,6 +17,7 @@ const passed = (details = {}) => ({
 		...details,
 	},
 });
+
 const failed = (failureType, code) => ({
 	type: "test:fail",
 	data: { details: { error: { failureType, cause: { code } } } },

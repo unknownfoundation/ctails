@@ -5,10 +5,13 @@ import { judgeMeasure } from "./judge.mjs";
 import { measurePage } from "./measure.mjs";
 
 const CUT_PATTERN = /cut by/;
+
 const WIDER_THAN_BOX_PATTERN = /wider than its box/;
+
 const TALLER_THAN_BOX_PATTERN = /taller than its box/;
 
 const view = 360;
+
 const defaults = {
 	display: "block",
 	position: "static",

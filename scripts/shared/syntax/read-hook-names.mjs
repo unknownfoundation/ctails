@@ -15,33 +15,54 @@ export const HOOK_KIND = Object.freeze({
 });
 
 const JAVASCRIPT_EXTENSION = /\.m?js$/;
+
 const CSS_EXTENSION = /\.css$/;
+
 const MARKUP_PLACEHOLDER = /\{\{[a-z][\w-]*\}\}/gi;
+
 const MARKUP_COMMENT = /<!--[\s\S]*?-->/g;
+
 const STYLE_BLOCK = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+
 const CSS_COMMENT = /\/\*[\s\S]*?\*\//g;
+
 const CSS_STRING = /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g;
+
 const CSS_RULE_HEAD = /[^{};]*\{/g;
+
 const NAME_TAIL = `[\\w${TEMPLATE_HOLE}-]*`;
+
 const CUSTOM_PROPERTY = new RegExp(
 	`(?<![\\w${TEMPLATE_HOLE}-])--[a-zA-Z]${NAME_TAIL}`,
 	"g",
 );
+
 const ID_ATTRIBUTE = /(?<![\w:-])id\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+
 const ID_REFERENCE_ATTRIBUTE =
 	/(?<![\w:-])(?:aria-labelledby|aria-describedby|aria-controls|aria-owns|for|list)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+
 const USE_REFERENCE =
 	/<use\b[^>]*?(?<![\w-])(?:xlink:)?href\s*=\s*(?:"#([^"]*)"|'#([^']*)')/g;
+
 const URL_REFERENCE = /url\(\s*["']?#([^)"'\s]*)/g;
+
 const DATA_ATTRIBUTE = /(?<![\w-])data-[a-z][a-z0-9-]*/g;
-const SELECTOR_ID = new RegExp(`(?<![\\w&#-])#([a-zA-Z_]${NAME_TAIL})`, "g");
+
+const SELECTOR_ID = new RegExp(`(?<![\\\\&#-])#([a-zA-Z_]${NAME_TAIL})`, "g");
+
 const ID_CONSTANT = /(?:^|_)ID$/;
+
 const PREFIX_CONSTANT = /(?:^|_)PREFIX$/;
+
 const NAME_PREFIX = /^[a-z0-9]+(?:-[a-z0-9]+)*-$/;
+
 const WHITESPACE = /\s+/;
+
 const CAMEL_BOUNDARY = /([a-z0-9])([A-Z])/g;
-// biome-ignore lint/security/noSecrets: This is the DOM method that finds an element by its id.
+
 const ID_LOOKUP_CALLS = new Set(["getElementById"]);
+
 const SELECTOR_CALLS = new Set([
 	"querySelector",
 	"querySelectorAll",
@@ -49,9 +70,15 @@ const SELECTOR_CALLS = new Set([
 	"matches",
 	"findElement",
 	"findElements",
+	"selectElements",
+	"readReferenceElement",
+	"listReferenceElements",
+	"readQuizElement",
+	"listQuizElements",
 ]);
 
 const blankComment = (comment) => comment.replace(/[^\n]/g, " ");
+
 const countLine = (text, offset) => text.slice(0, offset).split("\n").length;
 
 const buildHook = (kind, name, line) => ({ kind, name, line });
@@ -85,37 +112,6 @@ function* readTextHooks(text, line) {
 			yield buildHook(HOOK_KIND.id, name, at(offset));
 }
 
-function* readSelectorIds(selector, line) {
-	const at = (offset) => line + countLine(selector, offset) - 1;
-
-	for (const match of selector.matchAll(SELECTOR_ID))
-		yield buildHook(HOOK_KIND.id, match[1], at(match.index));
-}
-
-function* readStyleHooks(source, line = 1) {
-	const text = source.replace(CSS_COMMENT, blankComment);
-
-	yield* readTextHooks(text, line);
-	for (const { 0: head, index } of text.matchAll(CSS_RULE_HEAD))
-		yield* readSelectorIds(
-			head.replace(CSS_STRING, blankComment),
-			line + countLine(text, index) - 1,
-		);
-}
-
-function* readMarkupHooks(source) {
-	const text = source
-		.replace(MARKUP_COMMENT, blankComment)
-		.replace(MARKUP_PLACEHOLDER, TEMPLATE_HOLE);
-
-	yield* readTextHooks(text, 1);
-	for (const match of text.matchAll(STYLE_BLOCK))
-		yield* readSelectorIds(
-			match[1].replace(CSS_COMMENT, blankComment),
-			countLine(text, match.index + match[0].indexOf(match[1])),
-		);
-}
-
 const readCalleeName = (callee) =>
 	callee.type === "Identifier" ? callee.name : readMemberName(callee);
 
@@ -131,16 +127,6 @@ const readDatasetName = (node) => {
 		: undefined;
 };
 
-function* readCallHooks(node, line) {
-	const callee = readCalleeName(node.callee);
-	const argument = readComposedString(node.arguments[0]);
-
-	if (!argument) return;
-	if (ID_LOOKUP_CALLS.has(callee))
-		yield buildHook(HOOK_KIND.id, argument, line);
-	if (SELECTOR_CALLS.has(callee)) yield* readSelectorIds(argument, line);
-}
-
 function* readConstantHooks(node, line) {
 	const name = node.id.name;
 	const value = readString(node.init);
@@ -150,6 +136,63 @@ function* readConstantHooks(node, line) {
 		yield { ...buildHook(HOOK_KIND.id, value, line), constant: name };
 	if (PREFIX_CONSTANT.test(name) && NAME_PREFIX.test(value))
 		yield { ...buildHook(HOOK_KIND.prefix, value, line), constant: name };
+}
+
+function* listDistinct(hooks) {
+	const seen = new Set();
+
+	for (const hook of hooks) {
+		const key = `${hook.kind}\t${hook.name}\t${hook.line}`;
+
+		if (seen.has(key)) continue;
+		seen.add(key);
+		yield hook;
+	}
+}
+
+export function* readSelectorIds(selector, line) {
+	const at = (offset) => line + countLine(selector, offset) - 1;
+
+	for (const match of selector
+		.replace(CSS_STRING, blankComment)
+		.matchAll(SELECTOR_ID))
+		yield buildHook(HOOK_KIND.id, match[1], at(match.index));
+}
+
+function* readStyleHooks(source, line = 1) {
+	const text = source.replace(CSS_COMMENT, blankComment);
+
+	yield* readTextHooks(text, line);
+	for (const { 0: head, index } of text.matchAll(CSS_RULE_HEAD))
+		yield* readSelectorIds(head, line + countLine(text, index) - 1);
+}
+
+function* readMarkupHooks(source) {
+	const text = source
+		.replace(MARKUP_COMMENT, blankComment)
+		.replace(MARKUP_PLACEHOLDER, TEMPLATE_HOLE);
+
+	yield* readTextHooks(text, 1);
+	for (const match of text.matchAll(STYLE_BLOCK))
+		yield* readSelectorIds(
+			match[1].replace(CSS_COMMENT, blankComment),
+			countLine(text, match.index + match[0].indexOf(match[1])),
+		);
+}
+
+export const readSelectorCall = (node, readArgument = readString) => {
+	const callee = readCalleeName(node.callee);
+	const byId = ID_LOOKUP_CALLS.has(callee);
+	if (!(byId || SELECTOR_CALLS.has(callee))) return;
+	const value = readArgument(node.arguments[0]);
+	if (value) return { value, byId };
+};
+
+function* readCallHooks(node, line) {
+	const call = readSelectorCall(node, readComposedString);
+	if (!call) return;
+	if (call.byId) yield buildHook(HOOK_KIND.id, call.value, line);
+	else yield* readSelectorIds(call.value, line);
 }
 
 function* readScriptHooks(source, path) {
@@ -176,18 +219,6 @@ function* readScriptHooks(source, path) {
 		if (node.type === "CallExpression") yield* readCallHooks(node, line);
 		if (node.type === "VariableDeclarator" && node.id.type === "Identifier")
 			yield* readConstantHooks(node, line);
-	}
-}
-
-function* listDistinct(hooks) {
-	const seen = new Set();
-
-	for (const hook of hooks) {
-		const key = `${hook.kind}\t${hook.name}\t${hook.line}`;
-
-		if (seen.has(key)) continue;
-		seen.add(key);
-		yield hook;
 	}
 }
 

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bindAboutDialog } from "../../../../../src/cloudsunset/features/about/about-manager.mjs";
+import { buildAboutDialogControls } from "../../../../../src/cloudsunset/features/about/about-manager.mjs";
 
 test("the address opens About from the family bar", () => {
 	const openings = [];
-	bindAboutDialog(true, () => ({
+	buildAboutDialogControls(true, () => ({
 		openFromBar: () => openings.push("family bar"),
 	}));
 	assert.deepEqual(openings, ["family bar"]);
@@ -12,7 +12,7 @@ test("the address opens About from the family bar", () => {
 
 test("a plain visit leaves the bound About closed", () => {
 	const actions = [];
-	bindAboutDialog(false, () => {
+	buildAboutDialogControls(false, () => {
 		actions.push("bound");
 		return { openFromBar: () => actions.push("opened") };
 	});
@@ -21,9 +21,10 @@ test("a plain visit leaves the bound About closed", () => {
 
 test("the bound About can be closed for an address", () => {
 	const actions = [];
-	const about = bindAboutDialog(false, () => ({
+	const about = buildAboutDialogControls(false, () => ({
 		openFromBar: () => actions.push("opened"),
-		hide: () => actions.push("closed"),
+		isOpen: () => true,
+		close: () => actions.push("closed"),
 	}));
 	about.hide();
 	assert.deepEqual(actions, ["closed"]);

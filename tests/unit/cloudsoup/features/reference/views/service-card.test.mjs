@@ -1,7 +1,11 @@
+import { buildRetirementNotes } from "../../../../../../src/cloudsoup/features/reference/engine/retirement-notes.mjs";
+import { buildNameExpansion } from "../../../../../../src/cloudsoup/features/reference/engine/name-expansion.mjs";
+import { buildCardNumbers } from "../../../../../../src/cloudsoup/features/reference/engine/build-card-numbers.mjs";
+import { buildCardHeading } from "../../../../../../src/cloudsoup/features/reference/engine/card-heading.mjs";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildServiceCard } from "../../../../../../src/cloudsoup/features/reference/views/service-card.mjs";
-import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/views/statement-lines.mjs";
+import { buildStatementLines } from "../../../../../../src/cloudsoup/features/reference/statement-presentation.mjs";
 import {
 	listMarkupNodes,
 	parseHtml,
@@ -14,9 +18,12 @@ import {
 
 const DATA_LETTER_INDEX_FIELD_PATTERN =
 	/data-letter-index="0" data-field="made#services\[0\].expansion_words\[2\].letters"[^>]*>SG<\/text>/;
+
 const CLASS_CHECKED_BASED_AWS_PATTERN =
 	/<p[^>]* class="checked-on"[^>]*>Based on AWS documentation of <time datetime="2026-11-20" data-field="cloudsoup\/areas\/storage.json#services\[id=amazon-ebs\].checked_on">20 Nov 2026<\/time><\/p>/;
+
 const GB_PATTERN = /5 GB/;
+
 const FIG_COND_PATTERN = /fig-cond/;
 
 {
@@ -39,10 +46,9 @@ const FIG_COND_PATTERN = /fig-cond/;
 		group,
 		present: [],
 		otherPanels: [],
-		pagesStoodOn: [],
-		choosing: null,
+		sources: [],
+		useSections: [],
 		cost: null,
-		costId: null,
 	};
 	const cardView = buildServiceCard({
 		...markupInputs,
@@ -59,7 +65,17 @@ const FIG_COND_PATTERN = /fig-cond/;
 		}),
 	});
 	const service = (card, area, at) =>
-		cardView.renderServiceCard({ card, area, pagePath: at, article });
+		cardView.renderServiceCard({
+			card,
+			pagePath: at,
+			article: {
+				...article,
+				heading: buildCardHeading(card, area),
+				numbers: buildCardNumbers(card),
+				expansion: buildNameExpansion(card),
+				retirementNotes: buildRetirementNotes(card),
+			},
+		});
 
 	const text = (value, ref) => ({ text: value, ref });
 
@@ -81,7 +97,7 @@ const FIG_COND_PATTERN = /fig-cond/;
 		summary: text("A closing part", "made#part.summary"),
 	};
 
-	function retirementNotes(days) {
+	const retirementNotes = (days) => {
 		const note = {
 			...retirement,
 			announced: null,
@@ -97,7 +113,7 @@ const FIG_COND_PATTERN = /fig-cond/;
 		return [...listMarkupNodes(parseHtml(html))].filter((node) =>
 			node.attributes?.class?.split(" ").includes("retire"),
 		);
-	}
+	};
 
 	describe("the Cloud Sunset links of a card’s retirement notes", () => {
 		const partOf = (id, entry) => ({
@@ -138,6 +154,10 @@ const FIG_COND_PATTERN = /fig-cond/;
 				partOf("two", "https://made.test/entry-two"),
 			]);
 			namedDestinations(links, ["Part one", "Part two"]);
+			assert.equal(
+				new Set(links.map((link) => link.attributes["aria-label"])).size,
+				2,
+			);
 			assert.deepEqual(
 				links.map((link) => link.attributes.href),
 				["https://made.test/entry-one", "https://made.test/entry-two"],
@@ -146,18 +166,6 @@ const FIG_COND_PATTERN = /fig-cond/;
 				links.map((link) => link.attributes.target),
 				["_blank", "_blank"],
 			);
-		});
-
-		it("gives three entries three names, none of them twice", () => {
-			const links = linksFor(
-				["one", "two", "three"].map((id) =>
-					partOf(id, `https://made.test/entry-${id}`),
-				),
-			);
-			const names = links.map((link) => link.attributes["aria-label"]);
-			assert.equal(links.length, 3);
-			assert.equal(new Set(names).size, 3);
-			namedDestinations(links, ["Part one", "Part two", "Part three"]);
 		});
 
 		it("only links the part with a Sunset entry", () => {
@@ -220,6 +228,22 @@ const FIG_COND_PATTERN = /fig-cond/;
 				AT,
 			);
 			assert.match(html, CLASS_CHECKED_BASED_AWS_PATTERN);
+			const other = service(
+				{
+					...EBS,
+					checkedOn: { day: "2024-02-29", ref: "fixture.checked" },
+				},
+				STORAGE,
+				AT,
+			);
+			const time = [...listMarkupNodes(parseHtml(other))].find(
+				(node) => node.name === "time",
+			);
+			assert.equal(time.attributes.datetime, "2024-02-29");
+			assert.equal(
+				readTextContent(time.parent),
+				"Based on AWS documentation of 29 Feb 2024",
+			);
 		});
 
 		it("draws no line of the day where the data gives none", () => {

@@ -1,18 +1,19 @@
 import { describe, it } from "node:test";
-
 import assert from "node:assert/strict";
-
 import { parseHtml } from "../../../../../src/shared/build/html.mjs";
-
 import { BUILT_EVIDENCE } from "../../../../check/built-evidence/settings.mjs";
-
 import { checkTargets } from "../../../../check/laws/check-targets.mjs";
 
 const BELOW_44_PX_PATTERN = /below 44px/;
+
 const RUNNING_TEXT_LINK_PATTERN = /running-text link/;
+
 const ROW_BUTTON_TARGET_PATTERN = /\.row-button .*target/;
+
 const TARGET_PATTERN = /--target/;
+
 const BUTTON_BLOCK_TARGET_PATTERN = /button block target/;
+
 const LI_BLOCK_TARGET_PATTERN = /li > a block target/;
 
 const readFindings = (body, head = "", assets = []) => {

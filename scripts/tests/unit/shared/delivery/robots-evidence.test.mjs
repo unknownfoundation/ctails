@@ -3,9 +3,9 @@ import { it } from "node:test";
 import { parseHtml } from "../../../../../src/shared/build/html.mjs";
 import {
 	findRobotsMetadata,
-	HEAD_START,
 	renderRobotsMetadata,
 } from "../../../../../src/shared/build/robots.mjs";
+import { HEAD_START } from "../../../../../src/shared/build/page-head.mjs";
 import {
 	hasRobotsTemplate,
 	renderRobotsFile,
@@ -15,8 +15,10 @@ import { buildSiteFixture } from "../../build/site/fixtures/assembly-values.mjs"
 
 const META_NAME_SECOND_BOT_CONTENT_INDEX_FOLLOW_PATTERN =
 	/<meta name="SecondBot" content="index, follow">/;
+
 const REVIEW_ROBOTS_META_PATTERN =
 	/<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">/;
+
 const META_NAME_FIRST_BOT_CONTENT_INDEX_FOLLOW_PATTERN =
 	/<meta name="FirstBot" content="index, follow">/;
 
@@ -48,11 +50,11 @@ it("recognizes the exact family crawler block under one head", () => {
 it("writes the crawler rules at the root with the same bytes on repeat assembly", () => {
 	const expected =
 		"User-agent: *\nDisallow: /\n\nUser-agent: FirstBot\nAllow: /\n\nUser-agent: SecondBot\nAllow: /\n";
-	const { out, assemble, readFileSync } = buildSiteFixture();
+	const { out, build, readFileSync } = buildSiteFixture();
 
 	assert.equal(renderRobotsFile([]), "User-agent: *\nDisallow: /\n");
 	for (const attempt of [1, 2]) {
-		assemble();
+		build();
 		assert.equal(
 			readFileSync(join(out, "robots.txt"), "utf8"),
 			expected,

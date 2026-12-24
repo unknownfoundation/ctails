@@ -4,7 +4,7 @@ import {
 	AREA_FORM_BRIEF,
 	AREA_FORM_EMPTY,
 	AREA_FORM_FULL,
-} from "../../../../../src/cloudsoup/engine/area-services.mjs";
+} from "../../../../../src/cloudsoup/consts/area-forms.mjs";
 import {
 	buildAreaPagePath as areaPage,
 	buildCardPagePath as cardPage,
@@ -15,7 +15,6 @@ import {
 	listMarkupNodes,
 	parseHtml,
 } from "../../../../../src/shared/build/html.mjs";
-import { FOLDED_LEVEL } from "../../../../support/cloudsoup/section-levels.mjs";
 
 const checkNoteCardPartNotesRetirementsHas = ({ card, retirements, page }) => {
 	for (const note of card.partNotes) {
@@ -39,6 +38,8 @@ const largest = (rows, measure, reason) => {
 	if (!winner) throw new Error(`Cloud Soup frame sample: no ${reason}`);
 	return { winner, size };
 };
+
+const FOLDED_LEVEL = 3;
 
 const hasThirdLevel = (section) => {
 	return (

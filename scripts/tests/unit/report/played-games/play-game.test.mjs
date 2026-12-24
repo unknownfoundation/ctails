@@ -2,9 +2,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-	readPlayedGameInputs,
 	planPlayedGames,
 	prepareGameCell,
+	readPlayedGameInputs,
 } from "../../../../report/played-games/matrix-cells.mjs";
 import { playGame } from "../../../../report/played-games/play-game.mjs";
 
@@ -167,4 +167,58 @@ it("wraps an incremented maximum seed to the same game as seed zero", () => {
 		gameIndex: 1,
 	});
 	assert.deepEqual(wrapped, { ...first, seed: 4294967295, gameIndex: 1 });
+});
+
+const MUST_OWN_TABLE_PATTERN = /must own its table/;
+
+it("advances only a candidate table owned by its engine", () => {
+	const configured = readPlayedGameInputs();
+	const [cell] = planPlayedGames(configured, {
+		game: "flash",
+		seats: "2",
+		way: "aloud",
+		timer: "120",
+	}).cells;
+	const { engine, draft } = prepareGameCell(configured, cell);
+	const inputs = { seed: 7, tableId: "candidate", now: 0 };
+	const candidate = engine.startCandidate(draft, inputs).table;
+	const other = engine.start(draft, inputs).table;
+	const action = {
+		...engine
+			.listLegalActions(candidate)
+			.find((move) => move.type === "choose"),
+		tableId: "candidate",
+		revision: 0,
+		now: 0,
+	};
+	assert.throws(
+		() => engine.advanceCandidate(other, action),
+		new RegExp(MUST_OWN_TABLE_PATTERN),
+	);
+	assert.doesNotThrow(() =>
+		assert.equal(engine.advanceCandidate(candidate, action).table.revision, 1),
+	);
+});
+
+it("finishes Last card when the starter has reopened the round and another seat is still owed a turn", () => {
+	const inputs = readPlayedGameInputs();
+	const [cell] = planPlayedGames(inputs, {
+		game: "last-card",
+		seats: "2",
+		setting: "6",
+		decks: "1",
+		way: "pick",
+		timer: "120",
+		accuracy: "right",
+		fraction: "0.5",
+		timeout: "none",
+		strategy: "strategic",
+		stress: "plain",
+	}).cells;
+	const trial = playGame(cell, prepareGameCell(inputs, cell), {
+		settings: inputs.settings,
+		seed: 20261222,
+		gameIndex: 0,
+	});
+	assert.equal(trial.reason, "empty-hand");
 });

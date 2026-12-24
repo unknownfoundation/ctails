@@ -2,15 +2,23 @@
 import { listMarkupNodes, parseHtml } from "../../../shared/build/html.mjs";
 
 const whitespacePattern = /\s+/;
+
 const spaceOrCommaPattern = /[\s,]+/;
 
 const STUMP_DRAWING = "assets/drawings/stump.svg";
+
 const VIEW_BOX_VALUES = 4;
+
 const SURFACE_SHARE_DECIMALS = 6;
+
+// The rounded shares keep the table's coordinates stable across the scale of the drawing.
+/** @param {number} length @param {number} span */
+const calculateSurfaceShare = (length, span) =>
+	Number((length / span).toFixed(SURFACE_SHARE_DECIMALS));
 
 /** @typedef {{name?: string, attributes?: Record<string, string>}} DrawingNode */
 /** @param {(file: string) => string} readDrawing */
-export function readStumpSurface(readDrawing) {
+export const readStumpSurface = (readDrawing) => {
 	const document = parseHtml(readDrawing(STUMP_DRAWING));
 	/** @type {DrawingNode[]} */
 	const nodes = [...listMarkupNodes(document)];
@@ -38,15 +46,10 @@ export function readStumpSurface(readDrawing) {
 		Math.min(width, height, across, down) <= 0
 	)
 		throw new Error(`${STUMP_DRAWING}: invalid viewBox or stump-bark ellipse`);
-
-	// The rounded shares keep the table's coordinates stable across the scale of the drawing.
-	/** @param {number} length @param {number} span */
-	const calculateSurfaceShare = (length, span) =>
-		Number((length / span).toFixed(SURFACE_SHARE_DECIMALS));
 	return {
 		centreX: calculateSurfaceShare(x - left, width),
 		centreY: calculateSurfaceShare(y - top, height),
 		radiusX: calculateSurfaceShare(across, width),
 		radiusY: calculateSurfaceShare(down, height),
 	};
-}
+};

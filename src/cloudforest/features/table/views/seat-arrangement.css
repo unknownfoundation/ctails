@@ -88,7 +88,7 @@
 		margin-inline-start: calc(var(--row-step) - var(--card-width));
 	}
 	/* the card under the pointer or with the focus rises above the row, in its own place: it covers no more of a neighbour than at rest */
-	.table:not([data-engine="collect"])
+	.table:not([data-game="collect"])
 		.seat.is-turn
 		.hand
 		> li:has([data-playable]):not(:has([data-quiet-focus])):is(
@@ -100,7 +100,7 @@
 			calc(var(--raise) * -1);
 	}
 	/* Scrollable rows have real card positions inside the rail. Focus can stop wherever the full face fits. */
-	.table[data-engine="last-card"]
+	.table[data-game="last-card"]
 		.seat.is-turn
 		.hand
 		> li:has([data-playable]):not(:has([data-quiet-focus])):is(
@@ -110,7 +110,7 @@
 		) {
 		z-index: 1;
 	}
-	.table:not([data-engine="collect"])
+	.table:not([data-game="collect"])
 		.seat.is-turn
 		.hand[data-hand-scroll]
 		> li:has([data-playable]):not(:has([data-quiet-focus])):is(
@@ -120,7 +120,7 @@
 		) {
 		translate: var(--hand-shift, 0px) calc(-1 * var(--raise));
 	}
-	.table:not([data-engine="ladder"])
+	.table:not([data-game="ladder"])
 		.seat
 		.hand
 		> li:not(
@@ -130,7 +130,7 @@
 			:hover:has([data-playable])
 		)
 		.caption:not([data-caption="service"]),
-	.table[data-engine="ladder"]
+	.table[data-game="ladder"]
 		.seat
 		.hand:not([data-hand-scroll])
 		> li:not(:last-child)
@@ -140,7 +140,7 @@
 			calc(var(--row-step) - var(--card-rim) - var(--card-caption-clearance))
 		);
 	}
-	.table[data-engine="collect"]
+	.table[data-game="collect"]
 		.seat.is-turn
 		.hand
 		> li:not(.gone, .drawn, :nth-last-child(1 of :not(.gone, .drawn)))
@@ -148,7 +148,7 @@
 		--collect-icon-inset: var(--surface-hair);
 	}
 	/* A waiting hand's icon fits the strip its neighbour leaves open, even while the cards lean (as published). */
-	.table[data-engine="collect"]
+	.table[data-game="collect"]
 		.seat:not(.is-turn)
 		.hand
 		> li:not(.gone, .drawn, :nth-last-child(1 of :not(.gone, .drawn)))
@@ -183,13 +183,13 @@
 }
 
 /* A card flies with its destination hand's icon size; during the opening deal every hand uses the waiting size. */
-.table[data-engine="collect"]:not([data-opening-deal])
+.table[data-game="collect"]:not([data-opening-deal])
 	:is(.seat.is-turn .hand, .dealing-card[data-to-turn])
 	.card {
 	--collect-icon-size: calc(var(--seat-service-icon) + var(--space-1));
 }
 
-.table[data-engine="last-card"] .seat:not(.is-turn) .hand-count {
+.table[data-game="last-card"] .seat:not(.is-turn) .hand-count {
 	display: none;
 }
 
@@ -213,7 +213,7 @@
 		flex-basis: var(--card-width);
 	}
 	/* The frame and its inset share the exposed strip when the next card overlaps it. */
-	.table[data-engine="collect"]
+	.table[data-game="collect"]
 		.seat.is-turn
 		.hand
 		> li:not(.gone, .drawn, :nth-last-child(1 of :not(.gone, .drawn)))
@@ -250,14 +250,14 @@
 	@scope (
 		:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])
 	) {
-		:is(.table[data-engine="collect"] .hand, .flash-board)
+		:is(.table[data-game="collect"] .hand, .flash-board)
 			> li
 			.pick:enabled
 			> .card {
 			transition: translate calc(var(--dur-fan) * var(--motion-share))
 				var(--easing-out);
 		}
-		:is(.table[data-engine="collect"] .hand, .flash-board)
+		:is(.table[data-game="collect"] .hand, .flash-board)
 			> li:not(:has([data-quiet-focus])):is(
 				:hover,
 				:has(.pick:focus-visible)
@@ -265,7 +265,7 @@
 			position: relative;
 			z-index: 1;
 		}
-		.table[data-engine="collect"]
+		.table[data-game="collect"]
 			.seat
 			.hand:not([data-hand-scroll])
 			> li:not(:has([data-quiet-focus])):is(
@@ -274,7 +274,7 @@
 			):has(.pick:enabled) {
 			position: absolute;
 		}
-		:is(.table[data-engine="collect"] .hand, .flash-board)
+		:is(.table[data-game="collect"] .hand, .flash-board)
 			> li:not(:has([data-quiet-focus])):is(:hover, :has(.pick:focus-visible))
 			.pick:enabled
 			> .card {
@@ -300,7 +300,7 @@
 		display: grid;
 		align-content: center;
 	}
-	.table:is([data-engine="last-card"], [data-engine="flash"]) .plate {
+	.table:is([data-game="last-card"], [data-game="flash"]) .plate {
 		min-block-size: calc(
 			3 *
 			var(--type-1) *
@@ -321,7 +321,7 @@
 @scope (
 	:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])
 ) {
-	.table[data-engine="ladder"] .points {
+	.table[data-game="ladder"] .points {
 		display: grid;
 	}
 }

@@ -7,7 +7,6 @@ import {
 	realpathSync,
 	symlinkSync,
 	utimesSync,
-	writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -162,10 +161,10 @@ const bindSiteScratchCases = (commands, prepareSite) => {
 describe("site runner scratch", () => {
 	const prepareSiteScratch = (root) => {
 		for (const runner of [
-			"site-acceptance",
-			"build-freshness",
-			"site-test-suites",
-			"site-test-levels",
+			"site-acceptance.mjs",
+			"build-freshness.mjs",
+			"site-test-suites.mjs",
+			"site-test-levels.mjs",
 		]) {
 			const path = `scripts/run/${runner}`;
 			cpSync(new URL(path, site), join(root, path), { recursive: true });
@@ -173,35 +172,19 @@ describe("site runner scratch", () => {
 		for (const path of [
 			"scripts/shared/browser-preview/",
 			"tests/browser/shared/support/score.mjs",
-			"tests/browser/shared/support/animation-ids.mjs",
+			"tests/browser/shared/support/browser-animations.mjs",
 		])
 			cpSync(new URL(path, site), join(root, path), { recursive: true });
 		cpSync(new URL("tests/support/", site), join(root, "tests/support"), {
 			recursive: true,
 		});
-		// The skipped-browser entry never opens addresses; it still calls its real child-log allocator.
-		const addressCounts = join(
-			root,
-			"tests/browser/shared/support/addresses/address-counts.mjs",
-		);
-		mkdirSync(dirname(addressCounts), { recursive: true });
-		writeFileSync(
-			addressCounts,
-			`export const checkAddressObservations = () => {};
-    export const readAddressCounts = () => {};`,
-		);
-		writeFileSync(
-			join(dirname(addressCounts), "plan.mjs"),
-			`export const formatAddressObservation = () => {};
-    export const planAddresses = () => {};`,
-		);
 	};
 	const commands = [
 		[
 			"acceptance child logs",
 			"site-accept-",
 			(root) => [
-				join(root, "scripts/run/site-acceptance/site-acceptance.mjs"),
+				join(root, "scripts/run/site-acceptance.mjs"),
 				"cloudsunset",
 				"--skip-browser",
 			],
@@ -209,10 +192,7 @@ describe("site runner scratch", () => {
 		[
 			"review build suite",
 			"ctales-suite-",
-			(root) => [
-				join(root, "scripts/run/site-test-suites/site-test-suites.mjs"),
-				"build",
-			],
+			(root) => [join(root, "scripts/run/site-test-suites.mjs"), "integration"],
 		],
 		[
 			"reference build",
@@ -220,16 +200,7 @@ describe("site runner scratch", () => {
 			(root) => [
 				"--input-type=module",
 				"-e",
-				`import { openBuildReference } from './scripts/shared/testing/build-reference.mjs'; openBuildReference('HEAD', ${JSON.stringify(root)});`,
-			],
-		],
-		[
-			"browser profile",
-			"tests-profile-",
-			() => [
-				"--input-type=module",
-				"-e",
-				`import { browser } from './scripts/shared/browser-preview/chrome-devtools-session.mjs'; await browser(9739, { env: {...process.env, CHROME: process.execPath} });`,
+				`import { openBuildReference } from './scripts/shared/build-comparison/build-reference.mjs'; openBuildReference('HEAD', ${JSON.stringify(root)});`,
 			],
 		],
 	];

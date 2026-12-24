@@ -22,7 +22,7 @@ it("the command reads selected source, data and built files from the same root",
 		writeFileSync(path, text);
 	}
 	const command = fileURLToPath(
-		new URL("../../../../check/domains/domains.mjs", import.meta.url),
+		new URL("../../../../check/domains.mjs", import.meta.url),
 	);
 	const result = spawnSync(
 		process.execPath,

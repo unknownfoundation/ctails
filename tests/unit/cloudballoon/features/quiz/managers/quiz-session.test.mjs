@@ -1,31 +1,31 @@
 // Exercise the verdict and event handler with their page, clock and sound effects held still.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { feature } from "../../../../../fixtures/cloudballoon/quiz-session-fixture.mjs";
+import {
+	applySittingInput,
+	buildQuestionControls,
+	buildSittingOpening,
+} from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
+import { applyClockVisibility } from "../../../../../../src/cloudballoon/features/quiz/managers/answer-timer.mjs";
+import { buildQuestionView } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import {
 	applySittingTransition,
 	bindQuizSession,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/quiz-session.mjs";
-import { applyClockVisibility } from "../../../../../../src/cloudballoon/features/quiz/managers/answer-timer.mjs";
 import {
 	applySitting,
 	sittingState,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/sitting-state.mjs";
-import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
-import { buildQuestionView } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import { renderChoiceFace } from "../../../../../../src/shared/controls/render-choice-face.mjs";
+import { resolveCountdownSignal } from "../../../../../../src/shared/controls/resolve-countdown-signal.mjs";
+import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 import {
-	buildQuestionControls,
-	buildSittingOpening,
-	applySittingInput,
-} from "../../../../../../src/cloudballoon/features/quiz/engine/sitting.mjs";
-import { buildAnswerHistory as answers } from "../../../../../../src/cloudballoon/adapters/answer-history.mjs";
-import {
+	answerHistoryOf as answers,
 	question,
 	rules,
 	storeOf,
 } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
-import { resolveCountdownSignal } from "../../../../../../src/shared/controls/resolve-countdown-signal.mjs";
+import { feature } from "../../../../../fixtures/cloudballoon/quiz-session-fixture.mjs";
 
 const openReviewQuestion = () =>
 	buildSittingOpening({
@@ -40,7 +40,8 @@ const openReviewQuestion = () =>
 
 const NEW_QUIZ_EVENT_PATTERN = /newQuizEvent/;
 
-const RETURN_LINKS = ".other-quizzes, .masthead-small a";
+const RETURN_LINKS = "a[href]";
+
 const bindSession = (test, { begin = () => undefined, flight = {} } = {}) => {
 	const listeners = { document: [], link: null, retry: null, again: null };
 	const heading = {
@@ -52,6 +53,7 @@ const bindSession = (test, { begin = () => undefined, flight = {} } = {}) => {
 	const world = { dataset: { state: "report" } };
 	const scrolls = [];
 	const link = {
+		matches: (selector) => selector === ".other-quizzes",
 		addEventListener: (_type, listener) => {
 			listeners.link = listener;
 		},
@@ -87,10 +89,14 @@ const bindSession = (test, { begin = () => undefined, flight = {} } = {}) => {
 	});
 	document.addEventListener = (type, listener) =>
 		listeners.document.push([type, listener]);
-	bindQuizSession(begin, {
-		bindScoreFlightEndings: () => undefined,
-		...flight,
-	});
+	bindQuizSession(
+		begin,
+		{
+			bindScoreFlightEndings: () => undefined,
+			...flight,
+		},
+		() => false,
+	);
 	return { listeners, heading, world, scrolls, document };
 };
 
@@ -139,7 +145,7 @@ it("watches the tab's visibility for the clock and hands a request for more ques
 
 	applySittingTransition({
 		state: { phase: "report" },
-		events: [{ type: "againAsked", n: 40 }],
+		events: [{ type: "againAsked", questionCount: 40 }],
 	});
 	assert.deepEqual(begun, [40]);
 });
@@ -147,7 +153,10 @@ it("watches the tab's visibility for the clock and hands a request for more ques
 it("every unknown event fails by name and both start events have explicit handling", () => {
 	const { context } = feature();
 	const fire = (type) =>
-		context.applySittingTransition({ state: null, events: [{ type }] });
+		context.applySittingTransition({
+			state: { phase: "report" },
+			events: [{ type }],
+		});
 	for (const type of ["started", "retryStarted"])
 		assert.doesNotThrow(() => fire(type));
 	assert.throws(() => fire("newQuizEvent"), new RegExp(NEW_QUIZ_EVENT_PATTERN));
@@ -246,6 +255,37 @@ it("the quiet answer consumer leaves an existing live history in place", () => {
 	assert.deepEqual(areaHistory().readAnsweredIds("A"), ["two", "one"]);
 });
 
+it("a wrong live verdict leaves the correct-answer history unchanged", () => {
+	const { context } = feature();
+	const store = storeOf({});
+	const history = () =>
+		answers({ store, areas: { A: ["one", "two"] }, fingerprint: "fixture" });
+	context.answerHistory = history();
+	context.onVerdict = () => undefined;
+	const wrong = applySittingInput(openReviewQuestion(), {
+		type: "pick",
+		choice: "a",
+		id: "one",
+		sittingId: "review",
+		round: 1,
+		at: 0,
+	});
+	assert.equal(wrong.state.results.one.outcome, "wrong");
+	context.applySittingTransition(wrong);
+	assert.deepEqual(history().readAnsweredIds("A"), []);
+	const right = applySittingInput(openReviewQuestion(), {
+		type: "pick",
+		choice: "c",
+		id: "one",
+		sittingId: "review",
+		round: 1,
+		at: 0,
+	});
+	assert.equal(right.state.results.one.outcome, "right");
+	context.applySittingTransition(right);
+	assert.deepEqual(history().readAnsweredIds("A"), ["one"]);
+});
+
 it("the choice click handler ignores selected text and records one verdict on a plain click", () => {
 	const { context, element } = feature();
 	const initial = openReviewQuestion();
@@ -269,11 +309,14 @@ it("the choice click handler ignores selected text and records one verdict on a 
 		step: applySittingInput,
 		verdicts,
 		performance: { now: () => 0 },
-		getSelection: () => ({ anchorNode: text, toString: () => selectedText }),
 		buildQuestionView,
 		renderChoiceFace,
 		startAnswerClock: () => undefined,
 		world: { dataset: {}, classList: { remove: () => undefined } },
+	});
+	context.window.getSelection = () => ({
+		anchorNode: text,
+		toString: () => selectedText,
 	});
 	context.sittingState.sitting = initial;
 	context.onVerdict = (event) => verdicts.push(event);

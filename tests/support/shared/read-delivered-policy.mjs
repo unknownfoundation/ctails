@@ -3,9 +3,13 @@ import { createHash } from "node:crypto";
 import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
 
 const HASH_SOURCE = /^'sha256-[A-Za-z0-9+/]+={0,2}'$/;
+
 const EVENT_HANDLER_NAME = /^on[a-z]+$/;
+
 const DATA_BLOCK_TYPE = /^application\/(?:ld\+)?json$/;
+
 const PREVIEW_LENGTH = 40;
+
 const UNSAFE_HASHES = "'unsafe-hashes'";
 
 // A directive allows only the sources its own purpose needs: a stylesheet may carry inline styles and an image a data address, and a script takes neither.
