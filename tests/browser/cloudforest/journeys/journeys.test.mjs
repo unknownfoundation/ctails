@@ -19,7 +19,9 @@ const startLastCard = async (surface) => {
 test("Enter on the paused table End game does not wake the owl @desktop", async ({
 	page,
 }) => {
-	await page.goto("/cloudforest/index.html?state=paused");
+	await page.goto(
+		"/cloudforest/index.html?screen=table&game=last-card&state=question&pause=pressed",
+	);
 	const owl = page.locator(".pause-art");
 	await expect(owl).toBeVisible();
 	await expect(owl).not.toHaveAttribute("data-owl-mood", "wake");
@@ -53,7 +55,9 @@ test("Enter on the paused table End game does not wake the owl @desktop", async 
 test("Space activates Keep playing in the End game confirmation @desktop", async ({
 	page,
 }) => {
-	await page.goto("/cloudforest/index.html?state=choose");
+	await page.goto(
+		"/cloudforest/index.html?screen=table&game=last-card&state=your-turn",
+	);
 	await page.locator("#over").click();
 	const leave = page.locator("#leave");
 	const safe = leave.getByRole("button", { name: "Keep playing" });
@@ -170,7 +174,9 @@ for (const { width, height, tag } of [
 	}, testInfo) => {
 		await page.setViewportSize({ width, height });
 		await page.emulateMedia({ reducedMotion: "reduce" });
-		await page.goto("/cloudforest/index.html?state=paused");
+		await page.goto(
+			"/cloudforest/index.html?screen=table&game=last-card&state=question&pause=pressed",
+		);
 		const owl = page.locator(".pause-owl");
 		const bubble = page.locator(".pause-bubble");
 		await expect(owl).toBeVisible();

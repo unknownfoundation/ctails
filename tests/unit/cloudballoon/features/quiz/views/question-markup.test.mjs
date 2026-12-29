@@ -92,9 +92,9 @@ it("accepts taller verdict faces and rejects a missed edge hit", async () => {
 		height: VERDICT_HEIGHT,
 		hits: [label, label, label],
 	}));
-	let openedState;
+	let openedExample;
 	const loadAddress = (address) => {
-		openedState = new URL(address).searchParams.get("state");
+		openedExample = new URL(address).searchParams.get("example");
 	};
 	const checkReady = (reachedState) => {
 		assert.ok(reachedState());
@@ -104,7 +104,7 @@ it("accepts taller verdict faces and rejects a missed edge hit", async () => {
 		until: checkReady,
 		read: () => targets,
 	};
-	const isReady = () => openedState === "evidence";
+	const isReady = () => openedExample === "evidence";
 	const [, run] = balloonActionCases({
 		page,
 		url: "file:///cloudballoon/index.html",

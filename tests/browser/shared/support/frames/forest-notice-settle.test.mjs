@@ -9,15 +9,15 @@ import {
 it("pins the replacement review seed on both roots, preserving the notice and other parameters", () => {
 	for (const root of ["/reference", "/candidate"]) {
 		const url = new URL(
-			`file://${root}/cloudforest/index.html?notice=1&sound=off`,
+			`file://${root}/cloudforest/index.html?screen=table&game=last-card&state=your-turn&notice=progress-lost&sound=off`,
 		);
 		assert.equal(forestNoticeFrameAddress(url), true);
 		assert.equal(url.searchParams.get("seed"), "42");
-		assert.equal(url.searchParams.get("notice"), "1");
+		assert.equal(url.searchParams.get("notice"), "progress-lost");
 		assert.equal(url.searchParams.get("sound"), "off");
 	}
 	const normal = new URL(
-		"file:///candidate/cloudforest/index.html?state=choose",
+		"file:///candidate/cloudforest/index.html?screen=table&game=last-card&state=your-turn",
 	);
 	assert.equal(forestNoticeFrameAddress(normal), false);
 	assert.equal(normal.searchParams.has("seed"), false);

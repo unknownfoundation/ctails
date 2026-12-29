@@ -39,7 +39,7 @@ const registerIdentifiesReviewQuestionBothCounterCases = ({
 		for (const counterPattern of ["Only {n}", "Only {m}", null]) {
 			assert.equal(reachedBalloon({ counterPattern, expectedError }), false);
 		}
-		const address = "cloudballoon/index.html?state=question";
+		const address = "cloudballoon/index.html?screen=question";
 		assert.equal(
 			reachedBalloon({
 				address,
@@ -67,7 +67,7 @@ const registerIdentifiesReviewQuestionBothCounterCases = ({
 	});
 
 	it("shows the third question of a default review", () => {
-		const address = "cloudballoon/index.html?state=question";
+		const address = "cloudballoon/index.html?screen=question";
 		assert.equal(
 			reachedBalloon({
 				address,
@@ -89,7 +89,7 @@ const registerIdentifiesReviewQuestionBothCounterCases = ({
 
 const registerHomeNoticeAreBothPaintedCases = ({ balloonAt }) => {
 	it("the home and notice are both painted for a notice review", () => {
-		const address = "cloudballoon/index.html?state=home&notice=1";
+		const address = "cloudballoon/index.html?screen=home&notice=progress-lost";
 		const world = { state: "home" };
 		const elements = {
 			"#home button[data-area]": painted,
@@ -116,18 +116,18 @@ const registerHomeNoticeAreBothPaintedCases = ({ balloonAt }) => {
 	it("the no-script example shows its home and the About address opens its own dialog", () => {
 		const homeAddress = "cloudballoon/index.html";
 		assert.equal(
-			balloonAt(`${homeAddress}?state=noscript`, {
+			balloonAt(`${homeAddress}?screen=home&script=off`, {
 				reading: true,
 				elements: { "#home": painted },
 			}),
 			true,
 		);
 		assert.equal(
-			balloonAt(`${homeAddress}?state=noscript`, { reading: true }),
+			balloonAt(`${homeAddress}?screen=home&script=off`, { reading: true }),
 			false,
 		);
 		assert.equal(
-			balloonAt(`${homeAddress}?state=noscript`, {
+			balloonAt(`${homeAddress}?screen=home&script=off`, {
 				reading: true,
 				elements: {
 					"#home": {
@@ -143,7 +143,7 @@ const registerHomeNoticeAreBothPaintedCases = ({ balloonAt }) => {
 			"#dialog-about": painted,
 		};
 		const about = (extra) =>
-			balloonAt(`${homeAddress}?state=home&dialog=about`, {
+			balloonAt(`${homeAddress}?screen=home&dialog=about`, {
 				world: { state: "home" },
 				elements: { ...elements, ...extra },
 			});
@@ -153,7 +153,7 @@ const registerHomeNoticeAreBothPaintedCases = ({ balloonAt }) => {
 
 	it("shows the selected setup area, quiz length and time", () => {
 		const address =
-			"cloudballoon/index.html?state=setup&area=compute&length=60&time=120";
+			"cloudballoon/index.html?screen=setup&area=compute&quiz-length=60&question-time=120";
 		const setup = (area, length, time) =>
 			balloonAt(address, {
 				elements: {
@@ -176,19 +176,22 @@ const registerHomeNoticeAreBothPaintedCases = ({ balloonAt }) => {
 			state,
 			{ right, missed, steps = "8", paintedEnd = true },
 		) =>
-			balloonAt(`cloudballoon/index.html?state=${state}`, {
-				world: { state, steps },
-				elements: {
-					"#end": paintedEnd ? painted : null,
-					"#end-heading .e-up": {
-						textContent: `${state === "end" ? right : REVIEW_RIGHT} right.`,
+			balloonAt(
+				`cloudballoon/index.html?screen=report${state === "summit" ? "&earlier-answers=all-right" : ""}`,
+				{
+					world: { state, steps },
+					elements: {
+						"#end": paintedEnd ? painted : null,
+						"#end-heading .e-up": {
+							textContent: `${state === "end" ? right : REVIEW_RIGHT} right.`,
+						},
+						"#summit-heading .e-up": {
+							textContent: `${state === "summit" ? right : SUMMIT_RIGHT} right.`,
+						},
+						"#end .e-miss": { textContent: `${missed} missed.` },
 					},
-					"#summit-heading .e-up": {
-						textContent: `${state === "summit" ? right : SUMMIT_RIGHT} right.`,
-					},
-					"#end .e-miss": { textContent: `${missed} missed.` },
 				},
-			});
+			);
 		assert.equal(
 			reached("end", { right: REVIEW_RIGHT, missed: REVIEW_MISSED }),
 			true,

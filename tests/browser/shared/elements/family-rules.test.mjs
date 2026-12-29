@@ -98,19 +98,19 @@ const registerButtonWordsAreCentredWithinCases = ({ view, current, open }) => {
 			[
 				"cloudsoup",
 				"databases/amazon-aurora/index.html",
-				"a.step, [data-web-search]",
+				"[data-web-search]",
 				":scope > span",
 			],
-			["cloudballoon", "index.html?state=question", ".choice", ".choice-text"],
+			["cloudballoon", "index.html?screen=question", ".choice", ".choice-text"],
 			[
 				"cloudballoon",
-				"index.html?state=setup",
+				"index.html?screen=setup",
 				"#dialog-set .action-button",
 				":scope > span",
 			],
 			[
 				"cloudforest",
-				"index.html?screen=end",
+				"index.html?screen=end&game=last-card",
 				"#end .action-button",
 				":scope > span",
 			],
@@ -142,13 +142,13 @@ const registerButtonWordsAreCentredWithinCases = ({ view, current, open }) => {
 			],
 			[
 				"cloudballoon",
-				"index.html?state=home",
+				"index.html?screen=home",
 				".quiz-icons .service-icon img",
 			],
 			[
 				"cloudforest",
-				"index.html?game=collect&state=" +
-					(view.width === VIEWS[0].width ? "ready" : "question"),
+				"index.html?screen=table&game=collect&state=" +
+					(view.width === VIEWS[0].width ? "your-turn" : "question"),
 				'.icon-backing img[src*="/aws/"]',
 			],
 			["cloudsunset", "index.html", '.row img[src*="/aws/"]'],
@@ -184,8 +184,16 @@ const registerBalloonForestKeepAnsweredOutcomeCases = ({
 	test(`Balloon and Forest keep the answered outcome at full contrast at ${view.width}`, async () => {
 		const { tab } = current();
 		for (const [site, address, selector] of [
-			["cloudballoon", "index.html?state=wrong", ".has-verdict .verdict-say"],
-			["cloudforest", "index.html?state=wrong", "#question-window .verdict"],
+			[
+				"cloudballoon",
+				"index.html?screen=question&state=wrong",
+				".has-verdict .verdict-say",
+			],
+			[
+				"cloudforest",
+				"index.html?screen=table&game=last-card&state=wrong",
+				"#question-window .verdict",
+			],
 		]) {
 			await open(site, address, view);
 			await tab.settle();
@@ -206,7 +214,11 @@ const registerBalloonForestKeepAnsweredOutcomeCases = ({
 
 	test(`Forest keeps the turn cue and game pieces inside the board stacking context at ${view.width}`, async () => {
 		const { tab } = current();
-		await open("cloudforest", "index.html?state=played", view);
+		await open(
+			"cloudforest",
+			"index.html?screen=table&game=last-card&state=question",
+			view,
+		);
 		const paint = await tab.js(`(() => {
         const board = document.querySelector('.table');
         const pieces = [...document.querySelectorAll('.seat .hand, .pile')];
@@ -275,7 +287,7 @@ const registerSpaceTypesFieldAdvancesBalloonCases = ({
 }) => {
 	test(`Space types in a field and advances Balloon's answered question outside it at ${view.width}`, async () => {
 		const { tab } = current();
-		await open("cloudballoon", "index.html?state=wrong", view);
+		await open("cloudballoon", "index.html?screen=question&state=wrong", view);
 		assert.equal(
 			await tab.js('document.querySelector(".world").dataset.state'),
 			"wrong",

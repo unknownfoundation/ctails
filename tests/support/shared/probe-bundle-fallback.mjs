@@ -13,7 +13,11 @@ export const probeBundleFallback = (earlyScript, documentElement) => {
 		addEventListener: (type, listener, isCapture) =>
 			listeners.push({ type, listener, isCapture }),
 	};
-	runInNewContext(earlyScript, { document });
+	runInNewContext(earlyScript, {
+		document,
+		location: { search: "" },
+		URLSearchParams,
+	});
 	return {
 		listeners: listeners.map(({ type, isCapture }) => ({ type, isCapture })),
 		failScript: (attributes) => {

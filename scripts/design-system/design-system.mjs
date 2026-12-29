@@ -1,6 +1,6 @@
 // Builds the sites for review, writes a menu page of their registered states beside them and serves both on this machine.
 // Usage: [<site>] [--port=<port>]
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { listProductsInBarOrder } from "../../src/shared/build/places.mjs";
@@ -26,6 +26,11 @@ export const resolveMenuSites = (requested, { products, titledSites }) => {
 	return [requested];
 };
 
+export const renderSoundPage = (page) =>
+	page.replace(
+		"<head>",
+		'<head><script>Object.defineProperty(window,"localStorage",{value:null})</script>',
+	);
 const runDesignSystem = (args) => {
 	const {
 		values: { port },
@@ -45,6 +50,20 @@ const runDesignSystem = (args) => {
 		menus.map((menu) => menu.site),
 		{ root: ROOT, dist: join(root, REPOSITORY_LAYOUT.distributionFolder) },
 	);
+	for (const menu of menus) {
+		if (!menu.sounds.length) continue;
+		const address = menu.soundAddress.split("?")[0];
+		const page = readFileSync(
+			join(root, REPOSITORY_LAYOUT.distributionFolder, address),
+			"utf8",
+		);
+		// The player starts with its normal unsaved preference in a document without storage.
+		menu.soundAddress = `${menu.site}/sound.html`;
+		writeFileSync(
+			join(root, REPOSITORY_LAYOUT.distributionFolder, menu.soundAddress),
+			renderSoundPage(page),
+		);
+	}
 	writeFileSync(
 		join(root, REPOSITORY_LAYOUT.assembledLanding),
 		renderMenuPage(menus),

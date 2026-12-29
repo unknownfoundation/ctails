@@ -18,28 +18,28 @@ const UNREACHABLE_PATTERN = /unreachable/i;
 
 const scoreboards = [
 	[],
-	[["one-seat", [1]]],
+	[["one-player", [1]]],
 	[
-		["one", [1, 2]],
-		["all-tied", [1, 1]],
+		["one-winner", [1, 2]],
+		["all-share-first", [1, 1]],
 	],
 	[
-		["one", [1, 2, 3]],
-		["shared-first-2", [1, 1, 3]],
-		["all-tied", [1, 1, 1]],
-		["shared-second", [1, 2, 2]],
+		["one-winner", [1, 2, 3]],
+		["two-share-first", [1, 1, 3]],
+		["all-share-first", [1, 1, 1]],
+		["two-share-second", [1, 2, 2]],
 	],
 	[
-		["one", [1, 2, 3, 4]],
-		["shared-first-2", [1, 1, 3, 4]],
-		["shared-first-3", [1, 1, 1, 4]],
-		["all-tied", [1, 1, 1, 1]],
-		["shared-second", [1, 2, 2, 2]],
+		["one-winner", [1, 2, 3, 4]],
+		["two-share-first", [1, 1, 3, 4]],
+		["three-share-first", [1, 1, 1, 4]],
+		["all-share-first", [1, 1, 1, 1]],
+		["two-share-second", [1, 2, 2, 2]],
 	],
 ];
 describe("End matrix", () => {
 	for (const rule of [lastCardGame, ladder, collect])
-		for (const end of ["early", "decks"]) {
+		for (const end of ["early", "decks-empty"]) {
 			for (const count of rule === ladder ? [1, 2, 3, 4] : [2, 3, 4])
 				for (const [outcome, places] of scoreboards[count]) {
 					it([rule.id, end, count, outcome].join(" "), async () => {
@@ -50,8 +50,8 @@ describe("End matrix", () => {
 						const ended = scriptedEnd(table, rule, { cards, end, outcome });
 						const order =
 							rule === collect &&
-							end === "decks" &&
-							outcome === "shared-first-2" &&
+							end === "decks-empty" &&
+							outcome === "two-share-first" &&
 							count === 4
 								? [0, 2, 1, 3]
 								: table.seats.map((_, i) => i);
@@ -61,7 +61,7 @@ describe("End matrix", () => {
 						]);
 						assert.equal(
 							ended.endReason,
-							end === "decks" ? "decks-spent" : rule.endReasons[0],
+							end === "decks-empty" ? "decks-spent" : rule.endReasons[0],
 						);
 						assert.deepEqual(
 							rule
@@ -103,8 +103,8 @@ it("refuses an unreachable sharing before scripting scores", async () => {
 		() =>
 			scriptedEnd(table, collect, {
 				cards,
-				end: "decks",
-				outcome: "shared-first-2",
+				end: "decks-empty",
+				outcome: "two-share-first",
 			}),
 		new RegExp(UNREACHABLE_PATTERN),
 	);

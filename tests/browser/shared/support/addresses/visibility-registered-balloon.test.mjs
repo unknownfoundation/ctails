@@ -15,16 +15,17 @@ const MISSING_POSITION_LENGTH_QUESTION_PATTERN =
 
 const forestAt = buildForestAt(reachedState);
 
-const BALLOON_REVIEW = "cloudballoon/index.html?state=question&q=5&steps=12";
+const BALLOON_REVIEW =
+	"cloudballoon/index.html?screen=question&question-number=5&quiz-length=12";
 
-const FOREST_END = "cloudforest/index.html?screen=end&seats=3";
+const FOREST_END = "cloudforest/index.html?screen=end&game=last-card&seats=3";
 
 const SOURCES_REVIEW = { id: "aws-verified-access-application-requests" };
 
 const PAIRED_REVIEW_IDS = {
-	picktwo: "aws-amplify/use-2#component-to-job",
-	"longest-pair": "amazon-ecr/constraint-1#setting",
-	longstem: "amazon-data-firehose/use-1#compose",
+	"two-answers": "aws-amplify/use-2#component-to-job",
+	"longest-two-answers": "amazon-ecr/constraint-1#setting",
+	"longest-two-answer-question": "amazon-data-firehose/use-1#compose",
 	"paired-evidence": "aws-batch/purpose-3#component-to-job",
 	evidence: "amazon-efs-shared-nfs-service",
 };
@@ -121,7 +122,8 @@ const balloonPickAt = (
 	state,
 	{ partial = false, chosen = 2, disabled = false, confirm = true } = {},
 ) => {
-	const counter = state === "picktwo" ? "Question 6 of 8" : "Question 3 of 8";
+	const counter =
+		state === "two-answers" ? "Question 6 of 8" : "Question 3 of 8";
 	const question = PAIRED_REVIEW_IDS[state];
 	const card = {
 		classList: { contains: () => false },
@@ -141,7 +143,10 @@ const balloonPickAt = (
 				".choice": Array(4).fill({}),
 			})[selector] ?? [],
 	};
-	const address = `cloudballoon/index.html?state=${state}${partial ? "&picked=1" : ""}`;
+	const address =
+		"cloudballoon/index.html?screen=question&state=picked&example=" +
+		state +
+		(partial ? "&answers-picked=1" : "");
 	return balloonAt(address, {
 		world: { steps: "8" },
 		reviewCases: { [state]: { id: question } },
@@ -186,7 +191,13 @@ const balloonVerdictAt = ({
 			return [];
 		},
 	};
-	const address = `cloudballoon/index.html?state=${state}`;
+	const result = ["evidence", "long-wrong-answer"].includes(state)
+		? "wrong"
+		: "right";
+	const query = new URLSearchParams({ screen: "question", state: result });
+	if (state === "late") query.set("state", "time-up");
+	else if (state !== "right") query.set("example", state);
+	const address = `cloudballoon/index.html?${query}`;
 	const phase = verdict === "late" ? "wrong" : verdict;
 	return balloonAt(address, {
 		world: { steps: "8", state: phase },

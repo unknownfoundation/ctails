@@ -1,6 +1,7 @@
 // The page whole: its head (title, description, the icon, the stylesheets, the words the script reads, the scripts),
 // the family's bar, the sprite, the hero, the list's five groups, the foot and About this page.
 
+import { parameters } from "../content/page-settings.mjs";
 import { renderFoot as siteFoot } from "../../../shared/build/foot.mjs";
 import {
 	FAMILY_ADDRESS,
@@ -65,11 +66,7 @@ import { renderRows } from "./render-entry-rows.mjs";
 
 const renderPage = ({ presentation, buildStamp, navigation }) => {
 	const { style } = presentation;
-	const opening = buildReviewOpening(navigation.environment ?? {}, [
-		"at",
-		"dialog",
-		"q",
-	]);
+	const opening = buildReviewOpening(navigation.environment ?? {}, parameters);
 	const hero = {
 		recordedDay: presentation.recordedDay,
 		recordedDayField: presentation.recordedDayField,

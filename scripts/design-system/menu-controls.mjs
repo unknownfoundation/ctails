@@ -3,7 +3,12 @@
 // A question's clock runs for minutes; an entrance is over well before this.
 const ENTRANCE_LIMIT_MS = 3000;
 
+const STEP_TIMEOUT_MS = 3000;
+
 const PERCENT = 100;
+
+// Family links end in the site directory and its index page.
+const SITE_DIRECTORY_FROM_END = -2;
 
 // Below half height a 16px label is smaller than eight pixels. Allow scrolling instead.
 const MIN_HEIGHT_SCALE = 0.5;
@@ -18,15 +23,21 @@ const resolveView = (
 	const site = selectOffered("site", sites);
 	const section = selectOffered("section", listSections(site));
 	const choices = listChoices(site, section);
-	const choice = selectOffered("choice", Object.keys(choices));
+	const selected =
+		choices.find(
+			({ dataset }) =>
+				dataset.group === query.get("group") &&
+				dataset.value === query.get("choice"),
+		) ?? choices[0];
 	const device = selectOffered("device", Object.keys(devices));
 
 	return {
 		site,
 		section,
-		choice,
+		group: selected?.dataset.group,
+		choice: selected?.dataset.value,
 		device,
-		orientation: devices[choices[choice] ?? device].rotates
+		orientation: devices[selected?.dataset.device ?? device].rotates
 			? selectOffered("orientation", orientations)
 			: undefined,
 	};
@@ -34,14 +45,6 @@ const resolveView = (
 
 const formatViewAddress = (view) =>
 	`?${new URLSearchParams(Object.entries(view).filter(([, value]) => value !== undefined))}`;
-
-// A choice belongs to one list, so another site or section opens at its own first one.
-const formatLinkAddress = (view, { part, value }) =>
-	formatViewAddress({
-		...view,
-		...(part === "site" || part === "section" ? { choice: undefined } : {}),
-		[part]: value,
-	});
 
 const findReadyControl = (page, selector) => {
 	const control = page?.querySelector(selector);
@@ -92,9 +95,12 @@ const buildFrame = (page, address, title) => {
 // The sounds are played by the site's own player, on a page of the site kept out of sight.
 const buildSoundPlayer = (page, familyGlobalName) => {
 	let frame = null;
-
+	let player;
+	let buttons = [];
 	return {
 		open: (panel) => {
+			for (const button of buttons) button.disabled = true;
+			player = undefined;
 			frame?.remove();
 			frame = null;
 			const { player: address } = panel.dataset;
@@ -103,53 +109,45 @@ const buildSoundPlayer = (page, familyGlobalName) => {
 			frame.className = "player";
 			frame.setAttribute("tabindex", "-1");
 			frame.setAttribute("aria-hidden", "true");
+			buttons = panel.querySelectorAll(".sound");
+			const opened = frame;
 			frame.addEventListener("load", () => {
-				for (const button of panel.querySelectorAll(".sound"))
-					button.disabled = false;
+				if (frame !== opened) return;
+				player = findSitePlayer(opened.contentWindow?.[familyGlobalName]);
+				for (const button of buttons) button.disabled = !player;
 			});
 			panel.append(frame);
 		},
-		play: (name) => {
-			const player = findSitePlayer(frame.contentWindow[familyGlobalName]);
-			if (!player.isOn()) player.applySoundPreference(true);
-			player.play(name);
-		},
+		play: (name) => player?.play(name),
 	};
 };
 
-const keepSiteChoiceInMenu = (document) => {
+const keepSiteChoiceInMenu = (document, chooseSite) => {
 	for (const link of document?.querySelectorAll?.("a.fam-item[href]") ?? []) {
 		if (
 			link.getAttribute("target") === "_blank" ||
 			link.hasAttribute("aria-current")
 		)
 			continue;
-		link.addEventListener("click", (event) => event.preventDefault());
+		link.addEventListener("click", (event) => {
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+				return;
+			event.preventDefault();
+			const address = link.getAttribute("href");
+			chooseSite(address.split("/").at(SITE_DIRECTORY_FROM_END));
+		});
 	}
 };
 
-const bindStage = (page, origin, findById) => {
+const bindStage = (page, origin, chooseSite) => {
+	const findById = (id) => page.querySelector(`#${id}`);
 	const frameRoom = findById("frame-room");
 	const scaleNote = findById("scale");
 	let size;
 	let frame = null;
 	let pending = null;
 	let deadline;
-
-	const pressWhenReady = (opened, selector) => {
-		if (opened !== frame || pending) return;
-		const control = findReadyControl(opened.contentDocument, selector);
-		if (!control) {
-			origin.requestAnimationFrame(() => pressWhenReady(opened, selector));
-			return;
-		}
-		control.scrollIntoView({
-			block: "center",
-			inline: "nearest",
-			behavior: "instant",
-		});
-		applyPress(control, opened.contentWindow);
-	};
+	const description = findById("description");
 
 	const applyScale = () => {
 		const pictured = frame ?? pending;
@@ -180,6 +178,7 @@ const bindStage = (page, origin, findById) => {
 	const openFrame = (link, requestedSize, animation) => {
 		cancelOpening();
 		const { frame: address, press } = link.dataset;
+		description.textContent = link.dataset.description;
 		const focused = page.activeElement;
 		const opened = buildFrame(page, address, link.textContent);
 
@@ -206,32 +205,51 @@ const bindStage = (page, origin, findById) => {
 			pending = null;
 			frame = opened;
 			size = requestedSize;
-			if (animation) setAnimationStart(opened.contentDocument, press);
 			opened.style.opacity = "";
 			opened.style.pointerEvents = "";
 			opened.removeAttribute("tabindex");
 			frameRoom.removeAttribute("aria-busy");
 			applyScale();
-			if (press)
-				origin.requestAnimationFrame(() => pressWhenReady(opened, press));
+		};
+		const pressWhenReady = () => {
+			if (pending !== opened) return;
+			const control = findReadyControl(opened.contentDocument, press);
+			if (!control) {
+				origin.requestAnimationFrame(pressWhenReady);
+				return;
+			}
+			control.scrollIntoView({
+				block: "center",
+				inline: "nearest",
+				behavior: "instant",
+			});
+			applyPress(control, opened.contentWindow);
+			show();
 		};
 		const readRelease = () => opened.contentWindow?.[frameRoom.dataset.release];
 		const showWhenReady = () => {
 			if (pending !== opened) return;
 			restoreMenuFocus();
-			if (readRelease()) origin.requestAnimationFrame(showWhenReady);
+			if (readRelease()) {
+				origin.requestAnimationFrame(showWhenReady);
+				return;
+			}
+			if (animation) setAnimationStart(opened.contentDocument, press);
+			if (press) origin.requestAnimationFrame(pressWhenReady);
 			else show();
 		};
 		opened.addEventListener("load", () => {
 			if (pending !== opened && frame !== opened) return;
-			keepSiteChoiceInMenu(opened.contentDocument);
+			keepSiteChoiceInMenu(opened.contentDocument, chooseSite);
 			showWhenReady();
 		});
 		deadline = origin.setTimeout(() => {
 			if (pending !== opened) return;
-			readRelease()?.();
-			show();
-		}, ENTRANCE_LIMIT_MS);
+			cancelOpening();
+			description.textContent = press
+				? `Could not press ${link.textContent} (${press}).`
+				: `Could not open ${link.textContent}.`;
+		}, STEP_TIMEOUT_MS);
 		frameRoom.append(opened);
 		if (!frame) applyScale();
 	};
@@ -245,6 +263,35 @@ const bindStage = (page, origin, findById) => {
 	new origin.ResizeObserver(applyScale).observe(findById("stage"));
 	origin.addEventListener("resize", applyScale);
 	return { openFrame, closeFrame };
+};
+
+const readOffers = ({ links, panels, device, orientation }) => {
+	const listOffers = (part) =>
+		links
+			.filter(({ dataset }) => dataset.part === part)
+			.map(({ dataset }) => dataset.value);
+	const findPanel = (site, section) =>
+		panels.find(
+			({ dataset }) => dataset.site === site && dataset.section === section,
+		);
+	return {
+		findPanel,
+		sites: listOffers("site"),
+		devices: Object.fromEntries(
+			[...device.querySelectorAll("option")].map((option) => [
+				option.value,
+				option.dataset,
+			]),
+		),
+		orientations: [...orientation.querySelectorAll("option")].map(
+			({ value }) => value,
+		),
+		listSections: (site) =>
+			listOffers("section").filter((section) => findPanel(site, section)),
+		listChoices: (site, section) => [
+			...findPanel(site, section).querySelectorAll(".menu-link"),
+		],
+	};
 };
 
 export const startMenu = (
@@ -261,55 +308,49 @@ export const startMenu = (
 	const orientation = findById("orientation");
 	const soundPlayer = buildSoundPlayer(page, familyGlobalName);
 
-	const listOffers = (part, offeredLinks = links) =>
-		offeredLinks
-			.filter(({ dataset }) => dataset.part === part)
-			.map(({ dataset }) => dataset.value);
-	const findPanel = (site, section) =>
-		panels.find(
-			({ dataset }) => dataset.site === site && dataset.section === section,
+	const offers = readOffers({ links, panels, device, orientation });
+	const { findPanel } = offers;
+	const { openFrame, closeFrame } = bindStage(page, origin, (site) => {
+		const destination = links.find(
+			({ dataset }) => dataset.part === "site" && dataset.value === site,
 		);
-	const offers = {
-		sites: listOffers("site"),
-		devices: Object.fromEntries(
-			[...device.querySelectorAll("option")].map((option) => [
-				option.value,
-				option.dataset,
-			]),
-		),
-		orientations: [...orientation.querySelectorAll("option")].map(
-			({ value }) => value,
-		),
-		listSections: (site) =>
-			listOffers("section").filter((section) => findPanel(site, section)),
-		listChoices: (site, section) =>
-			Object.fromEntries(
-				[...findPanel(site, section).querySelectorAll(".menu-link")].map(
-					({ dataset }) => [dataset.value, dataset.device],
-				),
-			),
+		destination?.click();
+	});
+
+	const linkAddress = (view, { part, value, group }) => {
+		const query = new URLSearchParams(formatViewAddress(view));
+		query.set(part, value);
+		if (part === "choice") query.set("group", group);
+		if (part === "section" && value !== view.section) {
+			query.delete("choice");
+			query.delete("group");
+		}
+		return formatViewAddress(resolveView(query, offers));
 	};
-
-	const { openFrame, closeFrame } = bindStage(page, origin, findById);
-
 	const showLinks = (view, panel) => {
 		for (const link of links) {
 			const { part, value } = link.dataset;
 			if (part === "choice" && !panel.contains(link)) continue;
 			if (part === "section")
 				link.parentElement.hidden = !findPanel(view.site, value);
-			link.setAttribute("href", formatLinkAddress(view, { part, value }));
-			if (view[part] === value) link.setAttribute("aria-current", "true");
+			link.setAttribute("href", linkAddress(view, link.dataset));
+			if (
+				view[part] === value &&
+				(part !== "choice" || link.dataset.group === view.group)
+			)
+				link.setAttribute("aria-current", "true");
 			else link.removeAttribute("aria-current");
 		}
 	};
 
-	const findCurrentLink = (part, { site, section, [part]: value }) =>
+	const findCurrentLink = (part, { site, section, group, [part]: value }) =>
 		links.find(
 			(link) =>
 				link.dataset.part === part &&
 				link.dataset.value === value &&
-				(part !== "choice" || findPanel(site, section).contains(link)),
+				(part !== "choice" ||
+					(link.dataset.group === group &&
+						findPanel(site, section).contains(link))),
 		);
 
 	const showView = () => {
@@ -321,6 +362,17 @@ export const startMenu = (
 		const choice = findCurrentLink("choice", view);
 		// The address keeps the reader's device while a picture borrows a smaller frame.
 		const requiredDevice = choice?.dataset.device;
+		findById("device-label").textContent = requiredDevice
+			? "Mobile only"
+			: "Device";
+		const siteName = findCurrentLink("site", view).textContent;
+		page.title = [
+			siteName,
+			choice?.dataset.heading,
+			choice?.textContent ?? findCurrentLink("section", view).textContent,
+		]
+			.filter(Boolean)
+			.join(" · ");
 		device.disabled = Boolean(requiredDevice);
 		device.value = requiredDevice ?? view.device;
 		orientation.disabled = !offers.devices[device.value].rotates;
@@ -339,10 +391,17 @@ export const startMenu = (
 			rotates && orientation.value === "landscape"
 				? { width: Number(height), height: Number(width) }
 				: { width: Number(width), height: Number(height) };
-		findById("description").textContent = choice.dataset.description;
+		choice.scrollIntoView({
+			block: "nearest",
+			inline: "nearest",
+			behavior: "instant",
+		});
+		stateLink.textContent = choice.dataset.press
+			? "Open starting page in a new tab"
+			: "Open in a new tab";
 		stateLink.setAttribute("href", choice.dataset.open);
 		const animation = view.section === "animations";
-		playButton.hidden = !animation;
+		playButton.textContent = animation ? "Play again" : "Open again";
 		playButton.onclick = () => openFrame(choice, requestedSize, animation);
 		openFrame(choice, requestedSize, animation);
 	};

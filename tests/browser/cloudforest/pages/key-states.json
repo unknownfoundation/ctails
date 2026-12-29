@@ -6,142 +6,142 @@
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?dialog=about",
+		"state": "?screen=home&dialog=about",
 		"reasons": ["About"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?notice=1",
+		"state": "?screen=table&game=last-card&state=your-turn&notice=progress-lost",
 		"reasons": ["storage notice"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?notice=unavailable",
+		"state": "?screen=home&notice=storage-unavailable",
 		"reasons": ["notice: unavailable"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?notice=tabs",
+		"state": "?screen=home&notice=other-tab",
 		"reasons": ["notice: tabs"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?step=1",
+		"state": "?screen=home",
 		"reasons": ["setup step 1"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?step=2",
+		"state": "?screen=setup&step=players&game=last-card",
 		"reasons": ["setup step 2"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?step=3",
+		"state": "?screen=setup&step=game&game=last-card",
 		"reasons": ["setup step 3"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?step=3&game=collect",
+		"state": "?screen=setup&step=game&game=collect",
 		"reasons": ["setup step 3, Collect"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?step=3&game=flash",
+		"state": "?screen=setup&step=game&game=flash",
 		"reasons": ["setup step 3, Flash"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?step=3&game=ladder&seats=4",
+		"state": "?screen=setup&step=game&game=ladder&seats=4",
 		"reasons": ["setup step 3, Ladder"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?state=choose",
+		"state": "?screen=table&game=last-card&state=your-turn",
 		"reasons": ["Last card table in turn"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?game=collect&state=ready",
+		"state": "?screen=table&game=collect&state=your-turn",
 		"reasons": ["Collect table in turn"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?game=ladder&state=choose",
+		"state": "?screen=table&game=ladder&state=your-turn",
 		"reasons": ["Ladder table in turn"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?game=flash&state=pick&seats=4",
+		"state": "?screen=table&game=flash&state=your-turn&seats=4",
 		"reasons": ["Flash table in turn"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?state=suit",
+		"state": "?screen=table&game=last-card&state=suit-choice",
 		"reasons": ["suit choice"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?state=must-take",
+		"state": "?screen=table&game=last-card&state=must-draw",
 		"reasons": ["must take"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?state=shuffle",
+		"state": "?screen=table&game=last-card&state=deck-shuffled",
 		"reasons": ["shuffle"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?game=collect&state=question",
+		"state": "?screen=table&game=collect&state=question",
 		"reasons": ["Collect question"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?game=collect&state=right",
+		"state": "?screen=table&game=collect&state=right",
 		"reasons": ["Collect right"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?game=collect&state=wrong",
+		"state": "?screen=table&game=collect&state=wrong",
 		"reasons": ["Collect wrong"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?game=ladder&state=question",
+		"state": "?screen=table&game=ladder&state=question",
 		"reasons": ["Ladder question"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?game=flash&state=question",
+		"state": "?screen=table&game=flash&state=question",
 		"reasons": ["Flash question"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?game=flash&state=pick",
+		"state": "?screen=table&game=flash&state=your-turn",
 		"reasons": ["Flash pick"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?game=flash&state=shown",
+		"state": "?screen=table&game=flash&state=answer-shown",
 		"reasons": ["Flash answer shown"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?game=flash&state=late",
+		"state": "?screen=table&game=flash&state=time-up",
 		"reasons": ["Flash late"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?state=paused",
+		"state": "?screen=table&game=last-card&state=question&pause=pressed",
 		"reasons": ["paused"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?state=away",
+		"state": "?screen=table&game=last-card&state=question&pause=tab-hidden",
 		"reasons": ["away"]
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?screen=end",
+		"state": "?screen=end&game=last-card",
 		"reasons": ["Last card end"]
 	},
 	{
@@ -161,7 +161,7 @@
 	},
 	{
 		"page": "cloudforest/index.html",
-		"state": "?screen=end&ceremony=1",
+		"state": "?screen=end&game=last-card&awards=given",
 		"reasons": ["ceremony"]
 	},
 	{

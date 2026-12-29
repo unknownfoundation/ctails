@@ -7,7 +7,7 @@ import { buildLadderReviewPosition } from "../../../../../src/cloudforest/build/
 it("keeps the addressed rung target at the ready hand", () => {
 	readPageInputs();
 	const table = buildLadderReviewPosition(
-		new URLSearchParams("state=choose&seats=2&height=5"),
+		new URLSearchParams("state=your-turn&seats=2&rungs=5"),
 	);
 	assert.equal(table.phase, "choose");
 	assert.equal(table.height, 5);

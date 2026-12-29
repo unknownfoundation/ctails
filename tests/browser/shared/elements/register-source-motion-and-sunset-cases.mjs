@@ -165,7 +165,7 @@ const registerFittingSunsetEntryHasOneCases = ({
 		async (view, id) => {
 			await visit({
 				product: "cloudforest",
-				address: "?state=paused",
+				address: "?screen=table&game=last-card&state=question&pause=pressed",
 				view,
 				id,
 			});

@@ -17,7 +17,8 @@ readPageInputs();
 
 const WIDTH = 1440;
 
-const TWO_SEAT_LAST_CARD = "?state=choose&seats=2";
+const TWO_SEAT_LAST_CARD =
+	"?screen=table&game=last-card&state=your-turn&seats=2";
 
 const MARK_THE_CARDS =
 	"[...document.querySelectorAll('.seat .hand > li')].forEach((li,index)=>{li.dataset.mark = index;})";

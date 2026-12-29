@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "../../shared/support/register-case.mjs";
 import { tableWithSeats } from "../support/table-page.mjs";
-import { startGame } from "../support/live-table.mjs";
+import { startGame, waitForReadyTable } from "../support/live-table.mjs";
 
 const checkOpenTableWithSeatsCaseFlashSeatsWidth = async ({
 	open,
@@ -53,7 +53,7 @@ const checkOpenTableWithSeatsCaseFlashSeatsWidth = async ({
 			),
 			"2",
 		);
-		await open("?game=flash&state=board-two&seats=4", width);
+		await open("?screen=table&game=flash&state=second-board&seats=4", width);
 		assert.equal((await read(flashGrid)).count, 20);
 	}
 };
@@ -70,15 +70,15 @@ const prepareByKind = async ({
 }) => {
 	const byKind = new Map();
 	for (const state of [
-		"special-miss",
-		"reverse",
-		"choose",
-		"queen",
-		"jack",
-		"king",
-		"suit",
+		"king-missed",
+		"ace-answered",
+		"your-turn",
+		"queen-answered",
+		"jack-answered",
+		"king-answered",
+		"suit-choice",
 	]) {
-		await open(`?state=${state}`, width);
+		await open(`?screen=table&game=last-card&state=${state}`, width);
 		const faces = await read(physicalFaces);
 		for (const face of faces)
 			if (face.kind !== "joker") byKind.set(face.kind, face);
@@ -117,6 +117,7 @@ const checkSeedCaseLiveDealSeedsStartGameLiveBindingsPage = async ({
 			width,
 			seed,
 		});
+		await waitForReadyTable(liveBindings.page);
 		for (const face of await read(physicalFaces)) {
 			playedRanks.add(face.kind);
 			if (Object.hasOwn(caseCourtPictures, face.kind))
@@ -215,7 +216,7 @@ const registerKeepsWinnerCheerCases = ({
 			[`${caseEnd}&seats=2`, [1400, 3200], 4400],
 		];
 		for (const [query, starts, finish] of timings) {
-			await open(`${query}&ceremony=1`, caseDesktop);
+			await open(`${query}&awards=given`, caseDesktop);
 			const score = await read(() => {
 				const end = document.querySelector("#end");
 				const animations = end.getAnimations({ subtree: true });
@@ -258,7 +259,7 @@ const registerKeepsWinnerCheerCases = ({
 				"only first-place seats cheer",
 			);
 		}
-		await open(`${caseEnd}&ceremony=1`, casePhone);
+		await open(`${caseEnd}&awards=given`, casePhone);
 		const phone = await read(
 			() =>
 				document
@@ -301,8 +302,8 @@ const registerKeepsWinnerCheerCases = ({
 
 	test("places the winner between tied runners-up on desktop", async () => {
 		for (const width of [caseDesktop, casePhone])
-			for (const ceremony of ["", "&ceremony=1"]) {
-				await open(`${caseEnd}&game=flash${ceremony}`, width);
+			for (const ceremony of ["", "&awards=given"]) {
+				await open(`?screen=end&game=flash${ceremony}`, width);
 				if (ceremony) await liveBindings.page.key(" ");
 				const seats = await read(endSeats);
 				const winner = seats.find((seat) => seat.place === 1);

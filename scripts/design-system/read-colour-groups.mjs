@@ -1,4 +1,5 @@
-// A site's colours stand under the comments of its own token modules, in the order its stylesheet reads them.
+import { readFileSync } from "node:fs";
+import { COLOUR_LABELS } from "./menu-labels.mjs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { readSiteBuild } from "../../src/shared/build/places.mjs";
@@ -12,44 +13,32 @@ const requireModule = createRequire(import.meta.url);
 
 const COLOUR_TYPE = "color";
 
+const COMMENTS = /\/\*[\s\S]*?\*\//g;
+
 const ALIAS = /^var\((--[\w-]+)\)$/;
 
 const REFERENCE = /var\((--[\w-]+)\)/g;
-
-const LEADING_RULE = /^-+\s*/;
-
-const CLAUSE_END = /[:;,(.]/;
-
-const formatGroupTitle = (comment) => {
-	const [clause] = comment.replace(LEADING_RULE, "").split(CLAUSE_END);
-
-	return clause.charAt(0).toUpperCase() + clause.slice(1).trimEnd();
-};
 
 const listSiteTokens = (site, modules) => {
 	const siteFolder = `${REPOSITORY_LAYOUT.sourcePrefix}${site}/`;
 	const siteSelector = `[data-product="${site}"]`;
 
 	return modules.flatMap(({ path, items }) => {
-		let group;
-		return items.flatMap(({ $comment, selector, media, tokens }) => {
-			if ($comment !== undefined) group = formatGroupTitle($comment);
+		return items.flatMap(({ selector, media, tokens }) => {
 			const isSiteToken =
 				selector === siteSelector ||
 				(selector === ":root" && path.startsWith(siteFolder));
 			if (!isSiteToken || media) return [];
 
 			return tokens.flatMap((token) => {
-				if (token.$comment !== undefined)
-					group = formatGroupTitle(token.$comment);
 				// A record of screen conditions stands among the tokens without a name of its own.
-				return token.name === undefined ? [] : [{ ...token, group }];
+				return token.name === undefined ? [] : [token];
 			});
 		});
 	});
 };
 
-export const buildColourGroups = (site, modules) => {
+export const buildColourGroups = (site, modules, stylesheet) => {
 	const siteTokens = listSiteTokens(site, modules);
 	const tokensByName = new Map(siteTokens.map((token) => [token.name, token]));
 	const isColour = ({ $type, $value }) => {
@@ -62,9 +51,43 @@ export const buildColourGroups = (site, modules) => {
 		$value.replaceAll(REFERENCE, (reference, name) =>
 			tokensByName.has(name) ? resolveValue(tokensByName.get(name)) : reference,
 		);
+	const definitions = new Map();
+	const recordDefinition = (name, value) => {
+		if (!definitions.has(name)) definitions.set(name, []);
+		definitions.get(name).push(value);
+	};
+	const used = new Set();
+	const visitReferences = (source) => {
+		for (const [, name] of source.matchAll(REFERENCE)) {
+			if (used.has(name)) continue;
+			used.add(name);
+			for (const value of definitions.get(name) ?? []) visitReferences(value);
+		}
+	};
+	const properties = stylesheet
+		.replaceAll(COMMENTS, "")
+		.replaceAll(/(--[\w-]+)\s*:\s*([^;}]+)/g, (_declaration, name, value) => {
+			recordDefinition(name, value);
+			return "";
+		});
+	for (const { items } of modules)
+		for (const { selector, tokens = [] } of items) {
+			if (
+				selector?.includes("[data-product=") &&
+				!selector.includes(`[data-product="${site}"]`)
+			)
+				continue;
+			for (const token of tokens)
+				if (token.$value && token.name)
+					recordDefinition(token.name, token.$value);
+		}
+	visitReferences(properties);
 	const coloursByGroup = new Map();
+	let group = "Site colours";
 	for (const token of [...tokensByName.values()].filter(isColour)) {
-		const { name, group } = token;
+		const { name } = token;
+		group = COLOUR_LABELS[name] ?? group;
+		if (!used.has(name)) continue;
 		coloursByGroup.set(group, [
 			...(coloursByGroup.get(group) ?? []),
 			{ name, value: resolveValue(token) },
@@ -76,17 +99,24 @@ export const buildColourGroups = (site, modules) => {
 
 export const readColourGroups = (site) => {
 	const { tokenSuffixes } = BUNDLE_SETTINGS;
-	const { entry } = readSiteBuild(
+	const { styles, screenStyles } = readSiteBuild(
 		site,
 		ROOT,
 		REPOSITORY_LAYOUT.distributionFolder,
-	).styles;
-	const modules = listStylesheetSourcePaths(ROOT, entry, tokenSuffixes)
+	);
+	const paths = [styles.entry, ...Object.values(screenStyles ?? {})].flatMap(
+		(entry) => listStylesheetSourcePaths(ROOT, entry, tokenSuffixes),
+	);
+	const modules = paths
 		.filter((path) => isTokenFile(path, tokenSuffixes))
 		.map((path) => ({
 			path,
 			items: requireModule(join(ROOT, path)).default.items,
 		}));
 
-	return buildColourGroups(site, modules);
+	const stylesheet = paths
+		.filter((path) => path.endsWith(".css"))
+		.map((path) => readFileSync(join(ROOT, path), "utf8"))
+		.join("\n");
+	return buildColourGroups(site, modules, stylesheet);
 };

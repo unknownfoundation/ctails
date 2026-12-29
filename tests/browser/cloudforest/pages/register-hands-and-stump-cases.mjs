@@ -11,7 +11,6 @@ import {
 import { readSourceRecord } from "../../../../src/shared/build/source-record.mjs";
 import { resolveSourceUrl } from "../../../../scripts/shared/testing/roots.mjs";
 import { readFileSync } from "node:fs";
-
 const measureHands = (pixelTolerance) => {
 	const markCoveredAt = ({ px, py, clip, hand, slotUnderMark }) => {
 		if (
@@ -29,7 +28,6 @@ const measureHands = (pixelTolerance) => {
 		}
 		return hit && hit !== slotUnderMark;
 	};
-
 	const box = (element) => element.getBoundingClientRect().toJSON();
 	const shown = (selector) =>
 		[...document.querySelectorAll(selector)].filter((element) =>
@@ -141,13 +139,11 @@ const measureHands = (pixelTolerance) => {
 		},
 	};
 };
-
 const distance = (a, b) =>
 	Math.hypot(
 		Math.max(0, a.left - b.right, b.left - a.right),
 		Math.max(0, a.top - b.bottom, b.top - a.bottom),
 	);
-
 const isOnBark = (bark, card) =>
 	[
 		[card.left, card.top],
@@ -158,7 +154,6 @@ const isOnBark = (bark, card) =>
 		([x, y]) =>
 			((x - bark.x) / bark.rx) ** 2 + ((y - bark.y) / bark.ry) ** 2 <= 1,
 	);
-
 const prepareSetHandCountLiveBindingsPageSeatCount = async ({
 	liveBindings,
 	seat,
@@ -213,7 +208,6 @@ const prepareSetHandCountLiveBindingsPageSeatCount = async ({
 	}
 	return { measured, centre, seats };
 };
-
 const prepareRowCoveredLengthProblemsPush = ({
 	row,
 	problems,
@@ -255,7 +249,6 @@ const prepareRowCoveredLengthProblemsPush = ({
 	}
 	return { edge };
 };
-
 const checkIndexCardRowCardsEntries = ({
 	row,
 	measured,
@@ -310,7 +303,6 @@ const checkIndexCardRowCardsEntries = ({
 				);
 	}
 };
-
 const registerSeatsXSeatTurnHandCases = ({
 	games,
 	seatCounts,
@@ -345,12 +337,23 @@ const registerSeatsXSeatTurnHandCases = ({
 				}
 			}
 };
-
 const prepareGames = () => {
 	const GAMES = [
-		{ name: "Last card", query: "?state=choose", most: 12 },
-		{ name: "Ladder", query: "?game=ladder&state=choose", most: 6 },
-		{ name: "Collect", query: "?game=collect&state=ready", most: 7 },
+		{
+			name: "Last card",
+			query: "?screen=table&game=last-card&state=your-turn",
+			most: 12,
+		},
+		{
+			name: "Ladder",
+			query: "?screen=table&game=ladder&state=your-turn",
+			most: 6,
+		},
+		{
+			name: "Collect",
+			query: "?screen=table&game=collect&state=your-turn",
+			most: 7,
+		},
 	];
 	const SEAT_COUNTS = [2, 3, 4];
 	const WINDOWS = [
@@ -396,10 +399,8 @@ export const registerHandsAndStumpCases = ({ liveBindings }) => {
 		leastStepShare: LEAST_STEP_SHARE,
 		handToMiddle: HAND_TO_MIDDLE,
 	} = prepareGames();
-
 	// run in the page: the boxes a card must stay clear of, the window and the bark, and the cards of every hand in sight, as laid and with the
 	// small tilt of a laid card and its sideways shift switched off (each card keeps its own tilt, which would make equal steps look unequal)
-
 	test.describe("The hands and the middle of the table", () => {
 		openTablePreview((preview) => {
 			liveBindings.page = preview;

@@ -6,7 +6,7 @@ import { registerFixture } from "../../fixtures/cloudsunset/register-fixture.mjs
 test("an addressed entry lands after search and two frames of laid-out fonts", async (t) => {
 	const page = registerFixture(t, {
 		globals: true,
-		address: "?at=2027-01-05&q=old#public-%25",
+		address: "?day=2027-01-05&search=old#public-%25",
 		animate: true,
 	});
 	startPage(page.settings);
@@ -51,7 +51,7 @@ test("a plain animated opening enters only when the sun animation ends", (t) => 
 test("the reduced-motion path applies a requested walk synchronously", (t) => {
 	const page = registerFixture(t, {
 		globals: true,
-		address: "?walk=2027-01-05",
+		address: "?day-moves-to=2027-01-05",
 	});
 	startPage(page.settings);
 	assert.equal(
@@ -163,7 +163,7 @@ test("the app exposes the date dial and marks the page ready", (t) => {
 
 for (const [address, pecks] of [
 	["", false],
-	["?peck", true],
+	["?heron=pecks", true],
 ]) {
 	test(`the app opens with peck animation ${pecks ? "on sight" : "after the natural delay"}`, (t) => {
 		const page = registerFixture(t, { globals: true, address });

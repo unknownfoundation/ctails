@@ -19,7 +19,7 @@ const buildClickingOutsideDesktopSearchKeepsCases = ({
 		name: "clicking outside desktop search keeps the query and visible first result",
 		async run() {
 			await page.open(
-				url(`${caseStorage}?q=${encodeURIComponent(caseServiceSearch)}`),
+				url(`${caseStorage}?search=${encodeURIComponent(caseServiceSearch)}`),
 			);
 			await page.until(
 				() => document.querySelector("#results a.overview-service-link"),
@@ -280,7 +280,7 @@ const buildMenuMarksCurrentServiceRowsCases = ({
 						mobile: false,
 					});
 					await visit(
-						caseEfs + (width === caseTabletViewWidth ? "?drawer=open" : ""),
+						caseEfs + (width === caseTabletViewWidth ? "?dialog=areas" : ""),
 					);
 					const selector = '.side-rows .go[aria-current="page"]';
 					await key(tab, "Tab");

@@ -16,7 +16,7 @@ const registerKeepsRankHandTurnExposedCases = ({ liveBindings, read }) => {
 		} = tableLayout.seats;
 		await openTable({
 			page: liveBindings.page,
-			query: tableWithSeats("?state=choose", 4),
+			query: tableWithSeats("?screen=table&game=last-card&state=your-turn", 4),
 			width: 1288,
 			height: 660,
 		});
@@ -82,10 +82,10 @@ const registerKeepsRankHandTurnExposedCases = ({ liveBindings, read }) => {
 			[1100, { ...tableLayout.critters.owl, ...small }],
 		]) {
 			for (const address of [
-				"?state=choose",
-				"?game=collect&state=ready",
-				"?game=ladder&state=choose",
-				"?game=flash&state=pick",
+				"?screen=table&game=last-card&state=your-turn",
+				"?screen=table&game=collect&state=your-turn",
+				"?screen=table&game=ladder&state=your-turn",
+				"?screen=table&game=flash&state=your-turn",
 			]) {
 				await openTable({
 					page: liveBindings.page,
@@ -149,7 +149,7 @@ const registerAdvancesRungActingPlateFourCases = ({ liveBindings, read }) => {
 	test("shows a compact head after resizing mid-turn and holds the plates when the hand grows", async () => {
 		await openTable({
 			page: liveBindings.page,
-			query: "?state=choose",
+			query: "?screen=table&game=last-card&state=your-turn",
 			width: 1440,
 			height: 900,
 		});

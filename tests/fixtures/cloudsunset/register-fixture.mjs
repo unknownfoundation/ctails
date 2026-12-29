@@ -173,7 +173,13 @@ export const registerFixture = (
 	if (globals) installBrowserGlobals(test, browser);
 	const settings = {
 		reviewQuery: location.searchParams,
-		params: { at: "at", q: "q", walk: "walk", peck: "peck", dialog: "dialog" },
+		params: {
+			day: "day",
+			search: "search",
+			"day-moves-to": "day-moves-to",
+			heron: "heron",
+			dialog: "dialog",
+		},
 		familyBindings: [],
 		productBindings: [],
 	};

@@ -121,7 +121,9 @@ export const envelope = {
 	fingerprint: "fixture",
 	areaIds: gzip(areas),
 	rows,
-	reviewCases: { longstem: { id: reviewQuestion, area: "storage" } },
+	reviewCases: {
+		"longest-two-answer-question": { id: reviewQuestion, area: "storage" },
+	},
 	review: { length: 1, misses: [] },
 };
 

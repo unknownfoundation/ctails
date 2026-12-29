@@ -10,8 +10,8 @@ const LAYOUT_UNIT = 1 / 64;
 export const balloonFrameSignal = (site, target, mode) =>
 	site === "cloudballoon" &&
 	mode === "review" &&
-	target.searchParams.get("state") === "question"
-		? target.searchParams.get("signal")
+	target.searchParams.get("screen") === "question"
+		? target.searchParams.get("seconds-left")
 		: null;
 
 // A signal frame is still: its bar either has no run, or its run is held at the start by the pinned clock and the stopped animation timeline.
@@ -23,7 +23,7 @@ export const holdBalloonSignal = async (tab, target, signal) => {
 		throw Error(`Animation.setPlaybackRate: ${JSON.stringify(answer)}`);
 	await tab.settle({ holdLoops: true });
 	const duration = Number(
-		target.searchParams.get("time") ?? quizRules.time.chosen,
+		target.searchParams.get("question-time") ?? quizRules.time.chosen,
 	);
 	const fraction = Number(signal) / duration;
 	const held = await tab.js(`(() => {
@@ -49,20 +49,20 @@ export const holdBalloonSignal = async (tab, target, signal) => {
 // The cloud's end starts the sun's reply, so a first animation finish is not the final still scene.
 const settleBalloonFrame = async (
 	limit,
-	{ state, mode },
+	{ script, mode },
 	checkReachedState,
 ) => {
 	const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 	const started = await frame();
 	let timestamp = started;
 	let stable = 0;
-	const noScript = mode === "review" && state === "noscript";
+	const noScript = mode === "review" && script === "off";
 	while (stable < 2 && timestamp - started < limit) {
 		const world = document.querySelector(".world");
 		const ready = noScript
 			? checkReachedState({
 					product: "cloudballoon",
-					address: "cloudballoon/index.html?state=noscript",
+					address: "cloudballoon/index.html?screen=home&script=off",
 				})
 			: world?.classList.contains("settled") &&
 				!world.matches(".entering, .parted, .sun-right, .sun-wrong");
@@ -73,5 +73,5 @@ const settleBalloonFrame = async (
 };
 
 // Serialize the same registered-state predicate used by the address checks.
-export const balloonArrivalExpression = (limit, state, mode) =>
-	`(${settleBalloonFrame})(${limit}, ${JSON.stringify({ state, mode })}, (${reachedState}))`;
+export const balloonArrivalExpression = (limit, script, mode) =>
+	`(${settleBalloonFrame})(${limit}, ${JSON.stringify({ script, mode })}, (${reachedState}))`;

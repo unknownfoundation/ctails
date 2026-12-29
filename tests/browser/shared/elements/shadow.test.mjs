@@ -11,11 +11,11 @@ import { pixelsAt } from "../../../../scripts/shared/testing/pixels.mjs";
 const SHADOW_12PX_0PX_PATTERN = /^rgb\(\d+, \d+, \d+\) 12px 12px 0px 0px$/;
 
 const GAMES = [
-	["Last card", "?state=choose"],
-	["Last card, a played card", "?state=played"],
-	["Collect", "?game=collect&state=ready"],
-	["Ladder", "?game=ladder&state=choose"],
-	["Flash", "?game=flash&state=pick"],
+	["Last card", "?screen=table&game=last-card&state=your-turn"],
+	["Last card, a played card", "?screen=table&game=last-card&state=question"],
+	["Collect", "?screen=table&game=collect&state=your-turn"],
+	["Ladder", "?screen=table&game=ladder&state=your-turn"],
+	["Flash", "?screen=table&game=flash&state=your-turn"],
 ];
 
 const WIDTHS = [360, 1440];
@@ -218,8 +218,8 @@ const registerReviewShadow = () => {
 			usingBrowser(async (caseContext) =>
 				atWidths(async (width, { page: activePage, open, read }) => {
 					for (const [query, selector] of [
-						["?state=played", "#question-window"],
-						["?state=suit", ".name-suit"],
+						["?screen=table&game=last-card&state=question", "#question-window"],
+						["?screen=table&game=last-card&state=suit-choice", ".name-suit"],
 					]) {
 						await open(query, width);
 						const paint = await read(cast, selector);

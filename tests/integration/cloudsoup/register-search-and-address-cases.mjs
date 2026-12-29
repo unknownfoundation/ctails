@@ -28,7 +28,7 @@ export const registerSearchAndAddressCases = ({
 		};
 		const { document } = startPage({
 			page: caseAreaPage,
-			state: "?q=fixture",
+			state: "?search=fixture",
 			isNarrow: false,
 			navigationType: "navigate",
 			searchIndex: {

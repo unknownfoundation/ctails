@@ -28,7 +28,6 @@ import {
 	ACTION_WAKE,
 	COVER_REASON_AWAY,
 	COVER_REASON_SLEEP,
-	PAGE_SCREEN,
 } from "./consts/game-vocabulary.mjs";
 import { HOME_PAGE } from "./consts/resource-addresses.mjs";
 import { isPageHidden } from "./adapters/page-lifecycle.mjs";
@@ -212,7 +211,7 @@ const startStores = (source, reportHistory, reportLoss) => {
 	return tableSettingsStore;
 };
 
-const bindOpeningFeatures = (review, updateWake) => {
+const bindOpeningFeatures = (review, updateWake, openPreparedTable) => {
 	bindParts({
 		readQuestionWindow: () => questionWindow,
 		bindQuestionWindowElements,
@@ -239,7 +238,7 @@ const bindOpeningFeatures = (review, updateWake) => {
 	});
 	bindPause({
 		catalogue: review
-			? `${HOME_PAGE}?${parameterNames.screen}=${PAGE_SCREEN.setup}`
+			? `${HOME_PAGE}?${parameterNames.screen}=home`
 			: HOME_PAGE,
 		applyPlayWake: updateWake,
 		isGameStorageUnavailable: () => isGameStorageUnavailable,
@@ -257,7 +256,7 @@ const bindOpeningFeatures = (review, updateWake) => {
 		applyPlayingCheckpointRecovery: review
 			? () => false
 			: applyPlayingCheckpointRecovery,
-		startPlayReview,
+		startPlayReview: openPreparedTable,
 		startPlaying,
 		applyTableResources,
 		loadBoardViews,
@@ -302,7 +301,7 @@ const bindPlayFeatures = (review, updateWake) => {
 				position,
 				!review ||
 					Boolean(action) ||
-					address.get(parameterNames.ceremony) === "1",
+					address.get(parameterNames.awards) === "given",
 			),
 		applyTurnLightHold,
 		applyActingSeat,
@@ -370,9 +369,18 @@ export const startPage = (settings) => {
 		bindPauseOwlKeyAction();
 	});
 	bindMotionPreference(globalThis, applyReducedEndingMotion);
-	const review = hasReviewAddress(address, parameterNames);
+	const review =
+		/** @type {ImportMeta & {reviewAddresses?:boolean}} */ (import.meta)
+			.reviewAddresses !== false && hasReviewAddress(address, parameterNames);
 	const updateWake = review ? applyNoPageEffect : applyPlayWake;
-	bindOpeningFeatures(review, updateWake);
+	bindOpeningFeatures(
+		review,
+		updateWake,
+		/** @type {ImportMeta & {reviewAddresses?:boolean}} */ (import.meta)
+			.reviewAddresses === false
+			? undefined
+			: (gameId) => startPlayReview(gameId, settings.releaseReview),
+	);
 	bindPlayFeatures(review, updateWake);
 	bindScrollbarRoom();
 	bindPageNotices();

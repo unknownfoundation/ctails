@@ -16,7 +16,7 @@ const buildFieldRimClearCloseHaveCases = ({
 		name: "the field rim, Clear and Close have equal heights in each search state with a query",
 		async run() {
 			for (const query of ["s3", "elastic%20disaster%20recovery", "qldb"]) {
-				await page.open(url(`${caseStorage}?q=${query}`));
+				await page.open(url(`${caseStorage}?search=${query}`));
 				await page.until(
 					() =>
 						Boolean(
@@ -62,7 +62,7 @@ const buildFieldRimClearCloseHaveCases = ({
 	{
 		name: "The drawer holds its exit, wraps Tab and closes by Escape and pointer",
 		async run() {
-			const address = `${caseStorage}?drawer=open`;
+			const address = `${caseStorage}?dialog=areas`;
 			const open = async () => {
 				await visit(address);
 				await page.until(

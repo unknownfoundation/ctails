@@ -8,7 +8,7 @@ import { builtDocument } from "../../../../tests/fixtures/shared/built-document.
 
 it("replays a held entrance from zero and leaves a held table alone for a press", async () => {
 	for (const [query, pressed] of [
-		["?section=animations&choice=logo-pressed", false],
+		["?section=animations&group=main-page&choice=logo-pressed", false],
 		["?section=animations", true],
 	]) {
 		const menu = openMenu(query);
@@ -34,7 +34,7 @@ it("replays a held entrance from zero and leaves a held table alone for a press"
 	}
 });
 it("turns a phone-only frame even when the chosen device is Desktop", async () => {
-	const menu = openMenu("?device=desktop&choice=areas-menu");
+	const menu = openMenu("?device=desktop&group=main-page&choice=areas-menu");
 	assert.equal(menu.readFrame().style.width, "360px");
 	await menu.select("orientation", "landscape");
 	assert.equal(menu.readFrame().style.width, "740px");
@@ -65,15 +65,19 @@ const menus = [
 			["overview", "ripe"],
 			["about", "green"],
 			["areas-menu", "basket"],
-		].map(([choice, state]) => ({
+			["waiting", "searching", "search"],
+			["waiting", "preparing", "quiz-setup"],
+		].map(([choice, state, group = "main-page"]) => ({
 			page: "apple/index.html",
 			state: `?state=${state}`,
+			group,
 			choice,
 			device: state === "basket" ? "mobile" : undefined,
 			shows: `The ${state} fruit on its tree.`,
 		})),
 		animations: [
 			{
+				group: "main-page",
 				choice: "page-opens",
 				page: "apple/index.html",
 				state: "",
@@ -81,6 +85,7 @@ const menus = [
 				plays: "Press the stalk. The apple falls.",
 			},
 			{
+				group: "main-page",
 				choice: "logo-pressed",
 				page: "apple/index.html",
 				state: "",
@@ -94,8 +99,16 @@ const menus = [
 			{
 				page: "pear/index.html",
 				state: "?state=ripe",
+				group: "main-page",
 				choice: "overview",
 				shows: "The ripe pear on its tree.",
+			},
+			{
+				page: "pear/index.html",
+				state: "?state=green",
+				group: "main-page",
+				choice: "about",
+				shows: "The green pear on its tree.",
 			},
 		],
 	}),
@@ -103,10 +116,14 @@ const menus = [
 
 const openMenu = (search = "", roomWidth = 1440) => {
 	const page = builtDocument(renderMenuPage(menus));
+	const revealed = [];
+	for (const choice of page.querySelectorAll('[data-part="choice"]'))
+		choice.scrollIntoView = () => revealed.push(choice.dataset.value);
 	const listeners = new Map();
 	const frames = [];
 	const visits = [search];
-	const timers = new Set();
+	let now = 0;
+	const timers = new Map();
 	const origin = {
 		innerHeight: 1200,
 		scrollY: 0,
@@ -119,8 +136,8 @@ const openMenu = (search = "", roomWidth = 1440) => {
 		},
 		addEventListener: (type, listener) => listeners.set(type, listener),
 		requestAnimationFrame: (callback) => frames.push(callback),
-		setTimeout: (callback) => {
-			timers.add(callback);
+		setTimeout: (callback, delay) => {
+			timers.set(callback, now + delay);
 			return callback;
 		},
 		clearTimeout: (callback) => timers.delete(callback),
@@ -141,9 +158,15 @@ const openMenu = (search = "", roomWidth = 1440) => {
 		page,
 		origin,
 		visits,
+		revealed,
 		room,
-		expire: () => {
-			for (const callback of [...timers]) callback();
+		advance: (elapsed) => {
+			now += elapsed;
+			for (const [callback, end] of timers)
+				if (end <= now) {
+					timers.delete(callback);
+					callback();
+				}
 		},
 		runFrame: () => frames.shift()(),
 		resize: () => listeners.get("resize")?.(),
@@ -182,7 +205,12 @@ it("opens the first state of the first site at the widest size, silent, with its
 		"apple/index.html?state=ripe",
 	);
 	assert.deepEqual(menu.listCurrent(), ["apple", "pages", "overview"]);
-	assert.equal(menu.page.querySelector("#play-again").hidden, true);
+	assert.equal(
+		menu.page.querySelector("#play-again").textContent,
+		"Open again",
+	);
+	assert.equal(menu.page.querySelector("#play-again").hidden, false);
+	assert.equal(menu.page.title, "apple · Main page · Overview");
 });
 
 it("keeps every choice in the address, so a sent address and the back button show the same view", async () => {
@@ -194,11 +222,13 @@ it("keeps every choice in the address, so a sent address and the back button sho
 	assert.deepEqual(Object.fromEntries(new URLSearchParams(sent)), {
 		site: "apple",
 		section: "pages",
+		group: "main-page",
 		choice: "about",
 		device: "mobile",
 		orientation: "portrait",
 	});
 	const opened = openMenu(sent);
+	assert.deepEqual(opened.revealed, ["about"]);
 	assert.equal(
 		opened.readFrame().src,
 		"apple/index.html?state=green&sound=off",
@@ -307,22 +337,27 @@ it("finishes only the entrance before the frame appears, then presses on the nex
 	const ended = buildMotion(900);
 	ended.playState = "finished";
 	ended.currentTime = 900;
+	let previous = null;
 	for (const attempt of [1, 2]) {
 		if (attempt === 2) await menu.page.querySelector("#play-again").click();
 		const frame = menu.room.querySelectorAll("iframe").at(-1);
+		assert.notEqual(frame, previous);
+		if (attempt === 2) assert.equal(menu.readFrame(), previous);
+		previous = frame;
 		const start = buildStart();
 		const motion = attempt === 1 ? entrance : buildMotion(320);
 		start.contentDocument.getAnimations = () => [motion, clock, idle, ended];
 		start.control.disabled = false;
 		Object.assign(frame, start);
 		await frame.fire("load");
-		assert.equal(menu.readFrame(), frame);
-		assert.equal(frame.style.opacity, "");
+		assert.equal(frame.style.opacity, "0");
 		assert.equal(motion.playState, "finished");
 		assert.equal(ended.currentTime, 900);
 		assert.equal(clock.currentTime, 450);
 		assert.deepEqual(start.presses, []);
 		menu.runFrame();
+		assert.equal(menu.readFrame(), frame);
+		assert.equal(frame.style.opacity, "");
 		assert.ok(start.control.scrolled);
 		assert.deepEqual(start.presses, [["click", 25, 40]]);
 		assert.equal(idle.playState, "running");
@@ -332,10 +367,15 @@ it("finishes only the entrance before the frame appears, then presses on the nex
 });
 
 it("plays an unpressed animation from the start on reveal and replay", async () => {
-	const menu = openMenu("?section=animations&choice=logo-pressed");
+	const menu = openMenu(
+		"?section=animations&group=main-page&choice=logo-pressed",
+	);
+	let previous = null;
 	for (const attempt of [1, 2]) {
 		if (attempt === 2) await menu.page.querySelector("#play-again").click();
 		const opened = menu.room.querySelectorAll("iframe").at(-1);
+		assert.notEqual(opened, previous);
+		previous = opened;
 		const motion = buildMotion(700);
 		opened.contentDocument = { getAnimations: () => [motion] };
 		await opened.fire("load");
@@ -358,33 +398,94 @@ it("lets the page enable the trigger and ignores a press after another choice", 
 	assert.deepEqual(start.presses, []);
 });
 
-it("plays a sound through the site's own player and switches its sound on first", async () => {
+it("distinguishes two equally named choices in different groups", () => {
+	const view = openMenu("?group=quiz-setup&choice=waiting");
+	const selected = view.page.querySelector(
+		'[data-group="quiz-setup"][data-value="waiting"]',
+	);
+	assert.equal(selected.getAttribute("aria-current"), "true");
+	assert.deepEqual(view.revealed, ["waiting"]);
+	assert.equal(
+		view.readFrame().src,
+		"apple/index.html?state=preparing&sound=off",
+	);
+});
+
+it("waits for the current player on every visit and never writes a preference", async () => {
 	const menu = openMenu("?section=sounds");
 	const played = [];
-	let isOn = false;
 	const button = menu.page.querySelector(".sound");
 	assert.equal(button.disabled, true);
 	assert.equal(menu.readFrame(), null);
 	assert.equal(menu.page.querySelector("#stage").hidden, true);
-
-	const player = menu.page.querySelector(".player");
-	assert.equal(player.src, "apple/index.html?state=ripe");
-	player.contentWindow = {
-		Orchard: {
-			parts: {},
+	for (const visit of [1, 2]) {
+		if (visit === 2) await menu.choose("section", "sounds");
+		assert.equal(button.disabled, true);
+		const player = menu.page.querySelector(".player");
+		player.contentWindow = {};
+		await player.fire("load");
+		assert.equal(button.disabled, true);
+		player.contentWindow.Orchard = {
 			appleSound: {
-				isOn: () => isOn,
-				applySoundPreference: (value) => {
-					isOn = value;
-				},
-				play: (name) => played.push([name, isOn]),
+				isOn: () => false,
+				applySoundPreference: assert.fail,
+				play: (name) => played.push(name),
 			},
-		},
-	};
-	await player.fire("load");
-	await button.click();
+		};
+		await player.fire("load");
+		assert.equal(button.disabled, false);
+		await button.click();
+		assert.deepEqual(played, Array(visit).fill("choose"));
+		await menu.choose("section", "pages");
+		assert.equal(button.disabled, true);
+		await player.fire("load");
+		assert.equal(button.disabled, true);
+	}
+});
 
-	assert.deepEqual(played, [["choose", true]]);
+it("ends a missing press with the step and stops looking for it", async () => {
+	const menu = openMenu("?section=animations");
+	const start = buildStart();
+	const frame = menu.readFrame();
+	Object.assign(frame, start);
+	await frame.fire("load");
+	menu.runFrame();
+	menu.advance(3000);
+	assert.equal(
+		menu.page.querySelector("#description").textContent,
+		"Could not press Page opens (.stalk).",
+	);
+	start.control.disabled = false;
+	menu.runFrame();
+	assert.deepEqual(start.presses, []);
+});
+
+it("names the starting page of a press and offers it again after a replay", async () => {
+	const menu = openMenu("?section=animations");
+	assert.equal(
+		menu.page.querySelector("#open-state").textContent,
+		"Open starting page in a new tab",
+	);
+	const frame = menu.readFrame();
+	const start = buildStart();
+	start.control.disabled = false;
+	Object.assign(frame, start);
+	await frame.fire("load");
+	menu.runFrame();
+	await menu.page.querySelector("#play-again").click();
+	assert.equal(menu.room.querySelectorAll("iframe").length, 2);
+	assert.notEqual(menu.room.querySelectorAll("iframe").at(-1), frame);
+});
+
+it("keeps the subject in another site and falls back to its first offer for a missing pair", async () => {
+	const menu = openMenu("?group=main-page&choice=about");
+	await menu.choose("site", "pear");
+	assert.deepEqual(menu.listCurrent(), ["pear", "pages", "about"]);
+	assert.equal(menu.readFrame().src, "pear/index.html?state=green&sound=off");
+	await menu.choose("site", "apple");
+	await menu.choose("choice", "areas-menu");
+	await menu.choose("site", "pear");
+	assert.deepEqual(menu.listCurrent(), ["pear", "pages", "overview"]);
 });
 
 it("keeps the reader's place when a page takes the focus as it opens", async () => {
@@ -451,22 +552,32 @@ it("keeps the previous picture until the latest choice has finished preparing", 
 	assert.equal(wanted.style.width, "360px");
 });
 
-it("shows even a silent page at the limit and ignores the earlier load after it", async () => {
-	const menu = openMenu();
-	const first = menu.readFrame();
-	await first.fire("load");
-	await menu.choose("site", "pear");
-	const silent = menu.room.querySelectorAll("iframe").at(-1);
-	assert.equal(menu.readFrame(), first);
-	holdPage(silent);
-	menu.expire();
-	assert.equal(menu.readFrame(), silent);
-	assert.equal(silent.hidden, false);
-	assert.equal(silent.contentWindow[REVIEW_RELEASE], undefined);
-	assert.equal(menu.room.getAttribute("aria-busy"), null);
-	await first.fire("load");
-	assert.equal(menu.readFrame(), silent);
-});
+for (const phase of ["loading", "held", "disabled"])
+	it(`keeps the previous picture and spends one three-second limit through ${phase}`, async () => {
+		const menu = openMenu();
+		const first = menu.readFrame();
+		await first.fire("load");
+		await menu.choose("section", "animations");
+		const pending = menu.room.querySelectorAll("iframe").at(-1);
+		const start = buildStart();
+		Object.assign(pending, start);
+		menu.advance(2990);
+		if (phase === "held") holdPage(pending);
+		if (phase !== "loading") await pending.fire("load");
+		menu.advance(9);
+		assert.equal(menu.readFrame(), first);
+		const note = menu.page.querySelector("#description");
+		assert.equal(note.textContent, "Press the stalk. The apple falls.");
+		menu.advance(1);
+		assert.deepEqual(menu.room.querySelectorAll("iframe"), [first]);
+		assert.equal(menu.room.getAttribute("aria-busy"), null);
+		assert.equal(note.textContent, "Could not press Page opens (.stalk).");
+		start.control.disabled = false;
+		await pending.fire("load");
+		if (phase !== "loading") menu.runFrame();
+		assert.deepEqual(start.presses, []);
+		assert.equal(menu.readFrame(), first);
+	});
 
 it("says what the reader will see above the frame, including a press and a history visit", async () => {
 	const menu = openMenu();
@@ -487,10 +598,7 @@ it("labels the device and orientation lists and opens all five frames at the nam
 	const select = (name) => menu.page.querySelector(`select#${name}`);
 	const device = select("device"),
 		orientation = select("orientation");
-	assert.equal(
-		menu.page.querySelector('label[for="device"]').textContent,
-		"Device",
-	);
+	assert.equal(menu.page.querySelector("#device-label").textContent, "Device");
 	assert.equal(
 		menu.page.querySelector('label[for="orientation"]').textContent,
 		"Orientation",
@@ -590,6 +698,7 @@ it("keeps a family switch in the menu while a new tab and local links keep their
 	await frame.fire("load");
 	const [other, inside, tab, current] = site.querySelectorAll("a");
 	assert.equal(await other.fire("click"), false);
+	assert.deepEqual(menu.listCurrent(), ["pear", "pages", "overview"]);
 	for (const link of [inside, tab, current])
 		assert.equal(await link.fire("click"), true);
 });
@@ -602,6 +711,10 @@ it("opens a phone-only picture on Mobile and brings the chosen tablet back on th
 	assert.equal(menu.readFrame().style.width, "740px");
 	assert.equal(device.value, "mobile");
 	assert.equal(device.disabled, true);
+	assert.equal(
+		menu.page.querySelector("#device-label").textContent,
+		"Mobile only",
+	);
 	assert.equal(orientation.disabled, false);
 	assert.equal(
 		new URLSearchParams(menu.origin.location.search).get("device"),

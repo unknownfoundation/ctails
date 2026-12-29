@@ -107,9 +107,9 @@ const renderIndexPage = (buildStamp, pageAssets, environment) =>
 		DOCUMENT_CLOSE,
 	].join("");
 
-const renderRulesPage = (game, buildStamp, pageAssets) =>
+const renderRulesPage = (game, { buildStamp, pageAssets, environment }) =>
 	[
-		renderRulesDocumentHead(game),
+		renderRulesDocumentHead(game, environment),
 		renderBodyOpening(DECK_BODY, pageAssets.bar),
 		`${rulesSprite}\n`,
 		renderRulesHeading(game, readRulesMarkup()),
@@ -143,13 +143,13 @@ const buildPages = ({
 	pageAssets,
 }) => ({
 	...(reviewAddresses && {
-		[REVIEW_CASES_FILE]: renderReviewCases(buildStamp, pageAssets),
+		[REVIEW_CASES_FILE]: renderReviewCases(buildStamp, pageAssets, environment),
 	}),
 	[HOME_PAGE]: renderIndexPage(buildStamp, pageAssets, environment),
 	...Object.fromEntries(
 		config.games.map((game) => [
 			resolveRulesFileName(game),
-			renderRulesPage(game, buildStamp, pageAssets),
+			renderRulesPage(game, { buildStamp, pageAssets, environment }),
 		]),
 	),
 });

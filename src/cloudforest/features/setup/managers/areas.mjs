@@ -18,7 +18,6 @@ import { SOUND_CHOOSE } from "../../../consts/game-vocabulary.mjs";
 import {
 	buildOpeningSettings,
 	findDefaultOfferCount,
-	findSeatRange,
 	isOfferReady,
 	resolveSelectedOffer,
 } from "../../../engine/offer.mjs";
@@ -62,8 +61,6 @@ import {
 } from "./setup.mjs";
 
 // The narrow review shows the fullest setup.
-const SMALL_REVIEW_STATE = "small";
-
 let startGame;
 
 let buildSetupDraft;
@@ -185,16 +182,9 @@ export const readSelectedAreas = () => {
 	return on.includes(ALL_AREAS) ? populatedAreas : on;
 };
 
-export const findSmallReviewSeats = (state) => {
-	return state === SMALL_REVIEW_STATE
-		? String(findSeatRange(gameData.seats.choices.map(Number)).maximum)
-		: null;
-};
-
 export const applyRestoredSettings = (gameId, allow, replay) => {
 	const rule = gameData.offers[gameId];
-	const state = address.get(parameterNames.state),
-		asked = address.get(seatsParameter) ?? findSmallReviewSeats(state);
+	const asked = address.get(seatsParameter);
 	const preferred = readPreferredSeats(
 		setupDialogElement,
 		selectElements,
@@ -227,6 +217,9 @@ export const applyRestoredSettings = (gameId, allow, replay) => {
 	});
 	let requested =
 		draft.height ??
+		(rule.heights && !replay && address.has(parameterNames.rungs)
+			? Number(address.get(parameterNames.rungs))
+			: undefined) ??
 		(rule.listKits && !replay && address.has(parameterNames.services)
 			? Number(address.get(parameterNames.services))
 			: draft.services);

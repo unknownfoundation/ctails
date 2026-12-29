@@ -238,7 +238,7 @@ it("shows no context for the list as it opens by itself", async () => {
 });
 
 it("clearing an empty search reveals the full register again", async () => {
-	const { document } = await openBuiltRegister("?q=zzzz");
+	const { document } = await openBuiltRegister("?search=zzzz");
 	const rows = document.querySelectorAll("main .row");
 	assert.equal(document.getElementById("find-input").value, "zzzz");
 	assert.ok(rows.length > MIN_REGISTER_ROWS);
@@ -260,7 +260,7 @@ it("updates the gone tile date source with its displayed day and on Back", () =>
 	const browser = makeBrowser({
 		html,
 		clock: CHECKED_ON + NOON,
-		search: "?at=2027-04",
+		search: "?day=2027-04",
 		arrange({ element, lists }) {
 			const parent = element({
 				dataset: {
@@ -312,11 +312,11 @@ for (const [which, clock] of READER_CLOCKS) {
 	});
 }
 
-it(`opens at the day an address asks for, ?at=${ASKED_MONTH} its first day, whatever the clock says`, () => {
+it(`opens at the day an address asks for, ?day=${ASKED_MONTH} its first day, whatever the clock says`, () => {
 	const browser = makeBrowser({
 		html: built(BUILT_PAGE),
 		clock: READER_CLOCKS[0][1],
-		search: `?at=${ASKED_MONTH}`,
+		search: `?day=${ASKED_MONTH}`,
 	});
 	assert.equal(
 		browser.dial.value,
@@ -387,7 +387,7 @@ it("with the day moved away, a press on that button brings the dial back to the 
 	const browser = makeBrowser({
 		html,
 		clock: CHECKED_ON + NOON,
-		search: `?at=${ASKED_MONTH}`,
+		search: `?day=${ASKED_MONTH}`,
 	});
 	const button = browser.elementById(attribute(dialButton(html).attrs, "id"));
 	assert.equal(

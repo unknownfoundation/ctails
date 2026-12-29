@@ -2,14 +2,14 @@
 	{
 		"name": "the home sun before the rays open",
 		"page": "cloudballoon/index.html",
-		"state": "?state=home",
+		"state": "?screen=home",
 		"steps": [],
 		"at": [0]
 	},
 	{
 		"name": "a right answer's verdict",
 		"page": "cloudballoon/index.html",
-		"state": "?state=question",
+		"state": "?screen=question",
 		"steps": [
 			{
 				"press": ".question.is-current .choice[data-choice=\"bucket-event-destination-notifications\"]",
@@ -21,7 +21,7 @@
 	{
 		"name": "the last answer, then the end",
 		"page": "cloudballoon/index.html",
-		"state": "?state=question&q=8",
+		"state": "?screen=question&question-number=8",
 		"steps": [
 			{
 				"press": ".question.is-current .choice[data-choice=\"lifecycle-actions-lifecycle\"]",
@@ -37,7 +37,7 @@
 	{
 		"name": "the summit's rays",
 		"page": "cloudballoon/index.html",
-		"state": "?state=summit",
+		"state": "?screen=report&earlier-answers=all-right",
 		"steps": [],
 		"at": [0, 1000, 4000, 5000, 20000]
 	}

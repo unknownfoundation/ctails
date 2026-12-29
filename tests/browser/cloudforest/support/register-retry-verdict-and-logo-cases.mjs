@@ -38,7 +38,7 @@ const checkFailNextPart = ({ built, page, testAtViews }) => {
 		name: "retrying an area deck clears its warning",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
-			await page.open("?step=3&areas=storage");
+			await page.open("?screen=setup&step=game&game=last-card&areas=storage");
 			const failedFile = await failNextPart("deck-networking");
 			const chip = "#set .chip[data-area=networking]";
 			await page.read(forestControl, chip, "click");
@@ -109,7 +109,9 @@ const checkHandSizeKingReceiverHandSizes = ({ testAtViews, page }) => {
 				prepare: () => {
 					const table = frozenTable(
 						"last-card",
-						new URLSearchParams("state=king"),
+						new URLSearchParams(
+							"screen=table&game=last-card&state=king-answered",
+						),
 					);
 					const receiver = lastCardGame.nextSeat(table, table.turnSeat);
 					const hand = table.zones[`hand:${receiver}`];
@@ -128,7 +130,7 @@ const checkHandSizeKingReceiverHandSizes = ({ testAtViews, page }) => {
 		name: "a missed special loses its effect and retains the penalty",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
-			await page.open("?state=special-miss");
+			await page.open("?screen=table&game=last-card&state=king-missed");
 			assert.match(await page.words(QUESTION), CARD_EFFECT_LOST_PATTERN);
 			await page.press(move("next"), shown, "#draw-card");
 			const before = await page.read(() =>
@@ -164,7 +166,9 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 					ask: document.querySelector("#question-heading").textContent,
 				};
 			};
-			await page.open("?state=wrong&face=back");
+			await page.open(
+				"?screen=table&game=last-card&state=wrong&example=long-explanation",
+			);
 			const first = await page.read(link);
 			assert.equal(first.target, "_blank");
 			assert.ok(new URL(first.href).searchParams.get("q").includes(first.ask));
@@ -188,7 +192,9 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 				true,
 				"the link must reach native activation without game interception",
 			);
-			await page.open("?state=wrong&face=explanation");
+			await page.open(
+				"?screen=table&game=last-card&state=wrong&example=longest-explanation",
+			);
 			const second = await page.read(link);
 			assert.ok(
 				new URL(second.href).searchParams.get("q").includes(second.ask),
@@ -201,7 +207,7 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 		name: "a timed-out question records no answer",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
-			await page.open("?game=collect&state=late");
+			await page.open("?screen=table&game=collect&state=time-up");
 			assert.doesNotMatch(await page.words(QUESTION), YOUR_ANSWER_PATTERN);
 			assert.match(await page.words(QUESTION), TIME_UP_NO_ANSWER_PATTERN);
 		},
@@ -274,7 +280,7 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 				),
 			);
 			assert.equal(treesMove, false, "the logo did not restart a tree");
-			await page.open("?state=choose");
+			await page.open("?screen=table&game=last-card&state=your-turn");
 			assert.equal(
 				await page.read(() =>
 					document

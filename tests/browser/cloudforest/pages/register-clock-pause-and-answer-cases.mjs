@@ -53,7 +53,7 @@ const registerElapsedClockCases = ({
 			});
 			await openTable({
 				page: liveBindings.page,
-				query: "?game=ladder&state=choose",
+				query: "?screen=table&game=ladder&state=your-turn",
 				width,
 			});
 			assert.deepEqual(await decks(), {
@@ -63,7 +63,7 @@ const registerElapsedClockCases = ({
 			});
 			await openTable({
 				page: liveBindings.page,
-				query: "?game=collect&state=ready",
+				query: "?screen=table&game=collect&state=your-turn",
 				width,
 			});
 			assert.deepEqual(await decks(), {
@@ -73,7 +73,7 @@ const registerElapsedClockCases = ({
 			});
 			await openTable({
 				page: liveBindings.page,
-				query: "?game=flash&state=pick",
+				query: "?screen=table&game=flash&state=your-turn",
 				width,
 			});
 			assert.equal((await decks()).visible, false);
@@ -108,7 +108,7 @@ const registerPauseRowAndLadderSpeechCases = ({
 	registerCase({
 		id: "paused-action-row",
 		title: "puts the three named actions in one row on the paused table",
-		query: "?state=paused",
+		query: "?screen=table&game=last-card&state=question&pause=pressed",
 		check: async () => {
 			const info = await read(() => {
 				const actions = [...document.querySelectorAll(".pause-actions > *")];
@@ -136,7 +136,7 @@ const registerPauseRowAndLadderSpeechCases = ({
 	registerCase({
 		id: "ladder-speech-fade",
 		title: "places Ladder speech by the owl and replays its eight-second fade",
-		query: "?game=ladder&state=choose",
+		query: "?screen=table&game=ladder&state=your-turn",
 		check: async (_width) => {
 			const timing = () =>
 				read(() => {
@@ -208,7 +208,7 @@ const registerQuestionVerdictAndClockCases = ({
 	registerCase({
 		id: "question-window-form",
 		title: "uses one question window form without a coloured strip",
-		query: "?game=ladder&state=question",
+		query: "?screen=table&game=ladder&state=question",
 		check: async (width) => {
 			const heading = () =>
 				read(
@@ -231,7 +231,7 @@ const registerQuestionVerdictAndClockCases = ({
 	registerCase({
 		id: "verdict-space",
 		title: "gives the answer and explanation the verdict space",
-		query: "?game=ladder&state=up",
+		query: "?screen=table&game=ladder&state=rung-up",
 		check: async (width) => {
 			const form = () =>
 				read(() => {
@@ -271,7 +271,7 @@ const registerQuestionVerdictAndClockCases = ({
 	registerCase({
 		id: "spoken-selected-actions",
 		title: "labels the spoken and selected actions",
-		query: "?state=played&answers=aloud",
+		query: "?screen=table&game=last-card&state=question&answers=aloud",
 		check: async (width) => {
 			assert.equal(
 				await read(() =>
@@ -281,7 +281,7 @@ const registerQuestionVerdictAndClockCases = ({
 			);
 			await openTable({
 				page: liveBindings.page,
-				query: "?state=picked",
+				query: "?screen=table&game=last-card&state=picked",
 				width,
 			});
 			assert.equal(
@@ -311,7 +311,11 @@ export const registerClockPauseAndAnswerCases = ({
 		query: table,
 		check: async (width) => {
 			assert.equal(await read(clockAnimations), 0);
-			for (const query of ["?state=paused", "?state=signal30", "?screen=end"]) {
+			for (const query of [
+				"?screen=table&game=last-card&state=question&pause=pressed",
+				"?screen=table&game=last-card&state=question&seconds-left=30",
+				"?screen=end&game=last-card",
+			]) {
 				await openTable({ page: liveBindings.page, query, width });
 				assert.equal(await read(clockAnimations), 0, query);
 			}

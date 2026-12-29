@@ -9,8 +9,11 @@ const buildBothFinishFlagsUseApprovedCases = ({
 	[
 		"both finish flags use the approved proportions and stand halfway up the sky",
 		async ({ open, page, width }) => {
-			for (const state of ["end", "summit"]) {
-				await open(`?state=${state}`);
+			for (const state of [
+				"screen=report",
+				"screen=report&earlier-answers=all-right",
+			]) {
+				await open(`?${state}`);
 				const [cloudWidth, poleHeight, base, half, clearsSun, aerostatClear] =
 					await page.read(() => {
 						const rect = (selector) =>
@@ -59,11 +62,19 @@ const buildSameFrameSurroundsServiceLetterCases = ({
 		"the same 24-in-32 frame surrounds each service and letter tile",
 		async ({ open, page }) => {
 			for (const [state, selector, artwork] of [
-				["home", '#home .quiz-row[data-area="storage"]', ["img", "img", "img"]],
-				["setup&area=cost", "#dialog-set", ["img"]],
-				["setup&area=business-applications", "#dialog-set", ["img", "img"]],
+				[
+					"screen=home",
+					'#home .quiz-row[data-area="storage"]',
+					["img", "img", "img"],
+				],
+				["screen=setup&area=cost", "#dialog-set", ["img"]],
+				[
+					"screen=setup&area=business-applications",
+					"#dialog-set",
+					["img", "img"],
+				],
 			]) {
-				await open(`?state=${state}`);
+				await open(`?${state}`);
 				const frames = await page.read(
 					(targetSelector) =>
 						[
@@ -167,7 +178,7 @@ const buildServiceChipsPaintTheirSelectionCases = ({
 	[
 		"service chips paint their selection and verdict links stay within the explanation",
 		async ({ open, page, rowHasColour, width }) => {
-			await open("?state=paired-services");
+			await open("?screen=question&state=right&example=paired-services");
 			for (const name of ["Amazon Redshift", "Amazon OpenSearch Service"]) {
 				const { selected, lines } = await selectLinkText(
 					page,
@@ -200,12 +211,12 @@ const buildServiceChipsPaintTheirSelectionCases = ({
 					caseSourceChipHeight,
 				]),
 			);
-			await open("?state=evidence");
+			await open("?screen=question&state=wrong&example=evidence");
 			checkBalloonVerdictLinks(
 				await page.read(measureBalloonVerdictLinks),
 				width,
 			);
-			await open("?state=home&dialog=about");
+			await open("?screen=home&dialog=about");
 
 			const name = "Atkinson Hyperlegible font";
 			const { selected, lines } = await selectLinkText(
@@ -225,7 +236,7 @@ const buildServiceChipsPaintTheirSelectionCases = ({
 	[
 		"Space on the Quiet Retry restores ready Setup",
 		async ({ open, page }) => {
-			await open("?state=setup&area=cost&load=failed");
+			await open("?screen=setup&area=cost&loading=failed");
 
 			const faces = await page.read(() =>
 				["#dialog-set [data-do=back] > span", "[data-notice-retry] > span"].map(
@@ -310,12 +321,12 @@ export const buildBalloonResultAndSourceCases = ({
 					return borderTop;
 				}, selector);
 
-			await open("?state=setup");
+			await open("?screen=setup");
 
 			const expected = `3px solid ${caseQuietGround}`;
 
 			assert.equal(await divider("#dialog-set .dialog-sheet-foot"), expected);
-			await open("?state=end");
+			await open("?screen=report");
 			assert.equal(await divider(".end-ordinary .question-actions"), expected);
 			await page.read(() =>
 				document

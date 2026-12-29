@@ -121,10 +121,10 @@ const prepareTestAtViews = ({ testAtViews, page }) => {
 					pointerType,
 				);
 			};
-			await page.open("?state=choose");
+			await page.open("?screen=table&game=last-card&state=your-turn");
 			await activate("mouse");
 			await page.until(shown, "A mouse click did not play", QUESTION);
-			await page.open("?state=choose");
+			await page.open("?screen=table&game=last-card&state=your-turn");
 			await activate("touch");
 			assert.ok(
 				await page.read(() => document.querySelector("#table .hand .picked")),
@@ -175,7 +175,7 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 		name: "Forest About gives each AWS reference the family inline link",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
-			await page.open("?dialog=about");
+			await page.open("?screen=home&dialog=about");
 			const links = await page.read(() =>
 				[
 					...document.querySelectorAll(
@@ -212,7 +212,7 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 		name: "Forest’s verdict keeps all three source targets clear",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
-			await page.open("?state=right");
+			await page.open("?screen=table&game=last-card&state=right");
 			await page.active(".why .source-links a");
 			assert.deepEqual(
 				await page.read(
@@ -235,10 +235,22 @@ const checkTestAtViews3 = ({ testAtViews, viewport, page, inFirstScreen }) => {
 		views: [viewport],
 		run: async () => {
 			for (const [address, selectors] of [
-				["?step=3&seats=4", ["#set-heading", "#start", "#set .set-back"]],
-				["?dialog=about", ["#about-heading", "#about [data-do=close]"]],
-				["?state=played", [HEADING, `${QUESTION} .question-actions button`]],
-				["?state=paused", ["#cover-heading", PLAY_ON]],
+				[
+					"?screen=setup&step=game&game=last-card&seats=4",
+					["#set-heading", "#start", "#set .set-back"],
+				],
+				[
+					"?screen=home&dialog=about",
+					["#about-heading", "#about [data-do=close]"],
+				],
+				[
+					"?screen=table&game=last-card&state=question",
+					[HEADING, `${QUESTION} .question-actions button`],
+				],
+				[
+					"?screen=table&game=last-card&state=question&pause=pressed",
+					["#cover-heading", PLAY_ON],
+				],
 			]) {
 				await page.open(address);
 				if (TABLE_STATE_ADDRESSES.includes(address)) {
@@ -302,7 +314,7 @@ export const registerInterruptionSourceAndEndingCases = ({
 			name: `both ending actions stay reachable with four seats at ${viewport.width}`,
 			views: [viewport],
 			run: async () => {
-				await page.open("?screen=end&ceremony=1");
+				await page.open("?screen=end&game=last-card&awards=given");
 				await page.read(async () => {
 					const animations = document
 						.querySelector("#end")

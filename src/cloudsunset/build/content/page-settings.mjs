@@ -1,5 +1,6 @@
 // What sets the page: config/site.mjs, read here alone.
 
+import parameters from "../../parameters.mjs";
 import { join } from "node:path";
 import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
 import { readSourceRecord } from "../../../shared/build/source-record.mjs";
@@ -31,4 +32,4 @@ const readKeyedSettings = (file, key, value) => {
 
 const entryIconFiles = readKeyedSettings("entry-icon-files", "id", "file");
 
-export { entryIconFiles, siteConfig };
+export { parameters, entryIconFiles, siteConfig };

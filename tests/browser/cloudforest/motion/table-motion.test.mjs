@@ -258,12 +258,13 @@ const PHONE_WIDTH = 360;
 
 const FLIGHT_WAIT = 150;
 
-const LAST_CARD_TABLE = "?state=choose";
+const LAST_CARD_TABLE = "?screen=table&game=last-card&state=your-turn";
 
 const HANDS =
 	"[...document.querySelectorAll('.seat')].map(seat=>[...seat.querySelectorAll('.hand > li')].map(li=>li.dataset.card))";
 
-const LADDER_SETUP = "?step=3&game=ladder&seats=2&areas=storage";
+const LADDER_SETUP =
+	"?screen=setup&step=game&game=ladder&seats=2&areas=storage";
 
 const FLIGHT_TRIES = 100;
 

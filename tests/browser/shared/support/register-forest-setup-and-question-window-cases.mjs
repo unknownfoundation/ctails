@@ -25,10 +25,16 @@ const checkTestAtViews = ({
 		views: caseWidths,
 		run: async (viewport) => {
 			for (const [address, dialog, options, chosen, settings] of [
-				["?step=2", "#set", null, null, false],
-				["?step=3", "#set", null, null, false],
 				[
-					"?state=picked",
+					"?screen=setup&step=players&game=last-card",
+					"#set",
+					null,
+					null,
+					false,
+				],
+				["?screen=setup&step=game&game=last-card", "#set", null, null, false],
+				[
+					"?screen=table&game=last-card&state=picked",
 					"#question-window",
 					".choice-item .choice-face",
 					".choice[data-state=picked] .choice-face",
@@ -48,7 +54,10 @@ const checkTestAtViews = ({
 		name: "Forest's setup, on both steps, has its actions as a footer under a rule, Back at the start, the main action at the end in the accent, no option overlapped",
 		views: caseWidths,
 		run: async (viewport) => {
-			for (const address of ["?step=2", "?step=3"]) {
+			for (const address of [
+				"?screen=setup&step=players&game=last-card",
+				"?screen=setup&step=game&game=last-card",
+			]) {
 				await page.open(address);
 				const measure = await page.read(
 					windowBoxes,
@@ -67,7 +76,7 @@ const checkTestAtViews = ({
 		name: "the second setup step starts with Choose and Say, each on one line",
 		views: [casePhone, caseDesktop],
 		run: async () => {
-			await page.open("?step=2");
+			await page.open("?screen=setup&step=players&game=last-card");
 			assert.equal(
 				await page.read(
 					() =>
@@ -77,7 +86,7 @@ const checkTestAtViews = ({
 				),
 				0,
 			);
-			await page.open("?step=3");
+			await page.open("?screen=setup&step=game&game=last-card");
 			const group = await page.read(() => {
 				const first = document.querySelector(
 					'#set [data-page-of="2"] fieldset:not([hidden])',
@@ -200,7 +209,7 @@ const checkTestAtViews3 = ({
 		name: "the window's action is the family's main button: no box of its own around it, the size and colours of the setup's main action",
 		views: [casePhone, caseDesktop],
 		run: async () => {
-			await page.open("?state=picked");
+			await page.open("?screen=table&game=last-card&state=picked");
 			const confirm = await page.read(() => {
 				const row = document.querySelector(
 					"#question-window .question-actions",
@@ -228,7 +237,7 @@ const checkTestAtViews3 = ({
 					radius: style.borderTopLeftRadius,
 				};
 			});
-			await page.open("?step=3");
+			await page.open("?screen=setup&step=game&game=last-card");
 			const start = await page.read(() => {
 				const face = document.querySelector("#start").firstElementChild;
 				const style = getComputedStyle(face);

@@ -116,7 +116,10 @@ export const registerLightSpacingCases = ({
 		async () => {
 			await openTable({
 				page: liveBindings.page,
-				query: tableWithSeats("?state=choose", seats),
+				query: tableWithSeats(
+					"?screen=table&game=last-card&state=your-turn",
+					seats,
+				),
 				width: 1440,
 				height: 900,
 			});

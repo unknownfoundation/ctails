@@ -93,23 +93,17 @@
 	outline-offset: var(--ring-gap);
 }
 /* A dialog opener with a press face waits for its script behind a native lock. It keeps its ready face.
-   A press with a separate face rests at its pressed depth. A portrait, a game and a card
-   have no second face to move. The Rules link on a game stays usable when its opener is unavailable. */
+   A press with a separate face rests at its pressed depth. */
 :is(
 	:is(.action-button, .press-control, .chip):is(
 		:disabled:where(:not(.press-control[aria-haspopup="dialog"])),
 		[aria-disabled="true"],
 		:has(> input:disabled)
 	),
-	.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled)),
-	.portrait-option:disabled,
-	.game-open:disabled,
-	.pick:disabled,
-	.critter.critter-owl:disabled
+	.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
 ),
 .press-control > input:disabled,
-button.choice-mark:disabled,
-.game.is-off {
+button.choice-mark:disabled {
 	cursor: not-allowed;
 }
 :is(
@@ -138,20 +132,6 @@ button.choice-mark:disabled,
 		var(--button-shadow-x, 0px),
 		var(--button-depth, var(--control-press-depth))
 	);
-}
-:is(
-	:is(.action-button, .press-control, .chip):is(
-			:disabled:where(:not(.press-control[aria-haspopup="dialog"])),
-			[aria-disabled="true"],
-			:has(> input:disabled)
-		)
-		> span,
-	.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
-		> .choice-face,
-	.portrait-option:disabled,
-	.game.is-off,
-	.critter.critter-owl:disabled
-) {
 	background: var(--local-well);
 	color: var(--local-soft);
 	box-shadow: none;
@@ -168,17 +148,4 @@ button.choice-mark:disabled,
 .choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
 	.choice-text {
 	text-decoration: line-through;
-}
-/* An image keeps its identifying colours and the owner's badge stays legible. */
-.portrait-option:disabled img {
-	opacity: var(--waiting-portrait-opacity, 1);
-}
-.pick:disabled > .card {
-	filter: brightness(var(--waiting-brightness, 1));
-}
-.game.is-off h3 {
-	color: inherit;
-}
-.games > .game.is-off:is(:hover, :active) {
-	translate: none;
 }

@@ -13,7 +13,7 @@ const buildChoicesQuestionTypesAreNamesCases = ({
 	[
 		"the choices of a question of types are names alone before the answer, and each choice gives its value after it",
 		async () => {
-			await opened(at("?state=facts"), questionShown);
+			await opened(at("?screen=question&example=type-answers"), questionShown);
 			const before = await page.read(() => ({
 				facts: document.querySelectorAll(
 					".question.is-current .choice-fact, .question.is-current .fact-head",
@@ -64,9 +64,14 @@ const buildChoicesQuestionTypesAreNamesCases = ({
 	[
 		"a question of two answers shows square marks that a screen reader hears as check boxes, and one of one answer round radio marks",
 		async () => {
-			await opened(at("?state=picktwo&picked=1"), questionShown);
+			await opened(
+				at(
+					"?screen=question&state=picked&example=two-answers&answers-picked=1",
+				),
+				questionShown,
+			);
 			const pair = await page.read(shapeOfChoices);
-			await opened(at("?state=question"), questionShown);
+			await opened(at("?screen=question"), questionShown);
 			const single = await page.read(shapeOfChoices);
 			assert.ok(pair.count >= 2 && single.count >= 2);
 			assert.deepEqual(pair.roles, Array(pair.count).fill("checkbox"));
@@ -96,7 +101,12 @@ const buildQuestionTwoAnswersSaysPickCases = ({
 	[
 		'a question of two answers says "Pick 2" before the choices, and a question of one answer has no label',
 		async () => {
-			await opened(at("?state=picktwo&picked=1"), questionShown);
+			await opened(
+				at(
+					"?screen=question&state=picked&example=two-answers&answers-picked=1",
+				),
+				questionShown,
+			);
 			const pair = await page.read(() => {
 				const label = document.querySelector(
 					".question.is-current .pick-count",
@@ -116,7 +126,7 @@ const buildQuestionTwoAnswersSaysPickCases = ({
 			});
 			assert.equal(pair.text, "Pick 2");
 			assert.ok(pair.before, "the label stands before the choices");
-			await opened(at("?state=question"), questionShown);
+			await opened(at("?screen=question"), questionShown);
 			assert.equal(
 				await page.read(
 					() =>
@@ -131,7 +141,12 @@ const buildQuestionTwoAnswersSaysPickCases = ({
 	[
 		"the action of a question of two answers is not available with one pick and is with two",
 		async () => {
-			await opened(at("?state=picktwo&picked=1"), questionShown);
+			await opened(
+				at(
+					"?screen=question&state=picked&example=two-answers&answers-picked=1",
+				),
+				questionShown,
+			);
 			const isReady = () =>
 				document
 					.querySelector(".question.is-current .confirm-two")
@@ -156,7 +171,10 @@ const buildQuestionTwoAnswersSaysPickCases = ({
 	[
 		"with two picks made a third is refused: the picks stay as they were and the rest are disabled",
 		async () => {
-			await opened(at("?state=picktwo"), questionShown);
+			await opened(
+				at("?screen=question&state=picked&example=two-answers"),
+				questionShown,
+			);
 			const state = () =>
 				page.read(() =>
 					[...document.querySelectorAll(".question.is-current .choice")].map(
@@ -213,7 +231,7 @@ export const buildBalloonChoiceWindowCases = ({
 		"a short quiz keeps Start ready with time options and no length count",
 		async () => {
 			await opened(
-				at("?state=setup&area=cost"),
+				at("?screen=setup&area=cost"),
 				() =>
 					document.querySelector(
 						"#dialog-set [data-do=start]:not(:disabled)",

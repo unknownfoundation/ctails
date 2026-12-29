@@ -30,10 +30,10 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 					["choose", "owing"].includes(table.dataset.state)
 				);
 			};
-			await page.open("?state=suit");
+			await page.open("?screen=table&game=last-card&state=suit-choice");
 			await page.pointer(chosen);
 			await page.until(finished, "the pointer did not commit the suit");
-			await page.open("?state=suit");
+			await page.open("?screen=table&game=last-card&state=suit-choice");
 			await page.focus(chosen);
 			await page.key("Enter");
 			await page.until(finished, "Enter did not commit the suit");
@@ -50,7 +50,9 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 			const line = () =>
 				document.querySelector('.pause-art[data-owl-mood="wake"] .pause-bubble')
 					?.textContent;
-			await page.open("?state=paused");
+			await page.open(
+				"?screen=table&game=last-card&state=question&pause=pressed",
+			);
 			const heading = await page.read(() =>
 				document
 					.querySelector("#cover-heading")
@@ -88,7 +90,9 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 			assert.ok(await page.read(isPaused));
 			await page.key(" ");
 			await page.until(isPlaying, "Space on the owl must play on");
-			await page.open("?state=paused");
+			await page.open(
+				"?screen=table&game=last-card&state=question&pause=pressed",
+			);
 			await page.read(() => document.querySelector(".pause-art").click());
 			assert.ok(
 				await page.read(isPaused),
@@ -151,7 +155,7 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 	});
 
 	testAtViews({
-		name: "an old abandon address opens its game paused without writing the live checkpoint",
+		name: "a prepared pause keeps the saved checkpoint through leaving for setup",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
 			await page.open();
@@ -162,8 +166,8 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 			});
 			const key = findCheckpointKey(saved.game);
 			for (const game of ["last-card", "collect", "ladder", "flash"]) {
-				const prefix = game === "last-card" ? "" : `game=${game}&`;
-				await page.open(`?${prefix}state=abandon`, {
+				const address = `?screen=table&game=${game}&state=question&pause=pressed`;
+				await page.open(address, {
 					storage:
 						game === "last-card" ? { [GAME_KEY]: key, [key]: saved } : null,
 				});
@@ -175,12 +179,12 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 						document.activeElement.id,
 						Boolean(document.querySelector("#leave[open],dialog:modal")),
 					]),
-					[`?${prefix}state=paused`, game, "paused", "cover-heading", false],
+					[address, game, "paused", "cover-heading", false],
 				);
 				assert.deepEqual(await readSaved(page), saved);
 			}
 			await page.endFromPause();
-			assert.equal(await page.read(() => location.search), "?screen=setup");
+			assert.equal(await page.read(() => location.search), "?screen=home");
 			assert.deepEqual(await readSaved(page), saved);
 		},
 	});

@@ -30,7 +30,9 @@ const renderPartMenu = (label, links) =>
 	`<nav aria-label="${label}"><ul>${links.join("")}</ul></nav>`;
 
 const renderChoice = ({
-	key,
+	group,
+	heading,
+	choice,
 	device,
 	title,
 	address,
@@ -38,7 +40,9 @@ const renderChoice = ({
 	press,
 	description,
 }) =>
-	renderMenuLink("choice", key, {
+	renderMenuLink("choice", choice, {
+		"data-group": group,
+		"data-heading": heading,
 		title,
 		"data-frame": quietAddress,
 		"data-device": device,
@@ -47,16 +51,14 @@ const renderChoice = ({
 		"data-description": description,
 	});
 
-const renderChoices = (choices) =>
-	`<ul>${choices.map(renderChoice).join("")}</ul>`;
+const renderChoices = ({ choices, title }) =>
+	`<ul>${choices.map((choice) => renderChoice({ ...choice, heading: title })).join("")}</ul>`;
 
 const renderGroup = ({ title }, content) =>
 	`<h2>${formatHtmlText(title)}</h2>${content}`;
 
 const renderGroups = (groups) =>
-	groups
-		.map((group) => renderGroup(group, renderChoices(group.choices)))
-		.join("");
+	groups.map((group) => renderGroup(group, renderChoices(group))).join("");
 
 const renderSound = ({ name, plays }) =>
 	`<li><button type="button" class="sound"${formatAttributes({ "data-sound": name, "aria-label": `Play: ${plays}` })} disabled>Play</button> ${formatHtmlText(plays)}</li>`;
@@ -82,7 +84,14 @@ const listPanels = ({
 		},
 		{
 			section: SOUNDS,
-			content: sounds.length && `<ul>${sounds.map(renderSound).join("")}</ul>`,
+			content:
+				sounds.length &&
+				[...Map.groupBy(sounds, ({ group }) => group)]
+					.map(([title, group]) => {
+						const list = `<ul>${group.map(renderSound).join("")}</ul>`;
+						return title ? renderGroup({ title }, list) : list;
+					})
+					.join(""),
 			attributes: { "data-player": soundAddress },
 		},
 		{
@@ -136,7 +145,7 @@ ${renderPartMenu(
 	),
 )}
 <div id="dimensions" hidden>
-<div><label for="device">Device</label>
+<div><label id="device-label" for="device">Device</label>
 <select id="device">
 ${FRAME_SIZES.map(({ key, name, width, height, rotates }) => `<option${formatAttributes({ value: key, "data-width": width, "data-height": height, "data-rotates": rotates ? "true" : undefined })}>${formatHtmlText(name)}</option>`).join("")}
 </select></div>

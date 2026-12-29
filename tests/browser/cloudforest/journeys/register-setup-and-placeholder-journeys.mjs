@@ -23,7 +23,10 @@ export const registerSetupAndPlaceholderJourneys = ({ open, liveBindings }) => {
 				[3, "last-card", "timer"],
 				[3, "ladder", "length"],
 			]) {
-				await open({ query: `?step=${step}&game=${game}`, width: 1440 });
+				await open({
+					query: `?screen=setup&step=${step === 2 || step === "2" ? "players" : "game"}&game=${game}`,
+					width: 1440,
+				});
 				const widths =
 					await liveBindings.page.js(`[...document.querySelectorAll('input[name="${name}"]:not(:checked) + span')]
           .filter(el=>el.checkVisibility()).map(el=>parseFloat(getComputedStyle(el).borderTopWidth))`);
@@ -52,7 +55,8 @@ export const registerSetupAndPlaceholderJourneys = ({ open, liveBindings }) => {
 									typeof record === "string"
 										? JSON.parse(gunzipSync(Buffer.from(record, "base64")))
 										: record;
-								const entry = part.positions["game=flash&state=pick"];
+								const entry =
+									part.positions["game=flash&screen=table&state=your-turn"];
 								assert.ok(
 									entry,
 									"the built Flash pick address contains a checkpoint",
@@ -89,7 +93,7 @@ export const registerSetupAndPlaceholderJourneys = ({ open, liveBindings }) => {
 			},
 		);
 		try {
-			for (const query of ["?game=collect&state=right", ""]) {
+			for (const query of ["?screen=table&game=collect&state=right", ""]) {
 				assert.ok(
 					await liveBindings.page.load(forestIndex.href + query, {
 						width: 360,

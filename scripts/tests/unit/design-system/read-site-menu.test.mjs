@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { buildSiteMenu } from "../../../design-system/read-site-menu.mjs";
+import {
+	buildSiteMenu,
+	checkMenuLabels,
+} from "../../../design-system/read-site-menu.mjs";
 import { renderMenuPage } from "../../../design-system/render-menu-page.mjs";
 import { builtDocument } from "../../../../tests/fixtures/shared/built-document.mjs";
 
@@ -24,6 +27,7 @@ const buildOrchardMenu = (declarations) =>
 const offeredState = (choice, state) => ({
 	page: shelf,
 	state,
+	group: choice === "empty-search" ? "search" : "main-page",
 	choice,
 	shows: `The shelf holds ${choice}.`,
 });
@@ -41,7 +45,7 @@ it("lists the titled states by group in the menu's order and leaves the others o
 	assert.deepEqual(
 		pageGroups.map(({ title, choices }) => [
 			title,
-			choices.map(({ key }) => key),
+			choices.map(({ choice }) => choice),
 		]),
 		[
 			["Main page", ["overview", "about"]],
@@ -59,6 +63,7 @@ it("opens a frame with the sound off where the page reads that parameter and kee
 		],
 		animations: [
 			{
+				group: "main-page",
 				choice: "page-opens",
 				page: shelf,
 				state: "",
@@ -74,7 +79,8 @@ it("opens a frame with the sound off where the page reads that parameter and kee
 	assert.equal(page.quietAddress, about);
 	assert.deepEqual(animationGroups[0].choices, [
 		{
-			key: "page-opens",
+			group: "main-page",
+			choice: "page-opens",
 			title: "Page opens",
 			device: undefined,
 			address: shelf,
@@ -89,19 +95,19 @@ it("keeps the open entry when silencing a frame", () => {
 	const { pageGroups } = buildOrchardMenu({
 		states: [
 			offeredState("overview", "#apple"),
-			offeredState("about", "?q=green#pear"),
+			offeredState("about", "?search=green#pear"),
 		],
 	});
 
 	assert.deepEqual(
 		pageGroups[0].choices.map(({ quietAddress }) => quietAddress),
-		[`${shelf}?sound=off#apple`, `${shelf}?q=green&sound=off#pear`],
+		[`${shelf}?sound=off#apple`, `${shelf}?search=green&sound=off#pear`],
 	);
 });
 
 it("draws no list for a section a site has nothing for and writes registry words as text", () => {
 	const menu = buildOrchardMenu({
-		states: [offeredState("overview", "?state=ripe&q=2")],
+		states: [offeredState("overview", "?state=ripe&search=2")],
 	});
 	menu.pageGroups[0].choices[0].title = 'Ripe <b> & "red"';
 	const document = builtDocument(renderMenuPage([menu]));
@@ -112,7 +118,7 @@ it("draws no list for a section a site has nothing for and writes registry words
 	);
 	const [choice] = document.querySelectorAll('[data-part="choice"]');
 	assert.equal(choice.textContent, 'Ripe <b> & "red"');
-	assert.equal(choice.dataset.open, `${shelf}?state=ripe&q=2`);
+	assert.equal(choice.dataset.open, `${shelf}?state=ripe&search=2`);
 	assert.deepEqual(
 		document
 			.querySelectorAll('[data-part="section"]')
@@ -127,4 +133,76 @@ it("loads nothing from another host", () => {
 	]);
 
 	assert.doesNotMatch(html, OUTSIDE_LOAD);
+});
+
+const DUPLICATE_CHOICE = /Duplicate main-page\/overview on orchard/;
+const LOST_PAGE = /main-page\/overview.*orchard.*lost\.html/;
+const BLANK_LABEL = /main-page/;
+const NO_GROUP = /missing.*overview/;
+const NO_RECORD = /table.*overview/;
+
+it("names an offered choice missing from its own group", () => {
+	assert.throws(
+		() =>
+			buildOrchardMenu({
+				states: [{ ...offeredState("overview", ""), group: "missing" }],
+			}),
+		NO_GROUP,
+	);
+});
+
+it("reports an unused label even when its choice has a record in another group", () => {
+	const labels = {
+		main: { title: "Main", choices: { overview: "Overview" } },
+		table: { title: "Table", choices: { overview: "Overview" } },
+	};
+	assert.throws(
+		() => checkMenuLabels([{ group: "main", choice: "overview" }], labels),
+		NO_RECORD,
+	);
+});
+
+it("refuses twins within a group but offers the same choice in two groups", () => {
+	const waiting = { ...offeredState("waiting", "?search"), group: "search" };
+	const setup = { ...waiting, state: "?setup", group: "quiz-setup" };
+	assert.deepEqual(
+		buildOrchardMenu({ states: [waiting, setup] }).pageGroups.map(
+			(row) => row.group,
+		),
+		["search", "quiz-setup"],
+	);
+	assert.throws(
+		() =>
+			buildOrchardMenu({
+				states: [
+					offeredState("overview", ""),
+					offeredState("overview", "?search"),
+				],
+			}),
+		DUPLICATE_CHOICE,
+	);
+});
+
+it("names an unregistered page with its site and choice", () => {
+	assert.throws(
+		() =>
+			buildOrchardMenu({
+				states: [{ ...offeredState("overview", ""), page: "lost.html" }],
+			}),
+		LOST_PAGE,
+	);
+});
+
+it("refuses an empty group and blank words", () => {
+	const record = offeredState("overview", "");
+	const main = { title: "Main", choices: { overview: "Overview" } };
+	for (const group of [
+		{ ...main, title: " " },
+		{ ...main, choices: { overview: "" } },
+		{ ...main, choices: {} },
+	])
+		assert.throws(
+			() => checkMenuLabels([record], { "main-page": group }),
+			BLANK_LABEL,
+		);
 });

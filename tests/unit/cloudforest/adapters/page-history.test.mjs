@@ -13,10 +13,17 @@ it("replaces the history entry with the selected query and its original fragment
 	const view = { history: { replaceState: (...args) => calls.push(args) } };
 	writeCurrentVisitAddress(
 		state,
-		buildCurrentAddress("game=flash&state=pause", current),
+		buildCurrentAddress(
+			"screen=table&game=flash&state=question&pause=pressed",
+			current,
+		),
 		view,
 	);
 	assert.deepEqual(calls, [
-		[state, "", "/cloudforest/index.html?game=flash&state=pause#main"],
+		[
+			state,
+			"",
+			"/cloudforest/index.html?screen=table&game=flash&state=question&pause=pressed#main",
+		],
 	]);
 });

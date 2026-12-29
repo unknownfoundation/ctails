@@ -81,18 +81,19 @@ const registerLeavesDeckOutRulesPageCases = ({
 		"holds the normal and compact setup foot heights",
 		async (width) => {
 			for (const query of [
-				"?step=2",
-				"?step=3",
-				"?step=3&game=ladder",
-				"?step=3&game=collect",
-				"?step=3&game=flash",
+				"?screen=setup&step=players&game=last-card",
+				"?screen=setup&step=game&game=last-card",
+				"?screen=setup&step=game&game=ladder",
+				"?screen=setup&step=game&game=collect",
+				"?screen=setup&step=game&game=flash",
 			]) {
 				await open(query, width);
 				const { height } = (await read(rows, ".set-foot"))[0];
+				const setupParams = new URLSearchParams(query);
 				const compact =
 					width === 360 &&
-					query.startsWith("?step=3") &&
-					!query.includes("game=flash");
+					setupParams.get("step") === "game" &&
+					setupParams.get("game") !== "flash";
 				assert.ok(near(height, compact ? 71 : 75), `${query} ${height}`);
 				const setup = await liveBindings.page.js(`(() => {
         const body=document.querySelector('.set-pages'),foot=document.querySelector('.set-foot');
@@ -109,7 +110,9 @@ const registerLeavesDeckOutRulesPageCases = ({
       })()`);
 				assert.ok(
 					near(setup.move, 0) &&
-						(width !== 1440 || query !== "?step=2" || setup.overflow <= 1),
+						(width !== 1440 ||
+							query !== "?screen=setup&step=players&game=last-card" ||
+							setup.overflow <= 1),
 					JSON.stringify(setup),
 				);
 				assert.ok(
@@ -136,7 +139,7 @@ const registerOpensNineLabelledChoicesJustCases = ({
 	testAtWidths(
 		"opens nine labelled choices for just player two",
 		async (width) => {
-			await open("?step=2&state=small&seats=4", width);
+			await open("?screen=setup&step=players&game=last-card&seats=4", width);
 			await liveBindings.page.js(
 				`document.querySelector('${casePlayerTwo}').focus()`,
 			);
@@ -241,10 +244,10 @@ const registerOpensCentredEndGameRulesCases = ({
 		async (width) => {
 			for (const query of [
 				`${table}&turn=2`,
-				"?state=played",
-				"?game=ladder&state=choose",
+				"?screen=table&game=last-card&state=question",
+				"?screen=table&game=ladder&state=your-turn",
 				collect,
-				"?game=flash&state=pick",
+				"?screen=table&game=flash&state=your-turn",
 			]) {
 				await open(query, width);
 				assert.ok(

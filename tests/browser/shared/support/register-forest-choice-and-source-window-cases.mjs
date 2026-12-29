@@ -13,7 +13,10 @@ const checkTestAtViews = ({
 		name: "a question of one answer shows round radio marks in Forest, the picked one filled, and no count to pick",
 		views: [casePhone, caseDesktop],
 		run: async () => {
-			for (const address of ["?state=played", "?state=picked"]) {
+			for (const address of [
+				"?screen=table&game=last-card&state=question",
+				"?screen=table&game=last-card&state=picked",
+			]) {
 				await page.open(address);
 				const marks = await page.read(() => ({
 					list: [
@@ -43,7 +46,7 @@ const checkTestAtViews = ({
 				);
 				assert.equal(
 					marks.list.filter((mark) => mark.checked === "true").length,
-					address === "?state=picked" ? 1 : 0,
+					address === "?screen=table&game=last-card&state=picked" ? 1 : 0,
 				);
 				assert.equal(
 					marks.label,
@@ -58,7 +61,10 @@ const checkTestAtViews = ({
 		name: "a picked choice is one clean shape: no second colour at its edge",
 		views: [casePhone, caseDesktop],
 		run: async () => {
-			for (const address of ["?state=picked", "?state=picked&face=long"]) {
+			for (const address of [
+				"?screen=table&game=last-card&state=picked",
+				"?screen=table&game=last-card&state=picked&example=long-answers",
+			]) {
 				await page.open(address);
 				const edge = await page.read(() => {
 					const after = getComputedStyle(
@@ -88,9 +94,9 @@ const checkTestAtViews2 = ({ testAtViews, casePhone, caseDesktop, page }) => {
 		views: [casePhone, caseDesktop],
 		run: async () => {
 			for (const [address, dialog] of [
-				["?state=played", "#question-window"],
-				["?state=right", "#question-window"],
-				["?step=2", "#set"],
+				["?screen=table&game=last-card&state=question", "#question-window"],
+				["?screen=table&game=last-card&state=right", "#question-window"],
+				["?screen=setup&step=players&game=last-card", "#set"],
 			]) {
 				await page.open(address);
 				const look = await page.read(
@@ -159,7 +165,9 @@ const checkTestAtViews3 = ({
 		name: "the Forest verdict uses full-height source faces in the same family style as Balloon",
 		views: [caseDesktop],
 		run: async () => {
-			await page.open("?state=wrong&face=explanation");
+			await page.open(
+				"?screen=table&game=last-card&state=wrong&example=longest-explanation",
+			);
 			const readLink = () => {
 				const link = document.querySelector(".source-link");
 				const style = getComputedStyle(link);
@@ -209,7 +217,7 @@ const checkTestAtViews3 = ({
 			);
 			const balloon =
 				pathToFileURL(join(built, "..", "cloudballoon", "index.html")).href +
-				"?state=right&q=6";
+				"?screen=table&game=last-card&state=right";
 			await tab.open(balloon);
 			await tab.until(
 				() => document.querySelector(".source-link"),

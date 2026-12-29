@@ -42,7 +42,7 @@ export const openReview = async (
 ) => {
 	const addressParts = pageAndRest(page, state);
 	const url = new URL(addressParts.page + addressParts.rest, origin);
-	const noscript = url.searchParams.get("state") === "noscript";
+	const noscript = url.searchParams.get("script") === "off";
 	await tab.send("Emulation.setScriptExecutionDisabled", { value: noscript });
 	try {
 		if (

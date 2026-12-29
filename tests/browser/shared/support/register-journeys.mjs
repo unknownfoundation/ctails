@@ -59,7 +59,7 @@ const legsOf = (entry) =>
 	[entry, ...(entry.also ?? [])].map((leg) => ({
 		page: leg.page,
 		state: leg.state,
-		steps: leg.steps ?? [],
+		steps: leg.steps ?? entry.steps ?? [],
 		outcome: leg.outcome ?? [],
 	}));
 

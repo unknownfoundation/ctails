@@ -84,7 +84,7 @@ it("uses an explicitly registered example even when another question has the lon
 	assert.equal(
 		findReviewQuestion([other, first], {
 			example: { id: "first" },
-			state: "wrong140",
+			exampleName: "long-wrong-answer",
 		}),
 		first,
 	);
@@ -100,7 +100,13 @@ it("selects the question and choice with the longest wrong statement when no exa
 	long.choices[0].statement = { text: "Medium" };
 	long.choices[1].statement = { text: "The longest wrong statement" };
 
-	assert.equal(findReviewQuestion([short, long], { state: "wrong140" }), long);
+	assert.equal(
+		findReviewQuestion([short, long], { exampleName: "long-wrong-answer" }),
+		long,
+	);
 	assert.equal(findLongestWrongChoice(long), long.choices[1]);
-	assert.equal(findReviewQuestion([short, long], { state: "question" }), null);
+	assert.equal(
+		findReviewQuestion([short, long], { exampleName: "two-answers" }),
+		null,
+	);
 });

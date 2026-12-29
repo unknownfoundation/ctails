@@ -37,7 +37,7 @@ const RELEASE_COMMANDS = [
 	"npm run build",
 ];
 
-// The check holds the catalogue against its stored files: a check that a condition skips or a flag forgives would let a stale catalogue publish.
+// A skipped or forgiven check could let a failed build reach Pages.
 const isRequiredStep = (holder) =>
 	holder?.if === undefined &&
 	[undefined, false, "false"].includes(holder?.["continue-on-error"]);

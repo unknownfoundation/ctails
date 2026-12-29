@@ -1,20 +1,17 @@
 // Judge each registered address by the screen, controls or content it asks the built page to open.
 export const reachedState = (request, ...visit) => {
 	// Browser callers serialize this function and pass a product, address and viewport.
-	const { product, address, phone, forestLabels } =
-		typeof request === "string"
-			? {
-					product: request,
-					address: visit[0],
-					phone: visit[1],
-					forestLabels: visit[2],
-				}
-			: request;
+	const fromBrowser = typeof request === "string";
+	const product = fromBrowser ? request : request.product;
+	const address = fromBrowser ? visit[0] : request.address;
+	const phone = fromBrowser ? visit[1] : request.phone;
+	const forestLabels = fromBrowser ? visit[2] : request.forestLabels;
 	const MONTH_LENGTH = "YYYY-MM".length;
 	const DAY_MS = 86_400_000;
 	const url = new URL(address, "https://pages.invalid/");
 	const query = url.searchParams;
 	const state = query.get("state");
+	const example = query.get("example");
 	const find = (selector) => document.querySelector(selector);
 	const readJson = (id) => {
 		const script = find(`#${id}`);
@@ -34,10 +31,8 @@ export const reachedState = (request, ...visit) => {
 	const fragment = decodeURIComponent(url.hash.slice(1));
 	if (query.get("sound") === "off" && !find(".fam-sound[aria-pressed=false]"))
 		return false;
-
 	const format = (template, fields) =>
 		template.replace(/\{(\w+)\}/g, (_, field) => fields[field]);
-
 	const matchesForestEndScores = ({
 		expectedScores,
 		rows,
@@ -90,14 +85,13 @@ export const reachedState = (request, ...visit) => {
 			return false;
 		return true;
 	};
-
 	const expectedForestEndScores = (game, seats) => {
-		const shortEnd = !(query.has("end") || query.has("outcome"));
+		const shortEnd = !(query.has("finish") || query.has("places"));
 		const sharedCollectEnd =
 			game === "collect" &&
 			seats === "4" &&
-			query.get("end") === "decks" &&
-			query.get("outcome") === "shared-first-2";
+			query.get("finish") === "decks-empty" &&
+			query.get("places") === "two-share-first";
 		const defaultEnd = shortEnd && !seats;
 		const soloEnd = shortEnd && seats === "1";
 		const scoreRows = {
@@ -120,7 +114,6 @@ export const reachedState = (request, ...visit) => {
 		})();
 		return { expectedScores, sharedCollectEnd };
 	};
-
 	const reachedForestEnd = (game, seats) => {
 		const end = find("#end");
 		const rows = [...document.querySelectorAll("#end .end-seat")];
@@ -160,28 +153,26 @@ export const reachedState = (request, ...visit) => {
 			)
 		);
 	};
-
-	const reachedForestSetup = ({ game, seats, step }) => {
-		const hiddenGame = game === "all" && !state;
-		if (step > 1 && !hiddenGame) {
+	const reachedForestSetup = ({ game, seats }) => {
+		const setupPage = { players: "1", game: "2" }[query.get("step")];
+		if (setupPage && game !== "all") {
 			const setup = find("#set");
 			return (
-				visible(`#set[data-page="${step - 1}"]`) &&
+				visible(`#set[data-page="${setupPage}"]`) &&
 				setup.dataset.game === game &&
 				(!seats || setup.dataset.seats === seats)
 			);
 		}
 		return (
 			visible(".game-open[data-game=last-card]") &&
-			(query.get("notice") !== "unavailable" ||
+			(query.get("notice") !== "storage-unavailable" ||
 				visible('.page-notice:popover-open [data-label="notice.store"]')) &&
-			(query.get("notice") !== "tabs" ||
+			(query.get("notice") !== "other-tab" ||
 				visible('.page-notice:popover-open [data-label="notice.tabs"]'))
 		);
 	};
-
 	const reachedForestShuffle = ({ game, deck, matchesDeckCount }) => {
-		const instant = Number(query.get("at") ?? 0);
+		const instant = Number(query.get("shuffle-time") ?? 0);
 		const waiting = [
 			...document.querySelectorAll(".shuffle-stage .shuffle-card"),
 		].some((card) =>
@@ -197,14 +188,17 @@ export const reachedState = (request, ...visit) => {
 				),
 		);
 		if (waiting) return true;
-		if (query.has("at") || !deck || visible(".shuffle-stage .shuffle-card"))
+		if (
+			query.has("shuffle-time") ||
+			!deck ||
+			visible(".shuffle-stage .shuffle-card")
+		)
 			return false;
 		const limit = readJson("game-data").offers[game].deckCount;
 		return Array.from({ length: limit - 1 }, (_, index) => index + 1).some(
 			matchesDeckCount,
 		);
 	};
-
 	const reachedForestDeckState = ({
 		game,
 		table,
@@ -215,7 +209,7 @@ export const reachedState = (request, ...visit) => {
 		owlSays,
 	}) => {
 		switch (state) {
-			case "must-take": {
+			case "must-draw": {
 				if (!draw || visible("#question-window[open]")) return false;
 				if (game === "ladder")
 					return !find(".seat.is-turn .hand li:not(.gone,.drawn)");
@@ -226,7 +220,7 @@ export const reachedState = (request, ...visit) => {
 						: owlSays("take.penalty"))
 				);
 			}
-			case "king-take":
+			case "king-debt":
 				return draw && table.gameState === "owing" && owlSays("take.king");
 			case "no-deck":
 				return !(deck || draw) && play && table.gameState === "choose";
@@ -234,50 +228,59 @@ export const reachedState = (request, ...visit) => {
 				return (
 					deck && visible(".decks-left[data-last-deck]") && matchesDeckCount(1)
 				);
-			case "round-finishing":
+			case "last-round":
 				return (
 					(play || draw) &&
 					owlSays("round.finishing") &&
 					!visible("#question-window[open]")
 				);
-			case "shuffle":
+			case "deck-shuffled":
 				return reachedForestShuffle({ game, deck, matchesDeckCount });
 			default:
 				break;
 		}
 	};
-
+	const firstTurns = {
+		"last-card": "choose",
+		ladder: "choose",
+		collect: "ready",
+		flash: "pick",
+	};
+	const forestPhases = {
+		"question-resumed": "played",
+		"answer-shown": "shown",
+		"time-up": "late",
+		"second-board": "pick",
+		"jack-answered": "right",
+		"queen-answered": "right",
+		"king-answered": "right",
+		"ace-answered": "right",
+		"king-missed": "wrong",
+		"joker-ready": "choose",
+		"suit-choice": "suit",
+		"card-removal": "remove",
+		"rung-up": "up",
+		"rung-same": "stay",
+		"rung-down": "down",
+	};
+	const forestPhase = (game) => {
+		if (state === "your-turn") return firstTurns[game];
+		if (state === "question" && game === "last-card") return "played";
+		if (state === "right" && game === "flash") return "marked";
+		return forestPhases[state] ?? state;
+	};
 	const reachedForestQuestionOrTable = ({ table, game, seats }) => {
-		const aliases = {
-			"last-card": {
-				signal60: "played",
-				signal30: "played",
-				signal10: "played",
-				queen: "right",
-				jack: "right",
-				king: "right",
-				reverse: "right",
-				"special-miss": "wrong",
-				"joker-ready": "choose",
-				resumed: "played",
-			},
-			talk: { result: "right", signal60: "question" },
-			ladder: { signal30: "question" },
-			collect: { signal30: "question" },
-			flash: { signal30: "question", "board-two": "pick" },
-			all: { signal60: "question" },
-		};
-		if (table.gameState !== (aliases[game]?.[state] ?? state)) return false;
+		if (table.gameState !== forestPhase(game)) return false;
 		if (
 			game === "flash" &&
 			seats === "4" &&
-			["pick", "board-two"].includes(state)
+			["your-turn", "second-board"].includes(state)
 		) {
 			const figure = find(".card-figure");
 			return (
 				visible(".flash-board") &&
 				visible(".card-figure") &&
-				figure.dataset.board === (state === "pick" ? "1" : "2") &&
+				figure.dataset.board === (state === "your-turn" ? "1" : "2") &&
 				figure.dataset.boardCount === "2"
 			);
 		}
@@ -288,7 +291,7 @@ export const reachedState = (request, ...visit) => {
 		)
 			return true;
 		const questionWindow = "#question-window";
-		if (game === "flash" && state === "late") {
+		if (game === "flash" && state === "time-up") {
 			const effect = `${questionWindow} .effect`;
 			if (
 				!visible(effect) ||
@@ -305,7 +308,6 @@ export const reachedState = (request, ...visit) => {
 			)
 		);
 	};
-
 	const reachedForestPlay = (game, seats) => {
 		const table = find("#table")?.dataset;
 		if (table?.game !== game || !table.gameState) return false;
@@ -315,8 +317,16 @@ export const reachedState = (request, ...visit) => {
 			find("#table .seat.is-turn")?.dataset.seat !== query.get("turn")
 		)
 			return false;
-		if (["paused", "away", "back", "slept"].includes(state))
-			return table.cover === state;
+		if (query.has("pause"))
+			return (
+				table.cover ===
+				{
+					pressed: "paused",
+					"tab-hidden": "away",
+					"tab-returned": "back",
+					"device-slept": "slept",
+				}[query.get("pause")]
+			);
 		const draw = visible("#draw-card:enabled");
 		const play = visible(
 			".seat.is-turn .hand .pick:enabled:has([data-playable])",
@@ -340,12 +350,12 @@ export const reachedState = (request, ...visit) => {
 		};
 		if (
 			[
-				"must-take",
-				"king-take",
+				"must-draw",
+				"king-debt",
 				"no-deck",
 				"last-deck",
-				"round-finishing",
-				"shuffle",
+				"last-round",
+				"deck-shuffled",
 			].includes(state)
 		)
 			return reachedForestDeckState({
@@ -359,72 +369,64 @@ export const reachedState = (request, ...visit) => {
 			});
 		return reachedForestQuestionOrTable({ table, game, seats });
 	};
-
+	const reachedRules = () => {
+		const rulesGame = find("main")?.dataset.game;
+		return Boolean(
+			rulesGame &&
+				url.pathname.endsWith(`/rules-${rulesGame}.html`) &&
+				visible("main .rules-page") &&
+				visible("main h1") &&
+				find("main h1").textContent.trim(),
+		);
+	};
 	const reachedForest = () => {
-		if (!url.pathname.endsWith("/index.html")) {
-			const rulesGame = find("main")?.dataset.game;
-			return Boolean(
-				rulesGame &&
-					url.pathname.endsWith(`/rules-${rulesGame}.html`) &&
-					visible("main .rules-page") &&
-					visible("main h1") &&
-					find("main h1").textContent.trim(),
-			);
-		}
+		if (!url.pathname.endsWith("/index.html")) return reachedRules();
 		if (
 			!document.documentElement.classList.contains("script-ready") ||
 			document.documentElement.hasAttribute("data-opening-table") ||
+			find("#table[data-opening-deal]") ||
 			visible(".page-notice[data-kind=error]:popover-open")
 		)
 			return false;
-		const askedScreen = query.get("screen"),
-			game = query.get("game") ?? "last-card";
-		const step = Number(query.get("step"));
-		const screen = (() => {
-			if (askedScreen === "end") {
-				return "end";
-			}
-			if (step || askedScreen === "setup" || !state) {
-				return "setup";
-			}
-			return "play";
-		})();
-		if (query.get("notice") === "1")
-			return (
-				find("main")?.dataset.screen === "play" &&
-				find("#table")?.dataset.game === game &&
-				visible('.page-notice:popover-open [data-label="notice.lost"]')
-			);
+		const game = query.get("game") ?? "last-card";
+		const screen =
+			{ end: "end", table: "play" }[query.get("screen")] ?? "setup";
+		if (
+			query.get("notice") === "progress-lost" &&
+			!visible('.page-notice:popover-open [data-label="notice.lost"]')
+		)
+			return false;
 		if (find("main")?.dataset.screen !== screen) return false;
 		if (query.has("dialog") && !visible(`#${CSS.escape(query.get("dialog"))}`))
 			return false;
 		const seats = query.get("seats");
 		if (screen === "end") return reachedForestEnd(game, seats);
-		if (screen === "setup") return reachedForestSetup({ game, seats, step });
+		if (screen === "setup") return reachedForestSetup({ game, seats });
 		return reachedForestPlay(game, seats);
 	};
-
 	const reachedBalloonSetup = () => {
 		if (!visible("#dialog-set")) return false;
-		const load = query.get("load");
+		const load = query.get("loading");
 		if (load === "failed")
 			return Boolean(
 				find('.page-notice:popover-open [data-label="notice.questions"]'),
 			);
-		if (load === "loading")
+		if (load === "waiting")
 			return Boolean(
 				find(
 					'#dialog-set [role=status]:is([data-label="setup.loading"], [data-label="setup.loadingAll"])',
 				),
 			);
 		if (
-			query.has("length") &&
-			find("#dialog-set input[name=len]:checked")?.value !== query.get("length")
+			query.has("quiz-length") &&
+			find("#dialog-set input[name=len]:checked")?.value !==
+				query.get("quiz-length")
 		)
 			return false;
 		if (
-			query.has("time") &&
-			find("#dialog-set input[name=time]:checked")?.value !== query.get("time")
+			query.has("question-time") &&
+			find("#dialog-set input[name=time]:checked")?.value !==
+				query.get("question-time")
 		)
 			return false;
 		return (
@@ -432,24 +434,23 @@ export const reachedState = (request, ...visit) => {
 			find("#dialog-set").dataset.area === query.get("area")
 		);
 	};
-
 	const reachedBalloonEnding = ({ world, catalogue, countOf }) => {
-		if (world.dataset.state !== state || !visible("#end")) return false;
+		const summit = query.get("earlier-answers") === "all-right";
+		if (world.dataset.state !== (summit ? "summit" : "end") || !visible("#end"))
+			return false;
 		const length = Number(world.style.getPropertyValue("--steps"));
-		const misses =
-			state === "end"
-				? catalogue.review.misses.filter((index) => index < length).length
-				: 0;
+		const misses = !summit
+			? catalogue.review.misses.filter((index) => index < length).length
+			: 0;
 		return (
 			length === catalogue.review.length &&
 			countOf(
-				find(state === "end" ? "#end-heading .e-up" : "#summit-heading .e-up"),
+				find(!summit ? "#end-heading .e-up" : "#summit-heading .e-up"),
 			)[0] ===
 				length - misses &&
 			countOf(find("#end .e-miss"))[0] === misses
 		);
 	};
-
 	const reachedBalloonOpenQuestion = (card) => {
 		if (
 			card.classList.contains("has-verdict") ||
@@ -457,24 +458,28 @@ export const reachedState = (request, ...visit) => {
 		)
 			return false;
 		if (
-			["picktwo", "sentencepair", "longest-pair", "longstem"].includes(state)
+			[
+				"two-answers",
+				"two-sentence-answers",
+				"longest-two-answers",
+				"longest-two-answer-question",
+			].includes(example)
 		) {
 			const confirm = card.querySelector(".confirm-two:not([hidden])");
 			if (confirm) {
-				const picks = query.get("picked") === "1" ? 1 : 2;
+				const picks = query.get("answers-picked") === "1" ? 1 : 2;
 				return (
 					card.querySelectorAll(".choice[data-state=picked]").length ===
 						picks &&
 					confirm.getAttribute("aria-disabled") === String(picks === 1)
 				);
 			}
-			if (state !== "longstem") return false;
+			if (example !== "longest-two-answer-question") return false;
 		}
 		return true;
 	};
-
 	const reachedBalloonVerdict = (card, verdict) => {
-		const outcome = state === "late" ? "late" : verdict;
+		const outcome = state === "time-up" ? "late" : verdict;
 		if (
 			!(
 				card.classList.contains("has-verdict") &&
@@ -543,18 +548,19 @@ export const reachedState = (request, ...visit) => {
 				.length === card.querySelectorAll(".choice").length
 		);
 	};
-
 	const matchesBalloonCounter = (world, card) => {
 		const DEFAULT_POSITION = 3;
-		const REVIEW_POSITIONS = { wrong140: 4, picktwo: 6 };
+		const REVIEW_POSITIONS = { "long-wrong-answer": 4, "two-answers": 6 };
 		const MINIMUM_REVIEW_LENGTH = 2;
 		const length = Number(world.style.getPropertyValue("--steps"));
 		const askedPosition =
-			Number(query.get("q")) || REVIEW_POSITIONS[state] || DEFAULT_POSITION;
+			Number(query.get("question-number")) ||
+			REVIEW_POSITIONS[example] ||
+			DEFAULT_POSITION;
 		if (
 			!Number.isInteger(length) ||
 			length < MINIMUM_REVIEW_LENGTH ||
-			(query.has("steps") && length !== Number(query.get("steps")))
+			(query.has("quiz-length") && length !== Number(query.get("quiz-length")))
 		)
 			return false;
 		const position = Math.min(askedPosition, length);
@@ -577,28 +583,26 @@ export const reachedState = (request, ...visit) => {
 			return false;
 		return true;
 	};
-
 	const matchesBalloonQuestion = ({ world, card, catalogue, verdict }) => {
 		const MINIMUM_CHOICES = 3;
 		const namedQuestions = {
-			sentence: "aws-verified-access-application-requests",
-			sentencepair: "amazon-ecr/constraint-1#setting",
-			facts:
+			"sentence-answers": "aws-verified-access-application-requests",
+			"two-sentence-answers": "amazon-ecr/constraint-1#setting",
+			"type-answers":
 				"amazon-efs/elastic:maximum-read-throughput-regional-general-purpose#type-figure",
-			statements: "amazon-fsx/lustre:designed-for#type-figure",
 			evidence: "amazon-efs-shared-nfs-service",
 			"paired-evidence": "aws-batch/purpose-3#component-to-job",
 			"paired-services": "amazon-opensearch-service/use-2#compose",
 			sources: "aws-verified-access-application-requests",
-			"longest-single":
+			"longest-answer":
 				"aws-serverless-application-model/definition-2#explain-part",
-			"longest-pair": "amazon-ecr/constraint-1#setting",
-			"longest-single-stem": "amazon-swf/definition-1#name-to-job",
-			longstem: "amazon-data-firehose/use-1#compose",
-			picktwo: "aws-amplify/use-2#component-to-job",
+			"longest-two-answers": "amazon-ecr/constraint-1#setting",
+			"longest-question": "amazon-swf/definition-1#name-to-job",
+			"longest-two-answer-question": "amazon-data-firehose/use-1#compose",
+			"two-answers": "aws-amplify/use-2#component-to-job",
 		};
-		const expected = catalogue.reviewCases?.[state];
-		const namedQuestion = namedQuestions[state];
+		const expected = catalogue.reviewCases?.[example ?? query.get("screen")];
+		const namedQuestion = namedQuestions[example];
 		if (
 			namedQuestion &&
 			(expected?.id !== namedQuestion ||
@@ -615,35 +619,26 @@ export const reachedState = (request, ...visit) => {
 			return false;
 		return true;
 	};
-
 	const matchesBalloonDialogs = () => {
-		if (query.get("dialog") === "away" && !visible("#dialog-away"))
+		if (query.get("pause") === "tab-hidden" && !visible("#dialog-away"))
 			return false;
 		if (
 			query.has("dialog") &&
-			query.get("dialog") !== "away" &&
 			!visible(`#dialog-${CSS.escape(query.get("dialog"))}`)
 		)
 			return false;
-		if (query.get("notice") === "1" && !visible(".page-notice:popover-open"))
+		if (
+			query.get("notice") === "progress-lost" &&
+			!visible(".page-notice:popover-open")
+		)
 			return false;
 		return true;
 	};
-
 	const balloonScreen = () => {
-		if (
-			["wrong", "wrong140", "late", "statements", "evidence"].includes(state)
-		) {
-			return "wrong";
-		}
-		if (
-			["right", "sources", "paired-evidence", "paired-services"].includes(state)
-		) {
-			return "right";
-		}
+		if (state === "wrong" || state === "time-up") return "wrong";
+		if (state === "right") return "right";
 		return "question";
 	};
-
 	const reachedBalloonNoScript = () => {
 		const home = find("#home");
 		return Boolean(
@@ -656,18 +651,18 @@ export const reachedState = (request, ...visit) => {
 	const reachedBalloonHome = (world) => {
 		return world.dataset.state === "home" && visible("#home button[data-area]");
 	};
-
 	const reachedBalloon = () => {
 		const world = find(".world");
-		if (state === "noscript") return reachedBalloonNoScript();
+		if (query.get("script") === "off") return reachedBalloonNoScript();
 		if (!world?.classList.contains("settled")) return false;
-		if (state === "setup") return reachedBalloonSetup();
+		if (query.get("screen") === "setup") return reachedBalloonSetup();
 		if (!matchesBalloonDialogs()) return false;
-		if (!state || state === "home") return reachedBalloonHome(world);
+		if (!query.has("screen") || query.get("screen") === "home")
+			return reachedBalloonHome(world);
 		const catalogue = readJson("catalogue");
 		const countOf = (element) =>
 			element?.textContent.match(/\d+/g)?.map(Number) ?? [];
-		if (state === "end" || state === "summit")
+		if (query.get("screen") === "report")
 			return reachedBalloonEnding({ world, catalogue, countOf });
 		const verdict = balloonScreen();
 		const card = find(".question.is-current[data-question]");
@@ -677,7 +672,6 @@ export const reachedState = (request, ...visit) => {
 		if (verdict === "question") return reachedBalloonOpenQuestion(card);
 		return reachedBalloonVerdict(card, verdict);
 	};
-
 	const reachedSoupHeading = () => {
 		const heading = find("main :is(h1, h2):not(#search-status, #results *)");
 		if (!heading?.textContent.trim()) return false;
@@ -713,14 +707,24 @@ export const reachedState = (request, ...visit) => {
 	};
 
 	const reachedSoupSearch = () => {
+		const search = query.get("search");
+		if (find("#find")?.value !== search) return false;
+		const loading = query.get("loading");
+		if (loading === "waiting")
+			return visible(
+				"#drop[data-part-state=loading] .search-loading[role=status]:not([hidden])",
+			);
+		if (loading === "failed")
+			return (
+				visible("#drop[data-part-state=failed]") &&
+				visible(".page-notice:popover-open [data-notice-retry]")
+			);
+		if (!find("#search-status")?.textContent.trim()) return false;
+		if (!find("#drop[data-part-state=ready]")) return false;
 		if (
-			query.has("q") &&
-			(find("#find")?.value !== query.get("q") ||
-				!find("#search-status")?.textContent.trim() ||
-				!find("#drop[data-part-state=ready]") ||
-				!visible(
-					"#results .results > li, #no-cards:not([hidden]) .no-card, #empty:not([hidden])",
-				))
+			!visible(
+				"#results .results > li, #no-cards:not([hidden]) .no-card, #empty:not([hidden])",
+			)
 		)
 			return false;
 		const resultPaths = {
@@ -733,7 +737,7 @@ export const reachedState = (request, ...visit) => {
 			],
 			"elastic disaster recovery": ["storage/aws-elastic-disaster-recovery"],
 		};
-		const wanted = resultPaths[query.get("q")];
+		const wanted = resultPaths[search];
 		if (wanted) {
 			const links = [
 				...document.querySelectorAll(
@@ -753,17 +757,11 @@ export const reachedState = (request, ...visit) => {
 		}
 		return true;
 	};
-
 	const matchesSoupPhoneControls = () => {
+		if (phone && query.has("search") && !visible("#search.open")) return false;
 		if (
 			phone &&
-			(query.has("q") || query.has("search")) &&
-			!visible("#search.open")
-		)
-			return false;
-		if (
-			phone &&
-			query.has("drawer") &&
+			query.get("dialog") === "areas" &&
 			!(
 				find("#drawer[role=dialog][aria-modal=true] #side.open") &&
 				find(
@@ -774,11 +772,11 @@ export const reachedState = (request, ...visit) => {
 			return false;
 		return true;
 	};
-
 	const reachedSoup = () => {
-		if (!reachedSoupSearch()) return false;
+		if (query.get("search") && !reachedSoupSearch()) return false;
 		if (!matchesSoupPhoneControls()) return false;
-		if (query.has("dialog") && !find("#about:modal[open]")) return false;
+		if (query.get("dialog") === "about" && !find("#about:modal[open]"))
+			return false;
 		if (fragment) {
 			const target = document.getElementById(fragment);
 			if (!target || location.hash !== url.hash) return false;
@@ -790,9 +788,9 @@ export const reachedState = (request, ...visit) => {
 		}
 		return reachedSoupHeading();
 	};
-
 	const matchesSunsetDial = (words) => {
-		const date = query.get("walk") ?? query.get("at") ?? words.checkedOn;
+		const date =
+			query.get("day-moves-to") ?? query.get("day") ?? words.checkedOn;
 		const day = date.length === MONTH_LENGTH ? `${date}-01` : date;
 		const start = Date.parse(words.start);
 		const parsed = Date.parse(`${day}T00:00:00Z`);
@@ -819,7 +817,6 @@ export const reachedState = (request, ...visit) => {
 			return false;
 		return true;
 	};
-
 	const reachedSunset = () => {
 		if (
 			!(
@@ -828,7 +825,10 @@ export const reachedState = (request, ...visit) => {
 			)
 		)
 			return false;
-		if (query.has("q") && find("#find-input")?.value !== query.get("q"))
+		if (
+			query.get("search") &&
+			find("#find-input")?.value !== query.get("search")
+		)
 			return false;
 		if (query.get("dialog") === "about" && !find("#about")?.open) return false;
 		const words = readJson("sunset-words");
@@ -847,7 +847,6 @@ export const reachedState = (request, ...visit) => {
 		}
 		return true;
 	};
-
 	const readers = {
 		cloudforest: reachedForest,
 		cloudballoon: reachedBalloon,

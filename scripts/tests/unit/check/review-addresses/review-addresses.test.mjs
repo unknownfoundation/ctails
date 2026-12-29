@@ -16,20 +16,20 @@ const INDEX_HTML_READS_REVIEW_QUERY_PATTERN =
 
 const INDEX_HTML_REVIEW_LINK_USES_PATTERN = /index\.html.*review link uses /;
 
-const INDEX_HTML_REVIEW_LINK_USES_PECK_PATTERN =
-	/index\.html.*review link uses peck/;
+const INDEX_HTML_REVIEW_LINK_USES_HERON_PATTERN =
+	/index\.html.*review link uses heron/;
 
 const APP_JS_READS_REVIEW_QUERY_PATTERN = /app\.js.*reads a review query/;
 
 const PUBLIC_DATE_READER_PATTERN =
-	/(new URLSearchParams\(location.search\)\.get\([\w$]+\.)at\)/;
+	/(new URLSearchParams\(location.search\)\.get\([\w$]+\.)day\)/;
 
 const MISSING_PUBLISHED_PRODUCT_PATTERN = /missing published product/;
 
 const MISSING_PUBLISHED_PAGE_PATTERN = /missing published page/;
 
-const INDEX_HTML_4_REVIEW_LINK_USES_PECK_PATTERN =
-	/index\.html:4: review link uses peck/;
+const INDEX_HTML_4_REVIEW_LINK_USES_HERON_PATTERN =
+	/index\.html:4: review link uses heron/;
 
 const JSON_PROPERTY_NAME_PATTERN = /JSON|property name/;
 
@@ -43,8 +43,8 @@ const EXPECTED_1_SCRIPTS_READ_FINDING_PATTERN = /1 scripts read, 1 finding/;
 const TRAILING_0_FINDINGS_IN_CLOUDBALLOON_PATTERN =
 	/0 findings in cloudballoon$/;
 
-const INDEX_HTML_1_REVIEW_LINK_USES_PECK_PATTERN =
-	/index\.html:1: review link uses peck/;
+const INDEX_HTML_1_REVIEW_LINK_USES_HERON_PATTERN =
+	/index\.html:1: review link uses heron/;
 
 const INDEX_HTML_UNEXPECTED_TOKEN_PATTERN = /index\.html.*Unexpected token/;
 
@@ -139,7 +139,7 @@ const inspectPublication = (
 	};
 };
 
-const buildPublication = (product = "cloudsunset", param = "peck") => {
+const buildPublication = (product = "cloudsunset", param = "heron") => {
 	const page = `${product}/index.html`;
 	const registry = `src/${product}/page-registry.json`;
 	const files = {
@@ -148,7 +148,7 @@ const buildPublication = (product = "cloudsunset", param = "peck") => {
 			states: [
 				{ writePage: page, state: `?${param}` },
 				...(product === "cloudsunset"
-					? [{ page, state: "?at=2026-03", dateDial: "Earlier month" }]
+					? [{ page, state: "?day=2026-03", dateDial: "Earlier month" }]
 					: []),
 			],
 		},
@@ -180,9 +180,9 @@ const buildPublication = (product = "cloudsunset", param = "peck") => {
 	};
 };
 
-const PUBLIC_DATE = "new URL(location.href).searchParams.get('at');";
+const PUBLIC_DATE = "new URL(location.href).searchParams.get('day');";
 
-const REVIEW_READER = 'new URLSearchParams(location.search).has("peck");';
+const REVIEW_READER = 'new URLSearchParams(location.search).has("heron");';
 
 const checkFindingCount = (result, count, diagnostic) => {
 	assert.equal(result.status, Number(count > 0), result.stdout + result.stderr);
@@ -195,15 +195,15 @@ it("checks a button's form destination against the resolved page base", () => {
 	ready.writePage(
 		'<link rel="canonical" href="https://first.example/cloudsunset/index.html">' +
 			'<base href="https://second.example/cloudsunset/">' +
-			'<button formaction="index.html?peck">Review</button>' +
-			'<button formaction="https://first.example/cloudsunset/index.html?peck">External</button>' +
-			'<button formaction="index.html?at=2027-01">Public date</button>',
+			'<button formaction="index.html?heron=pecks">Review</button>' +
+			'<button formaction="https://first.example/cloudsunset/index.html?heron=pecks">External</button>' +
+			'<button formaction="index.html?day=2027-01">Public date</button>',
 	);
 	const result = ready.run();
 	checkFindingCount(
 		result,
 		1,
-		new RegExp(INDEX_HTML_1_REVIEW_LINK_USES_PECK_PATTERN),
+		new RegExp(INDEX_HTML_1_REVIEW_LINK_USES_HERON_PATTERN),
 	);
 });
 
@@ -248,10 +248,12 @@ describe("review-addresses", () => {
 			["cloudsoup", "search"],
 			["cloudballoon", "state"],
 			["cloudforest", "state"],
-			["cloudsunset", "peck"],
+			["cloudsunset", "heron"],
 		]) {
 			const build = buildPublication(product, param);
-			build.writePage(`<a href="index.html?${param}">Review</a>`);
+			build.writePage(
+				`<a href="index.html?${param}${param === "heron" ? "=pecks" : ""}">Review</a>`,
+			);
 			checkFindingCount(
 				build.run({ aggregate: true }),
 				1,
@@ -263,14 +265,16 @@ describe("review-addresses", () => {
 	it("rejects a same-site absolute file link and admits an external query and the public date", () => {
 		const build = buildPublication();
 
-		build.writePage(`<a href="${pathToFileURL(build.output)}?peck">Review</a>`);
+		build.writePage(
+			`<a href="${pathToFileURL(build.output)}?heron=pecks">Review</a>`,
+		);
 		checkFindingCount(
 			build.run(),
 			1,
-			new RegExp(INDEX_HTML_REVIEW_LINK_USES_PECK_PATTERN),
+			new RegExp(INDEX_HTML_REVIEW_LINK_USES_HERON_PATTERN),
 		);
 		build.writePage(
-			'<a href="https://example.org/cloudsunset/index.html?peck">External</a><a href="?at=2027-01">Date</a>',
+			'<a href="https://example.org/cloudsunset/index.html?heron=pecks">External</a><a href="?day=2027-01">Date</a>',
 		);
 		build.writeScript(PUBLIC_DATE);
 		checkFindingCount(build.run(), 0);
@@ -281,12 +285,12 @@ describe("review-addresses", () => {
 
 		build.writePage(
 			'<link rel="canonical" href="https://beans.example/cloudsunset/index.html">' +
-				'<a href="//beans.example/cloudsunset/index.html?peck">Review</a>',
+				'<a href="//beans.example/cloudsunset/index.html?heron=pecks">Review</a>',
 		);
 		checkFindingCount(
 			build.run(),
 			1,
-			new RegExp(INDEX_HTML_REVIEW_LINK_USES_PECK_PATTERN),
+			new RegExp(INDEX_HTML_REVIEW_LINK_USES_HERON_PATTERN),
 		);
 	});
 });
@@ -330,11 +334,11 @@ describe("review-addresses: query readers and published products", () => {
 		build.writePage('<script src="app.js"></script>');
 
 		const text =
-			"const e=settings.params;new URLSearchParams(location.search).get(e.at);";
+			"const e=settings.params;new URLSearchParams(location.search).get(e.day);";
 		build.writeScript(text);
 		checkFindingCount(build.run(), 0);
 
-		const planted = text.replace(PUBLIC_DATE_READER_PATTERN, "$1peck)");
+		const planted = text.replace(PUBLIC_DATE_READER_PATTERN, "$1heron)");
 
 		assert.notEqual(planted, text, "the public date read must be present");
 		build.writeScript(planted);
@@ -367,12 +371,12 @@ describe("review-addresses: query readers and published products", () => {
 it("preserves the date read through an assigned parameter map and the unchanged address", () => {
 	const publication = buildPublication();
 	publication.writePage(
-		'<script src="app.js"></script><a href="/cloudsunset/index.html?at=2027-01">Date</a>',
+		'<script src="app.js"></script><a href="/cloudsunset/index.html?day=2027-01">Date</a>',
 	);
 	publication.writeScript(
 		[
 			"let keys; keys = settings.params;",
-			"new URL(location.href).searchParams.get(keys.at);",
+			"new URL(location.href).searchParams.get(keys.day);",
 			"history.replaceState(null, '', location.pathname + window.location.search);",
 		].join("\n"),
 	);
@@ -383,32 +387,32 @@ it("preserves the date read through an assigned parameter map and the unchanged 
 for (const [label, source] of [
 	[
 		"a search parameter method on a URL",
-		"new URL(location.href).searchParams.has('peck');",
+		"new URL(location.href).searchParams.has('heron');",
 	],
 	["a location property through window", "window.location.search;"],
 	[
 		"a date read through a different URL constructor",
-		"new Other(location.href).searchParams.get('at');",
+		"new Other(location.href).searchParams.get('day');",
 	],
 	[
 		"a date read through a URL with a base",
-		"new URL(location.href, origin).searchParams.get('at');",
+		"new URL(location.href, origin).searchParams.get('day');",
 	],
 	[
 		"a date lookup through a non-parameter map",
-		"const keys = settings.other; new URL(location.href).searchParams.get(keys.at);",
+		"const keys = settings.other; new URL(location.href).searchParams.get(keys.day);",
 	],
 	[
 		"a date read from a different location property",
-		"new URL(location.pathname).searchParams.get('at');",
+		"new URL(location.pathname).searchParams.get('day');",
 	],
 	[
 		"a date lookup through a compound assignment",
-		"let keys; keys += settings.params; new URL(location.href).searchParams.get(keys.at);",
+		"let keys; keys += settings.params; new URL(location.href).searchParams.get(keys.day);",
 	],
 	[
 		"a date lookup that tests for presence",
-		"new URL(location.href).searchParams.has('at');",
+		"new URL(location.href).searchParams.has('day');",
 	],
 	[
 		"a history replacement with state",
@@ -438,25 +442,27 @@ for (const [label, source] of [
 it("resolves root-relative destinations in a file build and ignores paths outside it", () => {
 	const publication = buildPublication();
 	publication.writePage(
-		'<a href="/cloudsunset/index.html?peck">Review</a>' +
-			'<a href="../../outside.html?peck">Outside</a>',
+		'<a href="/cloudsunset/index.html?heron=pecks">Review</a>' +
+			'<a href="../../outside.html?heron=pecks">Outside</a>',
 	);
 
 	checkFindingCount(
 		publication.run(),
 		1,
-		new RegExp(INDEX_HTML_REVIEW_LINK_USES_PECK_PATTERN),
+		new RegExp(INDEX_HTML_REVIEW_LINK_USES_HERON_PATTERN),
 	);
 });
 
 it("reports a review key after resolving dot segments at the site root", () => {
 	const publication = buildPublication();
-	publication.writePage('<a href="/../cloudsunset/index.html?peck">Review</a>');
+	publication.writePage(
+		'<a href="/../cloudsunset/index.html?heron=pecks">Review</a>',
+	);
 
 	checkFindingCount(
 		publication.run(),
 		1,
-		new RegExp(INDEX_HTML_REVIEW_LINK_USES_PECK_PATTERN),
+		new RegExp(INDEX_HTML_REVIEW_LINK_USES_HERON_PATTERN),
 	);
 });
 
@@ -466,15 +472,15 @@ it("uses the canonical link to distinguish an external URL from a local form act
 		[
 			'<link rel="alternate" href="https://different.example/cloudsunset/index.html">',
 			'<link rel="canonical" href="https://beans.example/cloudsunset/index.html">',
-			'<a href="https://different.example/cloudsunset/index.html?peck">Other site</a>',
-			'<form action="/cloudsunset/index.html?peck"></form>',
+			'<a href="https://different.example/cloudsunset/index.html?heron=pecks">Other site</a>',
+			'<form action="/cloudsunset/index.html?heron=pecks"></form>',
 		].join("\n"),
 	);
 
 	checkFindingCount(
 		publication.run(),
 		1,
-		new RegExp(INDEX_HTML_4_REVIEW_LINK_USES_PECK_PATTERN),
+		new RegExp(INDEX_HTML_4_REVIEW_LINK_USES_HERON_PATTERN),
 	);
 });
 
@@ -529,5 +535,23 @@ it("judges a sibling product query consistently in full and focused publication 
 			new RegExp(BALLOON_REVIEW_LINK_FINDING_PATTERN),
 		);
 		assert.match(result.stdout, EXPECTED_1_SCRIPTS_READ_FINDING_PATTERN);
+	}
+});
+
+it("reports prepared tables and their controls in ordinary scripts", () => {
+	for (const marker of [
+		"No prepared table",
+		"showReviewScreen",
+		"review-last-card",
+		"shuffle-time",
+		"MissingPreparedTable",
+		"releaseReview",
+	]) {
+		const publication = buildPublication();
+		publication.writePage('<script src="app.js"></script>');
+		publication.writeScript(`const lookup=${JSON.stringify(marker)};`);
+		const report = publication.run();
+		assert.equal(report.status, 1, marker);
+		assert.ok(report.stdout.includes("app.js"), report.stdout);
 	}
 });

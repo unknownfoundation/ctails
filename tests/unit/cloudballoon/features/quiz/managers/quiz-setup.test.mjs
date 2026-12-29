@@ -12,7 +12,7 @@ import {
 } from "../../../../../support/cloudballoon/startup-page.mjs";
 
 it("shows setup loading progress for the selected area's question part", async () => {
-	const page = madePage("?state=setup&area=storage&load=loading");
+	const page = madePage("?screen=setup&area=storage&loading=waiting");
 	await page.ready;
 	assert.equal(page.start.disabled, true);
 	assert.equal(

@@ -43,7 +43,9 @@ const checkTestAtViews = ({ testAtViews, browserTab, page }) => {
 			);
 			assert.ok(identifier);
 			try {
-				await page.open("?state=paused");
+				await page.open(
+					"?screen=table&game=last-card&state=question&pause=pressed",
+				);
 				await page.until(
 					() => window.pausePeeks.length === 1,
 					"The first seeded peek was not scheduled",
@@ -109,7 +111,7 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 		name: "the suited debt fits both long draw lines with a portrait and suit",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
-			await page.open("?state=king-take");
+			await page.open("?screen=table&game=last-card&state=king-debt");
 			const measurements = await page.read((variants) => {
 				const plate = document.querySelector(".owl-line");
 				const words = plate.querySelector(".owl-words");
@@ -197,8 +199,8 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 };
 
 const registerScreenEndCeremonyDrawsMsCases = ({ test, page, testAtViews }) => {
-	test("?screen=end&ceremony=1 draws a 900 ms winner’s moment above the phone standings", async () => {
-		await page.open("?screen=end&ceremony=1");
+	test("?screen=end&awards=given draws a 900 ms winner’s moment above the phone standings", async () => {
+		await page.open("?screen=end&game=last-card&awards=given");
 		const result = await page.read(
 			(times) => {
 				const stage = document.querySelector(
@@ -286,7 +288,7 @@ const checkTestAtViews3 = ({ testAtViews, page }) => {
 		name: "setup ignores swipes and turns by its buttons",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
-			await page.open("?step=2");
+			await page.open("?screen=setup&step=players&game=last-card");
 			await page.read(({ start, end }) => {
 				const setup = document.querySelector("#set");
 				const touch = (clientX) =>
@@ -310,7 +312,7 @@ const checkTestAtViews3 = ({ testAtViews, page }) => {
 		name: "four-seat setup omits wider-screen advice",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
-			await page.open("?step=2&seats=4");
+			await page.open("?screen=setup&step=players&game=last-card&seats=4");
 			assert.doesNotMatch(
 				await page.words("#set", { step: "1" }),
 				WIDER_SCREEN_PATTERN,

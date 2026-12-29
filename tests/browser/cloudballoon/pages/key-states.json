@@ -1,92 +1,92 @@
 [
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=home",
+		"state": "?screen=home",
 		"reasons": ["home"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=home&dialog=about",
+		"state": "?screen=home&dialog=about",
 		"reasons": ["About"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=home&notice=unavailable",
+		"state": "?screen=home&notice=storage-unavailable",
 		"reasons": ["notice: questions unavailable"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=setup",
+		"state": "?screen=setup",
 		"reasons": ["setup"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=setup&area=identity",
+		"state": "?screen=setup&area=identity",
 		"reasons": ["setup with disabled lengths"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=setup&load=failed",
+		"state": "?screen=setup&loading=failed",
 		"reasons": ["setup, load failed"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=question",
+		"state": "?screen=question",
 		"reasons": ["question"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=question&signal=10",
+		"state": "?screen=question&seconds-left=10",
 		"reasons": ["last ten seconds"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=question&dialog=away",
+		"state": "?screen=question&pause=tab-hidden",
 		"reasons": ["return window"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=question&dialog=leave",
+		"state": "?screen=question&dialog=leave",
 		"reasons": ["leave window"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=picktwo&picked=1",
+		"state": "?screen=question&state=picked&example=two-answers&answers-picked=1",
 		"reasons": ["pick two, one picked"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=right&q=6",
+		"state": "?screen=question&state=right&question-number=6",
 		"reasons": ["right verdict with source chips"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=wrong",
+		"state": "?screen=question&state=wrong",
 		"reasons": ["wrong verdict"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=late",
+		"state": "?screen=question&state=time-up",
 		"reasons": ["time up"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=end",
+		"state": "?screen=report",
 		"reasons": ["end"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=summit",
+		"state": "?screen=report&earlier-answers=all-right",
 		"reasons": ["summit"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=noscript",
+		"state": "?screen=home&script=off",
 		"reasons": ["no script"]
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=longstem&area=analytics",
+		"state": "?screen=question&state=picked&example=longest-two-answer-question&area=analytics",
 		"reasons": ["longest question stem"]
 	}
 ]

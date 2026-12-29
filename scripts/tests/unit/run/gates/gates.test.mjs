@@ -75,37 +75,43 @@ it("starts each gate after the one before has ended, blocks only the dependents 
 			{ name: "independent" },
 		],
 		{
-			// The offered number is ignored: no second way to overlap gates exists.
-			concurrency: 4,
 			prepare: () => undefined,
 			async execute(_command, _args, name) {
 				events.push(`${name} started`);
 				await new Promise((resolve) => setImmediate(resolve));
 				events.push(`${name} ended`);
 
-				return { result: { status: name === "broken" ? 1 : 0 }, output: name };
+				return {
+					result: { status: name === "broken" ? 1 : 0 },
+					output: name,
+					transcript: name,
+				};
 			},
-			writeRecord: assert.fail,
+			writeRecord: (entry) => events.push(entry),
 		},
 	);
 
 	assert.deepEqual(events, [
 		"slow started",
 		"slow ended",
+		"slow",
 		"build started",
 		"build ended",
+		"build",
 		"checks started",
 		"checks ended",
+		"checks",
 		"broken started",
 		"broken ended",
+		"broken",
 		"independent started",
 		"independent ended",
+		"independent",
 	]);
 	assert.deepEqual(results, {
 		passed: ["slow", "build", "checks", "independent"],
 		failed: ["broken"],
 		blocked: ["after-broken (requires broken)"],
-		due: [],
 	});
 });
 
@@ -218,7 +224,6 @@ it("blocks published address checks on a failed build", async () => {
 		passed: [],
 		failed: ["build"],
 		blocked: ["published-addresses (requires build)"],
-		due: [],
 	});
 	assert.deepEqual(records, []);
 });

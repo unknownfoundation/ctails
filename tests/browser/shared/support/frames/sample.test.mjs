@@ -186,8 +186,8 @@ describe("Cloud Soup frame sample", () => {
 			});
 		}
 		registry.states.push(
-			{ page: page("main"), state: "?q=first" },
-			{ page: page("short"), state: "?q=second" },
+			{ page: page("main"), state: "?search=first" },
+			{ page: page("short"), state: "?search=second" },
 		);
 		const selected = reasonsOf(pickSample(areas, registry, readPage));
 		assert.ok(
@@ -197,7 +197,9 @@ describe("Cloud Soup frame sample", () => {
 		);
 		assert.ok(!Object.hasOwn(selected, page("main/unused")));
 		assert.ok(
-			selected[page("main")].includes("Registered search state (?q=first)"),
+			selected[page("main")].includes(
+				"Registered search state (?search=first)",
+			),
 		);
 		assert.deepEqual(selected[page("short")], ["brief area"]);
 	});

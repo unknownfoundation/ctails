@@ -328,7 +328,7 @@ it("End game from active play shows the safe action first, with its focus and tw
 
 it("End game selects the leave line from the seeded table prompt", async (test) => {
 	const { page, play } = await probePauseCover(test, {
-		query: "step=3&seed=9",
+		query: "screen=setup&step=game&game=last-card&seed=9",
 	});
 	assert.equal(play.table.seed, 9);
 	assert.equal(play.table.completedTurns, 0);

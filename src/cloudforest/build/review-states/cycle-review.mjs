@@ -27,29 +27,29 @@ const REVIEW_SEEDS = 64;
 const REVIEW_PRESSES = 1000;
 
 export const cycleReviewStates = [
-	"must-take",
-	"king-take",
+	"must-draw",
+	"king-debt",
 	"no-deck",
-	"shuffle",
+	"deck-shuffled",
 	"last-deck",
-	"round-finishing",
+	"last-round",
 ];
 
 const isReviewReached = (table, state, position) => {
 	switch (state) {
-		case "must-take":
+		case "must-draw":
 			return table.ladder
 				? position.actions(ACTION_DRAW).length > 0
 				: table.phase === PHASE_OWING && table.askedThisTurn;
-		case "king-take":
+		case "king-debt":
 			return table.phase === PHASE_OWING && !table.askedThisTurn;
 		case "no-deck":
 			return !table.zones[ZONE_DECK].length && table.phase === PHASE_CHOOSE;
-		case "shuffle":
+		case "deck-shuffled":
 			return table.rebuilds > 0;
 		case "last-deck":
 			return countDecksLeft(table) === 1 && table.zones[ZONE_DECK].length;
-		case "round-finishing":
+		case "last-round":
 			return (
 				table.finishingRound?.toPlay[0] === table.turnSeat &&
 				[PHASE_CHOOSE, PHASE_READY, PHASE_OWING].includes(table.phase)
@@ -63,7 +63,7 @@ const applyReviewPress = (position, state) => {
 	const tablePosition = position.table;
 	// Collect moves its deck only on right answers, so its reviews answer right
 	const right =
-		["round-finishing", "king-take"].includes(state) ||
+		["last-round", "king-debt"].includes(state) ||
 		Boolean(tablePosition.collect);
 	switch (tablePosition.phase) {
 		case STATE_QUESTION:
@@ -73,7 +73,7 @@ const applyReviewPress = (position, state) => {
 			const action =
 				plays.find(
 					({ id }) =>
-						state === "king-take" &&
+						state === "king-debt" &&
 						tablePosition.cardPlaces[id].kind === KING_KIND,
 				) ??
 				plays[0] ??
@@ -111,7 +111,7 @@ export const buildCycleReview = (rule, parameters, cards) => {
 			const table = position.table;
 			if (
 				isReviewReached(table, state, position) &&
-				(state !== "shuffle" || table.rebuilds !== before) &&
+				(state !== "deck-shuffled" || table.rebuilds !== before) &&
 				position.canRestore()
 			)
 				return table;

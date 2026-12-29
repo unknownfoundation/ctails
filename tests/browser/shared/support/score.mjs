@@ -41,7 +41,9 @@ export const SCORE = `(() => {
   setter(window.OscillatorNode && OscillatorNode.prototype, 'type', (s, v) => name(s) + ' type ' + v);
   setter(window.BiquadFilterNode && BiquadFilterNode.prototype, 'type', (s, v) => name(s) + ' type ' + v);
   const S = window.AudioScheduledSourceNode && AudioScheduledSourceNode.prototype;
-  wrap(S, 'start', (s, a) => name(s) + ' start at ' + from(a[0]) + ('buffer' in s ? ' buffer ' + print(s.buffer) : ''));
+  // a buffer source has its own start, which hides the shared one: a noise is heard only when both are wrapped
+  const started = (s, a) => name(s) + ' start at ' + from(a[0]) + ('buffer' in s ? ' buffer ' + print(s.buffer) : '');
+  for (const proto of [S, window.AudioBufferSourceNode && AudioBufferSourceNode.prototype]) if (proto && Object.hasOwn(proto, 'start')) wrap(proto, 'start', started);
   wrap(S, 'stop', (s, a) => name(s) + ' stop at ' + from(a[0]));
   wrap(AudioNode.prototype, 'connect', (s, a) => name(s) + ' -> ' + (a[0] instanceof AudioDestinationNode ? 'out' : a[0] instanceof AudioNode ? name(a[0]) : pn(a[0])));
 })();`;

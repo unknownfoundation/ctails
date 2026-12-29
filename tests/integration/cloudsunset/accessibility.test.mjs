@@ -220,7 +220,7 @@ describe("the peck the address asks for", () => {
 			contents: {
 				imports: sceneReplayImports,
 				calls:
-					"bindSceneReplay(search.has('peck'), { readFootHeron, readGroupDrawings });",
+					"bindSceneReplay(search.get('heron')==='pecks', { readFootHeron, readGroupDrawings });",
 			},
 			document: {
 				documentElement: {},
@@ -234,7 +234,7 @@ describe("the peck the address asks for", () => {
 						".masthead-large .masthead-logo": logo,
 					})[selector] ?? null,
 			},
-			search: "?peck",
+			search: "?heron=pecks",
 			globals: {
 				window: heron.visibility,
 				...heron.visibility,

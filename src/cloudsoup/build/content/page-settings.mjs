@@ -1,4 +1,5 @@
 // The area, panels and exceptions for numbers in words come from config/site.mjs.
+import parameters from "../../parameters.mjs";
 import { readSourceRecord } from "../../../shared/build/source-record.mjs";
 import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
 import { join } from "node:path";
@@ -16,4 +17,4 @@ export const readPageSettings = () => {
 	);
 };
 
-export { siteConfig };
+export { parameters, siteConfig };

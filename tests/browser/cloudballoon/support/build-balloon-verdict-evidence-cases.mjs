@@ -13,7 +13,7 @@ const buildRecordedVerdictStatementsSitBelowCases = ({
 					return page.read(measure);
 				});
 			for (const [state, question, reasons] of caseVerdictReasons) {
-				await open(`?state=${state}`);
+				await open(`?${state}`);
 				const paragraphs = await page.read(() =>
 					[
 						...document.querySelectorAll(
@@ -43,7 +43,7 @@ const buildRecordedVerdictStatementsSitBelowCases = ({
 	[
 		"the paired services keep their own evidence with one Search the web last",
 		async ({ open, page }) => {
-			await open("?state=paired-services");
+			await open("?screen=question&state=right&example=paired-services");
 
 			const evidence = await page.read(() => {
 				const links = [
@@ -70,7 +70,7 @@ const buildRecordedVerdictStatementsSitBelowCases = ({
 	[
 		"two right components each cite their shared AWS page",
 		async ({ open, page }) => {
-			await open("?state=paired-evidence");
+			await open("?screen=question&state=right&example=paired-evidence");
 
 			const links = await page.read(() =>
 				[
@@ -95,7 +95,9 @@ const buildSecondPickChangesMarksWithoutCases = () => [
 	[
 		"a second pick changes marks without adding words to choices",
 		async ({ open, page, press }) => {
-			await open("?state=picktwo&picked=1");
+			await open(
+				"?screen=question&state=picked&example=two-answers&answers-picked=1",
+			);
 
 			const choices = () =>
 				page.read(() =>
@@ -139,7 +141,7 @@ const buildSecondPickChangesMarksWithoutCases = () => [
 	[
 		"missed rows use window ground and a hairline until opened",
 		async ({ open, page, press }) => {
-			await open("?state=end");
+			await open("?screen=report");
 
 			const rows = () =>
 				page.read(() => {
@@ -185,7 +187,7 @@ export const buildBalloonVerdictEvidenceCases = ({
 	[
 		"a missed detail reads pick then correct answer without retired labels or bold picks",
 		async ({ open, page, press }) => {
-			await open("?state=end");
+			await open("?screen=report");
 			await page.read(() =>
 				document
 					.querySelector(".missed > li:first-child summary")

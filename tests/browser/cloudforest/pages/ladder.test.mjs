@@ -79,7 +79,7 @@ const assertVisibleRungs = ({ scores, width, seats, state }) => {
 		`${width} ${seats} ${state}`,
 	);
 	assert.ok(scores.length);
-	if (state === "choose")
+	if (state === "your-turn")
 		assert.ok(scores.every(([score]) => score.startsWith("Rung 0 of ")));
 };
 
@@ -89,10 +89,10 @@ const registerReviewRungs = () => {
 		test("matches each visible rung to its progress bar", async () => {
 			for (const width of WIDTHS)
 				for (const seats of SEAT_COUNTS) {
-					for (const state of ["choose", "up", "down"]) {
-						const query = `?game=ladder&state=${state}`;
+					for (const state of ["your-turn", "rung-up", "rung-down"]) {
+						const query = `?screen=table&game=ladder&state=${state}`;
 						await open(
-							seats === 4 && state !== "choose"
+							seats === 4 && state === "rung-up"
 								? query
 								: tableWithSeats(query, seats),
 							width,

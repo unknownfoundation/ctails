@@ -135,7 +135,7 @@ it("holds the registered Balloon signal before every frame take", (t) => {
 		runnerFile: RUNNER,
 		browserCode: {
 			balloon: true,
-			state: "?state=question&time=120&signal=30",
+			state: "?screen=question&question-time=120&seconds-left=30",
 			status: 0,
 		},
 		flags: ["--frames=1"],
@@ -160,7 +160,7 @@ it("leaves a Balloon question without a requested signal unpinned", (t) => {
 		runnerFile: RUNNER,
 		browserCode: {
 			balloon: true,
-			state: "?state=question",
+			state: "?screen=question",
 			status: 0,
 		},
 		flags: ["--frames=1"],
@@ -180,7 +180,7 @@ it("refuses a Balloon signal reading that did not settle before capture", (t) =>
 		runnerFile: RUNNER,
 		browserCode: {
 			balloon: true,
-			state: "?state=question&signal=30",
+			state: "?screen=question&seconds-left=30",
 			signalReady: false,
 			status: RUN_FAILED,
 		},

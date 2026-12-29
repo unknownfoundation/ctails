@@ -23,7 +23,7 @@ import {
 const prepareFirst = async ({ page, state }) => {
 	const first = ".seat.is-turn button.pick:has([data-playable])";
 	const next = move("next");
-	await page.open(`?state=${state}`);
+	await page.open(`?screen=table&game=last-card&state=${state}`);
 	await page.read(() => {
 		const original = Element.prototype.animate;
 		const light = document.querySelector(".turn-light");
@@ -108,10 +108,14 @@ const prepareStateChoosePageFocusFirst = async ({
 	first,
 	next,
 }) => {
-	if (state === "choose") {
+	if (state === "your-turn") {
 		await page.focus(first);
 		await page.key("Enter");
-		await page.until(shown, "?state=choose did not open a question", QUESTION);
+		await page.until(
+			shown,
+			"?screen=table&game=last-card&state=your-turn did not open a question",
+			QUESTION,
+		);
 		const question = await page.read(() => {
 			const panel = document.querySelector(".question-panel");
 			const choices = [...panel.querySelectorAll(".choice-item button")];
@@ -148,7 +152,7 @@ const prepareStateChoosePageFocusFirst = async ({
 		next,
 		() => !document.querySelector("#question-window").open,
 	);
-	const count = state === "king" ? 2 : 1;
+	const count = state === "king-answered" ? 2 : 1;
 	const owing = await page.until(
 		() =>
 			!document.querySelector("#table[data-moving]") && window.readTurnLight(),
@@ -220,7 +224,8 @@ const checkOk = ({ draws, fold, trace, count, owing, nextLight, state }) => {
 		trace.initial.actor,
 		"the next seat takes the turn",
 	);
-	const receiver = state === "choose" ? trace.initial.actor : nextLight.actor;
+	const receiver =
+		state === "your-turn" ? trace.initial.actor : nextLight.actor;
 	assert.equal(owing.actor, receiver, "the card is owed by the receiving seat");
 	assert.ok(
 		draws.every(
@@ -241,7 +246,7 @@ const checkOk = ({ draws, fold, trace, count, owing, nextLight, state }) => {
 		JSON.stringify(trace),
 	);
 	assert.deepEqual(trace.fades, [], "the table pools change without fading");
-	if (state === "choose") {
+	if (state === "your-turn") {
 		assert.equal(trace.motions[0].shadow, FLIGHT_SHADOW);
 		assert.deepEqual(
 			trace.motions.map((row) => row.duration),
@@ -258,10 +263,10 @@ const checkOk = ({ draws, fold, trace, count, owing, nextLight, state }) => {
 };
 
 export const registerCardTransferCases = ({ testAtViews, page }) => {
-	for (const state of ["choose", "king"])
+	for (const state of ["your-turn", "king-answered"])
 		testAtViews({
 			name:
-				"?state=" +
+				"?screen=table&game=last-card&state=" +
 				state +
 				" transfers one card per press after the question folds",
 			views: TABLE_VIEWPORTS,
@@ -270,7 +275,7 @@ export const registerCardTransferCases = ({ testAtViews, page }) => {
 				const { count, owing, nextLight, trace, draws, fold } =
 					await prepareStateChoosePageFocusFirst({ state, page, first, next });
 				checkOk({ draws, fold, trace, count, owing, nextLight, state });
-				if (mobile && state === "king") {
+				if (mobile && state === "king-answered") {
 					const rail = await page.read(() => {
 						const hand = document.querySelector(".seat.is-turn .hand");
 						const cards = [...hand.children].map((card) =>

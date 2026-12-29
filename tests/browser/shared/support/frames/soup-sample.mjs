@@ -73,7 +73,7 @@ const addRegisteredLandings = ({ cards, registry, add }) => {
 	const cardsByPage = new Map(cards.map((row) => [row.page, row]));
 	const landings = new Map();
 	for (const { page, state } of registry.states) {
-		if (state.startsWith("?q=") && !landings.has("search"))
+		if (state.startsWith("?search=") && !landings.has("search"))
 			landings.set("search", { page, state });
 		if (state.startsWith("#ov-") && !landings.has("group"))
 			landings.set("group", { page, state });

@@ -32,7 +32,7 @@ const collectButtonRegistry = async (tab, views, { origin, plant }) => {
 				if (
 					plant === "button-minimum-padding" &&
 					site === "cloudballoon" &&
-					state === "?state=end"
+					state === "?screen=report"
 				) {
 					await tab.js(
 						"document.querySelector('.retry > span').style.paddingInlineStart = '4px'",

@@ -376,7 +376,9 @@ test("forced colours leave verdict words, selected tab, urgency days and the act
 		["right", "Right"],
 		["wrong", "Not this one"],
 	]) {
-		await visitor.goto(`/cloudballoon/index.html?state=${state}`);
+		await visitor.goto(
+			`/cloudballoon/index.html?screen=question&state=${state}`,
+		);
 		await expect(
 			visitor.locator(`.question.is-current .verdict-${state}`),
 		).toHaveText(verdict);
@@ -407,7 +409,9 @@ test("forced colours leave verdict words, selected tab, urgency days and the act
 		await expect(days).toBeVisible();
 		await expect(days).toContainText(/\d+/);
 	}
-	await visitor.goto("/cloudforest/index.html?state=choose");
+	await visitor.goto(
+		"/cloudforest/index.html?screen=table&game=last-card&state=your-turn",
+	);
 	const active = visitor.locator(".seat[aria-current=true] .plate");
 	await expect(active).toBeVisible();
 	expect(

@@ -10,8 +10,8 @@ import { VERDICT_QUESTIONS } from "../support/verdict-evidence.mjs";
 
 const VERDICTS = [
 	...VERDICT_QUESTIONS,
-	"state=paired-services",
-	"state=statements",
+	"screen=question&state=right&example=paired-services",
+	"screen=question&state=wrong&example=type-answers",
 ];
 
 const REMOVED_HEADINGS = ["Groups in this quiz", "Right answers by service"];
@@ -141,7 +141,7 @@ test.describe("Cloud Balloon verdict and report layout", () => {
 	for (const view of [NARROW_PHONE, ...VIEWS]) {
 		test(`the leave actions use compact padding at ${view.width}`, async () => {
 			const pads = await readView(
-				"state=question&dialog=leave",
+				"screen=question&dialog=leave",
 				view,
 				readCompactActionPadding,
 			);
@@ -154,12 +154,12 @@ test.describe("Cloud Balloon verdict and report layout", () => {
 
 	for (const view of VIEWS) {
 		test(`the ordinary report rule spans the content at ${view.width}`, async () => {
-			const result = await readView("state=end", view, readResultRule);
+			const result = await readView("screen=report", view, readResultRule);
 			assert.ok(
 				result.edges.every((edge) => Math.abs(edge) <= SHEET_EDGE_TOLERANCE),
 				JSON.stringify(result),
 			);
-			const setup = await readView("state=setup", view, readModal);
+			const setup = await readView("screen=setup", view, readModal);
 			assert.deepEqual(result.rule, setup.rule);
 			assert.equal(result.rowWidth, result.ruleWidth);
 		});
@@ -167,7 +167,9 @@ test.describe("Cloud Balloon verdict and report layout", () => {
 		for (const dialog of ["leave", "away"])
 			test(`the ${dialog} window fits the available width at ${view.width}`, async () => {
 				const { actual, short, naturalShort, cap } = await readView(
-					`state=question&dialog=${dialog}`,
+					dialog === "leave"
+						? "screen=question&dialog=leave"
+						: "screen=question&pause=tab-hidden",
 					view,
 					readConfirmationWidths,
 				);
@@ -206,9 +208,12 @@ test.describe("Cloud Balloon verdict and report layout", () => {
 		});
 
 		test(`both results omit the two summaries and citations align at ${at}`, async () => {
-			for (const state of ["end", "summit"]) {
+			for (const state of [
+				"screen=report",
+				"screen=report&earlier-answers=all-right",
+			]) {
 				const { headings, links } = await readView(
-					`state=${state}`,
+					`${state}`,
 					view,
 					readResult,
 				);
@@ -222,13 +227,17 @@ test.describe("Cloud Balloon verdict and report layout", () => {
 					links.map(() => 0),
 					`${state} citation edges`,
 				);
-				assert.equal(links.length > 0, state === "end", state);
+				assert.equal(links.length > 0, state === "screen=report", state);
 			}
 		});
 
 		test(`the Next question block matches the full-width Setup rule at ${at}`, async () => {
-			const { rule } = await readView("state=setup", view, readModal);
-			for (const query of ["state=right", "state=wrong", "state=late"]) {
+			const { rule } = await readView("screen=setup", view, readModal);
+			for (const query of [
+				"screen=question&state=right",
+				"screen=question&state=wrong",
+				"screen=question&state=time-up",
+			]) {
 				const action = await readView(query, view, readVerdictActions);
 				assert.deepEqual(
 					[action.edges, action.rule],

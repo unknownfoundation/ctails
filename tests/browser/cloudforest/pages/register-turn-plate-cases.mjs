@@ -5,16 +5,16 @@ import { openTable } from "../support/table-page.mjs";
 
 const prepareGamesTurnPlate = () => {
 	const GAMES_TURN_PLATE = [
-		["Last card", "?state=choose"],
+		["Last card", "?screen=table&game=last-card&state=your-turn"],
 		[
 			"Last card, a played card answered by the next seat",
-			"?state=played&seats=2",
+			"?screen=table&game=last-card&state=question&seats=2",
 		],
 
-		["Ladder", "?game=ladder&state=choose"],
-		["Collect", "?game=collect&state=ready"],
+		["Ladder", "?screen=table&game=ladder&state=your-turn"],
+		["Collect", "?screen=table&game=collect&state=your-turn"],
 	];
-	const LAST_CARD_TABLE = "?state=choose";
+	const LAST_CARD_TABLE = "?screen=table&game=last-card&state=your-turn";
 	const ROUNDING_TURN_PLATE = 0.5;
 	// a waiting seat's portrait is muted, never dimmed to under this share, so it does not read as disabled
 	const WAITING_PORTRAIT_OPACITY_AT_LEAST = 0.6;

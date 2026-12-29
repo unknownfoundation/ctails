@@ -10,9 +10,45 @@ import {
 	inDocument,
 } from "./fixtures/registered-visibility-fixture.mjs";
 
-const SEARCH = `${STORAGE}?q=s3`;
+const SEARCH = `${STORAGE}?search=s3`;
 
-const DRAWER = `${STORAGE}?drawer=open`;
+it("distinguishes a waiting index, a failed index and completed results", () => {
+	const states = { "#search.open": painted };
+	for (const [loading, signals] of [
+		[
+			"waiting",
+			[
+				"#drop[data-part-state=loading] .search-loading[role=status]:not([hidden])",
+			],
+		],
+		[
+			"failed",
+			[
+				"#drop[data-part-state=failed]",
+				".page-notice:popover-open [data-notice-retry]",
+			],
+		],
+	]) {
+		const address = `${SEARCH}&loading=${loading}`;
+		const preview = { ...states };
+		for (const signal of signals) preview[signal] = painted;
+		assert.equal(reached(address, { states }), false);
+		for (const signal of signals)
+			assert.equal(
+				reached(address, { states: preview, without: [signal] }),
+				false,
+			);
+		assert.equal(
+			reached(address, {
+				states: preview,
+				without: ["#drop[data-part-state=ready]"],
+			}),
+			true,
+		);
+	}
+});
+
+const DRAWER = `${STORAGE}?dialog=areas`;
 
 const ABOUT = `${STORAGE}?dialog=about`;
 

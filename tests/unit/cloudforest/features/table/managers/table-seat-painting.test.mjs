@@ -27,7 +27,7 @@ import { game } from "../../../../../fixtures/cloudforest/sheet-table.mjs";
 describe("Ladder rung bars", () => {
 	let paint, surface;
 	beforeEach((test) => {
-		const { page } = setup("step=3", test);
+		const { page } = setup("screen=setup&step=game&game=last-card", test);
 		applyTableWords(chunks.table.words);
 		startBoardViews();
 		bindTableScenery({ resolveArrangement: resolveTableArrangement });

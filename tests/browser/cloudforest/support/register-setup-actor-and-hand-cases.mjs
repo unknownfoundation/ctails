@@ -54,7 +54,9 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 						areas: ["cost"],
 						services: rule.defaultListEntries,
 					});
-					await page.open(`?step=3&game=${game}&seats=${seats}&areas=cost`);
+					await page.open(
+						`?screen=setup&step=game&game=${game}&seats=${seats}&areas=cost`,
+					);
 					const setup = await page.read(() => ({
 						start: !document.querySelector("#start").disabled,
 						counts: [
@@ -100,7 +102,7 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 
 const registerLastCardKeepsActorQuestionCases = ({ test, page }) => {
 	test("Last card keeps the actor with the question and Continue", async () => {
-		await page.open("?state=played");
+		await page.open("?screen=table&game=last-card&state=question");
 		const ring = ".seat[aria-current=true]";
 		const responder = await page.read(
 			(selector) => document.querySelector(selector)?.dataset.seat,
@@ -154,9 +156,9 @@ const registerLastCardKeepsActorQuestionCases = ({ test, page }) => {
 			async () => {
 				const missed = `${QUESTION} [data-verdict-pick=wrong]`;
 				await page.open(
-					"?game=" +
+					"?screen=table&game=" +
 						game +
-						"&state=shown" +
+						"&state=answer-shown" +
 						(game === "ladder" ? "&answers=aloud" : ""),
 				);
 				await page.active(".question-content .answer-line");
@@ -206,8 +208,8 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 		views: [DESKTOP_VIEWPORT],
 		run: async () => {
 			for (const address of [
-				"?game=last-card&state=choose",
-				"?state=choose&seats=2",
+				"?screen=table&game=last-card&state=your-turn",
+				"?screen=table&game=last-card&state=your-turn&seats=2",
 			]) {
 				await page.open(address);
 				const last = await page.read((selector) => {

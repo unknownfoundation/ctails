@@ -13,13 +13,13 @@ const registerSeparatesExportedVerdictFactsKeepsCases = ({
 	test("separates exported verdict facts and keeps their order and sources", async () => {
 		const verdicts = [
 			[
-				"back",
-				"Maximum read throughput: 3 to 5 GiBps. EFS Archive support: no",
-				"../cloudsoup/storage/amazon-efs/index.html#amazon-efs_2f_bursting_3a_maximum-read-throughput-regional-general-purpose",
-				"https://docs.aws.amazon.com/efs/latest/ug/performance.html",
+				"long-explanation",
+				"Application Load Balancers evaluate rules in priority order to route requests to target groups",
+				"../cloudsoup/networking/elastic-load-balancing/index.html#elastic-load-balancing_2f_listener-rule-purpose",
+				"https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html",
 			],
 			[
-				"explanation",
+				"longest-explanation",
 				"Durability: 99.8% to 99.9% durability. Maximum IOPS per volume: 40 to 200 IOPS. Maximum throughput per volume: 40 to 90 MiB/s. Maximum volume size: 1 TiB. Supports boot volume: yes",
 				"../cloudsoup/storage/amazon-ebs/index.html#amazon-ebs_2f_magnetic_3a_durability",
 				"https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html",
@@ -27,7 +27,10 @@ const registerSeparatesExportedVerdictFactsKeepsCases = ({
 		];
 		for (const width of caseWidths)
 			for (const [face, explanation, soup, source] of verdicts) {
-				await open(`?state=wrong&face=${face}`, width);
+				await open(
+					`?screen=table&game=last-card&state=wrong&example=${face}`,
+					width,
+				);
 				const verdict = await read(() => {
 					const why = document.querySelector("#question-window .why");
 					const facts = why.querySelector(".from");
@@ -49,8 +52,8 @@ const registerSeparatesExportedVerdictFactsKeepsCases = ({
 
 	test("keeps the question kind off both the selectable Flash face and its question", async () => {
 		for (const width of caseWidths) {
-			for (const state of ["question", "shown", "late"]) {
-				await open(`?game=flash&state=${state}`, width);
+			for (const state of ["question", "answer-shown", "time-up"]) {
+				await open(`?screen=table&game=flash&state=${state}`, width);
 				assert.equal(
 					await visible('#question-window [data-label^="kind."]'),
 					0,
@@ -95,7 +98,7 @@ export const registerCollectAndVerdictCases = ({
 }) => {
 	test("keeps Collect artwork inside a cream frame without covering its edges", async () => {
 		for (const width of caseWidths) {
-			await open("?game=collect&state=ready", width);
+			await open("?screen=table&game=collect&state=your-turn", width);
 			if (width === caseDesktop)
 				await setHandCount(liveBindings.page, { seat: "turn", count: 12 });
 			const frames = await read(() =>
@@ -215,7 +218,7 @@ export const registerCollectAndVerdictCases = ({
 				),
 				JSON.stringify(frames),
 			);
-			await open("?game=collect&state=ready", width);
+			await open("?screen=table&game=collect&state=your-turn", width);
 			assert.ok(
 				await read(() =>
 					[...document.querySelectorAll(".collect-aim .icon-backing")].every(

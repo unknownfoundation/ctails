@@ -98,11 +98,11 @@ it("a topic without service artwork draws its letter tile", (t) => {
 it("setup selects two minutes by default and honours the other offered times", async () => {
 	for (const [time, selected] of [
 		["", "120"],
-		["&time=30", "120"],
-		["&time=60", "60"],
-		["&time=180", "180"],
+		["&question-time=30", "120"],
+		["&question-time=60", "60"],
+		["&question-time=180", "180"],
 	]) {
-		const page = openBuiltQuiz(`?state=setup${time}`);
+		const page = openBuiltQuiz(`?screen=setup${time}`);
 		await page.ready;
 		const times = page.document.querySelectorAll("input[name=time]");
 		assert.deepEqual(
@@ -120,7 +120,7 @@ it("setup selects two minutes by default and honours the other offered times", a
 });
 
 it("the result ends in an action row, in either form, after the result content", async () => {
-	const page = openBuiltQuiz("?state=end");
+	const page = openBuiltQuiz("?screen=report");
 	await page.ready;
 	const names = (row) =>
 		row
@@ -167,7 +167,7 @@ it("the result ends in an action row, in either form, after the result content",
 });
 
 it("a quiz below the first offer shows the time choices without a question count", async () => {
-	const page = openBuiltQuiz("?state=setup&area=cost");
+	const page = openBuiltQuiz("?screen=setup&area=cost");
 	await page.ready;
 	const counts = new RegExp(QUESTIONS_PATTERN);
 	const dialog = [...listMarkupNodes(parseHtml(built("index.html")))].find(
@@ -190,7 +190,7 @@ it("a quiz below the first offer shows the time choices without a question count
 });
 
 it("missed rows fold independently", async () => {
-	const page = openBuiltQuiz("?state=end");
+	const page = openBuiltQuiz("?screen=report");
 	await page.ready;
 	const rows = page.select(".missed").querySelectorAll("details");
 	assert.ok(rows.length >= 2, "the result needs at least two misses");

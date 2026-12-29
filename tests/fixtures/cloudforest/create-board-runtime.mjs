@@ -35,6 +35,7 @@ const { text: browserEntry } = buildBrowserBundle(
  window.entries={startPage,applySelectedGame,showSetup,readSetupAreas,applyAskedAreas,applyAnswerIndex,buildSetupDraft,loadDecks,loadTableStyles,startPlaying,applyPlayingCheckpointRecovery,readDeferredGames,applyPlayIntent,onTablePress,loadBoardViews,applyTableResources,bindEnding,showPlayReport,applyStoredTableScene,buildOwlLineParts,buildTableElement,applyPlayFocus,formatPlaceLabel,get table(){return playing?.table},get scene(){return tableScene},get motion(){return tableMotionDone}};
  `,
 		output: "forest-test.js",
+		reviewAddresses: true,
 	},
 	BUNDLE_SETTINGS,
 );

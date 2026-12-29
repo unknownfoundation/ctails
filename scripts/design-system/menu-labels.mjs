@@ -1,4 +1,4 @@
-// The same key has the same place in every site's list, even when its records arrive in a different order.
+// The same choice in a group has the same place in every site's list, even when its records arrive in a different order.
 export const SECTION_LABELS = {
 	pages: "Pages",
 	animations: "Animations",
@@ -7,178 +7,279 @@ export const SECTION_LABELS = {
 };
 
 export const PAGE_LABELS = {
-	"Main page": {
-		overview: "Overview",
-		"areas-menu": "Areas menu",
-		"saved-game-lost": "Saved game lost",
-		about: "About this page",
-		"lost-answers": "Saved answers lost",
+	"main-page": {
+		title: "Main page",
+		choices: {
+			overview: "Overview",
+			"areas-menu": "Areas menu",
+			about: "About this page",
+			"answers-lost": "Saved answers lost",
+			"storage-unavailable": "Cannot save progress",
+			"other-tab": "Game open in another tab",
+		},
 	},
-	Search: {
-		"empty-search": "Empty search",
-		matches: "Matches",
-		"retired-service": "Retired service",
-		"nothing-found": "Nothing found",
-		"loading-search": "Loading",
-		"failed-search": "Failed to load",
+	search: {
+		title: "Search",
+		choices: {
+			"empty-search": "Empty search",
+			matches: "Matches",
+			"retired-service": "Retired service",
+			"nothing-found": "Nothing found",
+			waiting: "Loading",
+			failed: "Failed to load",
+		},
 	},
-	Cards: {
-		"full-card": "Full card",
-		"brief-card": "Brief card",
+	cards: {
+		title: "Cards",
+		choices: {
+			"full-card": "Full card",
+			"brief-card": "Brief card",
+		},
 	},
-	Entries: {
-		"closing-service": "Closing service",
-		version: "Version",
-		"new-name": "New name",
+	rules: {
+		title: "Rules",
+		choices: {
+			"last-card": "Last card",
+		},
 	},
-	"Quiz setup": {
-		"ready-to-start": "Ready to start",
-		"loading-quiz": "Loading",
-		"failed-quiz": "Failed to load",
+	entries: {
+		title: "Entries",
+		choices: {
+			"end-date-set": "End date set",
+			"version-deadlines": "Version deadlines",
+			renamed: "Renamed",
+			ended: "Ended",
+			"no-new-customers": "No new customers",
+			"another-day": "Another day",
+		},
 	},
-	Question: {
-		"one-answer": "One answer",
-		"two-answers": "Two answers",
-		"ten-seconds-left": "Ten seconds left",
-		paused: "Paused",
-		leaving: "Leaving",
+	"quiz-setup": {
+		title: "Quiz setup",
+		choices: {
+			"ready-to-start": "Ready to start",
+			waiting: "Loading",
+			failed: "Failed to load",
+		},
 	},
-	Answer: {
-		right: "Right",
-		wrong: "Wrong",
-		"time-up": "Time is up",
+	question: {
+		title: "Question",
+		choices: {
+			"one-answer": "One answer",
+			"two-answers": "Two answers",
+			"ten-seconds-left": "Ten seconds left",
+			paused: "Paused",
+			leaving: "Leaving",
+			"one-of-two": "One of two answers picked",
+		},
 	},
-	Report: {
-		"some-missed": "Some missed",
-		"nothing-missed": "Nothing missed",
+	answer: {
+		title: "Answer",
+		choices: {
+			right: "Right",
+			wrong: "Wrong",
+			"time-up": "Time is up",
+		},
 	},
-	"Table setup": {
-		players: "Players",
-		"game-settings": "Game settings",
-		"services-to-collect": "Services to collect",
-		"no-area-chosen": "No area chosen",
+	report: {
+		title: "Report",
+		choices: {
+			"some-missed": "Some missed",
+			"nothing-missed": "Nothing missed",
+		},
 	},
-	Table: {
-		"table-paused": "Paused",
-		"two-players": "Two players",
-		"three-players": "Three players",
-		"table-of-four": "Four players",
+	"table-setup": {
+		title: "Table setup",
+		choices: {
+			players: "Players",
+			"game-settings": "Game settings",
+			"services-to-collect": "Services to collect",
+			"no-area-chosen": "No area chosen",
+		},
 	},
-	"Last card": {
-		"your-turn": "Your turn",
-		question: "Question",
-		"long-answers": "Long answers",
-		"answer-picked": "Answer picked",
-		"answer-aloud": "Answer aloud",
-		"last-ten-seconds": "Ten seconds left",
-		"last-right": "Right",
-		"last-wrong": "Wrong",
-		"last-time-is-up": "Time is up",
-		"draw-a-card": "Draw a card",
-		"take-the-kings-cards": "Take the king's cards",
-		"name-a-suit": "Name a suit",
-		"skip-a-seat": "Skip a seat",
-		"turn-play-round": "Turn play round",
-		"remove-a-card": "Remove a card",
-		"last-deck": "Last deck",
+	table: {
+		title: "Table",
+		choices: {
+			"game-lost": "Saved game lost",
+			paused: "Paused",
+			"two-players": "Two players",
+			"three-players": "Three players",
+			"four-players": "Four players",
+			"tab-returned": "Back after being away",
+			"tab-hidden": "Away in another tab",
+		},
 	},
-	Ladder: {
-		"ladder-your-turn": "Your turn",
-		"ladder-question": "Question",
-		"one-rung-up": "One rung up",
-		"same-rung": "Same rung",
-		"one-rung-down": "One rung down",
-		"ten-rungs": "Ten rungs",
+	"last-card": {
+		title: "Last card",
+		choices: {
+			question: "Question",
+			"long-answers": "Long answers",
+			"answer-picked": "Answer picked",
+			"answer-aloud": "Answer shown",
+			"ten-seconds-left": "Ten seconds left",
+			right: "Right",
+			wrong: "Wrong",
+			"time-up": "Time is up",
+			"draw-a-card": "Draw a card",
+			"king-debt": "King answered",
+			"suit-choice": "Name a suit",
+			"jack-answered": "Jack answered",
+			"ace-answered": "Ace answered",
+			"card-removal": "Remove a card",
+			"last-deck": "Last deck",
+		},
 	},
-	Collect: {
-		"collect-your-turn": "Your turn",
-		"five-services": "Five services",
-		"collect-question": "Question",
-		"collect-right": "Right",
-		"collect-draw-a-card": "Draw a card",
+	ladder: {
+		title: "Ladder",
+		choices: {
+			"your-turn": "Your turn",
+			question: "Question",
+			"one-rung-up": "One rung up",
+			"same-rung": "Same rung",
+			"one-rung-down": "One rung down",
+			"fifteen-rungs": "Fifteen rungs",
+		},
 	},
-	"Flash cards": {
-		"pick-a-card": "Pick a card",
-		"second-board": "Second board",
-		"flash-question": "Question",
-		"answer-shown": "Answer shown",
-		"flash-time-is-up": "Time is up",
+	collect: {
+		title: "Collect",
+		choices: {
+			"your-turn": "Your turn",
+			"five-services": "Five services",
+			question: "Question",
+			right: "Right",
+			"draw-a-card": "Draw a card",
+		},
 	},
-	"End of a game": {
-		"four-players": "Four players",
-		"one-player": "One player",
+	"flash-cards": {
+		title: "Flash cards",
+		choices: {
+			"your-turn": "Pick a card",
+			"second-board": "Second board",
+			question: "Question",
+			"answer-shown": "Answer shown",
+			"time-up": "Time is up",
+		},
+	},
+	"end-of-a-game": {
+		title: "End of a game",
+		choices: {
+			"four-players": "Four players",
+			"one-player": "One player",
+			"shared-first": "Two share first",
+		},
 	},
 };
 
 export const ANIMATION_LABELS = {
-	"Main page": {
-		"page-opens": "Page opens",
-		"logo-pressed": "Logo pressed",
-		"group-in-view": "Group in view",
-		"sun-pressed": "Sun pressed",
-		"aerostat-pressed": "Aerostat pressed",
-		"notice-appears": "Notice appears",
-		"notice-closes": "Notice closes",
-		"month-changes": "Month changes",
-		"heron-pecks": "Heron pecks",
-		"heron-pressed": "Heron pressed",
+	"main-page": {
+		title: "Main page",
+		choices: {
+			"page-opens": "Page opens",
+			"logo-pressed": "Logo pressed",
+			"group-in-view": "Group in view",
+			"sun-pressed": "Sun pressed",
+			"aerostat-pressed": "Aerostat pressed",
+			"notice-appears": "Notice appears",
+			"notice-closes": "Notice closes",
+			"month-changes": "Month changes",
+			"heron-pecks": "Heron pecks",
+			"heron-pressed": "Heron pressed",
+		},
 	},
-	Search: {
-		"matches-appear": "Matches appear",
+	search: {
+		title: "Search",
+		choices: {
+			"matches-appear": "Matches appear",
+		},
 	},
-	Cards: {
-		"card-opens": "Card opens",
+	cards: {
+		title: "Cards",
+		choices: {
+			"card-opens": "Card opens",
+		},
 	},
-	Entries: {
-		"entry-opens": "Entry opens",
+	entries: {
+		title: "Entries",
+		choices: {
+			"entry-opens": "Entry opens",
+		},
 	},
-	"Group drawings": {
-		ending: "Ending",
-		"no-new-customers": "No new customers",
-		ended: "Ended",
-		renamed: "Renamed",
-		versions: "Versions",
+	"group-drawings": {
+		title: "Group drawings",
+		choices: {
+			"end-date-set": "End date set",
+			"no-new-customers": "No new customers",
+			ended: "Ended",
+			renamed: "Renamed",
+			"version-deadlines": "Version deadlines",
+		},
 	},
-	Question: {
-		"next-question": "Next question",
+	question: {
+		title: "Question",
+		choices: {
+			"next-question": "Next question",
+		},
 	},
-	Answer: {
-		right: "Right",
-		wrong: "Wrong",
+	answer: {
+		title: "Answer",
+		choices: {
+			right: "Right",
+			wrong: "Wrong",
+		},
 	},
-	Report: {
-		"report-opens": "Report opens",
-		"nothing-missed": "Nothing missed",
+	report: {
+		title: "Report",
+		choices: {
+			"report-opens": "Report opens",
+			"nothing-missed": "Nothing missed",
+		},
 	},
-	"Table setup": {
-		"next-step": "Next step",
-		"previous-step": "Previous step",
+	"table-setup": {
+		title: "Table setup",
+		choices: {
+			"next-step": "Next step",
+			"previous-step": "Previous step",
+		},
 	},
-	Table: {
-		"table-opens": "Table opens",
-		"cards-dealt": "Cards dealt",
-		"card-played": "Card played",
-		"card-drawn": "Card drawn",
-		"deck-shuffled": "Deck shuffled",
-		"turn-passes": "Turn passes",
-		"owl-pressed": "Owl pressed",
-		"hedgehog-pressed": "Hedgehog pressed",
-		"mushroom-pressed": "Mushroom pressed",
+	table: {
+		title: "Table",
+		choices: {
+			"table-opens": "Table opens",
+			"cards-dealt": "Cards dealt",
+			"card-played": "Card played",
+			"card-drawn": "Card drawn",
+			"deck-shuffled": "Deck shuffled",
+			"turn-passes": "Turn passes",
+			"owl-pressed": "Owl pressed",
+			"hedgehog-pressed": "Hedgehog pressed",
+			"mushroom-pressed": "Mushroom pressed",
+		},
 	},
-	"Last card": {
-		"last-right": "Right",
-		"last-wrong": "Wrong",
-		"card-removed": "Card removed",
+	"last-card": {
+		title: "Last card",
+		choices: {
+			right: "Right",
+			wrong: "Wrong",
+			"card-removed": "Card removed",
+		},
 	},
-	Ladder: {
-		"one-rung-up": "One rung up",
-		"one-rung-down": "One rung down",
+	ladder: {
+		title: "Ladder",
+		choices: {
+			"one-rung-up": "One rung up",
+			"one-rung-down": "One rung down",
+		},
 	},
-	"Flash cards": {
-		"card-turns-over": "Card turns over",
+	"flash-cards": {
+		title: "Flash cards",
+		choices: {
+			"card-turns-over": "Card turns over",
+		},
 	},
-	"End of a game": {
-		"awards-given": "Awards given",
+	"end-of-a-game": {
+		title: "End of a game",
+		choices: {
+			"awards-given": "Awards given",
+		},
 	},
 };
 
@@ -208,4 +309,37 @@ export const SOUND_LABELS = {
 	count: "Second counted",
 	critter: "Animal moves",
 	win: "Winner named",
+};
+
+export const SOUND_GROUPS = {
+	setup: "Setting up the table",
+	cards: "Playing cards",
+	answers: "Answering a question",
+	turns: "Taking turns",
+	breaks: "Pauses and page turns",
+	ending: "End of a game",
+};
+
+export const COLOUR_LABELS = {
+	"--ground": "Surfaces",
+	"--ink": "Text and lines",
+	"--object-1": "Illustrations",
+	"--action": "Buttons",
+	"--right": "Answers",
+	"--shadow": "Shadows and progress",
+	"--sign-what": "Signs",
+	"--verdict-right": "Answer marks",
+	"--status-sun": "Status marks",
+	"--letter-tile-fill": "Letter tiles",
+	"--paper": "Paper",
+	"--color-sky-high": "Sky and balloon",
+	"--night": "Forest at night",
+	"--gold": "Gold",
+	"--wood": "Table and stumps",
+	"--what": "Card suits",
+	"--firefly-on": "Fireflies and lantern",
+	"--owl": "Animals",
+	"--dusk": "Dusk",
+	"--row": "Entries",
+	"--near": "Service groups",
 };

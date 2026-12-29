@@ -12,7 +12,7 @@ import {
 import { openPreviewFixture } from "../../shared/support/preview-fixture.mjs";
 
 // Identity holds fewer questions than the two longer lengths ask for
-const AREA_WITH_SHORT_POOL = "index.html?state=setup&area=identity";
+const AREA_WITH_SHORT_POOL = "index.html?screen=setup&area=identity";
 
 const readChips = () => {
 	const face = (label) => label.querySelector(":scope > span");

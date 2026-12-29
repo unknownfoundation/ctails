@@ -45,13 +45,13 @@ it("keeps a requested question hidden until startup releases it and leaves a sou
 	);
 	const opening = scripts.at(-1);
 	for (const [search, held] of [
-		["?state=played", true],
-		["?step=2", true],
-		["?screen=end", true],
-		["?notice=1", true],
-		["?dialog=about", true],
+		["?screen=table&game=last-card&state=question", true],
+		["?screen=setup&step=players&game=last-card", true],
+		["?screen=end&game=last-card", true],
+		["?screen=table&game=last-card&state=your-turn&notice=progress-lost", true],
+		["?screen=home&dialog=about", true],
 		["?sound=off", false],
-		["?at=500&critter=owl&ceremony=1", false],
+		["?shuffle-time=500&animal=hedgehog&awards=given", false],
 		["", false],
 	]) {
 		const style = { opacity: "", length: 1 };

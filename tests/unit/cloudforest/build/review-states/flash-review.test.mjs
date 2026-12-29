@@ -7,7 +7,7 @@ import { buildFlashReviewPosition } from "../../../../../src/cloudforest/build/r
 it("prepares a clean pick board for the requested two seats", () => {
 	readPageInputs();
 	const table = buildFlashReviewPosition(
-		new URLSearchParams("state=pick&seats=2"),
+		new URLSearchParams("state=your-turn&seats=2"),
 	);
 	assert.equal(table.phase, "choose");
 	assert.equal(table.seats.length, 2);

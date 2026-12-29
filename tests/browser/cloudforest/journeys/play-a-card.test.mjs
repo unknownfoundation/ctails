@@ -120,7 +120,7 @@ const registerTouchHandoverFocusesLeavesHandCases = ({ stepState }) => {
 		async (t) => {
 			await openTable({
 				page: stepState.page,
-				query: `?state=${state}`,
+				query: `?screen=table&game=last-card&state=${state}`,
 				width: 360,
 			});
 			await stepState.page.send("Emulation.setTouchEmulationEnabled", {
@@ -136,7 +136,7 @@ const registerTouchHandoverFocusesLeavesHandCases = ({ stepState }) => {
 			);
 			await tap(stepState.page, "#question-window [data-game-go=next]");
 			const focused =
-				state === "king"
+				state === "king-answered"
 					? "document.activeElement.matches('#draw-card:enabled')"
 					: `document.activeElement===(${livePicks})()[0]`;
 			const handedOver = `(${current}) && (${current})!==${JSON.stringify(previous)} &&
@@ -155,7 +155,8 @@ const registerTouchHandoverFocusesLeavesHandCases = ({ stepState }) => {
 				await stepState.page.js(`[...document.querySelectorAll('.seat.is-turn .hand .pick')].filter(button=>button.checkVisibility())
         .map(button=>({disabled:button.disabled,...(${cardAppearance})(button)}))`);
 			assert.ok(cards.length > 0);
-			if (state === "king") assert.ok(cards.every((card) => card.disabled));
+			if (state === "king-answered")
+				assert.ok(cards.every((card) => card.disabled));
 			for (const card of cards) {
 				assert.equal(card.raised, false);
 				assert.equal(card.shadow, card.restingShadow);
@@ -163,7 +164,7 @@ const registerTouchHandoverFocusesLeavesHandCases = ({ stepState }) => {
 			}
 		};
 	for (const [state, target] of [
-		["king", "deck"],
+		["king-answered", "deck"],
 		["right", "first playable card"],
 	]) {
 		test(
@@ -221,10 +222,10 @@ const registerTouchHandoverFocusesLeavesHandCases = ({ stepState }) => {
 };
 
 const games = {
-	"last-card": "?state=choose",
-	ladder: "?game=ladder&state=choose",
-	collect: "?game=collect&state=ready",
-	flash: "?game=flash&state=pick",
+	"last-card": "?screen=table&game=last-card&state=your-turn",
+	ladder: "?screen=table&game=ladder&state=your-turn",
+	collect: "?screen=table&game=collect&state=your-turn",
+	flash: "?screen=table&game=flash&state=your-turn",
 };
 
 const current =

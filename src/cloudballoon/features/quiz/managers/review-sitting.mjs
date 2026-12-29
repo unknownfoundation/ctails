@@ -48,27 +48,6 @@ import {
 } from "./sitting-state.mjs";
 import { showVerdict } from "./verdict-presentation.mjs";
 
-const RIGHT_ANSWER_STATES = Object.freeze([
-	"right",
-	"paired-evidence",
-	"paired-services",
-	"sources",
-]);
-
-const WRONG_ANSWER_STATES = Object.freeze([
-	"wrong",
-	"wrong140",
-	"statements",
-	"evidence",
-]);
-
-const PICKED_STATES = Object.freeze([
-	"picktwo",
-	"sentencepair",
-	"longest-pair",
-	"longstem",
-]);
-
 const buildTransition = (input) =>
 	applySittingInput(sittingState.sitting, {
 		...buildInputTag(),
@@ -106,23 +85,28 @@ const showPicks = (question, hasOnePick) => {
 	showCurrentPicks();
 };
 
-const showPreparedQuestion = ({ state, hasOnePick }, { now, shownAt }) => {
+const showPreparedQuestion = (
+	{ state, exampleName, hasOnePick },
+	{ now, shownAt },
+) => {
 	applyInput({ type: "tick", at: shownAt });
 	// The bar is drawn while the sitting is paused, so it stands instead of running to nothing under a clock that stands.
 	applyInput({ type: "visibility", visible: false });
 	showQuestion(true);
 	applyInput({ type: "visibility", visible: true });
 	const { question, required } = buildQuestionControls(sittingState.sitting);
-	const isRight = RIGHT_ANSWER_STATES.includes(state);
-	if (isRight || WRONG_ANSWER_STATES.includes(state)) {
+	const isRight = state === "right";
+	if (isRight || state === "wrong") {
 		applyAnswer(
 			isRight,
-			state === "wrong140" ? findLongestWrongChoice(question) : undefined,
+			exampleName === "long-wrong-answer"
+				? findLongestWrongChoice(question)
+				: undefined,
 		);
 		showVerdict(sittingState.sitting.results[question.id], true);
-	} else if (state === "late")
+	} else if (state === "time-up")
 		applySittingTransition(buildTransition({ type: "tick", at: now }), true);
-	else if (PICKED_STATES.includes(state) && hasSeveralRequiredPicks(required))
+	else if (state === "picked" && hasSeveralRequiredPicks(required))
 		showPicks(question, hasOnePick);
 };
 
@@ -135,8 +119,8 @@ const showSentSignal = (signal) => {
 		showClockSignal({ signalId: sent.signal, figure: sent.figure });
 };
 
-const showRequestedDialog = (dialog, isMastheadLink) => {
-	if (dialog === "away") stopClockForAbsence();
+const showRequestedDialog = (dialog, pause, isMastheadLink) => {
+	if (pause === "tab-hidden") stopClockForAbsence();
 	if (dialog === "leave")
 		showLeaveDialog(
 			[...sittingState.liveCard.querySelectorAll(LINK_WITH_ADDRESS)].find(
@@ -145,15 +129,18 @@ const showRequestedDialog = (dialog, isMastheadLink) => {
 		);
 };
 
-const buildQuestionOrder = ({ state, steps, position, hasSignal }, example) => {
+const buildQuestionOrder = (
+	{ exampleName, length, position, hasSignal },
+	example,
+) => {
 	const candidates = readActiveQuizParts().flatMap((part) => part.questions);
-	const isDrawnExample = Boolean(example && state !== "picktwo");
+	const isDrawnExample = Boolean(example && exampleName !== "two-answers");
 	const isMixedSignal =
 		visitSelection.row.dataset.area === ALL_AREAS_SCOPE && hasSignal;
 	return buildReviewQuestionOrder({
 		candidates,
-		special: findReviewQuestion(candidates, { example, state }),
-		length: resolveReviewLength(steps, {
+		special: findReviewQuestion(candidates, { example, exampleName }),
+		length: resolveReviewLength(isDrawnExample ? null : length, {
 			fallback:
 				isDrawnExample || isMixedSignal
 					? readQuizOffer(capacity).length
@@ -163,7 +150,7 @@ const buildQuestionOrder = ({ state, steps, position, hasSignal }, example) => {
 		}),
 		position:
 			position ||
-			(REVIEW_ADDRESS.positionsIndex[state] ??
+			(REVIEW_ADDRESS.positionsIndex[exampleName] ??
 				REVIEW_ADDRESS.defaultPositionIndex),
 	});
 };
@@ -203,20 +190,19 @@ const applyEarlierAnswers = (count, isRightAt) => {
 };
 
 const showPreparedSitting = (request, { example, isMastheadLink }) => {
-	const { state, signal, isClean, dialog } = request;
+	const { screen, state, signal, isClean, dialog, pause } = request;
 	const { questions, length, position } = buildQuestionOrder(request, example);
 	const { durationMs: duration } = readQuizOffer(capacity);
 	const remaining = rules.signals.some((item) => item.at === signal)
 		? Math.min(duration, signal * MILLISECONDS_PER_SECOND)
 		: duration;
 	const now = readMonotonicTime();
-	const shownAt = state === "late" ? now - remaining : now;
+	const shownAt = state === "time-up" ? now - remaining : now;
 	startPreparedSitting(questions, shownAt - (duration - remaining));
-	if (state === "end" || state === "summit") {
+	if (screen === "report") {
 		applyEarlierAnswers(
 			length,
-			(index) =>
-				state === "summit" || !quizCatalogue.review.misses.includes(index),
+			(index) => isClean || !quizCatalogue.review.misses.includes(index),
 		);
 		showEnd(buildSittingReport(sittingState.sitting), true);
 		return;
@@ -226,7 +212,7 @@ const showPreparedSitting = (request, { example, isMastheadLink }) => {
 		(index) => isClean || index !== REVIEW_ADDRESS.missPositionIndex,
 	);
 	showPreparedQuestion(request, { now, shownAt });
-	showRequestedDialog(dialog, isMastheadLink);
+	showRequestedDialog(dialog, pause, isMastheadLink);
 	showSentSignal(signal);
 };
 

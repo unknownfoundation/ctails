@@ -2,6 +2,7 @@
 // Usage: [<site>] [--root=<folder>]
 // Build: published
 // Products: all-public
+import { REVIEW_RELEASE } from "../../src/shared/build/review-addresses.mjs";
 import { resolveSourceRecordPath } from "../../src/shared/build/source-record.mjs";
 import { writeOutputReport } from "../shared/repository/output-lines.mjs";
 import { COMMAND_PATHS } from "./check-policies/settings.mjs";
@@ -332,6 +333,8 @@ const findPublicationScopes = (
 	return scopes;
 };
 
+const PREPARED_TABLE =
+	/No prepared table|MissingPreparedTable|releaseReview|review-(?:last-card|collect|ladder|flash)|shuffle-time|\bseed:["']seed["']/;
 const checkScopeScripts = (
 	{ folder, build, publicDate },
 	{ listGeneratedFiles, readFileText, inspectedScripts, findings },
@@ -345,8 +348,11 @@ const checkScopeScripts = (
 			if (inspectedScripts.has(file)) continue;
 			inspectedScripts.add(file);
 			scripts++;
+			const source = readFileText(file);
+			if (PREPARED_TABLE.test(source) || source.includes(REVIEW_RELEASE))
+				findings.push(`${file}: contains a prepared table reader`);
 			if (
-				checkReader(readFileText(file), file, {
+				checkReader(source, file, {
 					publicDate: file.startsWith(folder + sep) ? publicDate : undefined,
 					readerFindings: findings,
 				})

@@ -38,7 +38,7 @@ export const focusEntryTarget = (target) =>
 export const readAddressDay = () => {
 	const reviewParameters = readRegister().params;
 	const browser = readRegisterBrowser();
-	return new URLSearchParams(browser.location.search).get(reviewParameters.at);
+	return new URLSearchParams(browser.location.search).get(reviewParameters.day);
 };
 
 export const bindHashChange = (open) =>

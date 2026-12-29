@@ -14,9 +14,9 @@ import { registerSourceLinkNavigationCases } from "./register-source-link-naviga
 
 // the pages that show source links, one or more a product
 const PAGES = {
-	cloudballoon: ["index.html?state=right"],
-	cloudforest: ["index.html?state=right"],
-	cloudsoup: ["storage/index.html?q=qldb"],
+	cloudballoon: ["index.html?screen=question&state=right"],
+	cloudforest: ["index.html?screen=table&game=last-card&state=right"],
+	cloudsoup: ["storage/index.html?search=qldb"],
 	cloudsunset: ["index.html#snowball-edge", "index.html#amazon-chime"],
 };
 

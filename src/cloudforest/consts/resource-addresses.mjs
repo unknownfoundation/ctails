@@ -20,7 +20,3 @@ export const HOME_PAGE = "index.html";
 export const PORTRAIT_FOLDER = "../shared/animals/";
 
 export const REVIEW_PART_PREFIX = "review-";
-
-export const SIGNAL_STATE_PREFIX = "signal";
-
-export const SIGNAL_30_STATE = `${SIGNAL_STATE_PREFIX}30`;

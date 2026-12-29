@@ -63,7 +63,7 @@ openPreviewFixture(
 
 test.describe("The strip of words in the foot of a product", () => {
 	const pages = PRODUCTS.map((product) => [product, "index.html"]);
-	pages.push(["cloudforest", "index.html?screen=end"]);
+	pages.push(["cloudforest", "index.html?screen=end&game=last-card"]);
 	const createStandsWordsSmallStepEdgesCase =
 		({ product, address, view }) =>
 		async () => {

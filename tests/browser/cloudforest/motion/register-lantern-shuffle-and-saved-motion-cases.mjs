@@ -18,7 +18,7 @@ const registerLightsLanternOpeningHandStartsCases = ({
 	test("lights the lantern before the opening hand starts to fly", async () => {
 		await openTable({
 			page: liveBindings.page,
-			query: "?step=3&game=last-card&seats=2",
+			query: "?screen=setup&step=game&game=last-card&seats=2",
 			width: 1440,
 		});
 		await pressKeyboard(liveBindings.page, "#start");
@@ -118,7 +118,7 @@ const registerKeepsDeckKeyboardRingDuringCases = ({
 	test("keeps the deck keyboard ring during a take and accepts the next take after a paused resize", async () => {
 		await openTable({
 			page: liveBindings.page,
-			query: "?state=king-take",
+			query: "?screen=table&game=last-card&state=king-debt",
 			width: 1440,
 		});
 		const count =
@@ -176,7 +176,9 @@ const registerKeepsPlayedCardDiscardsDeckCases = ({
 	test("keeps the played card and discards the deck top over 900 ms when its question is missed", async () => {
 		const match = reviewPosition(
 			collect,
-			new URLSearchParams("answers=aloud&seats=2"),
+			new URLSearchParams(
+				"screen=table&game=last-card&state=your-turn&answers=aloud&seats=2",
+			),
 			{},
 		);
 		const { table } = match;
@@ -262,7 +264,8 @@ const registerHoldsShuffleHalfSecondContinuesCases = ({
 	test("holds the shuffle at half a second and continues through lay before the count", async () => {
 		await openTable({
 			page: liveBindings.page,
-			query: "?state=shuffle&at=500",
+			query:
+				"?screen=table&game=last-card&state=deck-shuffled&shuffle-time=500",
 			width: 1440,
 		});
 		const clock = "document.querySelector('.shuffle-card').getAnimations()[0]";
@@ -307,7 +310,7 @@ const registerHoldsShuffleHalfSecondContinuesCases = ({
 		try {
 			await openTable({
 				page: liveBindings.page,
-				query: "?state=must-take",
+				query: "?screen=table&game=last-card&state=must-draw",
 				width: 360,
 				height: 780,
 			});
@@ -319,7 +322,8 @@ const registerHoldsShuffleHalfSecondContinuesCases = ({
 			);
 			await openTable({
 				page: liveBindings.page,
-				query: "?state=shuffle&at=160",
+				query:
+					"?screen=table&game=last-card&state=deck-shuffled&shuffle-time=160",
 				width: 360,
 			});
 			const frame = await liveBindings.page.js(`(()=>{
@@ -353,12 +357,14 @@ const registerStaleSavedGameGivesSingleCases = ({
 	test("a stale saved game gives a single acknowledgement at the next opening", async () => {
 		await openTable({
 			page: liveBindings.page,
-			query: "?state=must-take",
+			query: "?screen=table&game=last-card&state=must-draw",
 			width: 1440,
 		});
 		const { table } = reviewPosition(
 			collect,
-			new URLSearchParams("seats=2"),
+			new URLSearchParams(
+				"screen=table&game=last-card&state=your-turn&seats=2",
+			),
 			{},
 		);
 		table.fingerprint = "another-build";

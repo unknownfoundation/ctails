@@ -104,7 +104,7 @@ const prepareGate = (command, root) => {
 		requireBuildManifest(root, REPOSITORY_LAYOUT.packageManifest);
 };
 
-const runGate = async (gate, { execute, prepare }, completed) => {
+const runGate = async (gate, { execute, prepare, writeRecord }, completed) => {
 	const { name, command = node, args, requires } = gate;
 	const missing = [requires ?? []]
 		.flat()
@@ -123,10 +123,8 @@ const runGate = async (gate, { execute, prepare }, completed) => {
 	}
 
 	const receipt = await execute(command, args, name);
-	const notes = [];
-	const verdict = judgeGateOutcome(gate, receipt, (line) => notes.push(line));
-
-	return { ...verdict, transcript: receipt.transcript, notes };
+	if (receipt.transcript) writeRecord(receipt.transcript);
+	return judgeGateOutcome(gate, receipt, writeRecord);
 };
 
 const readCheckNames = (root) =>
@@ -138,27 +136,16 @@ export const executeSiteGates = async (
 	gates,
 	{ execute, prepare, writeRecord },
 ) => {
-	const pending = [...gates];
 	const completed = new Map();
-	const results = { passed: [], failed: [], blocked: [], due: [] };
-	const ready = ({ requires }) =>
-		[requires ?? []].flat().every((name) => completed.has(name));
-
-	while (pending.length) {
-		// A missing or circular prerequisite can never pass.
-		const [gate] = pending.splice(Math.max(0, pending.findIndex(ready)), 1);
-
-		completed.set(
-			gate.name,
-			await runGate(gate, { execute, prepare }, completed),
+	const results = { passed: [], failed: [], blocked: [] };
+	for (const gate of gates) {
+		const { status, detail } = await runGate(
+			gate,
+			{ execute, prepare, writeRecord },
+			completed,
 		);
-	}
-	for (const { name } of gates) {
-		const { status, detail, transcript, notes } = completed.get(name);
-
+		completed.set(gate.name, { status });
 		results[status].push(detail);
-		if (transcript) writeRecord(transcript);
-		for (const line of notes ?? []) writeRecord(line);
 	}
 
 	return results;
@@ -195,14 +182,14 @@ export const runGates = async (label, gates, { filename, root = ROOT }) => {
 			prepare: (command) => prepareGate(command, root),
 			writeRecord,
 		});
-		const { passed, failed, blocked, due } = results;
+		const { passed, failed, blocked } = results;
 		const names =
-			["failed", "blocked", "due"]
+			["failed", "blocked"]
 				.filter((status) => results[status].length)
 				.map((status) => `${status}: ${results[status].join(", ")}`)
 				.join(" / ") || "none";
 		writeRecord(
-			`${label} | ${passed.length} groups passed, ${failed.length} failed, ${blocked.length} blocked, ${due.length} due | ${names} | log ${relativeLog}\n`,
+			`${label} | ${passed.length} groups passed, ${failed.length} failed, ${blocked.length} blocked | ${names} | log ${relativeLog}\n`,
 		);
 	} finally {
 		closeSync(file);

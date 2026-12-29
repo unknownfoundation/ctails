@@ -198,7 +198,7 @@ const fileGroups = {
 
 		shared/addresses/addresses
 		shared/windows/bundled-credits shared/controls/clock-figure shared/markup/escape
-		shared/addresses/read-fragment-id
+		shared/addresses/read-calendar-day shared/addresses/read-fragment-id
 		shared/sources/source-addresses shared/sources/source-policy shared/adapters/build-seeded-random
 	`,
 };

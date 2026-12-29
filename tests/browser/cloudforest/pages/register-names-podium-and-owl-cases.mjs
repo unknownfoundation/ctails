@@ -14,7 +14,7 @@ const registerPlayerNameCases = ({
 	registerCase({
 		id: "bounded-player-names",
 		title: "limits names before they reach a plate or podium",
-		query: "?step=2",
+		query: "?screen=setup&step=players&game=last-card",
 		check: async () => {
 			assert.equal(
 				await read(() => {
@@ -28,7 +28,7 @@ const registerPlayerNameCases = ({
 	registerCase({
 		id: "setup-paging-buttons",
 		title: "keeps setup paging on its buttons",
-		query: "?step=2",
+		query: "?screen=setup&step=players&game=last-card",
 		check: async () => {
 			await liveBindings.page.key("ArrowRight");
 			await read(() => {
@@ -66,7 +66,7 @@ const registerPlayerNameCases = ({
 	registerCase({
 		id: "programming-name-pool",
 		title: "offers a short pool of mild programming names",
-		query: "?step=2",
+		query: "?screen=setup&step=players&game=last-card",
 		check: async () => {
 			const names = await read(() =>
 				document.querySelector("#set").dataset.names.split("|"),
@@ -95,12 +95,12 @@ const registerPodiumPlateAndCloudCases = ({
 	registerCase({
 		id: "centred-podium",
 		title: "centres the podium as one group",
-		query: "?screen=end&seats=2",
+		query: "?screen=end&game=last-card&seats=2",
 		check: async (width) => {
 			for (const [count, query] of [
-				[2, "?screen=end&seats=2"],
-				[3, "?screen=end&seats=3"],
-				[4, "?screen=end"],
+				[2, "?screen=end&game=last-card&seats=2"],
+				[3, "?screen=end&game=last-card&seats=3"],
+				[4, "?screen=end&game=last-card"],
 			]) {
 				if (count !== 2) {
 					await openTable({ page: liveBindings.page, query, width });
@@ -135,7 +135,7 @@ const registerPodiumPlateAndCloudCases = ({
 	registerCase({
 		id: "collection-list-plate",
 		title: "shows every collection list in its plate slot",
-		query: "?game=collect&state=ready",
+		query: "?screen=table&game=collect&state=your-turn",
 		check: async (width) => {
 			const slots = await read(() =>
 				[...document.querySelectorAll(".seat:not([hidden]) .plate")].map(
@@ -195,13 +195,13 @@ const registerWindowStackAndFocusCases = ({
 	registerCase({
 		id: "windows-above-hands",
 		title: "paints each window above the table and full hands",
-		query: "?state=paused",
+		query: "?screen=table&game=last-card&state=question&pause=pressed",
 		check: async (width) => {
 			const windows = [
-				["?state=paused", "#cover"],
-				["?state=played", "#question-window"],
-				["?state=right", "#question-window"],
-				["?state=suit", ".name-suit"],
+				["?screen=table&game=last-card&state=question&pause=pressed", "#cover"],
+				["?screen=table&game=last-card&state=question", "#question-window"],
+				["?screen=table&game=last-card&state=right", "#question-window"],
+				["?screen=table&game=last-card&state=suit-choice", ".name-suit"],
 			];
 			for (const [query, selector] of windows) {
 				await openTable({ page: liveBindings.page, query, width });
@@ -301,7 +301,7 @@ const registerPauseControlsAndOwlCases = ({
 		id: "play-on-colour",
 		title:
 			"keeps the table's Play on as green as the other tools while the game is held",
-		query: "?state=paused",
+		query: "?screen=table&game=last-card&state=question&pause=pressed",
 		check: async () => {
 			const faces = await read(() => {
 				const face = (id) =>
@@ -321,7 +321,7 @@ const registerPauseControlsAndOwlCases = ({
 		id: "owl-bubble-gold",
 		title:
 			"frames every owl bubble in the gold of the turn, at the table and on the pause, before and after a press",
-		query: "?state=paused",
+		query: "?screen=table&game=last-card&state=question&pause=pressed",
 		check: async () => {
 			const edge = () =>
 				read(() => {
@@ -356,7 +356,7 @@ const registerPauseControlsAndOwlCases = ({
 	registerCase({
 		id: "pause-owl-look",
 		title: "lets the pause owl look for three seconds when pressed",
-		query: "?state=paused",
+		query: "?screen=table&game=last-card&state=question&pause=pressed",
 		check: async () => {
 			const delay = await read(() => {
 				const timeout = window.setTimeout;

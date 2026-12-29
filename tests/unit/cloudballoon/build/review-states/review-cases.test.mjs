@@ -75,10 +75,10 @@ it("the longest stem and choice fixtures cover each answer count", () => {
 	const choice = (currentQuestion) =>
 		Math.max(...currentQuestion.choices.map((option) => option.text.length));
 	for (const [state, count, measure] of [
-		["longest-single-stem", 1, stem],
-		["longstem", 2, stem],
-		["longest-single", 1, choice],
-		["longest-pair", 2, choice],
+		["longest-question", 1, stem],
+		["longest-two-answer-question", 2, stem],
+		["longest-answer", 1, choice],
+		["longest-two-answers", 2, choice],
 	]) {
 		const eligible = playable.filter(
 			(currentQuestion) => right(currentQuestion) === count,
@@ -115,5 +115,5 @@ it("the reading sample includes the first pair even when another question alread
 		result.reviewQuestions.map(({ id }) => id),
 		["first", "different", "pair"],
 	);
-	assert.equal(result.reviewCases.picktwo.id, "pair");
+	assert.equal(result.reviewCases["two-answers"].id, "pair");
 });

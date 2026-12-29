@@ -234,7 +234,7 @@ export const checkSunsetAddress = async ({ page, tab, address, view }) => {
 	if (!(address.endsWith("/index.html") || address.includes("?dialog=about"))) {
 		await checkSunsetReview({ page, tab, address, view });
 	}
-	if (address.endsWith("?q=zzzz")) {
+	if (address.endsWith("?search=zzzz")) {
 		assert.ok(
 			await tab.press('document.querySelector(".find-clear")'),
 			"Clear the search cannot be pressed",

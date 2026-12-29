@@ -33,13 +33,13 @@ const TOLERANCE = 1;
 const near = (actual, expected, tolerance = TOLERANCE) =>
 	Math.abs(actual - expected) <= tolerance;
 
-const verdict = "?state=wrong";
+const verdict = "?screen=table&game=last-card&state=wrong";
 
 const RULES_PAGES = ["last-card", "ladder", "collect", "flash"];
 
-const table = "?state=choose";
+const table = "?screen=table&game=last-card&state=your-turn";
 
-const collect = "?game=collect&state=ready";
+const collect = "?screen=table&game=collect&state=your-turn";
 
 const PHONE = WIDTHS[0];
 
@@ -275,10 +275,13 @@ test.describe("Cloud Forest question window", () => {
 // action that says no at the start, the one that says yes at the end. The first uses the quiet role and the second uses the main role. Neither is chosen when the pair appears.
 // every game that shows the pair, with the address of its window after the answer is shown
 const GAMES_WITH_THE_PAIR = [
-	["Last card", "?state=shown&answers=aloud"],
-	["Collect", "?game=collect&state=shown&answers=aloud"],
-	["Ladder", "?game=ladder&state=shown&answers=aloud"],
-	["Flash cards", "?game=flash&state=shown"],
+	[
+		"Last card",
+		"?screen=table&game=last-card&state=answer-shown&answers=aloud",
+	],
+	["Collect", "?screen=table&game=collect&state=answer-shown&answers=aloud"],
+	["Ladder", "?screen=table&game=ladder&state=answer-shown&answers=aloud"],
+	["Flash cards", "?screen=table&game=flash&state=answer-shown"],
 ];
 
 const ORDER = ["wrong", "right"];

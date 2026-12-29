@@ -41,7 +41,7 @@ const buildSetQuizKeepsBackStartCases = ({
 		"a window with one action keeps that action at the end of the row, inside the window's padding",
 		async () => {
 			await opened(
-				at("?state=question&dialog=away"),
+				at("?screen=question&pause=tab-hidden"),
 				() => document.querySelector("#dialog-away")?.open === true,
 			);
 			const window = await page.read(windowBoxes, "#dialog-away", null, null);
@@ -92,8 +92,8 @@ const buildSetQuizKeepsBackStartCases = ({
 		async () => {
 			for (const [address, seconds] of [
 				[setup, "120"],
-				[`${setup}&time=60`, "60"],
-				[`${setup}&time=180`, "180"],
+				[`${setup}&question-time=60`, "60"],
+				[`${setup}&question-time=180`, "180"],
 			]) {
 				await opened(address, ready);
 				assert.equal(

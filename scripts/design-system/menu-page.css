@@ -102,6 +102,22 @@ main {
 	gap: 1rem;
 	padding: 1rem;
 }
+.panel:has(.menu-link) {
+	overflow-y: auto;
+}
+@media (min-width: 48.01rem) {
+	body:has(#stage:not([hidden])) {
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+		height: 100dvh;
+	}
+	main:has(#stage:not([hidden])) {
+		grid-template-rows: minmax(0, 1fr);
+	}
+	#stage {
+		overflow-y: auto;
+	}
+}
 /* Sounds and colours have no frame beside them, so their rows take the whole width. */
 main:has(> #stage[hidden]) {
 	grid-template-columns: minmax(0, 1fr);
@@ -189,6 +205,5 @@ select {
 	.panel:has(.menu-link) {
 		padding: 0.25rem;
 		max-height: 35vh;
-		overflow-y: auto;
 	}
 }

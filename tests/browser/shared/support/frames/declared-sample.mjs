@@ -25,7 +25,7 @@ const checkHeightState = ({
 	const heightState =
 		site === "cloudforest"
 			? [...addresses.keys()].find((address) =>
-					address.includes("step=3&game=ladder"),
+					address.includes("screen=setup&step=game&game=ladder"),
 				)
 			: representative;
 	if (!heightState) throw Error("no Ladder setup state");
@@ -41,7 +41,7 @@ const checkHeightState = ({
 
 const checkSetup = ({ addresses, include, homeAddress }) => {
 	const setup = [...addresses.keys()].find((address) =>
-		address.includes("step=3&game=ladder"),
+		address.includes("screen=setup&step=game&game=ladder"),
 	);
 	include({
 		address: setup ?? homeAddress,
@@ -255,7 +255,7 @@ export const declareSample = (root, census) => {
 		});
 		if (site === "cloudballoon")
 			include({
-				address: `${homeAddress}?state=noscript`,
+				address: `${homeAddress}?screen=home&script=off`,
 				width: PHONE_WIDTH,
 				reason: "ordinary script-off query",
 				changes: { mode: "ordinary" },

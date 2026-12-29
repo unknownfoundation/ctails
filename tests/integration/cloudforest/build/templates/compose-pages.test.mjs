@@ -120,7 +120,8 @@ it("Ladder offers all heights for a single area", () => {
 		assert.ok(
 			registry.states.some(
 				(row) =>
-					row.state === `?step=3&game=ladder&seats=${seats}&areas=${area}`,
+					row.state ===
+					`?screen=setup&step=game&game=ladder&seats=${seats}&areas=${area}`,
 			),
 		);
 	}
@@ -136,7 +137,7 @@ it("four-seat Collect offers a list size and Start for Identity", async (test) =
 	assert.deepEqual(offer.reasons, []);
 	assert.deepEqual(offer.menu, [3, 4, 5]);
 	assert.deepEqual(offer.counts, [3, 4, 5]);
-	const { dialog } = setup("step=3", test);
+	const { dialog } = setup("screen=setup&step=game&game=last-card", test);
 	await Promise.all([loadDecks(readSetupAreas()), applyAnswerIndex()]);
 	applySelectedGame("collect");
 	showSetup(2);
@@ -271,7 +272,7 @@ it("every printed question card on the Flash rules page carries its area on its 
 
 it("Start uses admission even though Last card has no length menu", async (test) => {
 	const starts = [];
-	const { dialog } = setup("step=3", test);
+	const { dialog } = setup("screen=setup&step=game&game=last-card", test);
 	await Promise.all([loadDecks(readSetupAreas()), applyAnswerIndex()]);
 	applySelectedGame("last-card");
 	showSetup(2);

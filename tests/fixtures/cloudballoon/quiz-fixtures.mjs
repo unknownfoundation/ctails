@@ -28,7 +28,7 @@ export const question = (id, changes = {}) => {
 		band: "middle",
 		difficulty: "recognise",
 		family: "setting",
-		choice_kind: "sentence",
+		choice_kind: "sentence-answers",
 		situation: "A situation",
 		ask: "Which?",
 		rests_on: [],

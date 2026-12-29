@@ -5,7 +5,7 @@ const MIN_SELECTION_DRAG_PX = 10;
 const UNKNOWN_ANSWER_FORMAT = 7;
 
 const reselectPick = async ({ open, press, page }) => {
-	await open("?state=picktwo");
+	await open("?screen=question&state=picked&example=two-answers");
 	const selected = () =>
 		page.read(() =>
 			[
@@ -44,7 +44,7 @@ const checkRedeployedAnswers = async ({ open, press, page }) => {
 			key,
 		);
 	for (const old of [{ v: 2, fingerprint: "previous" }, { v: 1 }]) {
-		await open("?state=home", {
+		await open("?screen=home", {
 			[key]: { ...old, ids: ["removed-first", id, "removed-last"] },
 		});
 		const fingerprint = await page.read(
@@ -101,7 +101,7 @@ const checkRedeployedAnswers = async ({ open, press, page }) => {
 	]);
 	assert.equal(await modal(), false);
 	for (const raw of ["{", { v: UNKNOWN_ANSWER_FORMAT, ids: [id] }]) {
-		await open("?state=home", { [key]: raw });
+		await open("?screen=home", { [key]: raw });
 		await page.until(
 			() => Boolean(document.querySelector(".page-notice:popover-open")),
 			"Lost progress dialog",
@@ -134,7 +134,7 @@ const checkRedeployedAnswers = async ({ open, press, page }) => {
 
 const checkReviewHistory = async ({ open, press, page, url }) => {
 	const area = "compute";
-	const review = `?state=right&area=${area}&q=1`;
+	const review = `?screen=question&state=right&area=${area}&question-number=1`;
 	await open(review);
 	const questionId = () =>
 		page.read(
@@ -147,7 +147,7 @@ const checkReviewHistory = async ({ open, press, page, url }) => {
 				?.dataset.choice,
 	);
 	assert.ok(right, "the drawn review verdict shows the correct choice");
-	await open(`?state=right&area=${area}&q=2`);
+	await open(`?screen=question&state=right&area=${area}&question-number=2`);
 	const other = await questionId();
 	assert.ok(
 		id && other && id !== other,
@@ -176,7 +176,7 @@ const checkReviewHistory = async ({ open, press, page, url }) => {
 	);
 	await assertHistory("drawn verdict keeps the saved history");
 
-	const unanswered = `?state=question&area=${area}&q=1`;
+	const unanswered = `?screen=question&area=${area}&question-number=1`;
 	const choice = `.question.is-current .choice[data-choice=${JSON.stringify(right)}]`;
 	for (const input of ["click", "Enter"]) {
 		await open(unanswered, { [key]: record });

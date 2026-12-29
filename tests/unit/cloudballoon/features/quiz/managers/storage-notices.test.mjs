@@ -28,10 +28,10 @@ const openNotices = (test) => {
 
 it("shows the requested storage notice without displacing Setup", async () => {
 	for (const [notice, label] of [
-		["1", "notice.lost"],
-		["unavailable", "notice.unavailable"],
+		["progress-lost", "notice.lost"],
+		["storage-unavailable", "notice.unavailable"],
 	]) {
-		const page = madePage(`?state=setup&notice=${notice}`);
+		const page = madePage(`?screen=setup&notice=${notice}`);
 		await page.ready;
 		assert.equal(page.set.open, true);
 		assert.equal(page.notice().label, label);
@@ -49,7 +49,7 @@ it("tells the visitor that saved answers were lost, or that this browser cannot 
 });
 
 it("shows no notice when the review address names an unknown one", async () => {
-	const page = madePage("?state=home&notice=other");
+	const page = madePage("?screen=home&notice=unknown");
 	await page.ready;
 	assert.equal(page.notice(), null);
 });

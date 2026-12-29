@@ -130,13 +130,13 @@ const checkStateIncludesQAssertEqual = ({
 	isNarrow,
 	stepState,
 }) => {
-	if (state.includes("?q=")) {
-		const load = new URLSearchParams(state).get("load");
+	if (new URLSearchParams(state).get("search")) {
+		const load = new URLSearchParams(state).get("loading");
 		assert.equal(
 			document.getElementById("drop").dataset.partState,
-			load ?? "ready",
+			load === "waiting" ? "loading" : (load ?? "ready"),
 		);
-		if (state === "?q=zzzz") {
+		if (state === "?search=zzzz") {
 			assert.equal(document.getElementById("results").children.length, 0);
 			assert.equal(document.getElementById("no-cards").hidden, true);
 			assert.equal(document.getElementById("empty").hidden, false);
@@ -157,7 +157,7 @@ const checkStateIncludesQAssertEqual = ({
 			document.querySelector(".fam-sound").getAttribute("aria-pressed"),
 			"false",
 		);
-	if (state.includes("drawer=open")) {
+	if (state.includes("dialog=areas")) {
 		assert.equal(
 			document.getElementById("side").classList.contains("open"),
 			isNarrow,
@@ -342,7 +342,7 @@ it("starts the built Soup bundle on the markup for every registered address", as
 it("keeps a direct service destination keyboard-reachable from the phone drawer", () => {
 	const { document, window } = startPage({
 		page: "cloudsoup/storage/amazon-efs/index.html",
-		state: "?drawer=open",
+		state: "?dialog=areas",
 		isNarrow: true,
 	});
 	const link = document.querySelector('.side-rows a[aria-current="page"]');
@@ -403,7 +403,7 @@ it("a sidebar link requests one smooth scroll to a hidden heading and preserves 
 				async (observation) => {
 					const { window, document, events, pending } = startPage({
 						page,
-						state: isNarrow ? "?drawer=open" : "",
+						state: isNarrow ? "?dialog=areas" : "",
 						isNarrow,
 					});
 					const link = document.querySelector(selector);

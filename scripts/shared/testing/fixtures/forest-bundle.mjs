@@ -26,6 +26,7 @@ export const bundleFixture = (t) => {
 		"scripts/shared/browser-bundles/list-browser-modules.mjs",
 		"scripts/shared/config/bundles.mjs",
 		"src/shared/build/review-addresses.mjs",
+		"src/shared/addresses/read-calendar-day.mjs",
 		"src/shared/build/read-registered-queries.mjs",
 		"src/shared/is-record.mjs",
 		"scripts/shared/browser-bundles/build-product-page-bundle.mjs",

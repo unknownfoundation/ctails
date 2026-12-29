@@ -69,7 +69,7 @@ const prepareUrl = ({ built, page, tab }) => {
 			[SERVICE_SEARCH, false],
 			[EMPTY_SEARCH, true],
 		]) {
-			const address = url(`${STORAGE}?q=${encodeURIComponent(query)}`);
+			const address = url(`${STORAGE}?search=${encodeURIComponent(query)}`);
 			await page.open(address);
 			await page.until(
 				() =>

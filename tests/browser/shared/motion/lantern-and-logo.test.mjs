@@ -25,7 +25,7 @@ const registerKeepsSmallTableMastheadOutsideCases = ({
 	stepState,
 }) => {
 	test("keeps the small table masthead outside the keyboard order", async () => {
-		await open(FOREST, "?state=choose", DESKTOP);
+		await open(FOREST, "?screen=table&game=last-card&state=your-turn", DESKTOP);
 		await stepState.tab.key("Tab");
 		assert.equal(
 			await measure(() =>
@@ -44,7 +44,9 @@ const registerKeepsSmallTableMastheadOutsideCases = ({
 		async () => {
 			await reduce("reduce");
 			try {
-				await open(FOREST, `?state=${state}`, DESKTOP);
+				const query =
+					state === "right" ? "screen=table&game=last-card&state=right" : state;
+				await open(FOREST, `?${query}`, DESKTOP);
 				assert.equal(
 					await stepState.tab.js(
 						`document.querySelector('${selector}').checkVisibility()`,
@@ -75,7 +77,7 @@ const registerKeepsSmallTableMastheadOutsideCases = ({
 					await stepState.tab.js(
 						`getComputedStyle(document.querySelector('${selector}')).animationName`,
 					),
-					state === "signal10" ? "pulse" : "none",
+					state.includes("seconds-left=10") ? "pulse" : "none",
 				);
 				if (shouldDrift) {
 					await reduce("reduce");
@@ -88,9 +90,17 @@ const registerKeepsSmallTableMastheadOutsideCases = ({
 		};
 	for (const motion of ["no-preference", "reduce"]) {
 		for (const [state, selector, lit] of [
-			["choose", ".heap .lantern", true],
-			["signal10", ".heap .lantern", true],
-			["paused", ".pause-art .lantern", true],
+			["screen=table&game=last-card&state=your-turn", ".heap .lantern", true],
+			[
+				"screen=table&game=last-card&state=question&seconds-left=10",
+				".heap .lantern",
+				true,
+			],
+			[
+				"screen=table&game=last-card&state=question&pause=pressed",
+				".pause-art .lantern",
+				true,
+			],
 			["right", ".heap .lantern", false],
 		]) {
 			const shouldDrift = lit && motion === "no-preference";
@@ -116,7 +126,11 @@ const registerKeepsOwlPlaceBesideLargerCases = ({
 	const createKeepsOwlPlaceBesideLargerLanternCase =
 		({ view }) =>
 		async () => {
-			await open(FOREST, "?game=ladder&state=paused", view);
+			await open(
+				FOREST,
+				"?screen=table&game=ladder&state=question&pause=pressed",
+				view,
+			);
 			const {
 				lantern,
 				tableLantern,
@@ -133,7 +147,7 @@ const registerKeepsOwlPlaceBesideLargerCases = ({
 				lantern.width > LANTERN_BEFORE && lantern.width < limit,
 				JSON.stringify({ lantern, tableLantern, limit }),
 			);
-			// the lantern stands beside the owl on the level of its branch, and the two are centred as one group
+			// the lantern stands beside the owl on the level of its branch, and the two are placed as one group
 			assert.ok(
 				lantern.right < owl.left &&
 					Math.abs(lantern.bottom - owl.branchTop) <= 1,
@@ -141,7 +155,9 @@ const registerKeepsOwlPlaceBesideLargerCases = ({
 			);
 			assert.equal(owl.width, OWL_WIDTH[view.width]);
 			assert.ok(
-				Math.abs(groupCentre - view.width / 2) <= 1,
+				Math.abs(
+					groupCentre + PAUSE_GROUP_SHIFT[view.width] - view.width / 2,
+				) <= 1,
 				JSON.stringify({ groupCentre }),
 			);
 			assert.deepEqual(
@@ -181,7 +197,11 @@ const registerKeepsOwlPlaceBesideLargerCases = ({
 				),
 			);
 			await waitFor("main[data-screen=setup] #setup-heading");
-			await open(FOREST, "?game=ladder&state=paused", view);
+			await open(
+				FOREST,
+				"?screen=table&game=ladder&state=question&pause=pressed",
+				view,
+			);
 			assert.ok(
 				await stepState.tab.press(
 					"document.querySelector('.pause-actions [data-go=resume]')",
@@ -214,6 +234,9 @@ const WIDE = [768, 1024, 1288, DESKTOP.width, 1600, 1728, 1920, 2560];
 const LANTERN_BEFORE = 32;
 
 const OWL_WIDTH = { [PHONE.width]: 88, [DESKTOP.width]: 112 };
+
+// on a phone the group stands left of the middle, so that the owl's bubble fits beside it
+const PAUSE_GROUP_SHIFT = { [PHONE.width]: 32, [DESKTOP.width]: 0 };
 
 // every site's logo starts to move at --logo-start (100 ms) after its page opens: a start held back by a page's own
 // entrance (Soup's inks take about 1.5 s) fails the latest, and the spread keeps the four alike

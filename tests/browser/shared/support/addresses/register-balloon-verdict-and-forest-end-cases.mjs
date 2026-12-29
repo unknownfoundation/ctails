@@ -10,19 +10,33 @@ export const registerBalloonVerdictAndForestEndCases = ({
 	reachedForestEnd,
 }) => {
 	it("a paired review shows the exact pick count and Confirm availability", () => {
-		assert.equal(balloonPickAt("picktwo"), true);
-		assert.equal(balloonPickAt("picktwo", { chosen: 1 }), false);
-		assert.equal(balloonPickAt("picktwo", { disabled: true }), false);
+		assert.equal(balloonPickAt("two-answers"), true);
+		assert.equal(balloonPickAt("two-answers", { chosen: 1 }), false);
+		assert.equal(balloonPickAt("two-answers", { disabled: true }), false);
 		assert.equal(
-			balloonPickAt("picktwo", { partial: true, chosen: 1, disabled: true }),
+			balloonPickAt("two-answers", {
+				partial: true,
+				chosen: 1,
+				disabled: true,
+			}),
 			true,
 		);
 		assert.equal(
-			balloonPickAt("picktwo", { partial: true, chosen: 2, disabled: true }),
+			balloonPickAt("two-answers", {
+				partial: true,
+				chosen: 2,
+				disabled: true,
+			}),
 			false,
 		);
-		assert.equal(balloonPickAt("longest-pair", { confirm: false }), false);
-		assert.equal(balloonPickAt("longstem", { confirm: false }), true);
+		assert.equal(
+			balloonPickAt("longest-two-answers", { confirm: false }),
+			false,
+		);
+		assert.equal(
+			balloonPickAt("longest-two-answer-question", { confirm: false }),
+			true,
+		);
 	});
 
 	it("a paired verdict explains and cites both correct choices", () => {
@@ -49,7 +63,7 @@ export const registerBalloonVerdictAndForestEndCases = ({
 		);
 		assert.equal(
 			balloonVerdictAt({
-				state: "wrong140",
+				state: "long-wrong-answer",
 				verdict: "wrong",
 				counter: "Question 4 of 8",
 			}),
@@ -98,28 +112,28 @@ export const registerBalloonVerdictAndForestEndCases = ({
 		assert.equal(
 			reachedForestEnd({
 				places: ["1", "2"],
-				address: "cloudforest/index.html?screen=end&seats=2",
+				address: "cloudforest/index.html?screen=end&game=last-card&seats=2",
 			}),
 			true,
 		);
 		assert.equal(
 			reachedForestEnd({
 				places: ["1"],
-				address: "cloudforest/index.html?screen=end&seats=1",
+				address: "cloudforest/index.html?screen=end&game=last-card&seats=1",
 			}),
 			false,
 		);
 		assert.equal(
 			reachedForestEnd({
 				places: ["1", "2"],
-				address: "cloudforest/index.html?screen=end",
+				address: "cloudforest/index.html?screen=end&game=last-card",
 			}),
 			false,
 		);
 		assert.equal(
 			reachedForestEnd({
 				places: ["1", "2", "3", "4"],
-				address: "cloudforest/index.html?screen=end",
+				address: "cloudforest/index.html?screen=end&game=last-card",
 			}),
 			true,
 		);

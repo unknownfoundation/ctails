@@ -14,11 +14,11 @@ import {
 } from "./fixtures/registered-visibility-fixture.mjs";
 
 const CLOUDSOUP_STORAGE_INDEX_S3_PATTERN =
-	/cloudsoup\/storage\/index\.html\?q=s3.*states\[1\].*states\[3\]/;
+	/cloudsoup\/storage\/index\.html\?search=s3.*states\[1\].*states\[3\]/;
 
 const CLOUDSOUP_EMPTY_PAGE_REGISTRY_PATTERN = /cloudsoup: empty page registry/;
 
-const SUNSET_DATE = "cloudsunset/index.html?at=2026-12";
+const SUNSET_DATE = "cloudsunset/index.html?day=2026-12";
 
 const reachedSunset = (
 	date,
@@ -123,7 +123,7 @@ describe("Registered state of Cloud Sunset", () => {
 		);
 		assert.equal(
 			reachedSunset("2026-12-02", {
-				address: "cloudsunset/index.html?at=2026-12-02",
+				address: "cloudsunset/index.html?day=2026-12-02",
 				slider: "31",
 			}),
 			true,
@@ -181,7 +181,7 @@ describe("Registered state of Cloud Sunset", () => {
 		);
 		const date = "2026-11-24",
 			slider = "23";
-		const search = "cloudsunset/index.html?q=glacier";
+		const search = "cloudsunset/index.html?search=glacier";
 		const about = "cloudsunset/index.html?dialog=about";
 		assert.equal(
 			reachedSunset(date, {
@@ -217,28 +217,28 @@ describe("Registered state of Cloud Sunset", () => {
 		);
 		assert.equal(
 			reachedSunset("2026-11-01", {
-				address: "cloudsunset/index.html?at=1900-01",
+				address: "cloudsunset/index.html?day=1900-01",
 				slider: "0",
 			}),
 			true,
 		);
 		assert.equal(
 			reachedSunset("2026-11-01", {
-				address: "cloudsunset/index.html?at=1970-01-01",
+				address: "cloudsunset/index.html?day=1970-01-01",
 				slider: "0",
 			}),
 			true,
 		);
 		assert.equal(
 			reachedSunset(date, {
-				address: "cloudsunset/index.html?at=invalid",
+				address: "cloudsunset/index.html?day=invalid",
 				slider,
 			}),
 			true,
 		);
 		assert.equal(
 			reachedSunset(date, {
-				address: "cloudsunset/index.html?at=2026-11-31",
+				address: "cloudsunset/index.html?day=2026-11-31",
 				slider,
 			}),
 			true,
@@ -254,7 +254,11 @@ describe("Registered address discovery", () => {
 		mkdirSync(app, { recursive: true });
 		const path = join(app, "page-registry.json");
 		const plain = { page: STORAGE, state: "", shows: "Storage" };
-		const search = { page: STORAGE, state: "?q=s3", shows: "Search for S3" };
+		const search = {
+			page: STORAGE,
+			state: "?search=s3",
+			shows: "Search for S3",
+		};
 		const about = {
 			page: STORAGE,
 			state: "?dialog=about",

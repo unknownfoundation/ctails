@@ -44,7 +44,10 @@ const registerOverlapsSixCardsLastCardCases = () => {
 			test(
 				"overlaps six cards before the Last card rail scrolls",
 				atWidths(async (width, { page: activePage, open, read }) => {
-					await open("?state=choose&seats=2", width);
+					await open(
+						"?screen=table&game=last-card&state=your-turn&seats=2",
+						width,
+					);
 					await setHandCount(activePage, {
 						seat: "turn",
 						count: 6,
@@ -121,7 +124,7 @@ const registerMakesActingHandLargerThanCases = ({ phone, desktop, near }) => {
 			element.getBoundingClientRect().toJSON(),
 		);
 	};
-	const collect = "?game=collect&state=ready";
+	const collect = "?screen=table&game=collect&state=your-turn";
 
 	const registerReviewHandScale = () => {
 		test.describe("Cloud Forest waiting and active hands", () => {
@@ -129,7 +132,10 @@ const registerMakesActingHandLargerThanCases = ({ phone, desktop, near }) => {
 			test(
 				"makes the acting hand larger than the stock and waiting faces",
 				atWidths(async (width, { page: activePage, open, read }) => {
-					await open("?state=choose&turn=2", width);
+					await open(
+						"?screen=table&game=last-card&state=your-turn&turn=2",
+						width,
+					);
 					const sizes = await activePage.js(
 						`['.seat.is-turn .hand .card','.seat:not(.is-turn) .hand .card','.pile-stack','.heap .stack .card-back'].map(selector=>document.querySelector(selector)?.offsetWidth)`,
 					);
@@ -152,7 +158,7 @@ const registerMakesActingHandLargerThanCases = ({ phone, desktop, near }) => {
 							stacks.every((stack) => stack.left >= 0 && stack.right <= width),
 						);
 					}
-					await open("?state=joker-ready", width);
+					await open("?screen=table&game=last-card&state=joker-ready", width);
 					const joker = await activePage.js(
 						"document.querySelector('.seat.is-turn .hand .card[data-suit=joker]')?.offsetWidth",
 					);

@@ -11,7 +11,7 @@ const readArrival = (
 		homeVisible = false,
 		hiddenAncestor = false,
 		mode = "review",
-		state = noScript ? "noscript" : null,
+		script = noScript ? "off" : null,
 	} = {},
 ) => {
 	let frames = 0;
@@ -21,7 +21,7 @@ const readArrival = (
 			frames++;
 			draw(frames);
 		},
-		location: { search: state ? `?state=${state}` : "" },
+		location: { search: script ? `?screen=home&script=off` : "" },
 		URLSearchParams,
 		URL,
 		document: {
@@ -41,7 +41,7 @@ const readArrival = (
 	};
 	return {
 		reached: runInNewContext(
-			balloonArrivalExpression(limit, state, mode),
+			balloonArrivalExpression(limit, script, mode),
 			context,
 		),
 		frames: () => frames,
@@ -68,7 +68,7 @@ it("the visible no-script home is settled without a scripted entrance", async ()
 
 it("an ordinary build with a no-script query waits for the scripted entrance", async () => {
 	const result = readArrival([true, false, false], 4, {
-		state: "noscript",
+		script: "off",
 		mode: "ordinary",
 		homeVisible: true,
 	});

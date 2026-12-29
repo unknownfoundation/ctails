@@ -60,7 +60,7 @@ export const checkBalloonQuestion = ({
 		require(!visible(
 			card.querySelector(".timer"),
 		), "an answered question has no visible clock");
-		if (state === "late") {
+		if (state === "time-up") {
 			require(all(".verdict-late, .signal-log > span").filter(
 				(element) => visible(element) && /Time is up/.test(text(element)),
 			).length === 1, "the timeout is said once");

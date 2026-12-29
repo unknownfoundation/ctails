@@ -28,6 +28,7 @@ export const rolesByFile = new Map([
 	["src/shared/controls/clock-figure.mjs", "lib"],
 	["src/shared/markup/escape.mjs", "lib"],
 	["src/shared/markup/link-target.mjs", "consts"],
+	["src/shared/addresses/read-calendar-day.mjs", "lib"],
 	["src/shared/addresses/read-fragment-id.mjs", "lib"],
 	["src/shared/sources/source-addresses.mjs", "lib"],
 	["src/shared/sources/source-policy.mjs", "lib"],

@@ -199,18 +199,18 @@ export const registerTableFinishCases = ({
 }) => {
 	// The measurements use the same review positions a player can open from the catalogue.
 	const gameAddresses = [
-		"?state=choose",
-		"?game=collect&state=ready",
-		"?game=ladder&state=choose",
-		"?game=flash&state=pick",
+		"?screen=table&game=last-card&state=your-turn",
+		"?screen=table&game=collect&state=your-turn",
+		"?screen=table&game=ladder&state=your-turn",
+		"?screen=table&game=flash&state=your-turn",
 	];
 	const speechStates = [
-		"?state=must-take",
-		"?state=played",
-		"?state=round-finishing",
-		"?state=last-deck",
-		"?game=ladder&state=must-take",
-		"?game=ladder&state=up",
+		"?screen=table&game=last-card&state=must-draw",
+		"?screen=table&game=last-card&state=question",
+		"?screen=table&game=last-card&state=last-round",
+		"?screen=table&game=last-card&state=last-deck",
+		"?screen=table&game=ladder&state=must-draw",
+		"?screen=table&game=ladder&state=rung-up",
 	];
 	const heights = { 360: 780, 1440: 847 };
 	const balloonIndex =

@@ -8,16 +8,16 @@ readPageSettings();
 
 it("adds a three-way first place only when four players took part", () => {
 	assert.deepEqual(listEndOutcomes(3), [
-		"one",
-		"shared-first-2",
-		"shared-second",
-		"all-tied",
+		"one-winner",
+		"two-share-first",
+		"two-share-second",
+		"all-share-first",
 	]);
 	assert.deepEqual(listEndOutcomes(4), [
-		"one",
-		"shared-first-2",
-		"shared-second",
-		"shared-first-3",
-		"all-tied",
+		"one-winner",
+		"two-share-first",
+		"two-share-second",
+		"three-share-first",
+		"all-share-first",
 	]);
 });

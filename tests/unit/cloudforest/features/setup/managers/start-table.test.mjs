@@ -19,7 +19,7 @@ import {
 import { setup } from "../../../../../fixtures/cloudforest/compose-pages-fixture.mjs";
 
 const openSetupStart = async (test, game = "last-card") => {
-	const { page, dialog } = setup("step=3", test);
+	const { page, dialog } = setup("screen=setup&step=game&game=last-card", test);
 	await Promise.all([loadDecks(readSetupAreas()), applyAnswerIndex()]);
 	applySelectedGame(game);
 	showSetup(2);

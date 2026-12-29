@@ -7,7 +7,7 @@ export const registerActingHandCases = ({ liveBindings }) => {
 	// Usage:
 	// The cards of the hand in turn lie as if laid by hand: each keeps a small steady tilt fixed by the card, the same on every render.
 	const DESKTOP_WIDTH = 1440;
-	const LAST_CARD_TABLE = "?state=choose";
+	const LAST_CARD_TABLE = "?screen=table&game=last-card&state=your-turn";
 	const MOST_TILT_IN_DEGREES = 2;
 	const ROUNDING_LAID_HAND = 0.001;
 	// run in the page: the tilt of each card of the hand in turn, in degrees, by the card's id
@@ -16,7 +16,7 @@ export const registerActingHandCases = ({ liveBindings }) => {
   return [li.dataset.card,angle === 'none' ? 0 : parseFloat(angle)];
 })))()`;
 
-	const COLLECT_TABLE = "?game=collect&state=ready";
+	const COLLECT_TABLE = "?screen=table&game=collect&state=your-turn";
 	// run in the page: whether the corner of each card of the hand in turn is the thing in sight at its own middle, however its neighbours lean
 	const cornersInSight = (
 		selector,

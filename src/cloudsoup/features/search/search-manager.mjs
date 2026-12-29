@@ -124,8 +124,10 @@ export const bindSearchManager = (
 
 	const startSearchLoad = () => {
 		if (pending || !isSearchLoadAllowed(page, applySearchRequest)) return;
-		if (reviewLoad === SEARCH_LOADING_STATE || reviewLoad === SEARCH_FAILED) {
-			paintLoadState(reviewLoad);
+		if (reviewLoad === "waiting" || reviewLoad === SEARCH_FAILED) {
+			paintLoadState(
+				reviewLoad === "waiting" ? SEARCH_LOADING_STATE : SEARCH_FAILED,
+			);
 			if (reviewLoad === SEARCH_FAILED) showSearchFailure();
 			reviewLoad = undefined;
 			return;

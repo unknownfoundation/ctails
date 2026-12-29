@@ -10,7 +10,11 @@ export const balloonAddressFindings = (
 	const VERDICT_LINK_COUNT = 3;
 	const findings = [];
 	const params = new URL(address).searchParams;
-	const state = params.get("state") ?? "home";
+	const state =
+		params.get("example") ??
+		params.get("state") ??
+		params.get("screen") ??
+		"home";
 	const visible = (element) =>
 		element?.checkVisibility({ visibilityProperty: true }) &&
 		!element.closest("[hidden]");
@@ -40,16 +44,26 @@ export const balloonAddressFindings = (
 			second.getBoundingClientRect().top + 1
 		);
 	};
-	const expectedModal = state === "setup" ? "set" : params.get("dialog");
+	const expectedModal = (() => {
+		if (params.get("screen") === "setup") return "set";
+		if (params.get("pause") === "tab-hidden") return "away";
+		return params.get("dialog");
+	})();
 	const modal = find("dialog:modal");
 	if (expectedModal)
 		require(modal?.id ===
 			`dialog-${expectedModal}`, "the requested native window is open");
+	// An unavailable button rests at its pressed depth; its place in the row is the one without that shift.
+	const readFacePlace = (action) => {
+		const face = action.querySelector(":scope > span");
+		const { transform } = getComputedStyle(face);
+		const { e, f } = new DOMMatrix(action.disabled ? transform : "none");
+		const { x, y, width: faceWidth, height } = face.getBoundingClientRect();
+		return new DOMRect(x - e, y - f, faceWidth, height);
+	};
 	const checkModalActionGeometry = ({ actions, inOrder }) => {
 		if (inOrder && actions.length === 2) {
-			const [first, second] = actions.map((action) =>
-				action.querySelector(":scope > span").getBoundingClientRect(),
-			);
+			const [first, second] = actions.map(readFacePlace);
 			const sameRow =
 				close(first.top, second.top) &&
 				close(first.bottom, second.bottom) &&
@@ -63,13 +77,16 @@ export const balloonAddressFindings = (
 						stacked)), "the painted window faces share height and follow the action row or stack");
 			if (sameRow || modal.id === "dialog-leave") {
 				const lineTop = (action) => {
+					const face = action.querySelector(":scope > span");
+					const shift =
+						face.getBoundingClientRect().top - readFacePlace(action).top;
 					const words = document.createTreeWalker(action, NodeFilter.SHOW_TEXT);
 					for (let node = words.nextNode(); node; node = words.nextNode()) {
 						if (!node.textContent.trim() || node.parentElement.closest("svg"))
 							continue;
 						const range = document.createRange();
 						range.selectNodeContents(node);
-						return range.getBoundingClientRect().top;
+						return range.getBoundingClientRect().top - shift;
 					}
 					return NaN;
 				};
@@ -96,7 +113,7 @@ export const balloonAddressFindings = (
 			require(radios.length > 0 &&
 				new Set(radios.map((radio) => radio.offsetHeight)).size ===
 					1, "the setup choices have the same height");
-			if (params.get("load") === "failed") {
+			if (params.get("loading") === "failed") {
 				const retry = find(".page-notice:popover-open [data-notice-retry]");
 				require(pressable(retry) &&
 					actions[1].disabled &&
@@ -144,7 +161,7 @@ export const balloonAddressFindings = (
 	checkNativeWindow();
 	const checkNotice = () => {
 		const notice = find(".page-notice:popover-open");
-		if (params.get("notice") === "1")
+		if (params.get("notice") === "progress-lost")
 			require(visible(notice), "the requested notice is visible");
 		if (visible(notice)) {
 			const dismiss = notice.querySelector(".notice-action:not([hidden])");
@@ -182,7 +199,10 @@ export const balloonAddressFindings = (
 				2, "the meter has visible straight sides at its ends");
 	}
 	const checkSummitFooter = () => {
-		if (state === "summit") {
+		if (
+			params.get("screen") === "report" &&
+			params.get("earlier-answers") === "all-right"
+		) {
 			const card = find(".end-card");
 			const footer = find(".foot");
 			const scene = find(".foot-scene");
@@ -212,7 +232,7 @@ export const balloonAddressFindings = (
 	};
 	checkSummitFooter();
 	const card = find(".question.is-current[data-question]");
-	if (!["home", "setup", "end", "summit", "noscript"].includes(state)) {
+	if (params.get("screen") === "question") {
 		require(Boolean(
 			card?.querySelector(".stem")?.textContent.trim(),
 		), "the requested quiz card and stem are present");

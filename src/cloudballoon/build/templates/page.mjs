@@ -2,6 +2,7 @@
 // the scripts), the family's bar as the page's banner, the sprite, then the world: the sky, the entrance's clouds, the
 // screens (the home, the questions, the end) and the dialogs; the foot last.
 
+import { parameters } from "../content/page-settings.mjs";
 import {
 	BUNDLE_MARK,
 	buildBundleFailureListener,
@@ -94,11 +95,7 @@ const scriptWordKeys = [
 ];
 
 const renderQuizPage = (buildStamp, logo, navigation) => {
-	const opening = buildReviewOpening(navigation.environment ?? {}, [
-		"state",
-		"dialog",
-		"notice",
-	]);
+	const opening = buildReviewOpening(navigation.environment ?? {}, parameters);
 	const catalogue = buildQuizCatalogue();
 	return `<!DOCTYPE html>
 <html lang="en" class="${SCRIPT_NOT_READY}" data-product="${PRODUCT_ID}" data-part-list="">

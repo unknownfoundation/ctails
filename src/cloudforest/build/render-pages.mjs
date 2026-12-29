@@ -55,16 +55,15 @@ import { buildPages, buildParts } from "./templates/compose-pages.mjs";
 
 const buildPageParts = (pageAssets, reviewAddresses) => {
 	const contents = buildParts(pageAssets);
+	if (!reviewAddresses) return contents;
 	const { states, animations } = readForestPageRegistry();
 	const addresses = [
 		...states,
-		...(reviewAddresses ? animations : []),
-		...(reviewAddresses
-			? endReviews.map(({ state }) => ({
-					page: HOME_ADDRESS,
-					state,
-				}))
-			: []),
+		...animations,
+		...endReviews.map(({ state }) => ({
+			page: HOME_ADDRESS,
+			state,
+		})),
 	];
 	Object.assign(contents, buildReviewTables(addresses));
 	return contents;

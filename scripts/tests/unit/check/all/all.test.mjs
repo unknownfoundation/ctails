@@ -1,6 +1,11 @@
+import { readFileSync } from "node:fs";
+import { WEB_SEARCH_CONFIG_PATH } from "../../../../check/web-search-links/settings.mjs";
+import { ROOT } from "../../../../../src/shared/build/source-files.mjs";
+import { WEIGHT_BUDGETS_FILE } from "../../../../shared/config/repository-layout.mjs";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { basename } from "node:path";
+import { readCheckCount } from "../../../../shared/repository/command-metadata.mjs";
 import { buildScratchRoot } from "../../../../shared/testing/test-scratch.mjs";
 import { listProductsInBarOrder } from "../../../../../src/shared/build/places.mjs";
 import { describe, it } from "node:test";
@@ -728,13 +733,20 @@ for (const [markup, finding] of [
 it("every catalogue command accepts the site that acceptance passes to it", async (context) => {
 	const { root: folder, write } = buildScratchRoot("check-site-", context);
 	write("scripts/sample.mjs", "");
-	const tried = new Set();
-	// A check may find missing files in the little tree. Its argument reader must accept the site.
+	for (const file of [
+		WEB_SEARCH_CONFIG_PATH,
+		"src/shared/consts/web-search-routes.mjs",
+		WEIGHT_BUDGETS_FILE,
+	])
+		write(file, readFileSync(join(ROOT, file)));
+
 	for (const site of listProductsInBarOrder()) {
+		write(`src/${site}/sample.mjs`, "");
 		const selected = readRequestedChecks([site, "--root", folder], {
 			readContext: () => ({ discoveredProducts: [site] }),
 			readFeatures: () => ({ hasFeature: () => true }),
 		});
+		const expected = new Set(selected.leaves.map(({ address }) => address));
 		await runCheckSelection(selected, {
 			isPublic: () => true,
 			readScope: () => [site],
@@ -742,21 +754,34 @@ it("every catalogue command accepts the site that acceptance passes to it", asyn
 			writeOutput: () => undefined,
 			writeProblem: assert.fail,
 			startLeaf(address, args) {
-				const name = basename(address, CHECK_CATALOGUE.extension);
-				if (!tried.has(name)) {
-					const run = spawnSync(process.execPath, [address, ...args], {
-						encoding: "utf8",
-					});
-					if (run.error) throw run.error;
-					if (
-						run.stderr.includes("ERR_PARSE_ARGS") ||
-						run.stderr.includes("Unexpected argument")
-					)
-						assert.fail(`${name} refused ${site}\n${run.stderr}`);
-					tried.add(name);
+				const { name } = selected.leaves.find(
+					(leaf) => leaf.address === address,
+				);
+				const check = name.slice(0, -CHECK_CATALOGUE.extension.length);
+				const run = spawnSync(process.execPath, [address, ...args], {
+					encoding: "utf8",
+				});
+				if (run.error) throw run.error;
+				assert.ok(expected.delete(address), address);
+				// The type checker accepts the root and records its missing compiler configuration in its own report.
+				if (check === "types") {
+					const path = run.stdout.trim().slice("types details: ".length);
+					assert.equal(run.status, 2);
+					assert.ok(
+						readFileSync(path, "utf8").includes(
+							"Cannot read compiler configuration",
+						),
+						path,
+					);
+				} else {
+					const explanation = `${address} for ${site}: ${run.stderr || run.stdout}`;
+					assert.ok([0, 1].includes(run.status), explanation);
+					assert.equal(run.stderr, "", explanation);
+					assert.ok(readCheckCount(check, run.stdout).count, explanation);
 				}
-				return reply(name);
+				return reply(check);
 			},
 		});
+		assert.deepEqual([...expected], []);
 	}
 });

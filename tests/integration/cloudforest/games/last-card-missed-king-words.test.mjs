@@ -16,7 +16,7 @@ it("the missed-king review state says to draw two", () => {
 		resolveSourceUrl("src/cloudforest/page-registry.mjs"),
 	);
 	const missedKing = registry.states.find(
-		({ state }) => state === "?state=special-miss",
+		({ state }) => state === "?screen=table&game=last-card&state=king-missed",
 	);
 	assert.equal(
 		missedKing.shows,

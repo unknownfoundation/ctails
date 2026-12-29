@@ -75,7 +75,9 @@ it("checks for a saved table before setup reads settings or requests answer and 
 it("loads only the addressed setup's resources until the player starts the table", async () => {
 	const { runtime } = createBoardRuntime({
 		generated: true,
-		address: new URLSearchParams("step=3&areas=storage"),
+		address: new URLSearchParams(
+			"screen=setup&step=game&game=last-card&areas=storage",
+		),
 	});
 	await runtime.opening();
 	assert.deepEqual(runtime.warnings, []);
@@ -100,7 +102,9 @@ it("keeps live table preferences in the browser's store and review preferences i
 			generated: true,
 			store,
 			game: { id: "last-card" },
-			address: new URLSearchParams(review ? "screen=setup" : ""),
+			address: new URLSearchParams(
+				review ? "screen=setup&step=players&game=last-card" : "",
+			),
 		});
 		await runtime.start();
 		assert.equal(
@@ -235,7 +239,7 @@ describe("The playing table at the page boundary", () => {
 		assert.equal(
 			reached(
 				"cloudforest",
-				"cloudforest/index.html?game=collect&state=question",
+				"cloudforest/index.html?screen=table&game=collect&state=question",
 			),
 			false,
 		);
@@ -247,7 +251,7 @@ describe("The playing table at the page boundary", () => {
 		assert.equal(
 			reached(
 				"cloudforest",
-				"cloudforest/index.html?game=collect&state=question",
+				"cloudforest/index.html?screen=table&game=collect&state=question",
 			),
 			true,
 		);
@@ -255,7 +259,7 @@ describe("The playing table at the page boundary", () => {
 		question.set("#end", { dataset: { seats: "2" } });
 		question.set("#end-again", visible);
 		question.set("#end-other", visible);
-		const address = "cloudforest/index.html?game=collect&screen=end&seats=2";
+		const address = "cloudforest/index.html?screen=end&game=collect&seats=2";
 		assert.equal(reached("cloudforest", address), false);
 		document.querySelectorAll = () => [
 			row,
@@ -322,7 +326,7 @@ it("counts the time after a player's first choice and leaves the time spent look
 	let instant = 0;
 	const { runtime } = createBoardRuntime({
 		generated: true,
-		address: new URLSearchParams("state=played"),
+		address: new URLSearchParams("screen=table&game=last-card&state=question"),
 		now: () => instant,
 	});
 	await runtime.opening();
@@ -347,7 +351,7 @@ it("a spoken miss on the three-player ladder takes the player down from the firs
 	const { runtime } = createBoardRuntime({
 		generated: true,
 		address: new URLSearchParams(
-			"game=ladder&state=shown&answers=aloud&seats=3",
+			"screen=table&game=ladder&state=answer-shown&answers=aloud&seats=3",
 		),
 	});
 	await runtime.opening();

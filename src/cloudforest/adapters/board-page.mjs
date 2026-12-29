@@ -49,11 +49,6 @@ export const bindEndingScreen = (ending) => {
 	end = ending;
 };
 
-export const applyReviewAddressNormalization = ({ invalidGame, state }) => {
-	if (invalidGame) address.delete(parameterNames.game);
-	if (state !== undefined) address.set(parameterNames.state, state);
-};
-
 export const startBoardPage = (settings) => {
 	parameterNames = settings.params;
 	familyKeyboardBindings = settings.familyBindings;

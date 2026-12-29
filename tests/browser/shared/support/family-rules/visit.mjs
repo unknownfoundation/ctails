@@ -39,7 +39,7 @@ const checkPageOpenUrl = async ({
 		!(
 			balloonProbe ||
 			(product === "cloudforest" &&
-				new URL(url).searchParams.get("state") === "shuffle")
+				new URL(url).searchParams.get("state") === "deck-shuffled")
 		)
 	)
 		await tab.settle();
@@ -226,7 +226,7 @@ const SHORT_LANDSCAPE = { width: 430, height: 300, mobile: true };
 const NARROW_PHONE = { width: 320, height: 568, mobile: true };
 
 const BALLOON_PROBES = [
-	{ view: SHORT_LANDSCAPE, states: ["longest-pair"] },
+	{ view: SHORT_LANDSCAPE, states: ["longest-two-answers"] },
 	{ view: NARROW_PHONE, states: ["right", "wrong"] },
 ];
 
@@ -241,7 +241,10 @@ export const registeredViewPlan = (addresses) => {
 		const selected = addresses.filter(
 			({ product, url }) =>
 				product === "cloudballoon" &&
-				states.includes(new URL(url).searchParams.get("state")),
+				states.includes(
+					new URL(url).searchParams.get("example") ??
+						new URL(url).searchParams.get("state"),
+				),
 		);
 		return selected.length
 			? [{ view, addresses: selected, balloonProbe: true }]

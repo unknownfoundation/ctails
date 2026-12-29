@@ -33,7 +33,10 @@ for (const [game, title] of [
 ]) {
 	it(title, async (test) => {
 		const started = [];
-		const { page, dialog, notices } = setup("step=3", test);
+		const { page, dialog, notices } = setup(
+			"screen=setup&step=game&game=last-card",
+			test,
+		);
 		const opener = page.getElementById("setup-heading");
 		page.getElementById("table-style-end").before = (sheet) => sheet.onload();
 		startLostGameRecovery({

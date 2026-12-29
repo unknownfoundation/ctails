@@ -207,7 +207,11 @@ it("registers only surviving catalogue and rule reviews", () => {
 		),
 	);
 	assert.ok(!registry.states.some((row) => RULES_PATTERN.test(row.state)));
-	assert.ok(registry.states.some((row) => row.state === "?state=suit"));
+	assert.ok(
+		registry.states.some(
+			(row) => row.state === "?screen=table&game=last-card&state=suit-choice",
+		),
+	);
 	assert.deepEqual(
 		registry.states
 			.filter((row) => FULL_ANSWERED_STATE_PATTERN.test(row.state))
@@ -236,14 +240,14 @@ it("the opening head reserves table routes before the catalogue can paint", () =
 		.find((text) => text.includes("location.search"));
 	const saved = "cloudforest.table-checkpoint.ladder";
 	for (const [search, pointer, expected] of [
-		["?state=choose", null, true],
-		["?screen=end", null, true],
-		["?game=collect&state=ready", null, true],
+		["?screen=table&game=last-card&state=your-turn", null, true],
+		["?screen=end&game=last-card", null, true],
+		["?screen=table&game=collect&state=your-turn", null, true],
 		["", saved, true],
 		["", null, false],
-		["?screen=setup", saved, false],
-		["?step=2&game=collect", saved, false],
-		["?dialog=about", saved, false],
+		["?screen=setup&step=players&game=last-card", saved, false],
+		["?screen=setup&step=players&game=collect", saved, false],
+		["?screen=home&dialog=about", saved, false],
 		["", "cloudforest.game.v15.ladder", false],
 	]) {
 		const documentElement = { dataset: {}, style: {} };
@@ -269,7 +273,7 @@ it("the opening head reserves table routes before the catalogue can paint", () =
 });
 
 it("a press on the second length keeps the native selection through click and change", async (test) => {
-	const { state, dialog } = setup("step=3&game=ladder", test);
+	const { state, dialog } = setup("screen=setup&step=game&game=ladder", test);
 	await Promise.all([loadDecks(readSetupAreas()), applyAnswerIndex()]);
 	applySelectedGame("ladder");
 	showSetup(2);
@@ -290,16 +294,19 @@ it("a press on the second length keeps the native selection through click and ch
 });
 
 for (const [query, saved] of [
-	["game=unknown&step=3", false],
-	["game=unknown", true],
+	["screen=setup&step=game&game=unknown", false],
+	["screen=table&game=unknown&state=your-turn", false],
 	["rules=1", true],
-	["dialog=about", true],
-	["seats=2&game=collect", true],
+	["screen=home&dialog=about", false],
+	["screen=table&game=collect&state=your-turn&seats=2", false],
 	["utm_source=deck", true],
-	...["state", "face", "step", "areas", "height"].map((key) => [
-		`${key}=1`,
-		false,
-	]),
+	...[
+		"state=question",
+		"example=long-answers",
+		"step=players",
+		"areas=storage",
+		"rungs=5",
+	].map((key) => [`screen=setup&game=ladder&${key}`, false]),
 ]) {
 	it(
 		"a Start from ?" +

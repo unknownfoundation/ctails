@@ -1,6 +1,7 @@
 // Bundles use registered query keys so a page’s address and script cannot disagree.
 // Usage: [<site>] [--root=<folder>]
 import { readSoundParameterName } from "../../shared/browser-bundles/build-sound-script.mjs";
+import { findAddressProblem } from "../../../src/shared/build/review-addresses.mjs";
 import { join } from "node:path";
 import { readPageRegistry } from "../../../src/shared/build/read-page-registry.mjs";
 import { resolveSourceRecordPath } from "../../../src/shared/build/source-record.mjs";
@@ -25,21 +26,33 @@ import { SOUND } from "./settings.mjs";
 
 const HTTP_URL_PREFIX = /^https?:\/\//;
 
-const PARAM_NAME = /^[A-Za-z]+$/;
+const PARAM_NAME = /^[A-Za-z][A-Za-z-]*$/;
 
-const ADDRESS_PARAM = /[?&]([a-z]+)=/;
+const ADDRESS_PARAM = /[?&]([a-z][a-z-]*)=/;
 
 const ADDRESS_OBJECTS = new Set(["params", "parameters", "address", "p"]);
 
 const READ_METHODS = new Set(["get", "has"]);
+
+const hasParameterValues = (values) => {
+	if (typeof values === "string") return Boolean(values.trim());
+	return (
+		values !== null &&
+		typeof values === "object" &&
+		!Array.isArray(values) &&
+		Object.keys(values).length > 0 &&
+		Object.entries(values).every(
+			([name, word]) => name && typeof word === "string" && word.trim(),
+		)
+	);
+};
 
 const checkRegistryEntries = (pages, registry, { findings, hasSource }) => {
 	for (const [page, declaration] of Object.entries(pages)) {
 		for (const [name, contract] of Object.entries(declaration.params ?? {})) {
 			if (
 				!(
-					typeof contract?.values === "string" &&
-					contract.values.trim() &&
+					hasParameterValues(contract?.values) &&
 					Array.isArray(contract.readers) &&
 					contract.readers.length &&
 					Array.isArray(contract.writers)
@@ -172,6 +185,36 @@ const readParameterModules = (context, { productFolder, pagesPath, parts }) => {
 	);
 };
 
+const PARAMETER_READER = /^read[A-Z]\w+ParameterNames$/;
+
+const checkRecordedAddresses = (pages, records, { path, findings }) => {
+	for (const { page, state } of records) {
+		const query = new URL(state || "", "https://site.invalid/").searchParams;
+		const parameters = Object.entries(pages[page]?.params ?? {}).map(
+			([name, contract]) => ({ ...contract, name }),
+		);
+		const problem = findAddressProblem(query, parameters);
+		if (problem) findings.push(`${path}: ${page}${state}: ${problem}`);
+	}
+};
+
+const checkPreparedReads = (path, module, { reads, registered, findings }) => {
+	if (!path.includes("/build/")) return;
+	// Prepared positions consume some registered parameters only while the site is built.
+	for (const { node } of readScriptNodes(module)) {
+		if (
+			node.type !== "MemberExpression" ||
+			!PARAMETER_READER.test(node.object.callee?.name)
+		)
+			continue;
+		const name = readMemberName(node);
+		if (!name) continue;
+		reads.add(name);
+		if (!registered.has(name))
+			findings.push(`${path}: reads unregistered parameter "${name}"`);
+	}
+};
+
 const checkProductParameters = (
 	product,
 	context,
@@ -184,10 +227,18 @@ const checkProductParameters = (
 		hasPath,
 	);
 	if (!hasPath(pagesPath)) return { parameters: 0, parts: 0 };
-	const { pages } = readPageRegistry(pagesPath, readFileText);
+	const {
+		pages,
+		states,
+		animations = [],
+	} = readPageRegistry(pagesPath, readFileText);
 	checkRegistryEntries(pages, resolveRelativePath(pagesPath), {
 		findings,
 		hasSource: (path) => hasPath(join(root, path)),
+	});
+	checkRecordedAddresses(pages, [...states, ...animations], {
+		path: resolveRelativePath(pagesPath),
+		findings,
 	});
 	const registered = new Set(
 		Object.values(pages).flatMap((page) => Object.keys(page.params || {})),
@@ -206,8 +257,14 @@ const checkProductParameters = (
 		pagesPath,
 		parts,
 	});
-	for (const path of modules.keys())
+	for (const path of modules.keys()) {
 		checkSourceUses(path, modules, { product, registered, findings });
+		checkPreparedReads(path, modules.get(path).module, {
+			reads,
+			registered,
+			findings,
+		});
+	}
 	if (
 		soundParam &&
 		!Object.values(pages).some((page) =>

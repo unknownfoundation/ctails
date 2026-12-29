@@ -1082,9 +1082,9 @@ for (const [statement, expected] of [
 
 it("observes a void initializer's no-script refusal and requires all key and callback binding to follow the guard", async () => {
 	const core = `export let reviewState;
-		export const NO_SCRIPT = "noscript";
+		export const NO_SCRIPT = "off";
 		export function writeQuizPageBindings(settings) {
-			reviewState = settings.reviewQuery.get(settings.params.state ?? "state");
+			reviewState = settings.reviewQuery.get(settings.params.script);
 			if (reviewState === NO_SCRIPT) {
 				document.documentElement.className = "script-not-ready";
 				return;
@@ -1093,6 +1093,12 @@ it("observes a void initializer's no-script refusal and requires all key and cal
 		}`;
 	const inspect = (startup) => {
 		const files = buildTree({
+			"src/cloudballoon/page-registry.json": {
+				pages: {
+					"cloudballoon/index.html": { params: { screen: {}, script: {} } },
+				},
+				states: [],
+			},
 			[CORE]: core,
 			[ENTRY]: `import { writeQuizPageBindings, reviewState, NO_SCRIPT } from "./adapters/page-elements.mjs";
 		import { bindKeyboard } from "../shared/keyboard/keyboard.mjs";

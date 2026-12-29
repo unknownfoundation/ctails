@@ -36,7 +36,9 @@ test.describe("A family window reserves the page scrollbar", () => {
 			const loaded = await page.load(
 				builtAddress(
 					product,
-					forest ? "index.html?state=choose" : "index.html",
+					forest
+						? "index.html?screen=table&game=last-card&state=your-turn"
+						: "index.html",
 				),
 				DESKTOP,
 			);

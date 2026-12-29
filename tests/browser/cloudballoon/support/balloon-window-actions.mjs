@@ -6,8 +6,14 @@ export const balloonWindowActions = (close) => [
 	[
 		"question and finish shadows match the solid window offset",
 		async ({ open, page }) => {
-			for (const state of ["question", "wrong140", "end", "summit", "setup"]) {
-				await open(`?state=${state}`);
+			for (const state of [
+				"screen=question",
+				"screen=question&state=wrong&example=long-wrong-answer",
+				"screen=report",
+				"screen=report&earlier-answers=all-right",
+				"screen=setup",
+			]) {
+				await open(`?${state}`);
 				const shadow = await page.read(
 					() =>
 						getComputedStyle(
@@ -23,8 +29,11 @@ export const balloonWindowActions = (close) => [
 	[
 		"the finish action pair retains the family widths and spacing",
 		async ({ open, page }) => {
-			for (const state of ["end", "summit"]) {
-				await open(`?state=${state}`);
+			for (const state of [
+				"screen=report",
+				"screen=report&earlier-answers=all-right",
+			]) {
+				await open(`?${state}`);
 				const geometry = await page.read(() => {
 					const group = [
 						...document.querySelectorAll(".end-card .dialog-sheet-actions"),
@@ -78,7 +87,7 @@ export const balloonWindowActions = (close) => [
 	[
 		"setup places the actions at the content edges",
 		async ({ open, page }) => {
-			await open("?state=setup");
+			await open("?screen=setup");
 
 			const insets = await page.read(() => {
 				const row = document.querySelector("#dialog-set .dialog-sheet-actions");
@@ -103,11 +112,11 @@ export const balloonWindowActions = (close) => [
 		"a notice keeps its single action against its inner right edge",
 		async ({ open, page }) => {
 			for (const state of [
-				"home&notice=1",
-				"longstem&area=analytics&notice=1",
-				"longstem&area=analytics&notice=1&picked=1",
+				"screen=home&notice=progress-lost",
+				"screen=question&state=picked&example=longest-two-answer-question&notice=progress-lost&area=analytics",
+				"screen=question&state=picked&example=longest-two-answer-question&notice=progress-lost&area=analytics&answers-picked=1",
 			]) {
-				await open(`?state=${state}`);
+				await open(`?${state}`);
 				const inset = await page.read(() => {
 					const notice = document.querySelector(".page-notice:popover-open");
 

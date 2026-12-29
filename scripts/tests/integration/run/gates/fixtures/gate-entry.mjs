@@ -10,7 +10,6 @@ const events = [];
 
 const observeChecks = args[0] === "check";
 if (outcome === "order" || observeChecks) {
-	// The transcript sorts receipts, so observe launches before children can race.
 	const { spawn } = childProcess;
 	mock.method(childProcess, "spawn", (command, childArgs, options) => {
 		const stage = childArgs[1];
@@ -21,7 +20,6 @@ if (outcome === "order" || observeChecks) {
 			stdio: held ? ["pipe", ...options.stdio.slice(1)] : options.stdio,
 		});
 		events.push(`${stage} started`);
-		// Release each held step on the next turn, after ready launches.
 		if (held) setImmediate(() => child.stdin.end());
 		child.once("close", () => events.push(`${stage} finished`));
 		return child;

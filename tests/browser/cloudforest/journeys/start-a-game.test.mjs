@@ -261,7 +261,7 @@ const READY_LINES = readSourceRecord(
 const SHORTER_LIST = "Add an area or choose fewer services.";
 
 const setup = (game, areas, services = "") =>
-	`?step=3&game=${game}&areas=${areas}${services}`;
+	`?screen=setup&step=game&game=${game}&areas=${areas}${services}`;
 
 const chip = (id) => `.area-chips [data-area="${id}"]`;
 
@@ -359,26 +359,26 @@ test.describe("Start check", () => {
 // Each review opens a real control. A deck press adds one visible card to the receiving hand.
 const reviews = {
 	"last-card": {
-		"must-take": "draw",
-		"king-take": "draw",
+		"must-draw": "draw",
+		"king-debt": "draw",
 		"no-deck": "play",
-		shuffle: "draw",
+		"deck-shuffled": "draw",
 		"last-deck": "draw",
-		"round-finishing": "play",
+		"last-round": "play",
 	},
 	ladder: {
-		choose: "play",
+		"your-turn": "play",
 		"no-deck": "play",
-		shuffle: "draw",
+		"deck-shuffled": "draw",
 		"last-deck": "draw",
-		"round-finishing": "draw",
+		"last-round": "draw",
 	},
 	collect: {
-		ready: "play",
-		"must-take": "draw",
-		shuffle: "play",
+		"your-turn": "play",
+		"must-draw": "draw",
+		"deck-shuffled": "play",
 		"last-deck": "play",
-		"round-finishing": "play",
+		"last-round": "play",
 	},
 };
 
@@ -400,14 +400,10 @@ test.describe("The deck games through the page scene", () => {
 		async () => {
 			await openTable({
 				page: activePage,
-				query:
-					"?" +
-					(game === "last-card" ? "" : `game=${game}&`) +
-					"state=" +
-					state,
+				query: `?screen=table&game=${game}&state=${state}`,
 				width: 1440,
 			});
-			if (state === "shuffle") {
+			if (state === "deck-shuffled") {
 				assert.ok(await activePage.press("document.querySelector('#lamp')"));
 				await waitForPaint(
 					activePage,

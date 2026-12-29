@@ -67,7 +67,7 @@ const prepareStatsyncJoinBuiltDistAddress = async ({
 		})?.isFile()
 	)
 		throw new Error("the build wrote no page");
-	const hasQuery = new URL(url).searchParams.has("q");
+	const hasQuery = new URL(url).searchParams.has("search");
 	const facts = hasQuery ? factsForAddress(sources, url) : baselineFacts;
 	await page.open(url);
 	const condition = reachedState;
@@ -81,7 +81,7 @@ const prepareStatsyncJoinBuiltDistAddress = async ({
 	if (
 		!(
 			product === "cloudforest" &&
-			new URL(url).searchParams.get("state") === "shuffle"
+			new URL(url).searchParams.get("state") === "deck-shuffled"
 		)
 	)
 		await tab.settle();

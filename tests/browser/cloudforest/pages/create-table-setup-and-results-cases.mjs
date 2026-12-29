@@ -34,8 +34,8 @@ const prepareCreateFitsSinglePlateCase = ({
 		({ width }) =>
 		async () => {
 			for (const [query, label] of [
-				["?state=played", "Choose"],
-				["?state=played&answers=aloud", "Say"],
+				["?screen=table&game=last-card&state=question", "Choose"],
+				["?screen=table&game=last-card&state=question&answers=aloud", "Say"],
 			]) {
 				await open(query, width);
 				assert.equal(
@@ -75,7 +75,7 @@ const prepareCreateFitsSinglePlateCase = ({
 	const createShowsSuitHeadingFourKeysFooterCase =
 		({ width }) =>
 		async () => {
-			await open("?state=suit", width);
+			await open("?screen=table&game=last-card&state=suit-choice", width);
 			assert.equal(
 				await liveBindings.page.js(
 					"document.querySelector('#name-suit-heading').getBoundingClientRect().height>2",
@@ -93,7 +93,7 @@ const prepareCreateFitsSinglePlateCase = ({
 		({ width }) =>
 		async () => {
 			await open(
-				"?screen=end&game=ladder&seats=1&end=early&outcome=one-seat",
+				"?screen=end&game=ladder&seats=1&finish=early&places=one-player",
 				width,
 			);
 			assert.ok(
@@ -132,7 +132,10 @@ const prepareCreateStartsReplacementGotDismissesStorageNoticeCase = ({
 	const createStartsReplacementGotDismissesStorageNoticeCase =
 		({ width }) =>
 		async () => {
-			await open("?notice=1&game=ladder", width);
+			await open(
+				"?screen=table&game=ladder&state=your-turn&notice=progress-lost",
+				width,
+			);
 			assert.equal(
 				await liveBindings.page.js(
 					"document.querySelector('#table').dataset.game",
@@ -145,7 +148,7 @@ const prepareCreateStartsReplacementGotDismissesStorageNoticeCase = ({
 				),
 				"Your saved game couldn’t be restored, so a new one starts.",
 			);
-			await open("?notice=unavailable", width);
+			await open("?screen=home&notice=storage-unavailable", width);
 			assert.ok(
 				await liveBindings.page.press(
 					"document.querySelector('[data-notice-acknowledge]')",
@@ -156,7 +159,7 @@ const prepareCreateStartsReplacementGotDismissesStorageNoticeCase = ({
 	const createRetriesFailedTablePartPointerOverCase =
 		({ width }) =>
 		async () => {
-			await open("?step=3&game=last-card&seats=2", width);
+			await open("?screen=setup&step=game&game=last-card&seats=2", width);
 			await liveBindings.page.send("Network.enable");
 			const tablePart = basename(
 				findScriptAddress(new URL("parts/table.js", forestBuildIndex)),
@@ -280,7 +283,7 @@ const prepareCreateShowsDismissesBalloonStorageNoticeCase = ({
 	const createNamesStartActionOnceSetupPromptCase =
 		({ width }) =>
 		async () => {
-			await open("?step=3", width);
+			await open("?screen=setup&step=game&game=last-card", width);
 			const label = await liveBindings.page.js(
 				"document.querySelector('#set').innerText",
 			);

@@ -2,7 +2,7 @@
 	{
 		"name": "Last card deals one card per seat in order",
 		"page": "cloudforest/index.html",
-		"state": "?step=3&game=last-card&seed=42",
+		"state": "?screen=setup&step=game&game=last-card&seed=42",
 		"steps": [
 			{
 				"press": "#start",
@@ -14,7 +14,7 @@
 	{
 		"name": "the Flash question reveals its answer and judging in the question window",
 		"page": "cloudforest/index.html",
-		"state": "?game=flash&state=question",
+		"state": "?screen=table&game=flash&state=question",
 		"steps": [
 			{
 				"press": "[data-game-go=show]",
@@ -35,7 +35,7 @@
 	{
 		"name": "the ceremony of the end",
 		"page": "cloudforest/index.html",
-		"state": "?screen=end&ceremony=1",
+		"state": "?screen=end&game=last-card&awards=given",
 		"steps": [],
 		"at": [0, 900, 2000]
 	}

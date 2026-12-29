@@ -9,7 +9,7 @@ import { openTable } from "../support/table-page.mjs";
 
 const DESKTOP_WIDTH = 1440;
 
-const LAST_CARD_TABLE = "?state=choose";
+const LAST_CARD_TABLE = "?screen=table&game=last-card&state=your-turn";
 
 const CRITTERS = [
 	["hedgehog", LAST_CARD_TABLE],

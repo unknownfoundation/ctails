@@ -16,7 +16,7 @@ it("the entrance schedules settled after two frames even on a review address", (
     import { resolveReviewOpening } from "./src/cloudballoon/features/quiz/quiz.mjs";
     import { bindQuizEntrance } from "./src/cloudballoon/features/flight/managers/entrance.mjs";
     writeQuizPageBindings(readQuizElements);
-    const opening = resolveReviewOpening({ params: { state: "state", dialog: "dialog" }, reviewQuery: new URLSearchParams("state=question") });
+    const opening = resolveReviewOpening({ params: { screen: "screen", dialog: "dialog" }, reviewQuery: new URLSearchParams("screen=question") });
     bindQuizEntrance({ shouldPartClouds: opening.hasEntrance });
   `,
 		},

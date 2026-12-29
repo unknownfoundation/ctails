@@ -15,19 +15,63 @@ import { buildReviewPosition as reviewPosition } from "../../../../../src/cloudf
 import { buildReviewTables } from "../../../../../src/cloudforest/build/review-states/table-reviews.mjs";
 import { readPageRegistry } from "../../../../../src/shared/build/read-page-registry.mjs";
 
+import { PAGE_CONFIG } from "../../../../../src/cloudforest/build/config.mjs";
+import { findPreparedTable } from "../../../../../src/cloudforest/features/table/managers/prepared-table.mjs";
+
+import { readForestParameterNames } from "../../../../../src/cloudforest/build/content/page-addresses.mjs";
+
 readPageInputs();
+
+it("omits prepared tables from the published manifest", () => {
+	assert.deepEqual(
+		PAGE_CONFIG.parts.files.filter(({ name }) => name.startsWith("review-")),
+		[],
+	);
+});
+
+const UNPREPARED_TABLE = /No prepared table.*king-answered/;
+it("reports an unprepared table even when its individual parameters are known", () => {
+	const address = new URLSearchParams(
+		"screen=table&game=flash&state=king-answered",
+	);
+	assert.throws(
+		() =>
+			findPreparedTable({ positions: {} }, address, readForestParameterNames()),
+		UNPREPARED_TABLE,
+	);
+});
 
 const registry = resolveSourceUrl("src/cloudforest/page-registry.mjs");
 
 const groups = buildReviewTables(readPageRegistry(registry).states);
 
+it("restores the requested seats and deck at any award or shuffle frame", () => {
+	const group = JSON.parse(
+		gunzipSync(Buffer.from(groups["review-last-card"], "base64")),
+	);
+	for (const [view, presentation] of [
+		["screen=end&game=last-card&seats=3", "awards=given"],
+		["screen=table&game=last-card&state=deck-shuffled", "shuffle-time=160"],
+	]) {
+		const request = new URLSearchParams(view);
+		const names = readForestParameterNames();
+		const table = findPreparedTable(group, request, names);
+		const sample = new URLSearchParams(`${view}&${presentation}`);
+		assert.deepEqual(findPreparedTable(group, sample, names), table);
+		assert.equal(sample.toString(), `${view}&${presentation}`);
+	}
+});
+
 const position = (game, address) => {
 	const { positions, fields } = JSON.parse(
 		gunzipSync(Buffer.from(groups[`review-${game}`], "base64")),
 	);
-	assert.ok(Object.hasOwn(positions, address), address);
+	const parameters = new URLSearchParams(address);
+	parameters.sort();
+	const queryKey = parameters.toString();
+	assert.ok(Object.hasOwn(positions, queryKey), address);
 	return Object.fromEntries(
-		Object.entries(positions[address]).map(([key, index]) => [
+		Object.entries(positions[queryKey]).map(([key, index]) => [
 			key,
 			fields[key][index],
 		]),
@@ -53,7 +97,10 @@ it("the short solo end addresses build a one-seat Ladder and Flash podium", () =
 });
 
 it("the longest-clue review opens a card whose clue is as long as any in the current deck", () => {
-	const { question } = position("last-card", "?state=played&face=clue");
+	const { question } = position(
+		"last-card",
+		"screen=table&game=last-card&state=question&example=long-clue",
+	);
 	const lengths = Object.values(forest.pages).map(
 		(page) => [...(page.prompt.clue ?? "")].length,
 	);
@@ -65,7 +112,10 @@ it("the longest-clue review opens a card whose clue is as long as any in the cur
 });
 
 it("the explanation review shows the longest explanation in the current deck", () => {
-	const { question } = position("last-card", "?state=wrong&face=explanation");
+	const { question } = position(
+		"last-card",
+		"screen=table&game=last-card&state=wrong&example=longest-explanation",
+	);
 	const longest = Math.max(
 		...Object.values(forest.pages).map(
 			(page) => [...(page.explanation ?? "")].length,
@@ -95,15 +145,18 @@ it("opens ordinary Flash reviews on the fixed board and restores the requested s
 			table.zones.laid,
 			reviewPosition(flash, params, { seed: 0 }).table.zones.laid,
 		);
-		assert.deepEqual(review.cover("paused").covers, ["pause"]);
+		assert.deepEqual(review.cover("pressed").covers, ["pause"]);
 		assert.equal(review.table.activeMs, 0);
 	}
 });
 
 it("projects a Flash question with the longest clue among matching opening faces", () => {
-	const q = position("flash", "game=flash&state=question").question;
+	const q = position(
+		"flash",
+		"screen=table&game=flash&state=question",
+	).question;
 	assert.ok(q?.id, "the registered question projects an open question");
-	const opening = flashReview(new URLSearchParams("state=pick"));
+	const opening = flashReview(new URLSearchParams("state=your-turn"));
 	const records = new Map(forest.cards.map((card) => [card.id, card]));
 	const offered = new Map();
 	for (const id of opening.flash.questions) {
@@ -139,10 +192,10 @@ it("orders a one-character clue ahead of a missing clue", () => {
 
 it("projects the requested Flash cover, the second board and the final report", () => {
 	const open = (query) => flashReview(new URLSearchParams(query));
-	const covered = open("state=back");
+	const covered = open("state=question&pause=tab-returned");
 	assert.deepEqual(covered.covers, ["pause"]);
 	assert.ok(covered.question?.id);
-	const boardTwo = open("state=board-two&seats=4");
+	const boardTwo = open("state=second-board&seats=4");
 	assert.equal(boardTwo.completedTurns, 20);
 	assert.deepEqual(
 		boardTwo.zones.laid,
@@ -154,21 +207,21 @@ it("projects the requested Flash cover, the second board and the final report", 
 });
 
 it("projects an expired Flash answer without picks or a remaining clock", () => {
-	const table = flashReview(new URLSearchParams("state=late"));
+	const table = flashReview(new URLSearchParams("state=time-up"));
 	assert.equal(table.results.at(-1)?.outcome, "late");
 	assert.deepEqual(table.question.picks, []);
 	assert.equal(table.answerLeftMs, null);
 });
 
 it("the spoken Last card answer waits for a mark and ends with a report", () => {
-	const { question } = position("last-card", "?state=shown&answers=aloud");
+	const { question } = position(
+		"last-card",
+		"screen=table&game=last-card&state=answer-shown&answers=aloud",
+	);
 	assert.equal(question.revealed, true);
 	assert.equal(question.judged, false);
 	for (const name of ["last-card"]) {
-		const t = position(
-			name,
-			name === "last-card" ? "?screen=end" : `?game=${name}&screen=end`,
-		);
+		const t = position(name, `?screen=end&game=${name}`);
 		assert.equal(t.game, name);
 		assert.equal(t.report.places.length, t.seats.length);
 	}
@@ -187,7 +240,7 @@ describe("Seats in both review builders", () => {
 				" occupied seats keep their physical IDs, slots and portraits",
 			() => {
 				const params = new URLSearchParams({ seats: String(ids.length) });
-				const address = `?${params}`;
+				const address = `game=last-card&screen=table&seats=${ids.length}&state=your-turn`;
 				const { "review-last-card": packed } =
 					ids.length === 1
 						? {}
@@ -216,10 +269,13 @@ it("excludes rules-page addresses and Setup steps from review packs", () => {
 	assert.deepEqual(
 		buildReviewTables([
 			{
-				state: "game=ladder&state=choose",
+				state: "screen=table&game=ladder&state=your-turn",
 				page: "cloudforest/rules-ladder.html",
 			},
-			{ state: "game=flash&state=pick&step=2", page: "cloudforest/index.html" },
+			{
+				state: "screen=setup&step=players&game=flash",
+				page: "cloudforest/index.html",
+			},
 		]),
 		{},
 	);
@@ -227,8 +283,7 @@ it("excludes rules-page addresses and Setup steps from review packs", () => {
 
 it("restores every slept question with a pause cover", () => {
 	for (const game of ["last-card", "collect", "ladder", "flash"]) {
-		const key =
-			game === "last-card" ? "?state=slept" : `game=${game}&state=slept`;
+		const key = `screen=table&game=${game}&state=question&pause=device-slept`;
 		assert.deepEqual(position(game, key).covers, ["pause"]);
 	}
 });

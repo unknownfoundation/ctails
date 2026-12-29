@@ -263,7 +263,8 @@ export const registerHandStepCases = ({
 }) => {
 	// Usage:
 	// Measure the stacked hand's exposed strips and the wide hand's even steps and painted caption clearance.
-	const COLLECT_WITH_LARGEST_HANDS = "?game=collect&state=ready";
+	const COLLECT_WITH_LARGEST_HANDS =
+		"?screen=table&game=collect&state=your-turn";
 	const STACKED_WIDTHS = [360, 650];
 	const WIDE_WIDTHS = [1024, 1440];
 

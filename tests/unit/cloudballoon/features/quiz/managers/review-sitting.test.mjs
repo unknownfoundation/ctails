@@ -42,10 +42,10 @@ const passTime = (page, instant) => {
 };
 
 for (const address of [
-	"?state=question&area=storage",
-	"?state=question&area=storage&time=120&signal=10",
-	"?state=question&area=storage&dialog=away",
-	"?state=question&area=storage&dialog=leave",
+	"?screen=question&area=storage",
+	"?screen=question&area=storage&question-time=120&seconds-left=10",
+	"?screen=question&pause=tab-hidden&area=storage",
+	"?screen=question&dialog=leave&area=storage",
 ])
 	it(`${address} stands still while time passes`, async () => {
 		const page = madePage(address, { catalogue });
@@ -60,9 +60,12 @@ for (const address of [
 	});
 
 it("the reader's first act sets the clock of a prepared question going from the instant it stood at", async () => {
-	const page = madePage("?state=question&area=storage&time=120&dialog=away", {
-		catalogue,
-	});
+	const page = madePage(
+		"?screen=question&pause=tab-hidden&area=storage&question-time=120",
+		{
+			catalogue,
+		},
+	);
 	await page.ready;
 	page.setTime(PAST_THE_QUESTION_MS);
 	await page.select('[data-do="resume"]').click();
@@ -74,15 +77,15 @@ it("the reader's first act sets the clock of a prepared question going from the 
 });
 
 for (const address of [
-	"?state=question&area=storage&q=1",
-	"?state=right&area=storage",
-	"?state=late&area=storage",
-	"?state=end&area=storage",
+	"?screen=question&area=storage&question-number=1",
+	"?screen=question&state=right&area=storage",
+	"?screen=question&state=time-up&area=storage",
+	"?screen=report&area=storage",
 ])
 	it(`${address} writes nothing to the reader's store, whatever the reader then answers`, async () => {
 		const page = madePage(address, { catalogue, savedAnswers });
 		await page.ready;
-		if (address.includes("state=question"))
+		if (address.includes("screen=question"))
 			await currentCard(page).querySelector(RIGHT_CHOICE).click();
 
 		assert.deepEqual(Object.fromEntries(page.storage.data), savedAnswers);

@@ -147,7 +147,7 @@ for (const [outcome, status, counts, names] of [
 			["check"],
 			"reports/checks/check.log",
 			{
-				terminal: `check | ${counts}, 0 due | ${names}`,
+				terminal: `check | ${counts} | ${names}`,
 				status,
 				outcome,
 			},

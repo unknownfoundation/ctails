@@ -7,7 +7,10 @@ export const registerEndConfirmationJourneys = ({ open, liveBindings }) => {
 	const createEndGameConfirmsEndingFocusesChooseCase =
 		({ width }) =>
 		async () => {
-			await open({ query: "?state=choose", width });
+			await open({
+				query: "?screen=table&game=last-card&state=your-turn",
+				width,
+			});
 			const before = await liveBindings.page.js("location.href");
 			assert.ok(
 				await liveBindings.page.press("document.querySelector('#over')"),

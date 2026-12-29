@@ -85,7 +85,7 @@ it("the Forest page entry routes a typed state only in a review build", (t) => {
 	);
 	for (const [review, state] of [
 		[false, null],
-		[true, "choose"],
+		[true, "your-turn"],
 	]) {
 		const result = build({ review });
 		assert.equal(result.status, 0, result.stderr);
@@ -98,7 +98,7 @@ it("the Forest page entry routes a typed state only in a review build", (t) => {
 			{
 				out,
 				URLSearchParams,
-				location: { search: "?state=choose" },
+				location: { search: "?screen=table&game=last-card&state=your-turn" },
 				document: { documentElement: {}, getElementById: () => ({}) },
 				window: { matchMedia: () => ({}) },
 				getComputedStyle: () => ({ getPropertyValue: () => "" }),

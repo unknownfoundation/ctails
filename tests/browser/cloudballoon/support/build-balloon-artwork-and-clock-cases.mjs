@@ -22,7 +22,7 @@ const buildPressingSunOpensRaysAloneCases = () => [
 	].map(([name, target, expected]) => [
 		name,
 		async ({ open, page, tab }) => {
-			await open("?state=home");
+			await open("?screen=home");
 			await page.until(
 				() =>
 					!document
@@ -56,7 +56,7 @@ const buildPressingSunOpensRaysAloneCases = () => [
 	[
 		"a result link follows the browser’s activation without a timer",
 		async ({ open, page }) => {
-			await open("?state=summit");
+			await open("?screen=report&earlier-answers=all-right");
 			const prevented = await page.read(() => {
 				let wasPrevented;
 				window.addEventListener(
@@ -85,7 +85,7 @@ const buildPressingSunOpensRaysAloneCases = () => [
 	[
 		"Stay preserves the question",
 		async ({ open, press, page }) => {
-			await open("?state=question&dialog=leave");
+			await open("?screen=question&dialog=leave");
 			await press("#dialog-leave [data-do=stay]");
 			await page.until(
 				() =>
@@ -102,7 +102,7 @@ const buildStartOpensSelectedLengthCases = ({ caseTimerWarningSeconds }) => [
 	[
 		"Start opens the selected length",
 		async ({ open, press, page }) => {
-			await open("?state=setup&area=compute&length=60");
+			await open("?screen=setup&area=compute&quiz-length=60");
 			await press("#dialog-set [data-do=start]");
 			await page.until(
 				() =>
@@ -114,13 +114,14 @@ const buildStartOpensSelectedLengthCases = ({ caseTimerWarningSeconds }) => [
 		},
 	],
 	...[
-		"?state=longest-pair",
-		"?state=longstem&area=analytics&notice=1",
-		"?state=longest-single",
-		"?state=longest-single-stem",
+		"?screen=question&state=picked&example=longest-two-answers",
+		"?screen=question&state=picked&example=longest-two-answer-question&notice=progress-lost&area=analytics",
+		"?screen=question&example=longest-answer",
+		"?screen=question&example=longest-question",
 	].map((address) => {
-		const reselect = address === "?state=longest-pair";
-		const drag = address === "?state=longest-single";
+		const reselect =
+			address === "?screen=question&state=picked&example=longest-two-answers";
+		const drag = address === "?screen=question&example=longest-answer";
 		const title = (() => {
 			if (reselect) {
 				return "reselection puts the removed pick second before the longest-pair submission";
@@ -135,8 +136,10 @@ const buildStartOpensSelectedLengthCases = ({ caseTimerWarningSeconds }) => [
 			async ({ open, press, page, tab }) => {
 				if (reselect) await reselectPick({ open, press, page });
 				await open(address);
-				if (address.includes("notice=1")) await reachConfirmWithNotice(page);
-				const pair = !address.includes("single");
+				const params = new URLSearchParams(address);
+				if (params.get("notice") === "progress-lost")
+					await reachConfirmWithNotice(page);
+				const pair = params.get("state") === "picked";
 				if (drag) await dragChoiceThenClick({ page, tab });
 				else
 					await press(
@@ -165,10 +168,10 @@ const buildStartOpensSelectedLengthCases = ({ caseTimerWarningSeconds }) => [
 						.getBoundingClientRect().right,
 					stem: document.querySelector(".stem").getBoundingClientRect().top,
 				}));
-			await open("?state=question&time=120");
+			await open("?screen=question&question-time=120");
 			const ordinary = await clockLayout();
 			for (const signal of caseTimerWarningSeconds) {
-				await open(`?state=question&time=120&signal=${signal}`);
+				await open(`?screen=question&question-time=120&seconds-left=${signal}`);
 				const warning = await clockLayout();
 				if (
 					Math.abs(ordinary.digits - warning.digits) > 1 ||
@@ -187,7 +190,7 @@ const buildBarRunsDownThroughTransitionCases = ({ caseBarSampleShares }) => [
 	[
 		"The bar runs down through its transition",
 		async ({ open, press, page }) => {
-			await open("?state=setup&area=storage&time=120");
+			await open("?screen=setup&area=storage&question-time=120");
 			await press("#dialog-set [data-do=start]");
 			await page.until(
 				() => document.querySelector(".question.is-current .bar-fill") !== null,
@@ -234,9 +237,9 @@ const buildBarRunsDownThroughTransitionCases = ({ caseBarSampleShares }) => [
 						top: document.querySelector(".flyer").getBoundingClientRect().top,
 					};
 				});
-			await open("?state=question&clean");
+			await open("?screen=question&earlier-answers=all-right");
 			const short = await position();
-			await open("?state=question&steps=12&clean");
+			await open("?screen=question&earlier-answers=all-right&quiz-length=12");
 			const long = await position();
 			if (
 				Number(short.h) <= 0 ||

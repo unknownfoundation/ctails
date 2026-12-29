@@ -27,19 +27,14 @@ const prepareParamsCountOutcome = async ({
 }) => {
 	const params = new URLSearchParams(link),
 		count = Number(params.get("seats")),
-		outcome = params.get("outcome");
-	const first = (() => {
-		if (outcome === "all-tied") {
-			return count;
-		}
-		if (outcome.startsWith("shared-first-")) {
-			return Number(outcome.at(-1));
-		}
-		return 1;
-	})();
+		outcome = params.get("places");
+	const first =
+		{ "all-share-first": count, "two-share-first": 2, "three-share-first": 3 }[
+			outcome
+		] ?? 1;
 	await openTable({
 		page: stepState.activePage,
-		query: `${link}&ceremony=1`,
+		query: `${link}&awards=given`,
 		width,
 		height,
 	});
@@ -59,7 +54,7 @@ const prepareParamsCountOutcome = async ({
 		if (i < first) {
 			return 1;
 		}
-		if (outcome === "shared-second") {
+		if (outcome === "two-share-second") {
 			return 2;
 		}
 		return i + 1;
@@ -101,8 +96,8 @@ const checkSeatResultSeatsAssertEqual = ({
 	if (
 		params.get("game") === "collect" &&
 		count === 4 &&
-		params.get("end") === "decks" &&
-		outcome === "shared-first-2"
+		params.get("finish") === "decks-empty" &&
+		outcome === "two-share-first"
 	) {
 		assert.deepEqual(
 			result.seats.filter((s) => s.moves).map((s) => s.id),
@@ -142,11 +137,16 @@ const COURT_PICTURES = {
 	ace: "#game-icon-oak",
 };
 
-const FLASH = "?game=flash&state=pick";
+const FLASH = "?screen=table&game=flash&state=your-turn";
 
-const END = "?screen=end";
+const END = "?screen=end&game=last-card";
 
-const ENDINGS = [END, `${END}&seats=3`, `${END}&seats=2`, `${END}&game=flash`];
+const ENDINGS = [
+	END,
+	`${END}&seats=3`,
+	`${END}&seats=2`,
+	"?screen=end&game=flash",
+];
 
 const previewSession = { page: undefined };
 
@@ -408,7 +408,7 @@ const SHARED_WIN_WORDS = readSourceRecord(
 
 const WIDTH = 1440;
 
-const FLASH_TABLE = "?game=flash&state=pick";
+const FLASH_TABLE = "?screen=table&game=flash&state=your-turn";
 
 test.describe("The review addresses of the games", () => {
 	openTablePreview((preview) => {
@@ -478,7 +478,7 @@ test.describe("The end review table", () => {
 			await openTable({
 				page: activePage,
 				query:
-					"?screen=end&game=collect&seats=2&end=early&outcome=shared-second",
+					"?screen=end&game=collect&seats=2&finish=early&places=two-share-second",
 				width,
 				height,
 			});

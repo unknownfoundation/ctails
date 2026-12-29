@@ -2,6 +2,7 @@
 // view of the page, Previous and Next, the foot) and the dialogs. A view is an area's page (its overview,
 // its brief cards, or its empty shelf), or a card's page.
 
+import { parameters } from "../content/page-settings.mjs";
 import {
 	MAIN_ID,
 	APPLICATION_CLASS,
@@ -48,12 +49,7 @@ const renderPage = ({ view, buildStamp, navigation, leavingMark }) => {
 	const detail = view.card;
 	titleSources[detail ? "area" : "page"] = { field: view.area.name.ref };
 	if (detail) titleSources.card = { field: detail.name.ref };
-	const opening = buildReviewOpening(navigation.environment ?? {}, [
-		"dialog",
-		"drawer",
-		"q",
-		"search",
-	]);
+	const opening = buildReviewOpening(navigation.environment ?? {}, parameters);
 	return `<!doctype html>
 <html lang="en" data-product="${siteFolder}"${detail ? ` class="${ON_CARD_CLASS}"` : ""}>
 <head>

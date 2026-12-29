@@ -62,28 +62,28 @@ const KIND_WORDS = [
 ];
 
 const GAME_STATES = [
-	["last-card", "?state=played"],
-	["collect", "?game=collect&state=question"],
-	["ladder", "?game=ladder&state=question"],
-	["flash", "?game=flash&state=question"],
+	["last-card", "?screen=table&game=last-card&state=question"],
+	["collect", "?screen=table&game=collect&state=question"],
+	["ladder", "?screen=table&game=ladder&state=question"],
+	["flash", "?screen=table&game=flash&state=question"],
 ];
 
 const CONTROL_SHAPE_ADDRESSES = [
-	"?step=2",
-	"?step=3",
-	"?state=picked",
-	"?state=right",
-	"?state=paused",
+	"?screen=setup&step=players&game=last-card",
+	"?screen=setup&step=game&game=last-card",
+	"?screen=table&game=last-card&state=picked",
+	"?screen=question&state=right",
+	"?screen=table&game=last-card&state=question&pause=pressed",
 	"",
-	"?state=choose",
+	"?screen=table&game=last-card&state=your-turn",
 ];
 
 const DASH_CHECK_ADDRESSES = [
 	"",
-	"?step=3&game=collect&seats=4&areas=identity",
-	"?step=2",
-	"?state=picked",
-	"?state=paused",
+	"?screen=setup&step=game&game=collect&seats=4&areas=identity",
+	"?screen=setup&step=players&game=last-card",
+	"?screen=table&game=last-card&state=picked",
+	"?screen=table&game=last-card&state=question&pause=pressed",
 ];
 
 // the page side: each function is sent to the browser whole, so it holds no name of this file
@@ -427,9 +427,9 @@ export const forestWindowCases = ({ test, testAtViews, page, tab, built }) => {
 };
 
 export const balloonWindowCases = ({ page, url, width }) => {
-	const setup = `${url.split("?")[0]}?state=setup`;
-	const short = `${url.split("?")[0]}?state=setup&area=identity`;
-	const home = `${url.split("?")[0]}?state=home`;
+	const setup = `${url.split("?")[0]}?screen=setup`;
+	const short = `${url.split("?")[0]}?screen=setup&area=identity`;
+	const home = `${url.split("?")[0]}?screen=home`;
 	const ready = () => document.querySelector("dialog:modal") !== null;
 	const at = (state) => url.split("?")[0] + state;
 	const questionShown = () =>

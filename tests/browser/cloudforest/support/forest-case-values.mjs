@@ -111,7 +111,10 @@ const TABLE_STEP = 2;
 const GAME_STEP = 3;
 
 // the question window and the pause lie on the table, with the table's three buttons live above them; every other window is a native modal
-const TABLE_STATE_ADDRESSES = ["?state=played", "?state=paused"];
+const TABLE_STATE_ADDRESSES = [
+	"?screen=table&game=last-card&state=question",
+	"?screen=table&game=last-card&state=question&pause=pressed",
+];
 
 const SUITS = 4;
 

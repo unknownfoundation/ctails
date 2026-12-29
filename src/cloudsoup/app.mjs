@@ -91,7 +91,7 @@ export const startPage = (settings, browser = window, services = family) => {
 	const search = bindSearch(
 		page,
 		layers,
-		reviewQuery.get(reviewParameters.load),
+		reviewQuery.get(reviewParameters.loading),
 	);
 	const about = bindAbout(page, () => {
 		layers.hideDrawer(false);
@@ -126,15 +126,12 @@ export const startPage = (settings, browser = window, services = family) => {
 			search.applySearchProjection();
 		},
 		onAddress: () => {
-			if (reviewQuery.get(reviewParameters.drawer) === "open")
+			if (reviewQuery.getAll(reviewParameters.dialog).includes("areas"))
 				layers.showDrawer(true);
-			if (
-				reviewQuery.get(reviewParameters.search) === "open" ||
-				reviewQuery.has(reviewParameters.q)
-			) {
+			if (reviewQuery.has(reviewParameters.search)) {
 				layers.showSearch();
-				if (reviewQuery.has(reviewParameters.q))
-					search.showWithQuery(reviewQuery.get(reviewParameters.q));
+				const query = reviewQuery.get(reviewParameters.search);
+				if (query) search.showWithQuery(query);
 			}
 			about.showFromAddress(
 				browser.location.hash,

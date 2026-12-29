@@ -1,5 +1,6 @@
 // Read the site's configured values once for the build's content and page renderers.
 
+import parameters from "../../parameters.mjs";
 import { join } from "node:path";
 import { checkRecord } from "../../../shared/build/schema.mjs";
 import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
@@ -89,6 +90,7 @@ export const readPageSettings = () => {
 };
 
 export {
+	parameters,
 	config,
 	deck,
 	maximumSeats,

@@ -30,20 +30,24 @@ it("a visit without a review address starts with nothing changed", (test) => {
 });
 
 it("the home and Set the quiz keep the reader's store, and a prepared sitting gets memory in its place", (test) => {
-	for (const query of ["dialog=about", "state=home", "state=setup"]) {
+	for (const query of [
+		"screen=home&dialog=about",
+		"screen=home",
+		"screen=setup",
+	]) {
 		const { visit, window } = openingOf(test, query);
 		assert.equal(visit.origin, window, query);
 	}
-	const { visit, window } = openingOf(test, "state=question");
+	const { visit, window } = openingOf(test, "screen=question");
 	assert.notEqual(visit.origin, window);
 });
 
 it("only a visit that names no screen and no window has the entrance, and only the no-script address leaves the script out", (test) => {
 	for (const [query, isScripted, hasEntrance] of [
 		["sound=off", true, true],
-		["dialog=about", true, false],
-		["state=home", true, false],
-		["state=noscript", false, false],
+		["screen=home&dialog=about", true, false],
+		["screen=home", true, false],
+		["screen=home&script=off", false, false],
 	]) {
 		const opening = openingOf(test, query);
 		assert.equal(opening.isScripted, isScripted, query);
@@ -65,7 +69,7 @@ const assertSetupPainted = (page) => {
 };
 
 it("a failed load offers Retry, which loads the questions and enables Start", async () => {
-	const page = madePage("?state=setup&area=storage&load=failed");
+	const page = madePage("?screen=setup&area=storage&loading=failed");
 	await page.ready;
 	assertSetupPainted(page);
 	assert.equal(page.notice().label, "notice.questions");
@@ -78,7 +82,7 @@ it("a failed load offers Retry, which loads the questions and enables Start", as
 it("a waiting load of all areas stands at three areas", {
 	timeout: 5000,
 }, async () => {
-	const page = madePage("?state=setup&area=all&load=loading");
+	const page = madePage("?screen=setup&area=all&loading=waiting");
 	await page.ready;
 	assertSetupPainted(page);
 	assert.equal(
@@ -93,7 +97,7 @@ it("ordinary review uses its configured length and a drawn example uses the area
 		areaIds: gzip({ ...areas, storage: areas.storage.slice(0, 7) }),
 		review: { length: 5, misses: [] },
 	});
-	const normal = madePage("?state=question&area=storage", {
+	const normal = madePage("?screen=question&area=storage", {
 		catalogue,
 		storageQuestions: 10,
 	});
@@ -102,10 +106,13 @@ it("ordinary review uses its configured length and a drawn example uses the area
 		Number(normal.select(".world").style.getPropertyValue("--steps")),
 		5,
 	);
-	const example = madePage("?state=longstem&area=storage&length=20", {
-		catalogue,
-		storageQuestions: 10,
-	});
+	const example = madePage(
+		"?screen=question&state=picked&example=longest-two-answer-question&area=storage&quiz-length=20",
+		{
+			catalogue,
+			storageQuestions: 10,
+		},
+	);
 	await example.ready;
 	assert.equal(
 		Number(example.select(".world").style.getPropertyValue("--steps")),
@@ -121,7 +128,7 @@ const questionCounter = (page) =>
 	page.select(".question.is-current .counter").textContent;
 
 it("keeps the home out of sight until the question stands, without opening setup", async () => {
-	const page = madePage("?state=question&area=storage", {
+	const page = madePage("?screen=question&area=storage", {
 		catalogue: configuredCatalogue,
 	});
 	const root = page.document.documentElement;
@@ -137,7 +144,7 @@ it("keeps the home out of sight until the question stands, without opening setup
 });
 
 it("shows a question load failure and lets the reader retry it without setup", async () => {
-	const page = madePage("?state=question&area=storage", {
+	const page = madePage("?screen=question&area=storage", {
 		catalogue: configuredCatalogue,
 	});
 	page.decodeNext(() => Promise.reject(new Error("Missing area")));
@@ -155,9 +162,12 @@ for (const { steps, displayed } of [
 	{ steps: 1, displayed: 8 },
 ]) {
 	it(`a review address with steps=${steps} opens a sitting of ${displayed} questions`, async () => {
-		const page = madePage(`?state=question&area=storage&steps=${steps}`, {
-			catalogue: configuredCatalogue,
-		});
+		const page = madePage(
+			`?screen=question&area=storage&quiz-length=${steps}`,
+			{
+				catalogue: configuredCatalogue,
+			},
+		);
 		await page.ready;
 
 		assert.equal(questionCounter(page), `Question 3 of ${displayed}`);
@@ -165,7 +175,7 @@ for (const { steps, displayed } of [
 }
 
 it("a review question without a position opens at the third question", async () => {
-	const page = madePage("?state=question&area=storage", {
+	const page = madePage("?screen=question&area=storage", {
 		catalogue: configuredCatalogue,
 	});
 	await page.ready;
@@ -176,15 +186,18 @@ it("a review question without a position opens at the third question", async () 
 it("the long wrong-answer review opens at question four and shows the longest wrong statement", async () => {
 	const longest =
 		"The unpicked option needs a public network, even when both zones have a private route.";
-	const page = madePage("?state=wrong140&area=storage", {
-		catalogue: configuredCatalogue,
-		prepareQuestion(question) {
-			if (question.id !== "storage/000") return question;
-			const prepared = structuredClone(question);
-			prepared.choices[1].statement.text = longest;
-			return prepared;
+	const page = madePage(
+		"?screen=question&state=wrong&example=long-wrong-answer&area=storage",
+		{
+			catalogue: configuredCatalogue,
+			prepareQuestion(question) {
+				if (question.id !== "storage/000") return question;
+				const prepared = structuredClone(question);
+				prepared.choices[1].statement.text = longest;
+				return prepared;
+			},
 		},
-	});
+	);
 	await page.ready;
 
 	assert.equal(questionCounter(page), "Question 4 of 8");
@@ -197,19 +210,22 @@ it("the long wrong-answer review opens at question four and shows the longest wr
 });
 
 it("the two-pick review puts its registered example at question six", async () => {
-	const page = madePage("?state=picktwo&area=storage", {
-		catalogue: JSON.stringify({
-			...envelope,
-			review,
-			reviewCases: { picktwo: { id: "storage/004", area: "storage" } },
-		}),
-		prepareQuestion(question) {
-			if (question.id !== "storage/004") return question;
-			const prepared = structuredClone(question);
-			prepared.choices[0].is_right = true;
-			return prepared;
+	const page = madePage(
+		"?screen=question&state=picked&example=two-answers&area=storage",
+		{
+			catalogue: JSON.stringify({
+				...envelope,
+				review,
+				reviewCases: { "two-answers": { id: "storage/004", area: "storage" } },
+			}),
+			prepareQuestion(question) {
+				if (question.id !== "storage/004") return question;
+				const prepared = structuredClone(question);
+				prepared.choices[0].is_right = true;
+				return prepared;
+			},
 		},
-	});
+	);
 	await page.ready;
 
 	assert.equal(questionCounter(page), "Question 6 of 8");
@@ -221,7 +237,7 @@ it("the two-pick review puts its registered example at question six", async () =
 });
 
 it("an expired review opens the late verdict and hides the timer", async () => {
-	const page = madePage("?state=late&area=storage", {
+	const page = madePage("?screen=question&state=time-up&area=storage", {
 		catalogue: configuredCatalogue,
 	});
 	await page.ready;
@@ -234,7 +250,7 @@ it("an expired review opens the late verdict and hides the timer", async () => {
 });
 
 it("the thirty-second review opens with thirty seconds on the timer", async () => {
-	const page = madePage("?state=question&area=storage&signal=30", {
+	const page = madePage("?screen=question&area=storage&seconds-left=30", {
 		catalogue: configuredCatalogue,
 	});
 	await page.ready;
@@ -258,7 +274,10 @@ it("an ending review answers every question right except the positions the catal
 		["end", "3 right. 1 missed."],
 		["summit", "4 right. 0 missed."],
 	]) {
-		const page = madePage(`?state=${state}&area=storage`, { catalogue });
+		const page = madePage(
+			`?screen=report&area=storage${state === "summit" ? "&earlier-answers=all-right" : ""}`,
+			{ catalogue },
+		);
 		await page.ready;
 
 		assert.equal(page.select(".world").dataset.state, state);
@@ -268,9 +287,12 @@ it("an ending review answers every question right except the positions the catal
 
 it("a review address opens the away or the leave dialog over the question", async () => {
 	for (const dialog of ["away", "leave"]) {
-		const page = madePage(`?state=question&area=storage&dialog=${dialog}`, {
-			catalogue: configuredCatalogue,
-		});
+		const page = madePage(
+			`?screen=question&area=storage&${dialog === "away" ? "pause=tab-hidden" : "dialog=leave"}`,
+			{
+				catalogue: configuredCatalogue,
+			},
+		);
 		await page.ready;
 
 		assert.equal(page.select(`#dialog-${dialog}`).open, true, dialog);
@@ -279,7 +301,7 @@ it("a review address opens the away or the leave dialog over the question", asyn
 });
 
 it("the leave dialog keeps the focus it took during startup", async () => {
-	const page = madePage("?state=question&dialog=leave", {
+	const page = madePage("?screen=question&dialog=leave", {
 		catalogue: configuredCatalogue,
 	});
 	const root = page.document.documentElement;

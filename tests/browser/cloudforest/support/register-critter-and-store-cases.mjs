@@ -30,7 +30,7 @@ const checkCritterViewsHedgehogTableViewports = ({ testAtViews, page }) => {
 				" ignores a press while moving and replays after finishing",
 			views,
 			run: async () => {
-				await page.open("?state=choose");
+				await page.open("?screen=table&game=last-card&state=your-turn");
 				const observed = await page.read(
 					async (name, { duration, repeatPressAt }) => {
 						const critter = document.querySelector(`.critter-${name}`);
@@ -144,21 +144,21 @@ const prepareTestAtViews = ({ testAtViews, page }) => {
 		name: "an adjacent unregistered Flash seat combination remains at game choice",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
-			await page.open("?game=flash&state=question&seats=3");
+			await page.open("?screen=table&game=flash&state=question&seats=3");
 			assert.equal(
 				await page.read(() => document.querySelector("main").dataset.screen),
 				"setup",
 			);
-			await page.open("?game=flash&state=question");
+			await page.open("?screen=table&game=flash&state=question");
 			await page.active(HEADING);
 		},
 	});
 
 	testAtViews({
-		name: "an obsolete timeout does not open a table",
+		name: "an unknown parameter cannot open a prepared table",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
-			await page.open("?state=timeout");
+			await page.open("?screen=home&unknown=timeout");
 			await page.active("#setup .game-open");
 		},
 	});
@@ -309,13 +309,17 @@ const checkTestAtViews = ({
 		name: "tab return and screen sleep explain the same Paused heading",
 		views: TABLE_VIEWPORTS,
 		run: async () => {
-			await page.open("?state=back");
+			await page.open(
+				"?screen=table&game=last-card&state=question&pause=tab-returned",
+			);
 			assert.match((await page.active("#cover-heading")).text, PAUSED_PATTERN);
 			assert.equal(
 				(await page.active(".pause-reason")).text,
 				"You switched away from this tab.",
 			);
-			await page.open("?state=slept");
+			await page.open(
+				"?screen=table&game=last-card&state=question&pause=device-slept",
+			);
 			assert.equal(
 				(await page.active(".pause-reason")).text,
 				"The screen went to sleep.",
