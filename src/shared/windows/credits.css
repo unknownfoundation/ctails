@@ -14,9 +14,6 @@
 .credit > * {
 	margin: 0;
 }
-.credit h5 {
-	font-size: var(--type-2);
-}
 .credit dl {
 	display: grid;
 	grid-template-columns: auto 1fr;

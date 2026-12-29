@@ -1,0 +1,211 @@
+// The same key has the same place in every site's list, even when its records arrive in a different order.
+export const SECTION_LABELS = {
+	pages: "Pages",
+	animations: "Animations",
+	sounds: "Sounds",
+	colours: "Colours",
+};
+
+export const PAGE_LABELS = {
+	"Main page": {
+		overview: "Overview",
+		"areas-menu": "Areas menu",
+		"saved-game-lost": "Saved game lost",
+		about: "About this page",
+		"lost-answers": "Saved answers lost",
+	},
+	Search: {
+		"empty-search": "Empty search",
+		matches: "Matches",
+		"retired-service": "Retired service",
+		"nothing-found": "Nothing found",
+		"loading-search": "Loading",
+		"failed-search": "Failed to load",
+	},
+	Cards: {
+		"full-card": "Full card",
+		"brief-card": "Brief card",
+	},
+	Entries: {
+		"closing-service": "Closing service",
+		version: "Version",
+		"new-name": "New name",
+	},
+	"Quiz setup": {
+		"ready-to-start": "Ready to start",
+		"loading-quiz": "Loading",
+		"failed-quiz": "Failed to load",
+	},
+	Question: {
+		"one-answer": "One answer",
+		"two-answers": "Two answers",
+		"ten-seconds-left": "Ten seconds left",
+		paused: "Paused",
+		leaving: "Leaving",
+	},
+	Answer: {
+		right: "Right",
+		wrong: "Wrong",
+		"time-up": "Time is up",
+	},
+	Report: {
+		"some-missed": "Some missed",
+		"nothing-missed": "Nothing missed",
+	},
+	"Table setup": {
+		players: "Players",
+		"game-settings": "Game settings",
+		"services-to-collect": "Services to collect",
+		"no-area-chosen": "No area chosen",
+	},
+	Table: {
+		"table-paused": "Paused",
+		"two-players": "Two players",
+		"three-players": "Three players",
+		"table-of-four": "Four players",
+	},
+	"Last card": {
+		"your-turn": "Your turn",
+		question: "Question",
+		"long-answers": "Long answers",
+		"answer-picked": "Answer picked",
+		"answer-aloud": "Answer aloud",
+		"last-ten-seconds": "Ten seconds left",
+		"last-right": "Right",
+		"last-wrong": "Wrong",
+		"last-time-is-up": "Time is up",
+		"draw-a-card": "Draw a card",
+		"take-the-kings-cards": "Take the king's cards",
+		"name-a-suit": "Name a suit",
+		"skip-a-seat": "Skip a seat",
+		"turn-play-round": "Turn play round",
+		"remove-a-card": "Remove a card",
+		"last-deck": "Last deck",
+	},
+	Ladder: {
+		"ladder-your-turn": "Your turn",
+		"ladder-question": "Question",
+		"one-rung-up": "One rung up",
+		"same-rung": "Same rung",
+		"one-rung-down": "One rung down",
+		"ten-rungs": "Ten rungs",
+	},
+	Collect: {
+		"collect-your-turn": "Your turn",
+		"five-services": "Five services",
+		"collect-question": "Question",
+		"collect-right": "Right",
+		"collect-draw-a-card": "Draw a card",
+	},
+	"Flash cards": {
+		"pick-a-card": "Pick a card",
+		"second-board": "Second board",
+		"flash-question": "Question",
+		"answer-shown": "Answer shown",
+		"flash-time-is-up": "Time is up",
+	},
+	"End of a game": {
+		"four-players": "Four players",
+		"one-player": "One player",
+	},
+};
+
+export const ANIMATION_LABELS = {
+	"Main page": {
+		"page-opens": "Page opens",
+		"logo-pressed": "Logo pressed",
+		"group-in-view": "Group in view",
+		"sun-pressed": "Sun pressed",
+		"aerostat-pressed": "Aerostat pressed",
+		"notice-appears": "Notice appears",
+		"notice-closes": "Notice closes",
+		"month-changes": "Month changes",
+		"heron-pecks": "Heron pecks",
+		"heron-pressed": "Heron pressed",
+	},
+	Search: {
+		"matches-appear": "Matches appear",
+	},
+	Cards: {
+		"card-opens": "Card opens",
+	},
+	Entries: {
+		"entry-opens": "Entry opens",
+	},
+	"Group drawings": {
+		ending: "Ending",
+		"no-new-customers": "No new customers",
+		ended: "Ended",
+		renamed: "Renamed",
+		versions: "Versions",
+	},
+	Question: {
+		"next-question": "Next question",
+	},
+	Answer: {
+		right: "Right",
+		wrong: "Wrong",
+	},
+	Report: {
+		"report-opens": "Report opens",
+		"nothing-missed": "Nothing missed",
+	},
+	"Table setup": {
+		"next-step": "Next step",
+		"previous-step": "Previous step",
+	},
+	Table: {
+		"table-opens": "Table opens",
+		"cards-dealt": "Cards dealt",
+		"card-played": "Card played",
+		"card-drawn": "Card drawn",
+		"deck-shuffled": "Deck shuffled",
+		"turn-passes": "Turn passes",
+		"owl-pressed": "Owl pressed",
+		"hedgehog-pressed": "Hedgehog pressed",
+		"mushroom-pressed": "Mushroom pressed",
+	},
+	"Last card": {
+		"last-right": "Right",
+		"last-wrong": "Wrong",
+		"card-removed": "Card removed",
+	},
+	Ladder: {
+		"one-rung-up": "One rung up",
+		"one-rung-down": "One rung down",
+	},
+	"Flash cards": {
+		"card-turns-over": "Card turns over",
+	},
+	"End of a game": {
+		"awards-given": "Awards given",
+	},
+};
+
+export const SOUND_LABELS = {
+	choose: "Choice made",
+	soft: "Button pressed",
+	right: "Right",
+	climb: "One step up",
+	wrong: "Wrong",
+	late: "Time is up",
+	summit: "Nothing missed",
+	puff: "Aerostat pressed",
+	knock: "Press on the table",
+	turn: "Card opens",
+	sig30: "Thirty seconds left",
+	deal: "Cards dealt",
+	pick: "Name, portrait or card picked",
+	change: "Choice changed",
+	confirm: "Answer confirmed",
+	pass: "Turn passes",
+	pause: "Paused",
+	resume: "Played on",
+	sheet: "Page turned",
+	suit: "Suit named",
+	riffle: "Deck shuffled",
+	flip: "Card turns over",
+	count: "Second counted",
+	critter: "Animal moves",
+	win: "Winner named",
+};

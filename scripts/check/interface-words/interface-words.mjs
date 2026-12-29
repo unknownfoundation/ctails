@@ -22,8 +22,11 @@ export const checkInterfaceSources = (
 	},
 	buildCheckReport,
 ) => {
-	const sources = [...sharedSources, ...productSources, ...buildSources];
-	const findings = readInterfaceSourceFindings(sources);
+	const findings = readInterfaceSourceFindings([
+		...sharedSources,
+		...productSources,
+		...buildSources,
+	]);
 	if (selectedProduct && !hasSelectedSite)
 		findings.push(`${selectedProduct}: unknown site`);
 	return buildCheckReport("interface-words", findings, [

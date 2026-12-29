@@ -21,7 +21,7 @@ it("saves optional Forest and Balloon keyboard frames at both widths in the fram
 	const paths = [
 		"tests/browser/shared/journeys/keyboard-actions.test.mjs",
 		"tests/browser/shared/support/addresses/page-keys.mjs",
-		"tests/browser/shared/support/look/catalogue-page.mjs",
+		"tests/browser/shared/support/look/built-pages.mjs",
 		"scripts/shared/repository/report-run.mjs",
 	];
 	const source = Object.fromEntries(

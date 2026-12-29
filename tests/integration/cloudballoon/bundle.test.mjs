@@ -76,8 +76,8 @@ it("The page builder takes the engine with the existing Balloon features and adm
 	writeSourceFiles(root);
 	for (const opens of [false, true]) {
 		const env = { ...process.env };
-		Reflect.deleteProperty(env, "SITE_REVIEW_ADDRESSES");
-		if (opens) env.SITE_REVIEW_ADDRESSES = "1";
+		Reflect.deleteProperty(env, "SITE_STATE_ADDRESSES_ENABLED");
+		if (opens) env.SITE_STATE_ADDRESSES_ENABLED = "1";
 		const result = spawnSync(
 			process.execPath,
 			[join(root, builder), "cloudballoon"],

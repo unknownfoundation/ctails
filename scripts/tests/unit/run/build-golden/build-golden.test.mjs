@@ -270,15 +270,15 @@ it("a repeated comparison reuses builds by full commit identity even when addres
 
 it("rebuilds cached commits when the rendering environment changes", () => {
 	const { values, base, candidate } = stableComparison();
-	values.environment.SITE_REVIEW_ADDRESSES = "0";
+	values.environment.SITE_STATE_ADDRESSES_ENABLED = "0";
 	expectComparison(values.compare(base, candidate), [base, candidate]);
 	const earlier = values.cache(base).buildIdentity;
-	values.environment.SITE_REVIEW_ADDRESSES = "1";
+	values.environment.SITE_STATE_ADDRESSES_ENABLED = "1";
 	expectComparison(values.compare(base, candidate), [base, candidate]);
 	assert.deepEqual(
 		values.builds.map(({ name, environment }) => [
 			name,
-			environment.SITE_REVIEW_ADDRESSES,
+			environment.SITE_STATE_ADDRESSES_ENABLED,
 		]),
 		[
 			["Base", "0"],

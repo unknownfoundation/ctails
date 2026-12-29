@@ -1,4 +1,3 @@
-import { reviewState } from "../../adapters/address.mjs";
 import { bindQuestionPartLoader } from "./adapters/question-part-loader.mjs";
 import { readQuizElements } from "./adapters/quiz-elements.mjs";
 import {
@@ -39,10 +38,10 @@ import {
 	stopSetupRequests,
 } from "./managers/quiz-setup.mjs";
 import { bindQuizVisit } from "./managers/quiz-visit.mjs";
-import { dialogAt, bindReviewAddress } from "./managers/review-address.mjs";
+import { resolveReviewOpening } from "./managers/review-address.mjs";
 import { startQuizSitting } from "./managers/start-sitting.mjs";
 import { startVisit } from "./managers/start-visit.mjs";
-import { showReviewStorageNotices } from "./managers/storage-notices.mjs";
+import { renderChoiceFace } from "./views/render-choice-face.mjs";
 
 export {
 	ABOUT_DIALOG_ID,
@@ -61,19 +60,19 @@ export {
 	LEAVE_ACTION,
 	LEAVE_DIALOG_ID,
 	QUIZ_ROW_CLASS,
+	renderChoiceFace,
 	listQuestionCardKeys,
 	RESUME_ACTION,
 	readQuizElements,
 	resolveReportFlightScreen,
+	resolveReviewOpening,
 	SETUP_DIALOG_ID,
 	START_ACTION,
 	STAY_ACTION,
 	selectCorrectChoices,
 };
 
-export const shouldPartClouds = () => !(reviewState || dialogAt);
-
-export const bindQuiz = (operations, isMastheadLink) => {
+export const bindQuiz = (operations, isMastheadLink, visit) => {
 	bindQuizVisit();
 	bindQuizPressSound();
 	bindQuizClock(applyQuizInput, showDialog);
@@ -84,7 +83,5 @@ export const bindQuiz = (operations, isMastheadLink) => {
 	bindQuizSetupControls(startQuizSitting);
 	bindQuizLeave(isMastheadLink);
 	bindQuizAbout();
-	showReviewStorageNotices();
-	bindReviewAddress(isMastheadLink);
-	return startVisit();
+	return startVisit(visit);
 };

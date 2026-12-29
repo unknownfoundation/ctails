@@ -47,8 +47,8 @@ export const bundleFixture = (t) => {
 	symlinkSync(join(ROOT, "node_modules"), join(root, "node_modules"), "dir");
 	const build = ({ review = false } = {}) => {
 		const env = { ...process.env };
-		Reflect.deleteProperty(env, "SITE_REVIEW_ADDRESSES");
-		if (review) env.SITE_REVIEW_ADDRESSES = "1";
+		Reflect.deleteProperty(env, "SITE_STATE_ADDRESSES_ENABLED");
+		if (review) env.SITE_STATE_ADDRESSES_ENABLED = "1";
 		return spawnSync(process.execPath, [join(root, builder), "cloudforest"], {
 			encoding: "utf8",
 			env,

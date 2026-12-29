@@ -20,10 +20,10 @@ export {
 	readSearchElements,
 };
 
-export const bindSearch = (page, layers) => {
+export const bindSearch = (page, layers, reviewLoad) => {
 	const search = buildSearchPage(page);
 	return bindSearchManager(
-		search,
+		{ ...search, reviewLoad },
 		buildSearchResultsView({ ...search.controls, find: page.find }),
 		layers,
 	);

@@ -58,7 +58,7 @@ const runAcceptance = (root, product, options) =>
 		runner: ACCEPTANCE_RUNNER,
 	});
 
-const BUILD_COMMAND = "SITE_REVIEW_ADDRESSES=1 npm run build";
+const BUILD_COMMAND = "SITE_STATE_ADDRESSES_ENABLED=1 npm run build";
 
 describe("the build required by acceptance", () => {
 	after(stopFixtureTrees);
@@ -78,7 +78,10 @@ describe("the build required by acceptance", () => {
 		const root = acceptanceFixture();
 		const result = runAcceptance(root, PRODUCT, {
 			flags: ["--skip-browser"],
-			environment: { SITE_TEST_BUILD_READY: "1", SITE_REVIEW_ADDRESSES: "1" },
+			environment: {
+				SITE_TEST_BUILD_READY: "1",
+				SITE_STATE_ADDRESSES_ENABLED: "1",
+			},
 		});
 		assert.equal(result.status, 0, result.stdout + result.stderr);
 		assert.equal(existsSync(join(root, "build-mode")), false);
@@ -88,7 +91,10 @@ describe("the build required by acceptance", () => {
 		const root = acceptanceFixture();
 		const result = runAcceptance(root, PRODUCT, {
 			flags: ["--skip-browser"],
-			environment: { SITE_TEST_BUILD_READY: "1", SITE_REVIEW_ADDRESSES: "" },
+			environment: {
+				SITE_TEST_BUILD_READY: "1",
+				SITE_STATE_ADDRESSES_ENABLED: "",
+			},
 		});
 		assert.equal(result.status, 0, result.stdout + result.stderr);
 		assert.equal(readFileSync(join(root, "build-mode"), "utf8"), "review");
@@ -126,14 +132,14 @@ describe("the build required by acceptance", () => {
 	it("acceptance child tests rebuild fixtures in review mode when the calling shell is in publication mode", () => {
 		const modeProbe = `import { it } from 'node:test';
       import assert from 'node:assert/strict';
-      it('inherits the review mode', () => assert.equal(process.env.SITE_REVIEW_ADDRESSES, '1'));`;
+      it('inherits the review mode', () => assert.equal(process.env.SITE_STATE_ADDRESSES_ENABLED, '1'));`;
 		const root = acceptanceFixture({
 			"tests/unit/cloudsoup/fixture.test.mjs": modeProbe,
 			"tests/unit/shared/fixture.test.mjs": modeProbe,
 		});
 		const result = runAcceptance(root, PRODUCT, {
 			flags: ["--skip-browser"],
-			environment: { SITE_REVIEW_ADDRESSES: "" },
+			environment: { SITE_STATE_ADDRESSES_ENABLED: "" },
 		});
 		assert.equal(result.status, 0, result.stdout + result.stderr);
 		assert.match(result.stdout, UNIT_1_SHARED_CHECKS_RUN_0_FAILED_PATTERN);

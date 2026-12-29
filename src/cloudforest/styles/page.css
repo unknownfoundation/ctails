@@ -105,9 +105,6 @@ fieldset {
 .sprite {
 	position: absolute;
 }
-.gap {
-	font-style: italic;
-}
 /* The table relies on the browser's inline image and SVG layout. */
 img,
 svg {

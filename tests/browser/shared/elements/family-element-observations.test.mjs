@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { sleep } from "../support/browser-session.mjs";
 import { loadPreviewPage } from "../support/load-preview-page.mjs";
-import { builtAddress, VIEWS } from "../support/look/catalogue-page.mjs";
+import { builtAddress, VIEWS } from "../support/look/built-pages.mjs";
 import { test, usingBrowser } from "../support/register-case.mjs";
 import { registerSourceMotionAndSunsetCases } from "./register-source-motion-and-sunset-cases.mjs";
 import { registerFamilySourceAndForestCases } from "./register-family-source-and-forest-cases.mjs";
@@ -219,7 +219,7 @@ const owlPlacement = () => {
 const rulePaint = () => {
 	const sheet = document.querySelector("main .rules-page");
 	const cardParts =
-		".rule-picture, .rule-picture :is(.card, .card-back, .corner, .field, .art, .sign, .effect-sign, .rule-deck-example, .rule-levels)";
+		".rule-picture, .rule-picture :is(.card, .card-back, .corner, .field, .art, .sign, .effect-sign, .rule-deck-example)";
 	const pieces = [...sheet.querySelectorAll(cardParts)];
 	const painted = [];
 	for (const piece of pieces) {
@@ -232,9 +232,7 @@ const rulePaint = () => {
 					style.opacity === "0")
 			)
 				continue;
-			const surround = piece.matches(
-				".rule-picture, .rule-deck-example, .rule-levels",
-			);
+			const surround = piece.matches(".rule-picture, .rule-deck-example");
 			if (
 				(surround &&
 					(style.backgroundColor !== "rgba(0, 0, 0, 0)" ||

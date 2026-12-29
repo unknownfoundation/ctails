@@ -269,7 +269,7 @@ describe("foot", () => {
 		);
 	});
 
-	it("renders a specimen without a build line in a shell with publish values", (test) => {
+	it("renders a foot without a build line in a shell with publish values", (test) => {
 		const publish = {
 			SITE_BUILD_DATE: "publish-date",
 			SITE_BUILD_COMMIT: "revision",

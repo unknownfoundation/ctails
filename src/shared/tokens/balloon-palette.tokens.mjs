@@ -4,7 +4,7 @@ export default {
 			selector: '[data-product="cloudballoon"]',
 			tokens: [
 				{
-					$comment: "a day sky; an aerostat that climbs",
+					$comment: "grounds: a day sky, an aerostat that climbs",
 				},
 				{
 					name: "--ground",
@@ -37,6 +37,9 @@ export default {
 					name: "--sheet-well",
 					$value: "#d6e7f7",
 					$type: "color",
+				},
+				{
+					$comment: "words and lines",
 				},
 				{
 					name: "--ink",
@@ -89,6 +92,9 @@ export default {
 					$type: "color",
 				},
 				{
+					$comment: "drawn objects",
+				},
+				{
 					name: "--object-1",
 					$value: "#ffc83d",
 					$type: "color",
@@ -105,7 +111,7 @@ export default {
 				},
 				{
 					$comment:
-						"the bright button's block is the sky's high band, so its lifted navy face stands 3.6:1 off it (the block keeps\n     one colour, and a lifted face never takes the block's colour)",
+						"the bright button: its block is the sky's high band, so its lifted navy face stands 3.6:1 off it (the block keeps\n     one colour, and a lifted face never takes the block's colour)",
 				},
 				{
 					name: "--action",
@@ -126,6 +132,9 @@ export default {
 					name: "--card-action-edge",
 					$value: "#3a93dd",
 					$type: "color",
+				},
+				{
+					$comment: "answers",
 				},
 				{
 					name: "--right",
@@ -149,16 +158,6 @@ export default {
 					$description: "a missed answer, on the line: plain, never red",
 				},
 				{
-					name: "--warning",
-					$value: "#ffdf8f",
-					$type: "color",
-				},
-				{
-					name: "--warning-ink",
-					$value: "#15203a",
-					$type: "color",
-				},
-				{
 					name: "--picked",
 					$value: "#b9d5f0",
 					$type: "color",
@@ -174,18 +173,12 @@ export default {
 					$type: "color",
 				},
 				{
+					$comment:
+						"fittings: the shadow, the chosen option, the clock's bar and the backing of a card",
+				},
+				{
 					name: "--shadow",
 					$value: "#1f3566",
-					$type: "color",
-				},
-				{
-					name: "--stamp",
-					$value: "#1f3566",
-					$type: "color",
-				},
-				{
-					name: "--stamp-ink",
-					$value: "#ffffff",
 					$type: "color",
 				},
 				{
@@ -229,6 +222,9 @@ export default {
 					$type: "color",
 				},
 				{
+					$comment: "signs",
+				},
+				{
 					name: "--sign-what",
 					$value: "#1f3566",
 					$type: "color",
@@ -264,11 +260,6 @@ export default {
 				},
 				{
 					name: "--face-text",
-					$value: '"Atkinson Hyperlegible", system-ui, sans-serif',
-					$type: "fontFamily",
-				},
-				{
-					name: "--face-quote",
 					$value: '"Atkinson Hyperlegible", system-ui, sans-serif',
 					$type: "fontFamily",
 				},

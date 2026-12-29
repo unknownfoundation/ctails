@@ -24,7 +24,3 @@
 		calc((var(--run, 0) * var(--duration-millisecond)) * var(--motion-share))
 		var(--easing-linear);
 }
-.question .timer[data-signal="up"] .bar-fill {
-	transform: none;
-	inline-size: 0;
-}

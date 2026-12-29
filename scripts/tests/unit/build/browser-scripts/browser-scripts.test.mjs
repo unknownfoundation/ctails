@@ -73,7 +73,7 @@ const prepareBrowserValues = (
 it("bundles two modules and starts a classic script with only the declared controls and parameters", (t) => {
 	const values = prepareBrowserValues(t);
 	for (const mode of ["", "1"]) {
-		const report = values.build({ SITE_REVIEW_ADDRESSES: mode });
+		const report = values.build({ SITE_STATE_ADDRESSES_ENABLED: mode });
 		assert.deepEqual(report, {
 			code: 0,
 			line: "js demo: 2 modules → dist/demo/app.js, 0 faults",

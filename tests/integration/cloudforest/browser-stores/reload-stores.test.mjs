@@ -146,6 +146,7 @@ const openReview = (
 			}),
 		loadBoardViews: startBoardViews,
 		startShufflePreview: noop,
+		startPlayClock: noop,
 		showReviewNotice: noop,
 		readAreaOrder: () => populatedAreas,
 		readCheckpointStore: () => assert.fail("review reads live checkpoint"),

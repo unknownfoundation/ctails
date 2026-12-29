@@ -27,7 +27,7 @@ describe("Escape at the table", () => {
 			page.getElementById("pause"),
 			page.getElementById("lamp"),
 		);
-		bindTableSessionActions({ isSetupReview: () => false });
+		bindTableSessionActions({});
 		startCardPresses(() => undefined);
 		bindKeyboard([{ action: "closeTopLayer", keys: ["Escape"] }], []);
 		press = async () => {

@@ -131,11 +131,26 @@ const checkStateIncludesQAssertEqual = ({
 	stepState,
 }) => {
 	if (state.includes("?q=")) {
-		assert.equal(document.getElementById("drop").dataset.partState, "ready");
-		assert.ok(
-			document.getElementById("results").children.length ||
-				!document.getElementById("no-cards").hidden,
+		const load = new URLSearchParams(state).get("load");
+		assert.equal(
+			document.getElementById("drop").dataset.partState,
+			load ?? "ready",
 		);
+		if (state === "?q=zzzz") {
+			assert.equal(document.getElementById("results").children.length, 0);
+			assert.equal(document.getElementById("no-cards").hidden, true);
+			assert.equal(document.getElementById("empty").hidden, false);
+		} else if (!load) {
+			assert.ok(
+				document.getElementById("results").children.length ||
+					!document.getElementById("no-cards").hidden,
+			);
+		} else {
+			assert.equal(
+				document.querySelector(".search-loading").hidden,
+				load === "failed",
+			);
+		}
 	}
 	if (state.includes("sound=off"))
 		assert.equal(

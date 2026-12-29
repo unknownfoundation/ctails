@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { browser } from "../browser-session.mjs";
 import { addressPage } from "../addresses/page.mjs";
 import { reachedState } from "../addresses/registered.mjs";
-import { PORT, VIEWS, builtAddress } from "./catalogue-page.mjs";
+import { PORT, VIEWS, builtAddress } from "./built-pages.mjs";
 import { openPreviewFixture } from "../preview-fixture.mjs";
 
 export const openFamilyRulePreview = () => {

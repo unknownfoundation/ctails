@@ -26,8 +26,6 @@ import {
 
 const SEARCH_LINK_SCAN_EXTENSION = /\.(?:m?js|json|html|css|md|py)$/;
 
-const DESIGN_SYSTEM_DOCUMENT_PATH = /^docs\/[^/]+\/ui-design-system\.html$/;
-
 const readPhysicalSearchConfig = (root) =>
 	import(
 		pathToFileURL(buildSourceFileReader(root).locate(WEB_SEARCH_CONFIG_PATH))
@@ -70,13 +68,12 @@ const readSearchSource = ({
 	resolveRelativePath,
 	readFileText,
 }) =>
-	listCheckFiles(root, (name) => SEARCH_LINK_SCAN_EXTENSION.test(name))
-		.map((file) => ({
+	listCheckFiles(root, (name) => SEARCH_LINK_SCAN_EXTENSION.test(name)).map(
+		(file) => ({
 			path: resolveRelativePath(file),
 			text: readFileText(file),
-		}))
-		// Generated reference pages contain the renderer’s output inside their specimen payload.
-		.filter(({ path }) => !DESIGN_SYSTEM_DOCUMENT_PATH.test(path));
+		}),
+	);
 
 export const runWebSearchLinks = async (
 	checkContext,

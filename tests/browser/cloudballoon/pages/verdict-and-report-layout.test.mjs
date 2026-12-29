@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "../../shared/support/register-case.mjs";
-import { VIEWS } from "../../shared/support/look/catalogue-page.mjs";
+import { VIEWS } from "../../shared/support/look/built-pages.mjs";
 import { openBalloonPreview } from "../../shared/support/look/balloon-preview.mjs";
 import {
 	assertBalloonModalRule,

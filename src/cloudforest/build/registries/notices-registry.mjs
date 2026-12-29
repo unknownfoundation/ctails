@@ -4,7 +4,9 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?notice=1",
-			shows: "A new game at the table with the lost-game notice",
+			choice: "saved-game-lost",
+			shows:
+				"A message says the saved game is lost. A new game starts at the table.",
 		},
 		{
 			page: "cloudforest/index.html",

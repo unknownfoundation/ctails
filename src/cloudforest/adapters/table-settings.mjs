@@ -1,5 +1,5 @@
 // One record keeps typed names and the current table's setup, including through the result.
-import { readStoredProgress } from "../../shared/adapters/read-stored-progress.mjs";
+import { readStoredProgress } from "./read-stored-progress.mjs";
 import { formatSeatName } from "../engine/format-seat-name.mjs";
 import {
 	hasValidGameSettingsFields,

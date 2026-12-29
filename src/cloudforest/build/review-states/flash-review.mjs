@@ -23,7 +23,7 @@ import { calculateScoreBands } from "./scripted-end.mjs";
 
 const BOARD_SEED = 2037;
 
-// The Flash question specimen exercises the longest clue that a legal opening pick can show.
+// The Flash question state shows the longest clue that a legal opening pick can show.
 const selectLongestClueSlot = (position, pages, reviewParameters) => {
 	const {
 		flash: { index, questions },

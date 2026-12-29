@@ -53,7 +53,7 @@ it("the named unit and integration levels select only the requested site or shar
 		]),
 	);
 	files["prepare.mjs"] =
-		'import { writeFileSync } from "node:fs"; if (process.env.SITE_REVIEW_ADDRESSES !== "1") throw Error("not a review build"); writeFileSync("prepared", ""); console.log("review build probe");';
+		'import { writeFileSync } from "node:fs"; if (process.env.SITE_STATE_ADDRESSES_ENABLED !== "1") throw Error("not a review build"); writeFileSync("prepared", ""); console.log("review build probe");';
 	for (const site of ["cloudsoup", "shared"]) {
 		for (const [level, folder, name] of [
 			["unit", "unit", "unit"],

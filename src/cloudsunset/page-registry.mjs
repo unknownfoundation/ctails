@@ -11,10 +11,9 @@ export default {
 		{
 			page: "cloudsunset/index.html",
 			state: "",
+			choice: "overview",
 			shows:
-				"The register on its opening day with even gaps between the period tiles and between entries in each list.",
-			plays:
-				"the sun sinks from high above the cloud to its place behind it, the masthead's sun with it, and the counts rise into place; each group's drawing plays its state once it comes into view; the heron pecks once ten seconds after the page opens and rests",
+				"The register shows the next service to close, the date dial and the counts by period.",
 		},
 		{
 			page: "cloudsunset/index.html",
@@ -26,7 +25,7 @@ export default {
 			state: "?at=2027-03",
 			dateDial: "Ended view",
 			shows:
-				"The tiles and Next to go reflect the selected day. Ended shows entries under Ended by.",
+				"The dial points to March 2027. Entries that have passed move to Ended by.",
 		},
 		{
 			page: "cloudsunset/index.html",
@@ -45,19 +44,20 @@ export default {
 		{
 			page: "cloudsunset/index.html",
 			state: "?q=glacier",
-			shows:
-				'the search with "glacier" typed, its two entries and the count, the search in view',
+			choice: "matches",
+			shows: "Two entries match “glacier”. The count sits beside the search.",
 		},
 		{
 			page: "cloudsunset/index.html",
 			state: "?q=zzzz",
-			shows: 'the search with "zzzz" typed: no entry matches, the empty shelf',
+			choice: "nothing-found",
+			shows: "The empty shelf takes the place of the entries.",
 		},
 		{
 			page: "cloudsunset/index.html",
 			state: "?dialog=about",
-			shows:
-				"the “About this page” dialog over the dimmed page, with focus on its title. The About button in the foot also opens it.",
+			choice: "about",
+			shows: "The About this page sheet sits over the dimmed register.",
 		},
 		{
 			page: "cloudsunset/index.html",
@@ -68,8 +68,9 @@ export default {
 		{
 			page: "cloudsunset/index.html",
 			state: "#snowball-edge",
+			choice: "closing-service",
 			shows:
-				"The AWS Snowball Edge card with the register’s longest note and even gaps between its links: the AWS page, the migration guide and further reading.",
+				"The Snowball Edge entry shows a long note, a migration guide and further reading.",
 		},
 		{
 			page: "cloudsunset/index.html",
@@ -103,8 +104,8 @@ export default {
 		{
 			page: "cloudsunset/index.html",
 			state: "#lambda-nodejs22-x",
-			shows:
-				"the version Lambda runtime nodejs22.x open on its card, among the versions still ahead: a support page it stands on and a separate support policy or schedule, each named for what it is.",
+			choice: "version",
+			shows: "The runtime lists its support page and schedule separately.",
 		},
 		{
 			page: "cloudsunset/index.html",
@@ -127,8 +128,9 @@ export default {
 		{
 			page: "cloudsunset/index.html",
 			state: "#chatbot-rename",
+			choice: "new-name",
 			shows:
-				"the rename of AWS Chatbot open on its card, under Renamed, scrolled to: its old name, the day, the name it has now, and its card",
+				"The Chatbot entry shows the former name, the new name and the date of the change.",
 		},
 		{
 			page: "cloudsunset/index.html",
@@ -146,15 +148,101 @@ export default {
 			state: "?walk=2027-06",
 			shows:
 				"after the entrance, Ended by holds the seven entries that end between the register’s check day and the selected month",
-			plays:
-				"the sun moves to the first day of the selected month after the entrance.",
 		},
 		{
 			page: "cloudsunset/index.html",
 			state: "?peck",
 			shows: "the list at the day the register was checked, as with no address",
+		},
+	],
+	animations: [
+		{
+			choice: "page-opens",
+			page: "cloudsunset/index.html",
+			state: "",
+			plays: "Both suns sink as the counts rise into place.",
+		},
+		{
+			choice: "sun-pressed",
+			page: "cloudsunset/index.html",
+			state: "",
+			press: ".sun-disc",
+			plays: "The sun sinks again.",
+		},
+		{
+			choice: "logo-pressed",
+			page: "cloudsunset/index.html",
+			state: "",
+			press: ".masthead-logo",
+			plays: "The sun in the logo sinks again.",
+		},
+		{
+			choice: "month-changes",
+			page: "cloudsunset/index.html",
+			state: "?walk=2027-06",
 			plays:
-				"the heron plays one peck (two duration-4) as soon as it is in view, and rests",
+				"The sun moves to June 2027. The counts change as services reach their closing dates.",
+		},
+		{
+			choice: "heron-pecks",
+			page: "cloudsunset/index.html",
+			state: "?peck",
+			plays: "The heron dips its beak and lifts its head.",
+		},
+		{
+			choice: "heron-pressed",
+			page: "cloudsunset/index.html",
+			state: "",
+			press: ".close-heron",
+			plays: "The heron at the foot of the page flies off and returns.",
+		},
+		{
+			choice: "entry-opens",
+			page: "cloudsunset/index.html",
+			state: "",
+			press: ".row-knob",
+			plays: "The first entry opens below its heading.",
+		},
+		{
+			choice: "matches-appear",
+			page: "cloudsunset/index.html",
+			state: "?q=glacier",
+			plays: "Matching rows slide into the search results.",
+		},
+		{
+			choice: "ending",
+			page: "cloudsunset/index.html",
+			state: "",
+			press: '[data-play="ends"]',
+			plays: "The sun sinks and the horizon lights up.",
+		},
+		{
+			choice: "no-new-customers",
+			page: "cloudsunset/index.html",
+			state: "",
+			press: '[data-play="no-new-customers"]',
+			plays: "The drawing slides across the horizon.",
+		},
+		{
+			choice: "ended",
+			page: "cloudsunset/index.html",
+			state: "",
+			press: '[data-play="gone"]',
+			plays: "The sky darkens as the sun slips below the horizon.",
+		},
+		{
+			choice: "renamed",
+			page: "cloudsunset/index.html",
+			state: "",
+			press: '[data-play="renamed"]',
+			plays: "The drawing turns over.",
+		},
+		{
+			choice: "versions",
+			page: "cloudsunset/index.html",
+			state: "",
+			press: '[data-play="versions"]',
+			plays: "The three squares drop one after another.",
 		},
 	],
 };

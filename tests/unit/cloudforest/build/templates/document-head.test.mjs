@@ -1,12 +1,19 @@
 // Only the live table head provides the deferred board address, and only a rules head ships the family press script.
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { runInNewContext } from "node:vm";
+import {
+	buildReviewEnvironment,
+	REVIEW_RELEASE,
+} from "../../../../../src/shared/build/review-addresses.mjs";
 import { readPageInputs } from "../../../../../src/cloudforest/build/page-inputs.mjs";
 import {
 	renderRulesDocumentHead,
 	renderTableDocumentHead,
 } from "../../../../../src/cloudforest/build/templates/document-head.mjs";
 
+const EMPTY_HEAD_SCRIPT = /<script>\s*<\/script>/;
+const HEAD_SCRIPTS = /<script>([\s\S]*?)<\/script>/g;
 it("ships the deferred board address and eager script only with the live table head", () => {
 	readPageInputs();
 	const table = renderTableDocumentHead();
@@ -26,4 +33,42 @@ it("waits for the game script only on a game page and gives a rules page the fam
 	assert.ok(
 		rules.includes('<script src="../shared/sound/press.js" defer></script>'),
 	);
+});
+
+it("keeps a requested question hidden until startup releases it and leaves a sound visit visible", () => {
+	readPageInputs();
+	const environment = buildReviewEnvironment({}, { reviewAddresses: true });
+	const head = renderTableDocumentHead(environment);
+	const scripts = Array.from(
+		head.matchAll(HEAD_SCRIPTS),
+		([, source]) => source,
+	);
+	const opening = scripts.at(-1);
+	for (const [search, held] of [
+		["?state=played", true],
+		["?step=2", true],
+		["?screen=end", true],
+		["?notice=1", true],
+		["?dialog=about", true],
+		["?sound=off", false],
+		["?at=500&critter=owl&ceremony=1", false],
+		["", false],
+	]) {
+		const style = { opacity: "", length: 1 };
+		const window = {};
+		const root = { style, dataset: {} };
+		runInNewContext(opening, {
+			window,
+			document: { documentElement: root },
+			URLSearchParams,
+			location: { search },
+			setTimeout: () => 1,
+			clearTimeout: () => undefined,
+			addEventListener: () => undefined,
+		});
+		assert.equal(style.opacity, held ? "0" : "", search);
+		window[REVIEW_RELEASE]?.();
+		assert.equal(style.opacity, "", search);
+	}
+	assert.doesNotMatch(renderTableDocumentHead(), EMPTY_HEAD_SCRIPT);
 });

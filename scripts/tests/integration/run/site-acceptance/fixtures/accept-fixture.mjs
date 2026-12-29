@@ -55,7 +55,7 @@ export const acceptanceFixture = (extraFiles = {}) => {
 			scripts: { build: ["node", "scripts/build/fixture-build.mjs"].join(" ") },
 		},
 		"scripts/build/fixture-build.mjs": `import { writeFileSync } from 'node:fs';
-if (process.env.SITE_REVIEW_ADDRESSES !== '1') throw Error('review mode required');
+if (process.env.SITE_STATE_ADDRESSES_ENABLED !== '1') throw Error('review mode required');
 writeFileSync('build-mode', 'review');
 console.log('site: 4 products, 1 shared files, 5 files total');`,
 		"src/cloudsoup/page-registry.json": {

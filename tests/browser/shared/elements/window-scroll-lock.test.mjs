@@ -2,11 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";
 import { browser, sleep } from "../support/browser-session.mjs";
-import {
-	builtAddress,
-	DESKTOP,
-	PORT,
-} from "../support/look/catalogue-page.mjs";
+import { builtAddress, DESKTOP, PORT } from "../support/look/built-pages.mjs";
 import { openPreviewFixture } from "../support/preview-fixture.mjs";
 
 const PRODUCTS = ["cloudsoup", "cloudballoon", "cloudforest", "cloudsunset"];

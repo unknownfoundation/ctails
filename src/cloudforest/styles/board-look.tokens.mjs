@@ -356,10 +356,6 @@ export default {
 					name: "--icon-large",
 					$value: "var(--space-5)",
 				},
-				{
-					name: "--chip-height",
-					$value: "var(--space-6)",
-				},
 			],
 		},
 		{

@@ -31,8 +31,6 @@ export const rolesByFile = new Map([
 	["src/shared/addresses/read-fragment-id.mjs", "lib"],
 	["src/shared/sources/source-addresses.mjs", "lib"],
 	["src/shared/sources/source-policy.mjs", "lib"],
-	["src/shared/controls/render-choice-face.mjs", "components"],
-	["src/shared/sources/render-source-address.mjs", "components"],
 	["src/shared/sources/source-links.mjs", "components"],
 	["src/shared/sources/web-search-config.mjs", "components"],
 	["src/shared/sources/render-web-search.mjs", "components"],

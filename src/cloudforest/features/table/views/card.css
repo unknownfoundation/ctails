@@ -54,17 +54,6 @@
 	color: var(--paper-ink);
 	font: 700 var(--type-3) / var(--line-height-tight) var(--display);
 }
-/* the same coloured sign wherever a suit is named on its own colour (the question's bar, the hand-over line, the rule at
-   the pile, the deck's kinds and the end): on a cream tab of its own */
-:is(.band, .rule, .kind h3) > .sign,
-.rule .suit-sign {
-	box-sizing: content-box;
-	padding: calc(var(--space-1) / 2);
-	border-radius: var(--radius-mark);
-	background: var(--paper);
-	fill: var(--suit-frame);
-	stroke: var(--suit-frame);
-}
 .card .corner .sign {
 	inline-size: 1cap;
 	block-size: 1cap;
@@ -270,30 +259,11 @@
 .stack :is(.card-back:nth-child(3), #draw-card) {
 	translate: calc(var(--drop-offset) * -1) calc(var(--drop-offset) * -1);
 }
-.rule .suit-sign {
-	inline-size: var(--game-icon);
-	block-size: var(--game-icon);
-	fill: var(--suit-frame);
-	stroke: var(--suit-frame);
-	stroke-width: 1.5;
-}
 .face :focus-visible {
 	outline-color: var(--paper-ink);
 }
 .face a {
 	color: var(--paper-ink);
-}
-.band {
-	display: flex;
-	align-items: center;
-	gap: var(--space-2);
-	padding: var(--space-2) var(--space-4);
-	background: var(--suit-field);
-	color: var(--suit-ink);
-	font: 700 var(--type-3) / var(--line-height-tight) var(--display);
-}
-.band .rank {
-	margin-inline-start: auto;
 }
 .card .corner .rank {
 	font: inherit;
@@ -305,15 +275,6 @@
 }
 .icon-backing[hidden] {
 	display: none;
-}
-.kind + .kind {
-	margin-block-start: var(--space-6);
-}
-.kind h3 {
-	display: flex;
-	align-items: center;
-	gap: var(--space-2);
-	font-size: var(--type-3);
 }
 /* The woodland suit colours use the table's existing four inks. */
 [data-suit="cone"] {

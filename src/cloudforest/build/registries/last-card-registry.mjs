@@ -4,12 +4,14 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=must-take",
-			shows: "A seat owes a press on the deck",
+			choice: "draw-a-card",
+			shows: "The deck arrow marks the card the player must draw.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?state=king-take",
-			shows: "The next seat takes the king’s cards",
+			choice: "take-the-kings-cards",
+			shows: "The king leaves the next player a debt of cards.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -29,7 +31,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=last-deck",
-			shows: "The final deck lies on the table",
+			choice: "last-deck",
+			shows: "The last deck lies beside the pile.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -50,8 +53,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=shown&answers=aloud",
-			shows:
-				"The answer appears under the spoken question, with Right and Wrong at the foot",
+			choice: "answer-aloud",
+			shows: "The answer sits below the question with Right and Wrong.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -84,13 +87,15 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=choose",
+			choice: "your-turn",
 			shows:
-				"Last card’s hand and pile, with the acting seat’s plate outlined in gold",
+				"The active hand shows the playable cards. A gold line marks the player’s place.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?state=suit",
-			shows: "A right joker lets the acting seat choose the next suit",
+			choice: "name-a-suit",
+			shows: "A joker leaves the choice of four suits to the player.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -101,7 +106,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=jack",
-			shows: "The verdict on a right jack before it skips a seat",
+			choice: "skip-a-seat",
+			shows: "The jack skips the next player.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -111,7 +117,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=reverse",
-			shows: "The verdict on a right ace before play reverses",
+			choice: "turn-play-round",
+			shows: "The ace reverses the order of play.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -122,7 +129,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=remove",
-			shows: "A right queen lets the acting seat remove one more card",
+			choice: "remove-a-card",
+			shows: "The queen lets the player remove a card.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -132,8 +140,9 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=played",
+			choice: "question",
 			shows:
-				"The question window over the lit table, with the answering portrait and opening controls and choices in one column",
+				"The question window shows the answering portrait and three choices.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -143,7 +152,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=picked",
-			shows: "The question window with a choice picked and Choose at the foot",
+			choice: "answer-picked",
+			shows: "A mark shows the picked answer. Choose is available.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -158,25 +168,26 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=signal10",
-			shows: "the question in its last ten seconds: the figure larger, in gold",
+			choice: "last-ten-seconds",
+			shows: "The question clock shows ten seconds.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?state=right",
-			shows:
-				"The question window shows the recorded and correct answers, the Right stamp and the card effect",
+			choice: "last-right",
+			shows: "The verdict shows the right answer and the card on the pile.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?state=wrong",
-			shows:
-				"The question window shows both answers, the Wrong stamp and the card penalty",
+			choice: "last-wrong",
+			shows: "The verdict compares the picked answer with the right one.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?state=late",
-			shows:
-				"Time is up in the question window, with the correct answer and the card penalty",
+			choice: "last-time-is-up",
+			shows: "The question shows the answer after time runs out.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -187,8 +198,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=paused",
-			shows:
-				'the pause\'s cover over the question: the firefly lantern beside the sleeping owl, "Paused"',
+			choice: "table-paused",
+			shows: "The pause cover hides the question and its clock.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -213,19 +224,26 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=choose&seats=2",
-			shows:
-				"Last card’s two-seat table with the acting seat’s plate outlined in gold",
+			choice: "two-players",
+			shows: "Two hands face each other across the table.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?state=choose&seats=3",
-			shows: "Last card with 3 seats at the table",
+			choice: "three-players",
+			shows: "Three hands surround the deck.",
+		},
+		{
+			page: "cloudforest/index.html",
+			state: "?state=choose&seats=4",
+			choice: "table-of-four",
+			shows: "Four hands take every side of the table.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?screen=end",
-			shows:
-				"the end of Last card at rest: four seats, two actions and missed answers",
+			choice: "four-players",
+			shows: "The podium and report show the places of four players.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -264,7 +282,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?state=played&face=long",
-			shows: "Three long sentence choices stacked in the question window",
+			choice: "long-answers",
+			shows: "Three long choices fill the question window.",
 		},
 		{
 			page: "cloudforest/index.html",

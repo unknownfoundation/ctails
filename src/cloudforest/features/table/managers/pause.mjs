@@ -12,7 +12,6 @@ import {
 	findElement,
 	pageDocument,
 	paintLanternPressed,
-	parameterNames,
 	table,
 } from "../../../adapters/board-page.mjs";
 import { gameData } from "../../../adapters/game-tables.mjs";
@@ -50,7 +49,6 @@ import {
 	COVER_REASON_PAUSE,
 	COVER_REASON_SLEEP,
 	COVER_SLEPT,
-	PAGE_SCREEN,
 	SOUND_CRITTER,
 } from "../../../consts/game-vocabulary.mjs";
 import { HOME_PAGE } from "../../../consts/resource-addresses.mjs";
@@ -92,7 +90,7 @@ import {
 import { paintTableCover } from "../views/table-cover.mjs";
 import { applyTableHold } from "./question-window.mjs";
 import { applyQuietFocus, applyStoredEndingFocus } from "./table-focus.mjs";
-import { isReviewing, isTableLost, playing } from "./table-opening.mjs";
+import { isTableLost, playing } from "./table-opening.mjs";
 import {
 	applyPlayIntent,
 	startPlayingAgain,
@@ -100,7 +98,7 @@ import {
 
 let applyPlayWake;
 
-let isSetupReview;
+let catalogue;
 
 let isGameStorageUnavailable;
 
@@ -176,10 +174,6 @@ const hideEndConfirmation = () => {
 };
 
 const showGameMenu = () => {
-	const catalogue =
-		isReviewing || isSetupReview()
-			? `${HOME_PAGE}?${parameterNames.screen}=${PAGE_SCREEN.setup}`
-			: HOME_PAGE;
 	writeCurrentVisitAddress(
 		{ [ENDED_VISIT]: isGameStorageUnavailable() },
 		catalogue,
@@ -221,11 +215,11 @@ const buildPauseCover = (tablePosition) => {
 
 export const bindPause = ({
 	applyPlayWake: applyPlayWakeInput,
-	isSetupReview: isSetupReviewInput,
+	catalogue: catalogueInput = HOME_PAGE,
 	isGameStorageUnavailable: isGameStorageUnavailableInput,
 }) => {
 	applyPlayWake = applyPlayWakeInput;
-	isSetupReview = isSetupReviewInput;
+	catalogue = catalogueInput;
 	isGameStorageUnavailable = isGameStorageUnavailableInput;
 };
 

@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { formatTestSummary } from "../../../../../shared/testing/fixtures/gate-transcripts.mjs";
@@ -5,16 +6,35 @@ import { readMatrixCensus } from "../../../../../shared/testing/fixtures/read-ma
 
 const [stage, outcome] = process.argv.slice(2);
 
-const modeFile = join(process.cwd(), "publication-mode");
+if (outcome === "order" || stage === "first") {
+	process.stdin.resume();
+	await once(process.stdin, "end");
+}
+
+const modeFile = join(process.cwd(), `publication-mode-${outcome}`);
 
 const writeLine = (line) => process.stdout.write(`${line}\n`);
 
 switch (stage) {
+	case "first":
+		writeLine("first opening");
+		writeFileSync(modeFile, "finished");
+		writeLine("first closing");
+		process.exitCode = Number(outcome === "blocked");
+		break;
+	case "second":
+		writeLine("second opening");
+		writeLine(`second saw ${readFileSync(modeFile, "utf8")}`);
+		process.exitCode = Number(outcome === "failed");
+		break;
+	case "reader":
+		writeLine(`reader saw ${readFileSync(modeFile, "utf8")}`);
+		break;
 	case "build":
 	case "review-build":
 		writeFileSync(
 			modeFile,
-			process.env.SITE_REVIEW_ADDRESSES === "1" ? "review" : "published",
+			process.env.SITE_STATE_ADDRESSES_ENABLED === "1" ? "review" : "published",
 		);
 		writeLine("site: 4 products, 1 shared files, 5 files total");
 		process.exitCode = Number(stage === "build" && outcome === "blocked");
@@ -29,7 +49,7 @@ switch (stage) {
 		process.exitCode = Number(stage === "unit" && outcome === "failed");
 		break;
 	case "review-checks":
-		if (process.env.SITE_REVIEW_ADDRESSES !== "1")
+		if (process.env.SITE_STATE_ADDRESSES_ENABLED !== "1")
 			throw new Error("review checks require review mode");
 		writeLine("all: 41 checks run, 0 failed");
 		break;
@@ -43,7 +63,7 @@ switch (stage) {
 	case "browser":
 		if (
 			process.env.SITE_TEST_BUILD_READY !== "1" ||
-			process.env.SITE_REVIEW_ADDRESSES !== "1"
+			process.env.SITE_STATE_ADDRESSES_ENABLED !== "1"
 		)
 			throw new Error("browser acceptance requires the prepared review build");
 		writeLine(

@@ -14,7 +14,7 @@ import {
 } from "../../../../../../src/cloudballoon/features/quiz/engine/evidence.mjs";
 import { buildQuestionView } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import { renderQuestionView } from "../../../../../../src/cloudballoon/features/quiz/views/question-markup.mjs";
-import { renderChoiceFace } from "../../../../../../src/shared/controls/render-choice-face.mjs";
+import { renderChoiceFace } from "../../../../../../src/cloudballoon/features/quiz/views/render-choice-face.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
 import { question } from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
 

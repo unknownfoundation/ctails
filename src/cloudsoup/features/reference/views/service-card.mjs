@@ -139,6 +139,18 @@ const buildCardHeadingView = ({
 		if (!card.pictures.length) return "";
 		return `<div class="pictures"><div class="pictures-text">${card.pictures.map((line) => renderStatementLine(line, { at: pagePath, className: LINE_KIND_PICTURE })).join("")}</div></div>`;
 	};
+	const renderServicePlate = (card, pagePath, nameMarkup) =>
+		`<div class="plate">${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}${nameMarkup}</div>`;
+
+	const renderGroupTab = (group) =>
+		`${renderField(group.name, { tag: "h2", attrs: ' class="soup-tabs"' })}`;
+
+	const renderCardMascot = (card) =>
+		`<div class="card-mascot">${renderBowl(card)}${renderCheckedDate(card.checkedOn)}</div>`;
+
+	const renderDefinitions = (definitionsMarkup, formerNames) =>
+		`<div class="definitions">${renderPanelKindMark("what")}${definitionsMarkup}${formerNames}</div>`;
+
 	const renderCardHeading = (
 		card,
 		{ heading, retirementNotes, expansion, at: pagePath, group },
@@ -178,8 +190,8 @@ const buildCardHeadingView = ({
 		const nameMarkup = hasName
 			? `<h1 id="${buildDomId(card.id, NAME)}" tabindex="-1"${description}>${name}</h1>${alias}`
 			: "";
-		return `<header class="head service-head"><div class="masthead"><div class="title-row"><div class="plate">${renderServiceIcon(card, ICON_PLATE_PIXELS, pagePath)}${nameMarkup}</div></div>${renderField(group.name, { tag: "h2", attrs: ' class="soup-tabs"' })}</div>${retirementNotes.map(renderRetirementNote).join("")}<div class="card-mascot">${renderBowl(card)}${renderCheckedDate(card.checkedOn)}</div>
-<div class="definitions">${renderPanelKindMark("what")}${definitionsMarkup}${formerNames}</div>${renderPicture(card, pagePath)}</header>`;
+		return `<header class="head service-head"><div class="masthead"><div class="title-row">${renderServicePlate(card, pagePath, nameMarkup)}</div>${renderGroupTab(group)}</div>${retirementNotes.map(renderRetirementNote).join("")}${renderCardMascot(card)}
+${renderDefinitions(definitionsMarkup, formerNames)}${renderPicture(card, pagePath)}</header>`;
 	};
 	return renderCardHeading;
 };
@@ -259,6 +271,10 @@ export const buildServiceCard = ({
 		});
 	};
 
+	const renderSectionMarks = (present, nameLabel) =>
+		present.length
+			? `<nav class="${MARKS_CLASS}"${nameLabel}><ul>${present.map(({ panelKind, id, label }) => `<li><a data-kind="${panelKind}" href="#${id}">${renderPanelKindMark(panelKind)}${renderLabelledWord(label)}</a></li>`).join("")}</ul></nav>`
+			: "";
 	const renderServiceCard = ({ card, pagePath, article }) => {
 		const {
 			group: serviceGroup,
@@ -274,13 +290,11 @@ export const buildServiceCard = ({
 		} = article;
 		const nameId = buildDomId(card.id, NAME);
 		const nameLabel = heading.hasName ? ` aria-labelledby="${nameId}"` : "";
-		const marks = present.length
-			? `<nav class="${MARKS_CLASS}"${nameLabel}><ul>${present.map(({ panelKind, id, label }) => `<li><a data-kind="${panelKind}" href="#${id}">${renderPanelKindMark(panelKind)}${renderLabelledWord(label)}</a></li>`).join("")}</ul></nav>`
-			: "";
+		const marks = renderSectionMarks(present, nameLabel);
 		return `<article class="soup-service${present.length ? "" : " brief"}" id="${buildDomId(card.id)}" data-group="${formatHtmlText(card.group)}" data-cycle="${groupCycleById.get(card.group)}"${nameLabel}>
 ${marks}<div class="card-columns"><div class="column-main">${renderCardHeading(card, { heading, retirementNotes, expansion, at: pagePath, group: serviceGroup })}${renderPartNotes(card)}
 ${renderUseSections(useSections, card, pagePath)}${otherPanels.map((entry) => renderPanel(entry, card, pagePath)).join("")}${renderNumbers(card, numbers)}${cost ? renderPanel(cost, card, pagePath) : ""}${renderSourceList(sources, card.id)}</div></div></article>`;
 	};
 
-	return { renderServiceCard };
+	return { renderServiceCard, renderRetirementNote };
 };

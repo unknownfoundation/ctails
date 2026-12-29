@@ -1,7 +1,10 @@
 // Compose each page and its deferred parts from the prepared Forest content.
 
 import { formatScriptJson } from "../../../shared/build/format-script-json.mjs";
-import { REVIEW_CASES_FILE } from "../../../shared/build/review-addresses.mjs";
+import {
+	buildReviewEnvironment,
+	REVIEW_CASES_FILE,
+} from "../../../shared/build/review-addresses.mjs";
 import { renderNoticeHost } from "../../../shared/windows/render-notice-host.mjs";
 import { SERVICE_ICON_SIZE } from "../../consts/deck-vocabulary.mjs";
 import { GAME } from "../../consts/game-vocabulary.mjs";
@@ -76,9 +79,9 @@ const creatures = /<symbol id="game-icon-[^"]+"[\s\S]*?<\/symbol>/g;
 
 let sprite, rulesSprite;
 
-const renderIndexPage = (buildStamp, pageAssets, reviewAddresses) =>
+const renderIndexPage = (buildStamp, pageAssets, environment) =>
 	[
-		renderTableDocumentHead(reviewAddresses),
+		renderTableDocumentHead(environment),
 		renderBodyOpening("", pageAssets.bar),
 		`${sprite.replace(creatures, "")}\n`,
 		renderTableShell(readTableMarkup(pageAssets.logos)),
@@ -133,11 +136,16 @@ const renderRulesPage = (game, buildStamp, pageAssets) =>
 		DOCUMENT_CLOSE,
 	].join("");
 
-const buildPages = ({ reviewAddresses = false, buildStamp, pageAssets }) => ({
+const buildPages = ({
+	reviewAddresses = false,
+	environment = buildReviewEnvironment({}, { reviewAddresses }),
+	buildStamp,
+	pageAssets,
+}) => ({
 	...(reviewAddresses && {
 		[REVIEW_CASES_FILE]: renderReviewCases(buildStamp, pageAssets),
 	}),
-	[HOME_PAGE]: renderIndexPage(buildStamp, pageAssets, reviewAddresses),
+	[HOME_PAGE]: renderIndexPage(buildStamp, pageAssets, environment),
 	...Object.fromEntries(
 		config.games.map((game) => [
 			resolveRulesFileName(game),

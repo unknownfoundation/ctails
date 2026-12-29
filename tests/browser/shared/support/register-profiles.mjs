@@ -7,7 +7,8 @@ import { ROOT } from "../../../../scripts/shared/testing/roots.mjs";
 import { listProductsByName } from "../../../../src/shared/build/places.mjs";
 import { join } from "node:path";
 import { test, usingBrowser } from "./register-case.mjs";
-import { browser, PHONE_BELOW } from "./browser-session.mjs";
+import { PHONE_TAG_BELOW } from "./viewports.mjs";
+import { browser } from "./browser-session.mjs";
 import { declareSample } from "./frames/declared-sample.mjs";
 import { compareFramePairs } from "./frames/frame-comparison.mjs";
 import { readMediaCensus } from "./frames/media-boundaries.mjs";
@@ -47,7 +48,7 @@ export const registerProfileComparisons = (site) => {
 	for (const profile of plans.filter(({ address }) =>
 		address.startsWith(`${site}/`),
 	)) {
-		const device = profile.width < PHONE_BELOW ? "@phone" : "@desktop";
+		const device = profile.width < PHONE_TAG_BELOW ? "@phone" : "@desktop";
 		test(
 			`profile ${profile.id} ${profile.address} ${profile.width}x${profile.height} ${device}`,
 			usingBrowser(async ({ attach }) => {

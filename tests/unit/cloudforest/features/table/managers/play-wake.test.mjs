@@ -6,10 +6,7 @@ import {
 	bindPauseCover,
 	startPause,
 } from "../../../../../../src/cloudforest/features/table/managers/pause.mjs";
-import {
-	applyPlayWake,
-	bindPlayWake,
-} from "../../../../../../src/cloudforest/features/table/managers/play-wake.mjs";
+import { applyPlayWake } from "../../../../../../src/cloudforest/features/table/managers/play-wake.mjs";
 
 import {
 	act,
@@ -46,10 +43,8 @@ describe("The playing table at the page boundary", () => {
 		globalThis.window.history = { state: null };
 		globalThis.window.addEventListener = () => undefined;
 		test.mock.method(console, "error", (error) => warnings.push(error));
-		bindPlayWake(() => false);
 		bindPause({
 			applyPlayWake,
-			isSetupReview: () => false,
 			isGameStorageUnavailable: () => false,
 		});
 		startPause();
@@ -87,7 +82,6 @@ it("a rejected release logs the error and leaves the notice closed", async (test
 		return Promise.resolve(lock);
 	});
 	test.mock.method(console, "error", (error) => warnings.push(error));
-	bindPlayWake(() => false);
 	applyPlayWake();
 	await new Promise((resolve) => setImmediate(resolve));
 	assert.deepEqual(calls, ["screen"]);
@@ -118,7 +112,6 @@ it("live play requests a screen wake lock and Pause releases it until Play on", 
 		};
 		return Promise.resolve(lock);
 	});
-	bindPlayWake(() => false);
 	applyPlayWake();
 	await new Promise((resolve) => setImmediate(resolve));
 	assert.deepEqual(calls, ["screen"]);

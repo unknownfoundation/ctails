@@ -244,6 +244,7 @@ export const renderPages = ({
 					buildStamp,
 					leavingMark,
 					navigation: {
+						environment: process.env,
 						bar: readBarMarkup(posix.dirname(view.at), pageAssets.bar),
 						foot: buildFootPresentation({
 							templatePath: pageAssets.foot,

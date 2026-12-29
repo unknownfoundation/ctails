@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";
 import { browser } from "../support/browser-session.mjs";
 import { where } from "../../../../scripts/shared/testing/pixels.mjs";
-import { PORT, VIEWS, builtAddress } from "../support/look/catalogue-page.mjs";
+import { PORT, VIEWS, builtAddress } from "../support/look/built-pages.mjs";
 import { openPreviewFixture } from "../support/preview-fixture.mjs";
 
 // the states that show a row that was right, one that was wrong and the right answer not picked

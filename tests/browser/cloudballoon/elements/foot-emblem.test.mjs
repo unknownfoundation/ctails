@@ -8,7 +8,7 @@ import {
 	PORT,
 	VIEWS,
 	builtAddress,
-} from "../../shared/support/look/catalogue-page.mjs";
+} from "../../shared/support/look/built-pages.mjs";
 import { openPreviewFixture } from "../../shared/support/preview-fixture.mjs";
 
 const SCREENS = [

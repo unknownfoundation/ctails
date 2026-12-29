@@ -8,7 +8,7 @@ import {
 	listMarkupNodes,
 } from "../../../../../src/shared/build/html.mjs";
 import { registeredAddresses } from "../addresses/registered-addresses.mjs";
-import { PHONE_BELOW } from "../browser-session.mjs";
+import { TOUCH_POINTER_BELOW } from "../viewports.mjs";
 import {
 	knownAs,
 	registry,
@@ -217,7 +217,7 @@ export const declareSample = (root, census) => {
 			mode: "review",
 			width,
 			height: width === PHONE_WIDTH ? PHONE_HEIGHT : DEFAULT_HEIGHT,
-			pointer: width < PHONE_BELOW ? "touch" : "mouse",
+			pointer: width < TOUCH_POINTER_BELOW ? "touch" : "mouse",
 			scrollbar: width === DESKTOP_WIDTH ? "classic" : "hidden",
 			zone: "UTC",
 			forced: false,

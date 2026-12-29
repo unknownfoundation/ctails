@@ -32,6 +32,7 @@ export const SITES = Object.freeze({
 	cloudsoup: Object.freeze({
 		config: soupPages,
 		pageRegistry: "src/cloudsoup/page-registry.mjs",
+		logo: "src/shared/assets/logos/cloud-soup.svg",
 		styles: Object.freeze({
 			entry: "src/cloudsoup/styles/app.css",
 		}),
@@ -44,6 +45,7 @@ export const SITES = Object.freeze({
 	cloudballoon: Object.freeze({
 		config: balloonPages,
 		pageRegistry: "src/cloudballoon/page-registry.mjs",
+		logo: "src/shared/assets/logos/cloud-balloon.svg",
 		styles: Object.freeze({
 			entry: "src/cloudballoon/styles/app.css",
 		}),
@@ -58,6 +60,8 @@ export const SITES = Object.freeze({
 	cloudforest: Object.freeze({
 		config: forestPages,
 		pageRegistry: "src/cloudforest/page-registry.mjs",
+		logo: "src/shared/assets/logos/cloud-forest.svg",
+		screenClasses: "src/cloudforest/config/screen-classes.mjs",
 		styles: Object.freeze({
 			entry: "src/cloudforest/styles/app.css",
 		}),
@@ -80,6 +84,7 @@ export const SITES = Object.freeze({
 	cloudsunset: Object.freeze({
 		config: sunsetPages,
 		pageRegistry: "src/cloudsunset/page-registry.mjs",
+		logo: "src/shared/assets/logos/cloud-sunset.svg",
 		styles: Object.freeze({
 			entry: "src/cloudsunset/styles/app.css",
 		}),

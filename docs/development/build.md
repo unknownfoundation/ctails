@@ -22,9 +22,21 @@ Lazy loading keeps the first page small and lets it work both from disk and over
 
 ## Review Builds
 
-Enable review addresses with `SITE_REVIEW_ADDRESSES=1 npm run build` before the registered address suites. The plain build supports public addresses. Its publication check refuses review-only queries. Cloud Sunset's date query is public. The integration suite prepares its own review build when needed and restores the previous distribution.
+Set `SITE_STATE_ADDRESSES_ENABLED=1 npm run build` for registered cases. Publication checks reject review queries. Cloud Sunset's date query is public. The integration suite prepares its own review build when needed and restores the previous distribution.
 
 Keep independent plain and review distributions when comparing revisions. Use `npm run report:build-comparison -- compare` with the base and candidate revisions, or a revision and a working tree. Supply its required absolute scratch folder outside tracked files. The [build comparison tool](../../scripts/run/build-golden/build-golden.mjs) builds each input with its own sources, records hashes and reports added, removed and changed delivered files. An empty or missing build gives no evidence of preserved output. See [Commands](commands.md) for arguments and [Tests](tests.md#page-and-tree-comparisons) for the proof to select.
+
+## Design System
+
+`npm run design-system` serves Cloud Forest, Cloud Soup, Cloud Balloon and Cloud Sunset in `reports/design-system/`. Choose Desktop 1440 × 900, Tablet 768 × 1024 and Mobile 360 × 740. Orientation turns the last two to 1024 × 768 or 740 × 360. Share `?device=tablet&orientation=landscape`.
+
+In the head a site calls `buildReviewOpening` with the build environment and screen, dialog and notice parameters. The transparent page measures controls and takes focus. `startPage` settles on the requested screen, even during loading or failure. The shared entry restores opacity and drops the hook. The old frame stays until release. A new frame fits under controls or uses the full height below stacked lists. Below half scale, scroll for height.
+
+In a site's `page-registry.mjs`, a state with `choice` adds the site. Its key sets the label, group and order in `scripts/design-system/menu-labels.mjs`. `shows` sits above the frame. `device: "mobile"` selects Mobile for that state.
+
+Animations use `choice` and `plays`. With `press`, the menu ends short entrances and presses next frame. Otherwise it replays the entrance. `sounds` names sounds in `config/sounds.mjs`.
+
+Token comments group colours. `scripts/design-system/samples/<site>/` feeds the scratch build. Soup shows one area and two cards.
 
 ## Browser Support
 

@@ -4,7 +4,7 @@ import { executeSiteGates } from "../../../../run/gates/gates.mjs";
 import { findTestSummaryProblem } from "../../../../run/gates/find-test-summary-problem.mjs";
 import { formatTestSummary } from "../../../../shared/testing/fixtures/gate-transcripts.mjs";
 
-it("refuses a failing terminal count and also honors a failing child exit", () => {
+it("refuses a failing terminal count and also honors a failing child exit", async () => {
 	const failures =
 		formatTestSummary() + formatTestSummary({ pass: 1, fail: 1 });
 	assert.equal(
@@ -16,11 +16,14 @@ it("refuses a failing terminal count and also honors a failing child exit", () =
 		[1, failures],
 		[1, formatTestSummary()],
 	]) {
-		const results = executeSiteGates([{ name: "unit", testSummary: true }], {
-			prepare: () => undefined,
-			execute: () => ({ result: { status }, output }),
-			writeRecord: () => undefined,
-		});
+		const results = await executeSiteGates(
+			[{ name: "unit", testSummary: true }],
+			{
+				prepare: () => undefined,
+				execute: () => ({ result: { status }, output }),
+				writeRecord: () => undefined,
+			},
+		);
 		assert.deepEqual(results.failed, ["unit"]);
 		assert.deepEqual(results.passed, []);
 	}

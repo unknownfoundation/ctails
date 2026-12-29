@@ -10,7 +10,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?game=collect&state=must-take",
-			shows: "After a right answer the card is gone and the deck owes its top",
+			choice: "collect-draw-a-card",
+			shows: "The player draws a card to fill the gap in the hand.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -30,7 +31,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?game=collect&state=ready&services=5",
-			shows: "The opening Collect hand and a list of five different services",
+			choice: "five-services",
+			shows: "Each list names five services.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -66,18 +68,21 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?game=collect&state=ready",
-			shows:
-				"Six cards per hand, each seat’s list of four services, the mover’s cards ready to play",
+			choice: "collect-your-turn",
+			shows: "Each player has a hand and a list of services to collect.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?game=collect&state=question",
-			shows: "A question from a card the mover plays from its hand",
+			choice: "collect-question",
+			shows: "A card from the hand opens a question.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?game=collect&state=right",
-			shows: "The right answer, before the card goes to the pile",
+			choice: "collect-right",
+			shows:
+				"The verdict shows the right answer before the card goes to the pile.",
 		},
 		{
 			page: "cloudforest/index.html",

@@ -186,8 +186,13 @@ const buildStartOpensSelectedLengthCases = ({ caseTimerWarningSeconds }) => [
 const buildBarRunsDownThroughTransitionCases = ({ caseBarSampleShares }) => [
 	[
 		"The bar runs down through its transition",
-		async ({ open, page }) => {
-			await open("?state=question&time=120&signal=60");
+		async ({ open, press, page }) => {
+			await open("?state=setup&area=storage&time=120");
+			await press("#dialog-set [data-do=start]");
+			await page.until(
+				() => document.querySelector(".question.is-current .bar-fill") !== null,
+				"Start must open a question with its bar",
+			);
 			const samples = await page.read((shares) => {
 				const fill = document.querySelector(".timer .bar-fill");
 				const progress = fill

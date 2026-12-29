@@ -29,11 +29,14 @@ export const buildSideColumn = ({
 		return rows.length ? `<ul class="side-rows">${rows.join("")}</ul>` : "";
 	};
 
+	const renderSideArea = (
+		{ area, isCurrentArea, destination, services, cycle },
+		pagePath,
+	) =>
+		`<li class="side-area${isCurrentArea ? " is-current" : ""}" data-area="${formatHtmlText(area.id)}" data-cycle="${cycle}"><a class="${AREA_LINK_CLASS}" ${renderLinkAttributes(pagePath, destination)}><span class="cycle-mark" aria-hidden="true"></span>${renderField(area.name, { attrs: ' class="side-area-name"' })}</a>${renderServiceRows(services, pagePath)}</li>`;
 	const renderSideColumn = (pagePath, navigation, masthead) => {
 		const areaRows = navigation
-			.map(({ area, isCurrentArea, destination, services, cycle }) => {
-				return `<li class="side-area${isCurrentArea ? " is-current" : ""}" data-area="${formatHtmlText(area.id)}" data-cycle="${cycle}"><a class="${AREA_LINK_CLASS}" ${renderLinkAttributes(pagePath, destination)}><span class="cycle-mark" aria-hidden="true"></span>${renderField(area.name, { attrs: ' class="side-area-name"' })}</a>${renderServiceRows(services, pagePath)}</li>`;
-			})
+			.map((entry) => renderSideArea(entry, pagePath))
 			.join("");
 		return `<div class="side" id="${SIDE_ID}">
 <div class="side-column-inner">

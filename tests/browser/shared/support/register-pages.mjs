@@ -24,7 +24,7 @@ import {
 	hasPreparedReference,
 	requirePreparedReference,
 } from "./register-comparisons.mjs";
-import { PHONE_BELOW, viewsOf } from "./viewports.mjs";
+import { MOBILE_DEVICE_BELOW, PHONE_TAG_BELOW, viewsOf } from "./viewports.mjs";
 
 // A sweep test measures this many states; a longer one would come near the hang guard of the configuration.
 const STATES_PER_GEOMETRY_TEST = 16;
@@ -33,7 +33,7 @@ const REACHED_STATE_WAIT_MS = 30_000;
 
 const KEY_STATE_VIEWS = "360,1440";
 
-const deviceTag = (width) => (width < PHONE_BELOW ? "@phone" : "@desktop");
+const deviceTag = (width) => (width < PHONE_TAG_BELOW ? "@phone" : "@desktop");
 
 const title = ({ product, address, width, height, action }) =>
 	`${product} ${address} ${width}x${height} ${action}`;
@@ -155,7 +155,7 @@ const scanAccessibility = async ({
 		{
 			product: site,
 			address: knownAs(state),
-			phone: width < PHONE_BELOW,
+			phone: width < MOBILE_DEVICE_BELOW,
 			forestLabels: labels,
 		},
 		{ timeout: REACHED_STATE_WAIT_MS },

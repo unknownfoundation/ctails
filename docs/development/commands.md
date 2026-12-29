@@ -5,16 +5,15 @@ Run npm commands from the site folder using the Node version in [package.json](.
 | Command | What it does |
 |---|---|
 | `npm run build` | Builds the four public sites and assembles their shared files. |
-| `npm run build:design-system` | Generates the offline family [design system](../design-system/index.html). |
 | `npm run build:fonts` | Refreshes the self-hosted fonts. Fetching font sources requires network access. |
 | `npm run build:schema -- <content file.json>` | Infers a neighboring schema from a local JSON record. Review the schema against the reader's contract. |
 | `npm run build:wordmarks -- src/shared` | Generates the outlined bar wordmarks from local fonts. |
-| `npm run check` | Runs the pinned development tools directly, builds the sites and runs the aggregate site checks. Use `npm run check -- <check>` for one aggregate check; build its required inputs first. |
+| `npm run check` | Runs the pinned development tools and the build one after another. The aggregate checks start after the build passes. Use `npm run check -- <check>` for one aggregate check; build its required inputs first. |
 | `npm run check:review-build` | Runs the aggregate checks for a prepared review build. See [Review Builds](build.md#review-builds). |
+| `npm run design-system -- [<site>] [--port=<port>]` | Builds the named site, or every site with titled states, for review and serves a menu of its states, animations, sounds and colours. See [Design System](build.md#design-system). |
 | `npm run release:version-raised -- <base-commit>` | Compares the package version with the supplied revision. |
 | `npm run report:build-comparison -- compare --base=<revision> (--candidate=<revision>\|--candidate-tree=<absolute folder>) --scratch=<absolute folder>` | Builds the two inputs separately and reports differences in their delivered file hashes. |
 | `npm run report:changed-pages -- <site\|all> --against=<folder\|revision> [--root=<folder>] [--list=<file>]` | Lists added or changed pages, including pages with changed local resources, and reports removed pages. |
-| `npm run report:design-system` | Compares the generated design system with the stored one without writing, and names each stale or missing file. |
 | `npm run report:frames -- --out <folder> name=<path or address> ...` | Captures settled frames. To combine two PNGs, use `--pair <left.png> <right.png> <out.png>`. |
 | `npm run report:review-page -- <run out folder>` | Creates the offline frame review page from the captured index and PNGs. |
 | `npm run serve -- [--port=<port>]` | Serves the built sites on loopback. Use port zero to select an available port. |

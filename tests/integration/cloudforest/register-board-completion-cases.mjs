@@ -14,7 +14,7 @@ import {
 } from "../../../src/cloudforest/engine/offer.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
-import { isReviewAddressMode } from "../../../src/shared/build/review-addresses.mjs";
+import { isStateAddressMode } from "../../../src/shared/build/review-addresses.mjs";
 import { part, views } from "../../support/cloudforest/built-board.mjs";
 
 const checkPausedAwayBackSleptIncludes = ({
@@ -127,13 +127,14 @@ const registerOpensRegisteredReviewShippedCheckpointCases = ({
 		const gallery = part(`review-${game.id}`),
 			deck = cards,
 			engine = tableFor(game, deck);
-		// the build registers the page's states and, on a review build, every end of the matrix (build.mjs)
+		// Review builds also ship the starting positions of motions and every end of the matrix.
+		const { states, animations } = readSiteRegistry("cloudforest");
 		const ends = endReviews
 			.filter((row) => row.game === game.id)
 			.map(({ state }) => ({ page: "cloudforest/index.html", state }));
 		const rows = [
-			...readSiteRegistry("cloudforest").states,
-			...(isReviewAddressMode(process.env) ? ends : []),
+			...states,
+			...(isStateAddressMode(process.env) ? [...animations, ...ends] : []),
 		].filter((row) => {
 			const q = new URLSearchParams(row.state);
 			return (

@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "../support/register-case.mjs";
 import { browser } from "../support/browser-session.mjs";
-import { PORT, VIEWS, builtAddress } from "../support/look/catalogue-page.mjs";
+import { PORT, VIEWS, builtAddress } from "../support/look/built-pages.mjs";
 import {
 	assertActionPositions,
 	readActionPositions,

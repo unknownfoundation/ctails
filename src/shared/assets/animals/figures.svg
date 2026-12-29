@@ -28,7 +28,7 @@
     --fur, --belly, --paw (raccoon #7b808c / #fbf6ea / #18203a, badger #5b6273 / #454c5e / #18203a, bear #6b4429 /
     #d9a46a / #4f321e, fox #e8692f / #fbf6ea / #18203a, frog #5cb96b / #fbf6ea / #3f9a52, hare #c98f58 / #fbf6ea /
     #a87545, owl #efbf55 / #fbf6ea / #c4502c; the hedgehog, the heron and the snail have their colours in the drawing).
-    The other classes: .navy-mark the navy #18203a, .cream-mark the cream #fbf6ea (and .n-s, .figure-paper-line as strokes).
+    The other classes: .navy-mark the navy #18203a, .cream-mark the cream #fbf6ea.
 -->
   <defs>
     <clipPath id="podium-in"><circle cx="36" cy="40" r="26.5"/></clipPath>

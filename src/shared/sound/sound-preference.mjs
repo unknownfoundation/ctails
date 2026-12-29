@@ -7,7 +7,7 @@ const PRESS = "press";
 
 const SOUND_STORAGE_KEY = "sound";
 
-const SOUND_OFF_VALUE = "off";
+export const SOUND_OFF_VALUE = "off";
 
 export const SOUND_SWITCH = ".fam-sound";
 

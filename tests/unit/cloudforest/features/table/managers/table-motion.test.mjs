@@ -159,7 +159,7 @@ it("resizing a paused flight and continuing releases the next move and its press
 	question.hidden = true;
 	table.append(question);
 	bindQuestionWindowElements(question, {});
-	bindTableSessionActions({ isSetupReview: () => false });
+	bindTableSessionActions({});
 	page.defaultView = globalThis;
 	const native = motionElement();
 	table.animate = native.animate;
@@ -262,7 +262,7 @@ it("the first hand-card press after the Collect deal lands opens its spoken ques
 	});
 	startQuestionWindow();
 	bindSeats({ readTableScene: () => tableScene, measureStackedHand: noop });
-	bindTableSessionActions({ isSetupReview: () => false });
+	bindTableSessionActions({});
 	startClockDisplay();
 	clearPreviousView();
 	bindTablePainting({
@@ -275,7 +275,6 @@ it("the first hand-card press after the Collect deal lands opens its spoken ques
 		applySceneSoundCues,
 		applyAfterPlayFocus,
 		hideSetup: noop,
-		isSetupReview: () => false,
 	});
 	bindTableMotion({
 		readReducedMotion: () => false,

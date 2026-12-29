@@ -4,14 +4,14 @@ import { createHash } from "node:crypto";
 import "../../../src/cloudforest/app.mjs";
 import "../../../src/cloudforest/deferred-table.mjs";
 import { readFileSync } from "node:fs";
-import { setImmediate } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
 import { buildBrowserBundle } from "../../../scripts/shared/browser-bundles/build-browser-bundle.mjs";
 import { BUNDLE_SETTINGS } from "../../../scripts/shared/config/bundles.mjs";
 import { findScriptAddress } from "../../../scripts/shared/delivery/script-addresses.mjs";
 import { ROOT } from "../../../scripts/shared/testing/roots.mjs";
 import { builtDocument } from "../shared/built-document.mjs";
-import { chunks, html, params } from "./compose-pages-fixture.mjs";
+import { buildReviewTables } from "../../../src/cloudforest/build/review-states/table-reviews.mjs";
+import { chunks, html, params, registry } from "./compose-pages-fixture.mjs";
 import { storeFixture } from "./table-fixtures.mjs";
 
 const dist = new URL("../../../dist/cloudforest/", import.meta.url);
@@ -48,11 +48,12 @@ const { text: boardEntry } = buildBrowserBundle(
 	BUNDLE_SETTINGS,
 );
 
-const partIndex = Object.entries(chunks).map(([name, value]) => ({
-	name,
-	file: `${name}.js`,
-	checksum: createHash("sha256").update(JSON.stringify(value)).digest("hex"),
-}));
+const listParts = (parts) =>
+	Object.entries(parts).map(([name, value]) => ({
+		name,
+		file: `${name}.js`,
+		checksum: createHash("sha256").update(JSON.stringify(value)).digest("hex"),
+	}));
 
 const buildBrowserWindow = ({
 	page,
@@ -152,6 +153,7 @@ const buildBrowserWindow = ({
 };
 
 const bindPartDelivery = ({
+	parts,
 	page,
 	context,
 	sheets,
@@ -183,10 +185,10 @@ const bindPartDelivery = ({
 					else if (source === "board-views.js")
 						runInNewContext(boardEntry, context);
 					else if (source === "parts/list.js")
-						context.CTales.parts.declare(partIndex);
+						context.CTales.parts.declare(listParts(parts));
 					else {
 						const name = source.slice("parts/".length, -".js".length);
-						context.CTales.parts.register(name, chunks[name]);
+						context.CTales.parts.register(name, parts[name]);
 					}
 					node.onload?.();
 				} catch (error) {
@@ -384,6 +386,17 @@ export const createBoardRuntime = ({
 		scheduled,
 	});
 	bindPartDelivery({
+		parts:
+			generated && address.size
+				? {
+						...chunks,
+						...buildReviewTables(
+							[...registry.states, ...registry.animations].filter(
+								({ state }) => state === `?${address}`,
+							),
+						),
+					}
+				: chunks,
 		page,
 		context,
 		sheets,
@@ -399,19 +412,14 @@ export const createBoardRuntime = ({
 	}
 	runInNewContext(browserEntry, context);
 	const { entries } = context;
-	entries.startPage({
+	const ready = entries.startPage({
 		params,
 		familyBindings: [{ action: "pressMainAction", keys: ["Enter"] }],
 		productBindings: [],
 		reviewQuery: address,
 	});
 	const opening = async () => {
-		for (
-			let turn = 0;
-			turn < 1000 && root.hasAttribute("data-opening-table");
-			turn++
-		)
-			await setImmediate();
+		await ready;
 		assert.equal(
 			root.hasAttribute("data-opening-table"),
 			false,

@@ -64,9 +64,6 @@
 	flex: 1 1 calc(var(--space-8) * 2);
 	line-height: var(--line-height-wrap);
 }
-.choice-words:has(.choice-note-words:not(:empty)) .choice-text {
-	flex-basis: 100%;
-}
 .choice.is-sentence .choice-face {
 	padding-block: var(--space-3);
 }

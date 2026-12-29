@@ -17,7 +17,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?dialog=about",
-			shows: 'the dialog "About this page" over the way in',
+			choice: "about",
+			shows: "The About this page dialog sits over the game list.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -28,7 +29,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?step=2&state=small",
-			shows: '"Your table" with four seats',
+			choice: "players",
+			shows: "Four places show the players’ names and portraits.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -39,12 +41,14 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?step=1",
-			shows: '"Choose a game", opened directly by its step',
+			choice: "overview",
+			shows: "The four games stand among the trees.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?step=3&game=last-card",
-			shows: "The game setup step for Last card.",
+			choice: "game-settings",
+			shows: "The settings show the areas, decks and time for Last card.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -54,7 +58,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?step=3&game=collect",
-			shows: '"The game" for Collect',
+			choice: "services-to-collect",
+			shows: "The settings show how many services each player collects.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -64,7 +69,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?step=3&game=last-card&areas=",
-			shows: "Last card needs an area before Start is available",
+			choice: "no-area-chosen",
+			shows: "The areas are clear and Start the game is unavailable.",
 		},
 		{
 			page: "cloudforest/index.html",

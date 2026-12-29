@@ -29,13 +29,15 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?game=ladder&state=choose",
+			choice: "ladder-your-turn",
 			shows:
-				"The ladder lanes, opening hands and the acting seat’s plate outlined in gold",
+				"The players start at the foot of their ladders with their hands open.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?game=ladder&state=up",
-			shows: "The question window shows the answer and one rung gained",
+			choice: "one-rung-up",
+			shows: "The right answer takes the player up one rung.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -50,13 +52,14 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?game=ladder&state=stay",
-			shows:
-				"The question window shows the answer and a miss at the bottom rung",
+			choice: "same-rung",
+			shows: "The player stays on the same rung.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?game=ladder&state=down",
-			shows: "The question window shows the answer and one rung lost",
+			choice: "one-rung-down",
+			shows: "The wrong answer costs the player one rung.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -71,8 +74,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?game=ladder&state=question",
-			shows:
-				"The player’s timed question window with the answering portrait and opening controls",
+			choice: "ladder-question",
+			shows: "The player sees a question before moving on the ladder.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -89,7 +92,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?screen=end&game=ladder&seats=1",
-			shows: "The one-seat podium and answer report",
+			choice: "one-player",
+			shows: "One player stands on the podium above the answer report.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -119,8 +123,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?game=ladder&state=choose&seats=3&height=10",
-			shows:
-				"Three seats with ten rungs above the base and the acting seat outlined",
+			choice: "ten-rungs",
+			shows: "Three players face ladders with ten rungs.",
 		},
 		{
 			page: "cloudforest/index.html",

@@ -4,7 +4,7 @@ import {
 	TOLERANCE,
 } from "../support/family-window-observations.mjs";
 import { openFamilyRulePreview } from "../support/look/family-rule-preview.mjs";
-import { VIEWS } from "../support/look/catalogue-page.mjs";
+import { VIEWS } from "../support/look/built-pages.mjs";
 import { registerRemainingFamilyObservations } from "../support/remaining-family-observations.mjs";
 import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";

@@ -8,7 +8,7 @@ import {
 	PORT,
 	VIEWS,
 	builtAddress,
-} from "../support/look/catalogue-page.mjs";
+} from "../support/look/built-pages.mjs";
 import { registerSourceLinkSpacingCases } from "./register-source-link-spacing-cases.mjs";
 import { registerSourceLinkNavigationCases } from "./register-source-link-navigation-cases.mjs";
 

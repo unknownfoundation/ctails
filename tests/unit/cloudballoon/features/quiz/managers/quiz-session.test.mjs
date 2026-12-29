@@ -16,7 +16,7 @@ import {
 	applySitting,
 	sittingState,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/sitting-state.mjs";
-import { renderChoiceFace } from "../../../../../../src/shared/controls/render-choice-face.mjs";
+import { renderChoiceFace } from "../../../../../../src/cloudballoon/features/quiz/views/render-choice-face.mjs";
 import { resolveCountdownSignal } from "../../../../../../src/shared/controls/resolve-countdown-signal.mjs";
 import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
 import {

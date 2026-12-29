@@ -1,5 +1,19 @@
 // Read review query inputs without acting on the page or changing the query.
-import { ACTION_ABANDON } from "../consts/game-vocabulary.mjs";
+import { ACTION_ABANDON, PAGE_SCREEN } from "../consts/game-vocabulary.mjs";
+
+export const hasReviewAddress = (address, parameterNames) =>
+	[PAGE_SCREEN.setup, PAGE_SCREEN.end].includes(
+		address.get(parameterNames.screen),
+	) ||
+	[
+		parameterNames.state,
+		parameterNames.face,
+		parameterNames.step,
+		parameterNames.areas,
+		parameterNames.height,
+		parameterNames.services,
+		parameterNames.notice,
+	].some((key) => address.has(key));
 
 export const listTableAddressParameters = (parameterNames) => {
 	return [

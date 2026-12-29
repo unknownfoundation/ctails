@@ -154,16 +154,6 @@ export default {
 					$type: "color",
 				},
 				{
-					name: "--warning",
-					$value: "#ffd400",
-					$type: "color",
-				},
-				{
-					name: "--warning-ink",
-					$value: "#10131c",
-					$type: "color",
-				},
-				{
 					name: "--picked",
 					$value: "#a9cbf0",
 					$type: "color",
@@ -184,17 +174,6 @@ export default {
 					$type: "color",
 					$description:
 						"a card's flat shadow, down and right: an object colour",
-				},
-				{
-					name: "--stamp",
-					$value: "#2a84de",
-					$type: "color",
-				},
-				{
-					name: "--stamp-ink",
-					$value: "#ffffff",
-					$type: "color",
-					$description: "large type only (22 px bold): 3.85:1",
 				},
 				{
 					name: "--here",

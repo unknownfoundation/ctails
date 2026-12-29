@@ -246,12 +246,13 @@ it("the opening head reserves table routes before the catalogue can paint", () =
 		["?dialog=about", saved, false],
 		["", "cloudforest.game.v15.ladder", false],
 	]) {
-		const documentElement = { dataset: {} };
+		const documentElement = { dataset: {}, style: {} };
 		runInNewContext(source, {
 			document: { documentElement },
 			location: { search },
 			URLSearchParams,
 			addEventListener: noop,
+			setTimeout: noop,
 			window: {
 				localStorage: {
 					getItem: (key) =>

@@ -13,11 +13,7 @@ import {
 	ACTION_ABANDON,
 	ACTION_CLOCK,
 	ACTION_RESUME,
-	ACTION_VISIBLE,
-	ACTION_WAKE,
 	COVER_ACTIONS,
-	COVER_REASON_AWAY,
-	COVER_REASON_SLEEP,
 } from "../../../consts/game-vocabulary.mjs";
 import { bindPlayVisibility } from "../adapters/play-page.mjs";
 import { isQuestionReady, paintTableCover } from "../views/table-cover.mjs";
@@ -28,16 +24,16 @@ import { isTableLost, playing, writeCatchUpReload } from "./table-opening.mjs";
 
 let startAfterRules;
 
-let isSetupReview;
+let readResumeAction;
 
 export let playingClock;
 
 export const bindTableSessionActions = ({
 	startAfterRules: startAfterRulesInput,
-	isSetupReview: isSetupReviewInput,
+	readResumeAction: readResumeActionInput = () => ACTION_RESUME,
 }) => {
 	startAfterRules = startAfterRulesInput;
-	isSetupReview = isSetupReviewInput;
+	readResumeAction = readResumeActionInput;
 };
 
 export const stopPlayClock = () => {
@@ -83,19 +79,11 @@ export const startPlayingAgain = () => {
 		return;
 	}
 	const covers = playing.table.covers;
-	if (
-		isSetupReview() &&
-		!isPageHidden(pageDocument) &&
-		covers.includes(COVER_REASON_AWAY)
-	)
-		return applyPlayIntent(ACTION_VISIBLE);
-	if (isSetupReview() && covers.includes(COVER_REASON_SLEEP))
-		return applyPlayIntent(ACTION_WAKE);
 	if (!covers.length) {
 		paintTableCover(table, "");
 		return;
 	}
-	return applyPlayIntent(ACTION_RESUME);
+	return applyPlayIntent(readResumeAction(covers));
 };
 
 export const startAfterRulesOnPageReturn = async () => {

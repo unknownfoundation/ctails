@@ -39,7 +39,6 @@ for (const [game, title] of [
 		startLostGameRecovery({
 			readAreas: readSetupAreas,
 			startTable: () => started.push(dialog.dataset.game),
-			isSetupReview: () => true,
 		});
 		opener.focus();
 		await startReplacementGame(game);
@@ -70,7 +69,6 @@ it("the supplied recovery clock decides retention and the saved timestamp", asyn
 	const recovery = startLostGameRecovery({
 		readAreas: () => [],
 		startTable: () => undefined,
-		isSetupReview: () => true,
 	});
 	const keeper = buildCheckpointStore({
 		...recovery,

@@ -138,17 +138,14 @@
 	border-width: 0 var(--line) var(--line) 0;
 	transform: translateY(-10%) rotate(var(--tick-turn));
 }
-.choice:hover .choice-face,
-.choice.is-hover .choice-face {
+.choice:hover .choice-face {
 	transform: translateY(var(--control-hover-lift));
 }
-.choice:active .choice-face,
-.choice.is-down .choice-face {
+.choice:active .choice-face {
 	transform: translateY(var(--control-press-depth));
 }
 .choice:focus-visible,
-.choice:has(> .choice-face > button.choice-mark:focus-visible),
-.choice.is-focus {
+.choice:has(> .choice-face > button.choice-mark:focus-visible) {
 	outline: var(--line) solid var(--local-focus);
 	outline-offset: var(--ring-gap);
 }

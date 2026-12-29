@@ -38,7 +38,7 @@ const { text: probe } = buildBrowserBundle(
   import { isMastheadLink } from './src/cloudballoon/features/flight/flight.mjs';
   import { sittingState, buildInputTag } from './src/cloudballoon/features/quiz/managers/sitting-state.mjs';
   import { dialogState } from './src/cloudballoon/features/quiz/managers/dialog-state.mjs';
-  writeQuizPageBindings({ params: {}, reviewQuery: new URLSearchParams() }, readQuizElements);
+  writeQuizPageBindings(readQuizElements);
   bindPageNotices();
   bindQuizVisit();
   bindQuizClock(applyQuizInput, showDialog);
@@ -49,7 +49,7 @@ const { text: probe } = buildBrowserBundle(
   bindQuizDialogs(applyClockState, () => {});
   bindQuizAbout();
   bindQuizLeave(isMastheadLink);
-  startQuizVisit({ areas: { A: ['one', 'two'] }, rows: ['A'] });
+  startQuizVisit({ areas: { A: ['one', 'two'] }, rows: ['A'] }, { origin: window });
   sittingState.sitting = session.state;
   sittingState.liveCard = document.querySelectorAll('.question')[0];
   startAnswerClock();

@@ -148,16 +148,6 @@ export default {
 					$type: "color",
 				},
 				{
-					name: "--warning",
-					$value: "#ff9f86",
-					$type: "color",
-				},
-				{
-					name: "--warning-ink",
-					$value: "#1e1830",
-					$type: "color",
-				},
-				{
 					name: "--picked",
 					$value: "#6a55b5",
 					$type: "color",
@@ -175,16 +165,6 @@ export default {
 				{
 					name: "--shadow",
 					$value: "#f27a5d",
-					$type: "color",
-				},
-				{
-					name: "--stamp",
-					$value: "#f27a5d",
-					$type: "color",
-				},
-				{
-					name: "--stamp-ink",
-					$value: "#1e1830",
 					$type: "color",
 				},
 				{
@@ -262,11 +242,6 @@ export default {
 				{
 					name: "--face-text",
 					$value: '"Outfit", system-ui, sans-serif',
-					$type: "fontFamily",
-				},
-				{
-					name: "--face-quote",
-					$value: '"Source Serif 4", Georgia, serif',
 					$type: "fontFamily",
 				},
 				{

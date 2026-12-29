@@ -92,6 +92,15 @@ const readCompilerForRoots = (root, roots, { compile, realPath, readText }) => {
 	}
 };
 
+/** @param {string} root @param {unknown[]} sources */
+const expandSources = (root, sources) =>
+	sources.flatMap((source) => {
+		if (!(typeof source === "string" && SOURCE_GLOB.test(source)))
+			return [source];
+		const selected = globSync(source, { cwd: root }).sort();
+		return selected.length ? selected : [source];
+	});
+
 /** @param {string} root @param {string} file */
 export const readConfiguration = (
 	root,
@@ -112,12 +121,7 @@ export const readConfiguration = (
 					return rootRecord;
 				return {
 					...rootRecord,
-					files: rootRecord.files.flatMap((source) => {
-						if (!(typeof source === "string" && SOURCE_GLOB.test(source)))
-							return [source];
-						const selected = globSync(source, { cwd: root }).sort();
-						return selected.length ? selected : [source];
-					}),
+					files: expandSources(root, rootRecord.files),
 				};
 			}),
 		};

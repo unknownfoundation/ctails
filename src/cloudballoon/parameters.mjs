@@ -5,11 +5,7 @@ export default [
 		values:
 			"The id of an area on the home page, or all for a mixed quiz. Most reviews default to Storage. A review tied to a particular question opens the area that holds it.",
 		appliesTo: "The registered page",
-		readers: [
-			"src/cloudballoon/features/quiz/managers/start-visit.mjs",
-			"src/cloudballoon/features/quiz/managers/review-address.mjs",
-			"src/cloudballoon/features/quiz/managers/quiz-visit.mjs",
-		],
+		readers: ["src/cloudballoon/features/quiz/managers/review-address.mjs"],
 		writers: ["src/cloudballoon/page-registry.mjs#states"],
 	},
 	{
@@ -36,7 +32,7 @@ export default [
 		values:
 			"The preferred length in Set the quiz. A retired length uses the closest configured choice, within the selected pool’s capacity.",
 		appliesTo: "The registered page",
-		readers: ["src/cloudballoon/features/quiz/managers/start-visit.mjs"],
+		readers: ["src/cloudballoon/features/quiz/managers/review-address.mjs"],
 		writers: ["src/cloudballoon/page-registry.mjs#states"],
 	},
 	{
@@ -44,7 +40,7 @@ export default [
 		pages: ["cloudballoon/index.html"],
 		values: "loading or failed, the waiting and retry forms of Set the quiz",
 		appliesTo: "The registered page",
-		readers: ["src/cloudballoon/features/quiz/managers/start-visit.mjs"],
+		readers: ["src/cloudballoon/features/quiz/managers/review-address.mjs"],
 		writers: ["src/cloudballoon/page-registry.mjs#states"],
 	},
 	{
@@ -53,7 +49,7 @@ export default [
 		values:
 			"1 shows the lost-answers notice. unavailable shows the storage notice. Both leave the quiz available.",
 		appliesTo: "The registered page",
-		readers: ["src/cloudballoon/features/quiz/managers/storage-notices.mjs"],
+		readers: ["src/cloudballoon/features/quiz/managers/review-address.mjs"],
 		writers: ["src/cloudballoon/page-registry.mjs#states"],
 	},
 	{
@@ -97,7 +93,7 @@ export default [
 		values:
 			"The screen or example to open, as listed below. The plain address opens the home with its entrance.",
 		appliesTo: "The registered page",
-		readers: ["src/cloudballoon/adapters/address.mjs"],
+		readers: ["src/cloudballoon/features/quiz/managers/review-address.mjs"],
 		writers: ["src/cloudballoon/page-registry.mjs#states"],
 	},
 	{
@@ -115,10 +111,7 @@ export default [
 		values:
 			"Review length within REVIEW_ADDRESS.minimumStepsCount and maximumStepsCount, limited to the available questions. In an area’s setup, a value below the first offered size previews a smaller pool.",
 		appliesTo: "The registered page",
-		readers: [
-			"src/cloudballoon/features/quiz/managers/start-visit.mjs",
-			"src/cloudballoon/features/quiz/managers/review-address.mjs",
-		],
+		readers: ["src/cloudballoon/features/quiz/managers/review-address.mjs"],
 		writers: ["src/cloudballoon/page-registry.mjs#states"],
 	},
 ];

@@ -18,7 +18,7 @@
 @import "../../shared/windows/sheet-shapes.css";
 @import "../../shared/sources/source-links.css";
 @import "../../shared/controls/service.css";
-@import "../../shared/controls/timer.css";
+@import "../features/quiz/views/timer.css";
 @import "../../shared/controls/question-progress.css";
 @import "../../shared/windows/credits.css";
 @import "../../shared/windows/notice.css";

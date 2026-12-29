@@ -146,6 +146,18 @@ it("reports an absent build and a listener failure through the command receipts"
 	assert.deepEqual(ready.exits, [1]);
 });
 
+it("names a port that is in use and the flag that chooses another", () => {
+	const ready = preparePreview();
+	assert.equal(startLocalPreview(["--port=4100"], ready.effects), 0);
+	ready.listeners.get("error")(
+		Object.assign(Error("listen EADDRINUSE"), { code: "EADDRINUSE" }),
+	);
+	assert.deepEqual(ready.problems, [
+		"serve: Port 4100 is in use. Choose another with --port=<port>",
+	]);
+	assert.deepEqual(ready.exits, [1]);
+});
+
 it("redirects directory addresses with their query and returns content types and HEAD receipts", () => {
 	const ready = preparePreview();
 	assert.equal(startLocalPreview([], ready.effects), 0);

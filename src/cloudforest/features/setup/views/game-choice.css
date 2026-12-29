@@ -192,10 +192,6 @@
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 }
-.group .subtitle {
-	margin-block-start: var(--space-2);
-	color: var(--paper-muted);
-}
 
 @scope (
 	:root:is(

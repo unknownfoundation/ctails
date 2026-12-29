@@ -15,7 +15,7 @@ import {
 } from "../support/addresses/page-keys.mjs";
 import { reachedState } from "../support/addresses/registered.mjs";
 import { browser } from "../support/browser-session.mjs";
-import { PORT, VIEWS, builtAddress } from "../support/look/catalogue-page.mjs";
+import { PORT, VIEWS, builtAddress } from "../support/look/built-pages.mjs";
 
 const prepareCreateEnterOpensFirstSettingSpaceTakesCase = () => {
 	const createEnterOpensFirstSettingSpaceTakesCase =

@@ -12,6 +12,7 @@ const observeCapture = ({
 	mode = "review",
 	fillWidth = 145,
 	barWidth = 290,
+	isBarStanding = false,
 }) => {
 	const url = `file:///reference/dist/${address}`;
 	const profile = {
@@ -72,18 +73,21 @@ const observeCapture = ({
 			if (expression.includes(".bar-fill")) {
 				calls.push("signal readiness");
 				const fill = {
-					getAnimations: () => [
-						{
-							transitionProperty: "inline-size",
-							effect: { getComputedTiming: () => ({ progress: 0 }) },
-						},
-					],
+					getAnimations: () =>
+						isBarStanding
+							? []
+							: [
+									{
+										transitionProperty: "inline-size",
+										effect: { getComputedTiming: () => ({ progress: 0 }) },
+									},
+								],
 					getBoundingClientRect: () => ({ width: fillWidth }),
 				};
 				const bar = { getBoundingClientRect: () => ({ width: barWidth }) };
 				const timer = {
 					dataset: { signal: "60" },
-					style: { getPropertyValue: () => "60000" },
+					style: { getPropertyValue: () => (isBarStanding ? "0" : "60000") },
 					querySelector: (selector) =>
 						({
 							".bar": bar,
@@ -147,6 +151,15 @@ test("a signal profile pins the clock and observes the bar after the entrance", 
 		"signal readiness",
 		"capture",
 	]);
+});
+
+test("a signal bar that stands without a run reaches capture", async () => {
+	const observed = observeCapture({
+		address: "cloudballoon/index.html?state=question&time=120&signal=60",
+		isBarStanding: true,
+	});
+	await assert.rejects(observed.run(), UNEXPECTED_CAPTURE);
+	assert.equal(observed.calls.at(-1), "capture");
 });
 
 test("a one-pixel signal fill is refused before capture", async () => {

@@ -12,8 +12,7 @@
 	background: var(--yellow);
 }
 /* Keep the side column's head height between the overview and the card so the search and list never jump. */
-.masthead-card,
-.on-card .masthead-home {
+.masthead-card {
 	display: none;
 }
 .on-card .masthead-card {

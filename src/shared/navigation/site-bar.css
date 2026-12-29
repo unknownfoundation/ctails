@@ -204,20 +204,14 @@ body:has(:modal, [data-window-open], dialog[open]:not(.dialog-sheet-reading)) {
 		background: var(--fam-hover);
 	}
 }
-.fam-item.is-hover:not([aria-current="page"])::before,
-.family-button.is-hover::before {
-	background: var(--fam-hover);
-}
 
 /* the ring lies on the bar's own ground, between the plate and the bar's edge, so it holds on every plate */
-.fam-item:focus-visible,
-.fam-item.is-focus {
+.fam-item:focus-visible {
 	outline: var(--line) solid var(--fam-focus, currentColor);
 	outline-offset: calc(var(--line) * -1);
 	border-radius: var(--radius-2);
 }
-.family-button:focus-visible,
-.family-button.is-focus {
+.family-button:focus-visible {
 	outline: var(--line) solid var(--fam-focus, currentColor);
 	outline-offset: 0;
 }

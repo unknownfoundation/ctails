@@ -39,6 +39,7 @@ export const gzip = (value) =>
 	gzipSync(JSON.stringify(value)).toString("base64");
 
 const html = renderPage(undefined, readMastheadLogo(PAGE_ASSETS.logos), {
+	environment: { SITE_STATE_ADDRESSES_ENABLED: "1" },
 	bar: readBarMarkup("cloudballoon", PAGE_ASSETS.bar),
 	foot: buildFootPresentation({ templatePath: PAGE_ASSETS.foot }),
 });
@@ -165,7 +166,7 @@ before(() => {
 		[join(root, BUNDLER), "cloudballoon"],
 		{
 			encoding: "utf8",
-			env: { ...process.env, SITE_REVIEW_ADDRESSES: "1" },
+			env: { ...process.env, SITE_STATE_ADDRESSES_ENABLED: "1" },
 		},
 	);
 	assert.equal(build.status, 0, build.stderr || build.stdout);
@@ -173,7 +174,7 @@ before(() => {
 	const options = {
 		script: manifest.scripts,
 		buildOptions: {
-			environment: { ...process.env, SITE_REVIEW_ADDRESSES: "1" },
+			environment: { ...process.env, SITE_STATE_ADDRESSES_ENABLED: "1" },
 			bundle: BUNDLE_SETTINGS,
 			options: { minify: false },
 		},

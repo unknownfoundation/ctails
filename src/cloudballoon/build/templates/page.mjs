@@ -6,6 +6,7 @@ import {
 	BUNDLE_MARK,
 	buildBundleFailureListener,
 } from "../../../shared/build/bundle-failure-listener.mjs";
+import { buildReviewOpening } from "../../../shared/build/review-addresses.mjs";
 import { formatScriptJson } from "../../../shared/build/format-script-json.mjs";
 import { FAMILY_FONTS_PATH } from "../../../shared/build/places.mjs";
 import { renderBar } from "../../../shared/build/render-bar.mjs";
@@ -93,6 +94,11 @@ const scriptWordKeys = [
 ];
 
 const renderQuizPage = (buildStamp, logo, navigation) => {
+	const opening = buildReviewOpening(navigation.environment ?? {}, [
+		"state",
+		"dialog",
+		"notice",
+	]);
 	const catalogue = buildQuizCatalogue();
 	return `<!DOCTYPE html>
 <html lang="en" class="${SCRIPT_NOT_READY}" data-product="${PRODUCT_ID}" data-part-list="">
@@ -102,7 +108,7 @@ const renderQuizPage = (buildStamp, logo, navigation) => {
 <title>${renderWord("site.name")}</title>
 <meta name="description" content="${renderWord("site.description")}">
 <meta name="color-scheme" content="light">
-<script>${EARLY}</script>
+<script>${EARLY}${opening}</script>
 <link rel="icon" href="${LOGO_ADDRESS}">
 <link rel="stylesheet" href="../${FAMILY_FONTS_PATH}">
 <link rel="stylesheet" href="${stylesheetFile}">

@@ -9,7 +9,7 @@ import {
 	PORT,
 	VIEWS,
 	builtAddress,
-} from "../support/look/catalogue-page.mjs";
+} from "../support/look/built-pages.mjs";
 import { openPreviewSession } from "../support/preview-fixture.mjs";
 import {
 	registerReplaysCatalogueStarWithoutLeavingCases,

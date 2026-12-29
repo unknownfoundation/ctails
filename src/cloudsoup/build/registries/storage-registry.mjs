@@ -50,10 +50,8 @@ export default {
 		{
 			page: "cloudsoup/storage/index.html",
 			state: "",
-			shows:
-				"The Storage overview shows five groups, including File system and Block.",
-			plays:
-				"once the masthead's plates have come into register, the abbreviations in its masthead rise out of the bowl and sink back",
+			choice: "overview",
+			shows: "The Storage overview groups services by what they store.",
 		},
 		{
 			page: "cloudsoup/storage/index.html",
@@ -63,7 +61,8 @@ export default {
 		{
 			page: "cloudsoup/storage/index.html",
 			state: "?q=s3",
-			shows: "Search shows the match count and matching cards grouped by area.",
+			choice: "matches",
+			shows: "The results for “s3” show a count and matching cards by area.",
 		},
 		{
 			page: "cloudsoup/storage/index.html",
@@ -74,26 +73,50 @@ export default {
 		{
 			page: "cloudsoup/storage/index.html",
 			state: "?q=qldb",
+			choice: "retired-service",
 			shows:
-				"The Amazon QLDB result gives its migration option with named AWS page and Cloud Sunset chips.",
+				"The QLDB result shows the retired service and its migration links.",
+		},
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "?q=zzzz",
+			choice: "nothing-found",
+			shows:
+				"The search for “zzzz” leaves an empty list with the no-matches message.",
+		},
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "?q=s3&load=loading",
+			choice: "loading-search",
+			shows:
+				"The loading message stays below the search field while the index is on its way.",
+		},
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "?q=s3&load=failed",
+			choice: "failed-search",
+			shows: "A notice says the search could not load and offers Retry.",
 		},
 		{
 			page: "cloudsoup/storage/index.html",
 			state: "?search=open",
-			shows: "the search, open and empty",
+			choice: "empty-search",
+			device: "mobile",
+			shows: "The empty search field has focus above the list.",
 		},
 		{
 			page: "cloudsoup/storage/index.html",
 			state: "?dialog=about",
-			shows:
-				"The family reading sheet opens over the page, with focus on About this page. The Close button returns focus to the opener in the foot.",
+			choice: "about",
+			shows: "The About this page sheet sits over the dimmed overview.",
 		},
 		{
 			page: "cloudsoup/storage/amazon-s3/index.html",
 			state: "",
 			design: "cloudsoup/storage/index.html#amazon-s3",
+			choice: "full-card",
 			shows:
-				"the card of Amazon S3 with two closing features, a wide storage-class table and facts",
+				"The Amazon S3 card shows comparisons, settings, facts and sources.",
 		},
 		{
 			page: "cloudsoup/storage/amazon-s3/index.html",
@@ -164,7 +187,9 @@ export default {
 			page: "cloudsoup/storage/aws-elastic-disaster-recovery/index.html",
 			state: "",
 			design: "cloudsoup/storage/index.html#aws-elastic-disaster-recovery",
-			shows: "The AWS Elastic Disaster Recovery card with its definition",
+			choice: "brief-card",
+			shows:
+				"The AWS Elastic Disaster Recovery card shows its definition and sources.",
 		},
 	],
 };

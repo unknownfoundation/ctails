@@ -6,12 +6,6 @@
 		opacity: 0;
 	}
 }
-@keyframes rays-widen {
-	from {
-		opacity: 0;
-		transform: scale(0.12);
-	}
-}
 @keyframes stamp {
 	from {
 		opacity: 0;

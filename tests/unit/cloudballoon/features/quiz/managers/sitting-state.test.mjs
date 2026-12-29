@@ -14,17 +14,9 @@ import {
 	readServicesInPlay,
 	shell,
 	sittingState,
-	startReviewClockHold,
-	startReviewSitting,
-	stopReviewClockHold,
 	stopSitting,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/sitting-state.mjs";
 import { supplyQuizDocument } from "../../../../../fixtures/cloudballoon/browser-values.mjs";
-import {
-	question,
-	rules,
-} from "../../../../../fixtures/cloudballoon/quiz-fixtures.mjs";
-import { resolveCountdownSignal } from "../../../../../../src/shared/controls/resolve-countdown-signal.mjs";
 
 it("withdraws the active request while retaining the last visible services in insertion order", () => {
 	const parts = [
@@ -39,17 +31,6 @@ it("withdraws the active request while retaining the last visible services in in
 	assert.deepEqual(readServicesInPlay(), { first: "First", updated: "New" });
 	applyQuizParts([{ services: { latest: "Latest" } }]);
 	assert.deepEqual(readServicesInPlay(), { latest: "Latest" });
-});
-
-const reviewOptions = (sittingId) => ({
-	sittingId,
-	scope: "storage",
-	questions: [question("one"), question("two")],
-	choiceOrders: { one: ["a", "b", "c"], two: ["c", "b", "a"] },
-	rules,
-	signalAt: resolveCountdownSignal,
-	seconds: 30,
-	at: 0,
 });
 
 it("numbers the sittings of a visit one after another", () => {
@@ -78,22 +59,10 @@ it("keeps the sitting, its live card and its random draw until the sitting stops
 	assert.deepEqual(readActiveQuizParts(), []);
 });
 
-it("holds the question clock for a review address until the hold is lifted", () => {
-	assert.equal(sittingState.isReviewClockHeld, false);
+it("tags an input with the sitting, its round and the question it stands on", () => {
+	applySitting({ sittingId: 11, round: 1, order: ["one", "two"], index: 1 });
 
-	startReviewClockHold();
-	assert.equal(sittingState.isReviewClockHeld, true);
-
-	stopReviewClockHold();
-	assert.equal(sittingState.isReviewClockHeld, false);
-});
-
-it("opens a review sitting from the given questions and remembers its number, which tags the inputs for its question", () => {
-	startReviewSitting(reviewOptions(11));
-
-	assert.equal(sittingState.reviewSittingId, 11);
-	assert.deepEqual(sittingState.sitting.order, ["one", "two"]);
-	assert.deepEqual(buildInputTag(), { sittingId: 11, round: 1, id: "one" });
+	assert.deepEqual(buildInputTag(), { sittingId: 11, round: 1, id: "two" });
 });
 
 it("keeps the question list and a copy of the first question card as the template of every live card", (test) => {

@@ -10,7 +10,7 @@ import {
 	PORT,
 	VIEWS,
 	builtAddress,
-} from "../support/look/catalogue-page.mjs";
+} from "../support/look/built-pages.mjs";
 import { inspect } from "../support/look/measure-bar-overlap.mjs";
 import { openPreviewFixture } from "../support/preview-fixture.mjs";
 import { registerBarWindowScrollCases } from "./register-bar-window-scroll-cases.mjs";

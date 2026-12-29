@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { buildAboutView } from "../../../../../src/cloudsoup/features/about/about-view.mjs";
+import {
+	buildAboutControls,
+	buildAboutView,
+} from "../../../../../src/cloudsoup/features/about/about-view.mjs";
 import { renderFieldDay } from "../../../../../src/cloudsoup/build/templates/field-markup.mjs";
 import { renderField } from "../../../../../src/cloudsoup/build/templates/render-field.mjs";
 import {
@@ -72,6 +75,19 @@ it("keeps the opening About heading and credit address inside the reading dialog
 	assert.match(markup, DIALOG_ID_ABOUT_OPEN_PATTERN);
 	assert.match(markup, ID_ABOUT_PATTERN);
 	assert.match(markup, ID_AB_LICENCES_PATTERN);
+});
+
+it("marks the page's root while the reading sheet stands open", () => {
+	const marks = new Set();
+	const { paintOpen } = buildAboutControls({
+		classList: {
+			toggle: (name, isOn) => marks[isOn ? "add" : "delete"](name),
+		},
+	});
+	paintOpen(true);
+	assert.deepEqual([...marks], ["about-opened"]);
+	paintOpen(false);
+	assert.deepEqual([...marks], []);
 });
 
 const licence = "https://example.test/font-licence";

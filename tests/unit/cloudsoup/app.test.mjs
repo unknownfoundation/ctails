@@ -11,7 +11,13 @@ import { bindScrollbarRoom } from "../../../src/shared/windows/bind-scrollbar-ro
 import { mountReference } from "../../fixtures/cloudsoup/mount-reference.mjs";
 import { installBrowserGlobals } from "../../support/shared/install-browser-globals.mjs";
 
-const params = { drawer: "drawer", dialog: "dialog", search: "search", q: "q" };
+const params = {
+	load: "load",
+	drawer: "drawer",
+	dialog: "dialog",
+	search: "search",
+	q: "q",
+};
 
 const start = ({ window, services }, query = "") => {
 	startPage(
@@ -439,5 +445,34 @@ it("the reading page leaves arrow presses to the browser", (test) => {
 			},
 		});
 		assert.equal(prevented, false, key);
+	}
+});
+
+it("the review search can keep a query loading or offer its failure notice", async (context) => {
+	for (const state of ["loading", "failed"]) {
+		const fixture = mountReference(context, {});
+		let notice;
+		fixture.window.notices = {
+			hasNoticeFrom: (owner) => notice?.owner === owner,
+			show: (offered) => {
+				notice = offered;
+			},
+		};
+		start(fixture, `q=s3&load=${state}`);
+		await setImmediate();
+		const { document } = fixture;
+		assert.equal(document.getElementById("find").value, "s3");
+		assert.equal(
+			document.querySelector(".search-loading").hidden,
+			state !== "loading",
+			state,
+		);
+		const drop = document.getElementById("drop");
+		assert.equal(drop.dataset.partState, state);
+		if (state === "failed") {
+			assert.equal(notice.label, "search.failed");
+			await notice.retry();
+			assert.equal(drop.dataset.partState, "ready");
+		}
 	}
 });

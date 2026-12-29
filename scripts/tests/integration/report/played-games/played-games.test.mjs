@@ -133,10 +133,10 @@ const completedMatrixRows = (transform = (rows) => rows) =>
 		}))`,
 	);
 
-const runMatrixGate = (hooks) => {
+const runMatrixGate = async (hooks) => {
 	const forest = SITE_GATES.test.find(({ name }) => name === "forest-matrix");
 	let receipt;
-	const results = executeSiteGates([forest], {
+	const results = await executeSiteGates([forest], {
 		prepare: () => undefined,
 		execute(_command, args) {
 			receipt = run(args.slice(1), hooks);
@@ -350,7 +350,7 @@ it("refuses a batch with even one unfinished game", () => {
 	assert.match(failure.stdout, TRAILING_1_FINDINGS_NEWLINE_PATTERN);
 });
 
-it("refuses a full matrix when its selection omits Flash", () => {
+it("refuses a full matrix when its selection omits Flash", async () => {
 	const omitFlash = plantHook(
 		"matrix-cells.mjs",
 		({ node }) =>
@@ -363,7 +363,7 @@ it("refuses a full matrix when its selection omits Flash", () => {
 			source.slice(node.init.start, node.init.end) +
 			").filter((game) => game !== 'flash')",
 	);
-	const { receipt: failure, results } = runMatrixGate([
+	const { receipt: failure, results } = await runMatrixGate([
 		omitFlash,
 		completedMatrixRows(),
 	]);
@@ -384,7 +384,7 @@ for (const [title, change, finding] of [
 		WRONG_COORDINATE_PATTERN,
 	],
 ]) {
-	it(`refuses a full matrix whose selection ${title}`, () => {
+	it(`refuses a full matrix whose selection ${title}`, async () => {
 		const changeCoordinates = plantHook(
 			"matrix-cells.mjs",
 			({ node }) =>
@@ -393,7 +393,7 @@ for (const [title, change, finding] of [
 				node.argument.elements[0]?.argument?.callee?.object?.name === "cells",
 			`const rows = [...cells.values()]; ${change}`,
 		);
-		const { receipt, results } = runMatrixGate([
+		const { receipt, results } = await runMatrixGate([
 			changeCoordinates,
 			completedMatrixRows(),
 		]);
@@ -407,7 +407,7 @@ for (const [title, change, finding] of [
 	});
 }
 
-it("refuses a full matrix whose Collect refusal roster changes at the same count", () => {
+it("refuses a full matrix whose Collect refusal roster changes at the same count", async () => {
 	const swapRefusals = completedMatrixRows((rows) => {
 		const refused = rows.find((row) => row.refused);
 		const offered = rows.find(
@@ -417,14 +417,14 @@ it("refuses a full matrix whose Collect refusal roster changes at the same count
 		[refused.settings, offered.settings] = [offered.settings, refused.settings];
 		return rows;
 	});
-	const { receipt: failure, results } = runMatrixGate(swapRefusals);
+	const { receipt: failure, results } = await runMatrixGate(swapRefusals);
 	assert.deepEqual(results.failed, ["forest-matrix"]);
 	assert.equal(failure.status, 1, failure.stderr || failure.stdout.slice(-200));
 	assert.match(failure.stderr, REFUSAL_CENSUS_PATTERN);
 });
 
-it("accepts the full matrix with each exact coordinate and lawful refusal", () => {
-	const { receipt, results } = runMatrixGate(completedMatrixRows());
+it("accepts the full matrix with each exact coordinate and lawful refusal", async () => {
+	const { receipt, results } = await runMatrixGate(completedMatrixRows());
 	assert.equal(receipt.status, 0, receipt.stderr);
 	assert.deepEqual(results.passed, ["forest-matrix"]);
 	assert.deepEqual(results.failed, []);

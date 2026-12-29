@@ -5,11 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";
 import { browser } from "../support/browser-session.mjs";
-import {
-	DESKTOP,
-	PORT,
-	builtAddress,
-} from "../support/look/catalogue-page.mjs";
+import { DESKTOP, PORT, builtAddress } from "../support/look/built-pages.mjs";
 
 // the screens and windows that hold actions, a product's own addresses
 const PAGES = {

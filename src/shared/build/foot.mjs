@@ -9,7 +9,7 @@ const emptyListEntry = /<li>\s*<\/li>/;
 
 const SHORT_COMMIT_LENGTH = 7;
 
-// A specimen without a version leaves the version item out.
+// A foot without a version leaves the version item out.
 const versionItem =
 	/\s*<li class="foot-version" data-label="about\.foot\.version"><\/li>/;
 

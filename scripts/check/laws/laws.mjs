@@ -26,19 +26,18 @@ const check = "laws";
 
 const PAGES_WORKFLOW = ".github/workflows/pages.yml";
 
-const DESIGN_SYSTEM_REPORT = "npm run report:design-system";
+const CHECK_COMMAND = "npm run check";
 
 const RELEASE_COMMANDS = [
 	"npm ci",
 	'npm run release:version-raised -- "$PREVIOUS_COMMIT"',
-	"npm run check",
-	DESIGN_SYSTEM_REPORT,
+	CHECK_COMMAND,
 	"npm run build",
 	"npm run check:review-build",
 	"npm run build",
 ];
 
-// A report that a condition skips or a flag forgives would let a stale catalogue publish.
+// The check holds the catalogue against its stored files: a check that a condition skips or a flag forgives would let a stale catalogue publish.
 const isRequiredStep = (holder) =>
 	holder?.if === undefined &&
 	[undefined, false, "false"].includes(holder?.["continue-on-error"]);
@@ -118,18 +117,21 @@ export const checkPagesWorkflow = (source, distributionFolder) => {
 		RELEASE_COMMANDS.every(
 			(command, index) => releaseSteps[index]?.run === command,
 		) &&
-		reviewBuild?.env?.SITE_REVIEW_ADDRESSES === "1" &&
-		reviewChecks?.env?.SITE_REVIEW_ADDRESSES === "1" &&
-		releaseSteps.at(-1)?.env?.SITE_REVIEW_ADDRESSES === "0";
+		reviewBuild?.env?.SITE_STATE_ADDRESSES_ENABLED === "1" &&
+		reviewChecks?.env?.SITE_STATE_ADDRESSES_ENABLED === "1" &&
+		releaseSteps.at(-1)?.env?.SITE_STATE_ADDRESSES_ENABLED === "0";
 	if (!checksBeforeUpload)
 		findings.push(
 			PAGES_WORKFLOW +
-				": run the ordinary checks, the design-system report, review build, review checks and a plain build in order before uploading",
+				": run the ordinary checks, review build, review checks and a plain build in order before uploading",
 		);
-	const report = steps.find((step) => step?.run === DESIGN_SYSTEM_REPORT);
-	if (report && !(isRequiredStep(report) && isRequiredStep(jobs.build)))
+	const ordinaryCheck = steps.find((step) => step?.run === CHECK_COMMAND);
+	if (
+		ordinaryCheck &&
+		!(isRequiredStep(ordinaryCheck) && isRequiredStep(jobs.build))
+	)
 		findings.push(
-			`${PAGES_WORKFLOW}: run ${DESIGN_SYSTEM_REPORT} unconditionally so that its failure fails the build job`,
+			`${PAGES_WORKFLOW}: run ${CHECK_COMMAND} unconditionally so that its failure fails the build job`,
 		);
 	if (steps[uploadAt]?.with?.path !== distributionFolder)
 		findings.push(

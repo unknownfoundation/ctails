@@ -14,7 +14,7 @@ import { gameData } from "../../../adapters/game-tables.mjs";
 import { showPartError } from "../../../adapters/notices.mjs";
 import { hasDeck, readDeck, loadDecks } from "../../../adapters/parts.mjs";
 import { writeSoundCue } from "../../../adapters/sound-cues.mjs";
-import { PAGE_SCREEN, SOUND_CHOOSE } from "../../../consts/game-vocabulary.mjs";
+import { SOUND_CHOOSE } from "../../../consts/game-vocabulary.mjs";
 import {
 	buildOpeningSettings,
 	findDefaultOfferCount,
@@ -74,7 +74,8 @@ let isStartPending;
 
 export let areaChips;
 
-export let isSetupReviewActive;
+const applyCurrentSeatSuggestion = (field) => applySeatNameSuggestion(field);
+let suggestSeatName = applyCurrentSeatSuggestion;
 
 let tableSettingsStore;
 
@@ -163,11 +164,13 @@ export const bindAreas = ({
 	buildSetupDraft: buildSetupDraftInput,
 	hasValidSetupPortraits: hasValidSetupPortraitsInput,
 	isStartPending: isStartPendingInput,
+	suggestSeatName: suggestSeatNameInput = applyCurrentSeatSuggestion,
 }) => {
 	startGame = startGameInput;
 	buildSetupDraft = buildSetupDraftInput;
 	hasValidSetupPortraits = hasValidSetupPortraitsInput;
 	isStartPending = isStartPendingInput;
+	suggestSeatName = suggestSeatNameInput;
 };
 
 export const readSetupAreas = () => {
@@ -235,7 +238,7 @@ export const applyRestoredSettings = (gameId, allow, replay) => {
 		selectElements,
 		names: draft.names,
 		onName: (field) => {
-			if (!(isSetupReviewActive || replay)) applySeatNameSuggestion(field);
+			if (!replay) suggestSeatName(field);
 			applySeatNameLabels(field);
 		},
 	});
@@ -367,20 +370,7 @@ export const startAreas = (startStores) => {
 		findElement,
 		selectElements,
 	));
-	isSetupReviewActive =
-		[PAGE_SCREEN.setup, PAGE_SCREEN.end].includes(
-			address.get(parameterNames.screen),
-		) ||
-		[
-			parameterNames.state,
-			parameterNames.face,
-			parameterNames.step,
-			parameterNames.areas,
-			parameterNames.height,
-			parameterNames.services,
-			parameterNames.notice,
-		].some((key) => address.has(key));
-	tableSettingsStore = startStores(isSetupReviewActive);
+	tableSettingsStore = startStores();
 	populatedAreas = areaChips
 		.map(readAreaId)
 		.filter((area) => area !== ALL_AREAS);

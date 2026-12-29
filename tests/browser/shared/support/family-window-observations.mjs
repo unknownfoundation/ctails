@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test, usingBrowser } from "./register-case.mjs";
 import { pixelsAt } from "../../../../scripts/shared/testing/pixels.mjs";
-import { VIEWS } from "./look/catalogue-page.mjs";
+import { VIEWS } from "./look/built-pages.mjs";
 
 const FOREST_QUESTION = [
 	"cloudforest",

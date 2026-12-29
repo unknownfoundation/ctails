@@ -105,7 +105,7 @@ const readReviewBuildEnvironment = () => {
 	const {
 		NODE_TEST_CONTEXT: _nodeTestContext,
 		SITE_TEST_BUILD_READY: _siteTestBuildReady,
-		SITE_REVIEW_ADDRESSES: _siteReviewAddresses,
+		SITE_STATE_ADDRESSES_ENABLED: _siteReviewAddresses,
 		...env
 	} = { ...process.env };
 	return env;
@@ -302,7 +302,7 @@ for (const hasPublishedBuild of [true, false]) {
         const inventory = ${JSON.stringify(distributionInventory)};
         mkdirSync(dirname(inventory), { recursive: true });
         writeFileSync(inventory, 'review inventory');
-        const review = process.env.SITE_REVIEW_ADDRESSES === '1';
+        const review = process.env.SITE_STATE_ADDRESSES_ENABLED === '1';
         for (const folder of ${JSON.stringify(delivered)}) {
           mkdirSync(folder, { recursive: true });
           writeFileSync(folder + '/index.html', '<script src="home.js"></script>');

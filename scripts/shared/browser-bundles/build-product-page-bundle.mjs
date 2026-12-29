@@ -12,7 +12,10 @@ import {
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import { buildBrowserBundle } from "./build-browser-bundle.mjs";
 import { readRegisteredQueries } from "../../../src/shared/build/read-registered-queries.mjs";
-import { buildReviewQuerySource } from "../../../src/shared/build/review-addresses.mjs";
+import {
+	buildReviewQuerySource,
+	buildReviewStart,
+} from "../../../src/shared/build/review-addresses.mjs";
 import { calculateTextOrder } from "../repository/calculate-text-order.mjs";
 
 const readProjectPageSettings = (
@@ -63,7 +66,8 @@ export const buildProductPageBundle = (
 		pageRegistry,
 		readSources,
 	});
-	const contents = `import { startPage } from "./${entry}";\nstartPage({ ...${JSON.stringify(settings)}, reviewQuery: ${buildReviewQuerySource(environment)} });`;
+	const start = `startPage({ ...${JSON.stringify(settings)}, reviewQuery: ${buildReviewQuerySource(environment)} })`;
+	const contents = `import { startPage } from "./${entry}";\n${buildReviewStart(environment, start)};`;
 
 	return bundleScript(root, { contents, output: out, minify }, bundle);
 };

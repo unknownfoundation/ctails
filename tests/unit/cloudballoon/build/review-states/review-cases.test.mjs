@@ -8,7 +8,7 @@ import { areaFiles } from "../../../../../src/cloudballoon/build/content/read-qu
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { renderChoiceFace } from "../../../../../src/shared/controls/render-choice-face.mjs";
+import { renderChoiceFace } from "../../../../../src/cloudballoon/features/quiz/views/render-choice-face.mjs";
 import { buildQuestionView } from "../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
 import { formatWord } from "../../../../../src/cloudballoon/build/content/locales.mjs";

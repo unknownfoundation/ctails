@@ -9,7 +9,8 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?game=flash&state=board-two&seats=4",
-			shows: "Four seats with Board 2 of 2 and twenty new slots",
+			choice: "second-board",
+			shows: "Four players face twenty cards on the second board.",
 		},
 		{
 			page: "cloudforest/index.html",
@@ -44,25 +45,26 @@ export default {
 		{
 			page: "cloudforest/index.html",
 			state: "?game=flash&state=question",
-			shows:
-				"The long clue in the question window, with Show answer at the foot",
+			choice: "flash-question",
+			shows: "The selected card shows a clue.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?game=flash&state=pick",
-			shows:
-				"Twenty cards laid on the board, each with its area on the caption and its points in the corner, and the picker’s plate outlined in gold",
+			choice: "pick-a-card",
+			shows: "Twenty cards lie face down on the board.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?game=flash&state=shown",
-			shows:
-				"The answer in the question window, with Right and Missed at the foot",
+			choice: "answer-shown",
+			shows: "The answer appears with Right and Wrong.",
 		},
 		{
 			page: "cloudforest/index.html",
 			state: "?game=flash&state=late",
-			shows: "The expired clue’s window shows its answer and zero points",
+			choice: "flash-time-is-up",
+			shows: "The answer appears when the clue runs out of time.",
 		},
 		{
 			page: "cloudforest/index.html",

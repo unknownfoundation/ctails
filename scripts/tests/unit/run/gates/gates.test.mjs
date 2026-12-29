@@ -10,7 +10,6 @@ import {
 	BUILTIN_RULE,
 	VIEW_RULE,
 	browserImportValues,
-	builtinImportValues,
 	readImportViolations,
 	viewImportValues,
 } from "./fixtures/import-values.mjs";
@@ -35,18 +34,18 @@ const matrixSummary = ({
 } = {}) =>
 	`played-games: ${cells} cells, ${games} games, ${steps} steps, ${findings} findings`;
 
-it("check accepts a count with a separate source-files trailer", () => {
+it("check accepts a count with a separate source-files trailer", async () => {
 	const root = "/check-gate";
 	const sourceCount =
 		"sample: 0 pages read, 0 styles, scripts and token files read, 1 source files read, 0 findings, 1 source files";
 	const output = `${sourceCount}\nall: 1 checks run, 0 failed\n`;
-	const status = runSiteGate(["check", "sample"], {
+	const status = await runSiteGate(["check", "sample"], {
 		root,
 		readChecks: () => ["sample"],
-		run(label, gates, log) {
+		async run(label, gates, log) {
 			assert.equal(label, "check");
 			assert.deepEqual(log, { filename: "check-sample.log", root });
-			const { passed, failed } = executeSiteGates(gates, {
+			const { passed, failed } = await executeSiteGates(gates, {
 				prepare: () => undefined,
 				execute(_command, args) {
 					assert.deepEqual(args, ["scripts/check/all.mjs", "--check=sample"]);
@@ -64,19 +63,70 @@ it("check accepts a count with a separate source-files trailer", () => {
 
 const PLAYWRIGHT_SUMMARY_PATTERN = /Playwright: 4 passed/;
 
-it("checks the publication build before opening a review build for acceptance", () => {
+it("starts each gate after the one before has ended, blocks only the dependents of a failure and runs the rest", async () => {
+	const events = [];
+	const results = await executeSiteGates(
+		[
+			{ name: "slow" },
+			{ name: "build" },
+			{ name: "checks", requires: "build" },
+			{ name: "broken" },
+			{ name: "after-broken", requires: "broken" },
+			{ name: "independent" },
+		],
+		{
+			// The offered number is ignored: no second way to overlap gates exists.
+			concurrency: 4,
+			prepare: () => undefined,
+			async execute(_command, _args, name) {
+				events.push(`${name} started`);
+				await new Promise((resolve) => setImmediate(resolve));
+				events.push(`${name} ended`);
+
+				return { result: { status: name === "broken" ? 1 : 0 }, output: name };
+			},
+			writeRecord: assert.fail,
+		},
+	);
+
+	assert.deepEqual(events, [
+		"slow started",
+		"slow ended",
+		"build started",
+		"build ended",
+		"checks started",
+		"checks ended",
+		"broken started",
+		"broken ended",
+		"independent started",
+		"independent ended",
+	]);
+	assert.deepEqual(results, {
+		passed: ["slow", "build", "checks", "independent"],
+		failed: ["broken"],
+		blocked: ["after-broken (requires broken)"],
+		due: [],
+	});
+});
+
+it("checks the publication build before opening a review build for acceptance", async () => {
 	const observed = [];
+	const finished = [];
 	let mode;
-	const results = executeSiteGates(SITE_GATES.test, {
+	const results = await executeSiteGates(SITE_GATES.test, {
 		prepare: () => undefined,
-		execute(_command, _args, name) {
+		async execute(_command, _args, name) {
+			await new Promise((resolve) => setImmediate(resolve));
+			finished.push(name);
 			let output = formatTestSummary();
 			if (["build", "review-build"].includes(name)) {
 				const environment = buildTestChildEnvironment(
 					{},
 					{ reviewAddresses: name === "review-build" },
 				);
-				mode = environment.SITE_REVIEW_ADDRESSES ? "review" : "published";
+				mode = environment.SITE_STATE_ADDRESSES_ENABLED
+					? "review"
+					: "published";
 				output = BUILD_LINE;
 			}
 			if (name === "published-addresses") {
@@ -96,6 +146,10 @@ it("checks the publication build before opening a review build for acceptance", 
 		writeRecord: (line) => assert.match(line, PLAYWRIGHT_SUMMARY_PATTERN),
 	});
 
+	assert.deepEqual(
+		finished,
+		SITE_GATES.test.map(({ name }) => name),
+	);
 	assert.equal(results.passed.length, 8);
 	assert.deepEqual(results.failed, []);
 	assert.deepEqual(observed, [
@@ -147,10 +201,10 @@ it("the full test gate requires every offered Forest matrix cell to finish", () 
 	assert.doesNotMatch(matrixSummary({ games: gameCount + 1 }), forest.count);
 });
 
-it("blocks published address checks on a failed build", () => {
+it("blocks published address checks on a failed build", async () => {
 	const commands = [];
 	const records = [];
-	const results = executeSiteGates(SITE_GATES.test.slice(0, 2), {
+	const results = await executeSiteGates(SITE_GATES.test.slice(0, 2), {
 		prepare: () => undefined,
 		execute(_command, _args, name) {
 			commands.push(name);
@@ -169,9 +223,9 @@ it("blocks published address checks on a failed build", () => {
 	assert.deepEqual(records, []);
 });
 
-it("prepares the command and blocks its step if preparation fails", () => {
+it("prepares the command and blocks its step if preparation fails", async () => {
 	const prepared = [];
-	const results = executeSiteGates([{ name: "build", command: "npm" }], {
+	const results = await executeSiteGates([{ name: "build", command: "npm" }], {
 		prepare(...args) {
 			prepared.push(args);
 			throw new Error("package manifest unavailable");
@@ -185,9 +239,9 @@ it("prepares the command and blocks its step if preparation fails", () => {
 	assert.deepEqual(results.passed, []);
 });
 
-it("reports the child’s named failed checks and refuses a missing terminal count", () => {
+it("reports the child’s named failed checks and refuses a missing terminal count", async () => {
 	const records = [];
-	const results = executeSiteGates(
+	const results = await executeSiteGates(
 		[
 			{
 				name: "checks",
@@ -265,105 +319,20 @@ it("the import gate refuses a view that imports its manager", () => {
 	);
 });
 
-const DESIGN_SYSTEM_CORE_RULE = "design-system-core-reads-nothing-outside";
-
-const DESIGN_SYSTEM_INPUT_RULE = "design-system-input-does-not-use-its-results";
-
-const DESIGN_SYSTEM_APART_RULE = "design-system-view-and-reconcile-stay-apart";
-
 const readSystemImports = (source, imported, ruleName) =>
 	readImportViolations(viewImportValues(source, imported), ruleName).map(
 		({ from, to, rule }) => [from, to, rule.name, rule.severity],
 	);
 
-it("the import gate keeps the design system's core inside its own folder", () => {
-	for (const layer of ["model", "view", "reconcile", "settings"]) {
-		const source = `scripts/design-system/${layer}/probe.mjs`;
-		for (const outside of [
-			"src/cloudforest/build/content/page-settings.mjs",
-			"src/sites.mjs",
-			"scripts/shared/delivery/css-declarations.mjs",
-			"src/cloudforest/adapters/packed-json.mjs",
-		])
-			assert.deepEqual(
-				readSystemImports(source, outside, DESIGN_SYSTEM_CORE_RULE),
-				[[source, outside, DESIGN_SYSTEM_CORE_RULE, "error"]],
-				`${layer} -> ${outside}`,
-			);
-		for (const allowed of [
-			"scripts/design-system/settings/catalogue-settings.mjs",
-			"scripts/shared/repository/calculate-text-order.mjs",
-			"src/shared/markup/escape.mjs",
-			"src/shared/build/packed-parts.mjs",
-			"src/shared/build/format-script-json.mjs",
-			"src/shared/adapters/packed-json.mjs",
-		])
-			assert.deepEqual(
-				readSystemImports(source, allowed, DESIGN_SYSTEM_CORE_RULE),
-				[],
-				`${layer} -> ${allowed}`,
-			);
-		assert.deepEqual(
-			readImportViolations(
-				builtinImportValues(source, "node:fs"),
-				DESIGN_SYSTEM_CORE_RULE,
-			),
-			[],
-		);
-	}
-	const input = "scripts/design-system/input/probe.mjs";
-	assert.deepEqual(
-		readSystemImports(input, "src/sites.mjs", DESIGN_SYSTEM_CORE_RULE),
-		[],
-	);
-});
-
-it("the import gate keeps the design system's input from importing its consumers", () => {
-	const input = "scripts/design-system/input/probe.mjs";
-	for (const layer of ["model", "view", "reconcile"]) {
-		const consumer = `scripts/design-system/${layer}/probe.mjs`;
-		assert.deepEqual(
-			readSystemImports(input, consumer, DESIGN_SYSTEM_INPUT_RULE),
-			[[input, consumer, DESIGN_SYSTEM_INPUT_RULE, "error"]],
-		);
-	}
-	assert.deepEqual(
-		readSystemImports(input, "src/sites.mjs", DESIGN_SYSTEM_INPUT_RULE),
-		[],
-	);
-});
-
-it("the import gate keeps the design system's view and reconcile layers apart", () => {
-	for (const [layer, refused] of [
-		["view", ["input", "reconcile"]],
-		["reconcile", ["input", "view"]],
-	])
-		for (const other of refused) {
-			const source = `scripts/design-system/${layer}/probe.mjs`;
-			const imported = `scripts/design-system/${other}/probe.mjs`;
-			assert.deepEqual(
-				readSystemImports(source, imported, DESIGN_SYSTEM_APART_RULE),
-				[[source, imported, DESIGN_SYSTEM_APART_RULE, "error"]],
-				`${layer} -> ${other}`,
-			);
-		}
-	assert.deepEqual(
-		readSystemImports(
-			"scripts/design-system/view/probe.mjs",
-			"scripts/design-system/model/probe.mjs",
-			DESIGN_SYSTEM_APART_RULE,
-		),
-		[],
-	);
-});
-
-it("the import gate puts a system above shared code and below the build tools", () => {
+it("the import gate lets the design system use every other tool and no tool use it", () => {
 	const shared = "scripts/shared/repository/probe.mjs";
 	const system = "scripts/design-system/probe.mjs";
 	const build = "scripts/build/probe/probe.mjs";
+	const server = "scripts/serve/probe/probe.mjs";
 	for (const [from, to, ruleName] of [
 		[shared, system, "script-dependencies-point-down-from-shared"],
-		[system, build, "script-dependencies-point-down-from-design-system"],
+		[build, system, "script-dependencies-point-down-from-build"],
+		[server, system, "script-dependencies-point-down-from-serve"],
 	])
 		assert.deepEqual(
 			readSystemImports(from, to, ruleName),
@@ -371,8 +340,9 @@ it("the import gate puts a system above shared code and below the build tools", 
 			`${from} -> ${to}`,
 		);
 	for (const [from, to, ruleName] of [
-		[build, system, "script-dependencies-point-down-from-build"],
 		[system, shared, "script-dependencies-point-down-from-design-system"],
+		[system, build, "script-dependencies-point-down-from-design-system"],
+		[system, server, "script-dependencies-point-down-from-design-system"],
 		[
 			system,
 			"scripts/design-system/other.mjs",

@@ -41,7 +41,7 @@ import { applyWaitingHandToggle } from "./seats.mjs";
 import { applyQuietFocus, applyStoredTableFocus } from "./table-focus.mjs";
 import { startConfirmedRestart } from "./table-leaving.mjs";
 import { isMotionBusy } from "./table-motion.mjs";
-import { isReviewing, playing } from "./table-opening.mjs";
+import { playing } from "./table-opening.mjs";
 import { tableScene } from "./table-painting.mjs";
 import {
 	applyPlayIntent,
@@ -78,7 +78,7 @@ const onPlayControlPress = (control, event) => {
 	if (suit) return applyPlayIntent(ACTION_NAME_SUIT, suit);
 };
 
-export const onTablePress = (event) => {
+export const onTablePress = (event, findRulesLink = readRulesPress) => {
 	if (
 		!playing?.table ||
 		playing.table.endReason ||
@@ -96,8 +96,8 @@ export const onTablePress = (event) => {
 		writePreventedPressDefault(event);
 		return showEndConfirmation();
 	}
-	const rules = readRulesPress(event);
-	if (rules && !isReviewing && isPlainPress) {
+	const rules = findRulesLink(event);
+	if (rules && isPlainPress) {
 		writePreventedPressDefault(event);
 		showRulesFromTable(readControlAddress(rules)).catch(showGameProblem);
 		return;

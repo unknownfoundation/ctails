@@ -55,19 +55,24 @@ export const buildOverview = ({
 		return `<li class="press-control press-row"><div class="${OVERVIEW_SERVICE_ROW_CLASS} press-face">${content}</div></li>`;
 	};
 
+	const renderServiceGroup = (
+		{ group, description: groupLine, services },
+		area,
+		pagePath,
+	) => {
+		const headId = `ov-${buildDomId(group.id)}`;
+		const description = groupLine
+			? renderField(groupLine, {
+					tag: "p",
+					attrs: ' class="group-question"',
+				})
+			: "";
+		return `<section class="${GROUP_SQUARE_CLASS}" data-group="${formatHtmlText(group.id)}" data-cycle="${groupCycleById.get(group.id)}" aria-labelledby="${headId}">${renderField(group.name, { tag: "h3", attrs: ` id="${headId}" tabindex="-1"` })}${description}
+<ul class="overview-services">${services.map(({ card, status }) => renderServiceRow({ card, status, area, pagePath })).join("")}</ul></section>`;
+	};
 	const renderOverview = (area, pagePath, groups) => {
 		const groupsMarkup = groups
-			.map(({ group, description: groupLine, services }) => {
-				const headId = `ov-${buildDomId(group.id)}`;
-				const description = groupLine
-					? renderField(groupLine, {
-							tag: "p",
-							attrs: ' class="group-question"',
-						})
-					: "";
-				return `<section class="${GROUP_SQUARE_CLASS}" data-group="${formatHtmlText(group.id)}" data-cycle="${groupCycleById.get(group.id)}" aria-labelledby="${headId}">${renderField(group.name, { tag: "h3", attrs: ` id="${headId}" tabindex="-1"` })}${description}
-<ul class="overview-services">${services.map(({ card, status }) => renderServiceRow({ card, status, area, pagePath })).join("")}</ul></section>`;
-			})
+			.map((group) => renderServiceGroup(group, area, pagePath))
 			.join("\n");
 		const id = buildDomId(area.id);
 		return `<section class="overview" id="${id}" aria-labelledby="${id}--name">

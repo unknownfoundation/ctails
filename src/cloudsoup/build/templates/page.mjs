@@ -13,6 +13,7 @@ import {
 	BUNDLE_MARK,
 	buildBundleFailureListener,
 } from "../../../shared/build/bundle-failure-listener.mjs";
+import { buildReviewOpening } from "../../../shared/build/review-addresses.mjs";
 import { formatHtmlText } from "../../../shared/markup/escape.mjs";
 import { renderNoticeHost } from "../../../shared/windows/render-notice-host.mjs";
 import { readRawWord, usedWordKeys } from "../content/locales.mjs";
@@ -47,6 +48,12 @@ const renderPage = ({ view, buildStamp, navigation, leavingMark }) => {
 	const detail = view.card;
 	titleSources[detail ? "area" : "page"] = { field: view.area.name.ref };
 	if (detail) titleSources.card = { field: detail.name.ref };
+	const opening = buildReviewOpening(navigation.environment ?? {}, [
+		"dialog",
+		"drawer",
+		"q",
+		"search",
+	]);
 	return `<!doctype html>
 <html lang="en" data-product="${siteFolder}"${detail ? ` class="${ON_CARD_CLASS}"` : ""}>
 <head>
@@ -57,7 +64,7 @@ const renderPage = ({ view, buildStamp, navigation, leavingMark }) => {
 ${view.description ? `<meta name="description" content="${view.description}">\n` : ""}<link rel="icon" href="${formatHtmlText(buildRelativeAddress(pagePath, logoPath))}">
 <link rel="stylesheet" href="${formatHtmlText(buildRelativeAddress(pagePath, FONTS_STYLESHEET_PATH))}">
 <link rel="stylesheet" href="${formatHtmlText(buildRelativeAddress(pagePath, stylesheetPath))}">
-<script>${EARLY}</script>
+<script>${EARLY}${opening}</script>
 <script src="${formatHtmlText(buildRelativeAddress(pagePath, scriptPath))}" defer ${BUNDLE_MARK}></script>
 <script src="${formatHtmlText(buildRelativeAddress(pagePath, PRESS_SOUND_PATH))}" defer></script>
 </head>

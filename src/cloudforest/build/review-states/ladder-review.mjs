@@ -7,6 +7,7 @@ import {
 	ACTION_PLAY,
 	ACTION_SHOW,
 	PAGE_SCREEN,
+	ANSWER_MODE_ALOUD,
 	VERDICT_LATE,
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
@@ -43,7 +44,8 @@ const buildOpeningLadderReview = (parameters, state) => {
 };
 
 export const buildLadderReviewPosition = (parameters) => {
-	const state = parameters.get(readForestParameterNames().state);
+	const names = readForestParameterNames();
+	const state = parameters.get(names.state);
 	const position = buildOpeningLadderReview(parameters, state);
 	const { move, answer } = position;
 	const playReviewCard = (kind) => {
@@ -59,17 +61,22 @@ export const buildLadderReviewPosition = (parameters) => {
 		answer(outcome);
 		move(ACTION_NEXT);
 	};
-	if (parameters.get(readForestParameterNames().screen) === PAGE_SCREEN.end) {
+	if (parameters.get(names.screen) === PAGE_SCREEN.end) {
 		while (!position.table.endReason) applyCompleteReviewTurn(VERDICT_RIGHT);
 		return position.table;
 	}
 	if (state === "choose") return position.table;
-	if (state === "down") {
+	const startsAboveBase =
+		state === "down" ||
+		(state === "shown" &&
+			parameters.get(names.answers) === ANSWER_MODE_ALOUD &&
+			parameters.get(names.seats) === "3");
+	if (startsAboveBase) {
 		applyCompleteReviewTurn(VERDICT_RIGHT, NUMBER_KIND);
 		for (const _seat of position.table.seats.slice(1))
 			applyCompleteReviewTurn(VERDICT_WRONG);
 	}
-	const rungChange = state === "down" || state === "up";
+	const rungChange = startsAboveBase || state === "up";
 	const clampedMiss =
 		state === "down" && position.table.seats.length === maximumSeats;
 	const resolvePickKind = () => {

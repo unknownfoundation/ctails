@@ -16,7 +16,7 @@ import {
 } from "../../shared/build/problems.mjs";
 import { resolveParts } from "../../shared/build/resolve-parts.mjs";
 import {
-	isReviewAddressMode,
+	isStateAddressMode,
 	REVIEW_CASES_FILE,
 } from "../../shared/build/review-addresses.mjs";
 import {
@@ -53,14 +53,12 @@ import { endReviews } from "./review-states/end-reviews.mjs";
 import { buildReviewTables } from "./review-states/table-reviews.mjs";
 import { buildPages, buildParts } from "./templates/compose-pages.mjs";
 
-// The system’s choice specimen reads these words from Forest’s locale.
-const notInSight = ["hint.none", "question.owner"];
-
 const buildPageParts = (pageAssets, reviewAddresses) => {
 	const contents = buildParts(pageAssets);
-	const reviewStates = readForestPageRegistry().states;
+	const { states, animations } = readForestPageRegistry();
 	const addresses = [
-		...reviewStates,
+		...states,
+		...(reviewAddresses ? animations : []),
 		...(reviewAddresses
 			? endReviews.map(({ state }) => ({
 					page: HOME_ADDRESS,
@@ -141,10 +139,7 @@ const checkRenderedWords = (built, contents) => {
 		contents[QUESTION_PART].markup + contents[QUESTION_PART].pieces.timer,
 	);
 	checkPageMarkup("end", shell + contents[END_PART].markup);
-	checkShownWords(ownWords(), used, {
-		warn: writeBuildProblem,
-		apart: notInSight,
-	});
+	checkShownWords(ownWords(), used, { warn: writeBuildProblem });
 	return labels;
 };
 
@@ -157,21 +152,26 @@ export function* renderPages({
 	pageAssets,
 }) {
 	const buildStamp = readStamp();
-	const reviewAddresses = isReviewAddressMode(process.env);
+	const reviewAddresses = isStateAddressMode(process.env);
 	readPageInputs();
 	requireWebSearchRules();
 	const robotsAgents = readRobotsAgents();
 	checkFiguresInWords(ownWords(), config.namesWithFigures, writeBuildProblem);
 	const built = Object.fromEntries(
-		Object.entries(buildPages({ reviewAddresses, buildStamp, pageAssets })).map(
-			([name, html]) => [
-				name,
-				renderPageWithRobotsMetadata(
-					renderPageWithContentPolicy(html),
-					robotsAgents,
-				),
-			],
-		),
+		Object.entries(
+			buildPages({
+				environment: process.env,
+				reviewAddresses,
+				buildStamp,
+				pageAssets,
+			}),
+		).map(([name, html]) => [
+			name,
+			renderPageWithRobotsMetadata(
+				renderPageWithContentPolicy(html),
+				robotsAgents,
+			),
+		]),
 	);
 	const contents = buildPageParts(pageAssets, reviewAddresses);
 	// The stages that follow read the report, and so does the declaration of the parts below.

@@ -44,7 +44,7 @@ const acceptanceFixture = () => {
 			scripts: { build: "node scripts/build/fixture-build.mjs" },
 		},
 		"scripts/build/fixture-build.mjs": `import { readFileSync, writeFileSync } from 'node:fs';
-if (process.env.SITE_REVIEW_ADDRESSES !== '1') throw Error('review mode required');
+if (process.env.SITE_STATE_ADDRESSES_ENABLED !== '1') throw Error('review mode required');
 writeFileSync('built-version', JSON.parse(readFileSync('package.json', 'utf8')).version);
 console.log('site: 4 products, 1 shared files, 5 files total');`,
 		[`${app}/page-registry.json`]: { pages: { [page]: {} } },

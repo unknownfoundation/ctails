@@ -1,4 +1,5 @@
 import { startBoardPage } from "../../../src/cloudforest/adapters/board-page.mjs";
+import { hasReviewAddress } from "../../../src/cloudforest/adapters/address.mjs";
 import { buildCheckpointStore } from "../../../src/cloudforest/adapters/checkpoint-store.mjs";
 import {
 	hasValidSetupPortraits,
@@ -20,7 +21,6 @@ import {
 import {
 	applyRestoredSettings,
 	bindAreas,
-	isSetupReviewActive,
 	lengthChoice,
 	readSetupAreas,
 	showAreasLine,
@@ -101,7 +101,7 @@ export const buildSetupFixture =
 		let checkpointStore, tableSettingsStore;
 		bindSetup({
 			applyQuietFocus: noop,
-			isSetupReview: () => true,
+			buildPresentationSeed: () => 0,
 			applyRestoredSettings,
 			showAreasLine,
 			readSetupAreas,
@@ -124,14 +124,13 @@ export const buildSetupFixture =
 				Object.values(gameData.offers).flatMap((rule) => rule.seats),
 			).maximum,
 		};
-		startAreas((isSetupReview) => {
-			const source = isSetupReview
+		startAreas(() => {
+			const source = hasReviewAddress(address, params)
 				? buildReviewPreferenceOrigin(window)
 				: { origin: window };
 			const recovery = startLostGameRecovery({
 				readAreas: readSetupAreas,
 				startTable: startGame,
-				isSetupReview: () => isSetupReviewActive,
 			});
 			checkpointStore = buildCheckpointStore({
 				readClock: Date.now,

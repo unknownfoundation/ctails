@@ -14,7 +14,7 @@ export const balloonFrameSignal = (site, target, mode) =>
 		? target.searchParams.get("signal")
 		: null;
 
-// A signal frame is still: the pinned clock and stopped animation timeline keep the same bar reading.
+// A signal frame is still: its bar either has no run, or its run is held at the start by the pinned clock and the stopped animation timeline.
 export const holdBalloonSignal = async (tab, target, signal) => {
 	const answer = await tab.send("Animation.setPlaybackRate", {
 		playbackRate: 0,
@@ -34,9 +34,12 @@ export const holdBalloonSignal = async (tab, target, signal) => {
 		const transition = fill?.getAnimations().find(
 			(animation) => ["width", "inline-size"].includes(animation.transitionProperty)
 		);
+		const run = Number(timer?.style.getPropertyValue("--run"));
+		const isStill = transition
+			? run === ${Number(signal) * MILLISECONDS_PER_SECOND} && transition.effect.getComputedTiming().progress === 0
+			: run === 0;
 		return timer?.dataset.signal === ${JSON.stringify(signal)} &&
-			Number(timer.style.getPropertyValue("--run")) === ${Number(signal) * MILLISECONDS_PER_SECOND} &&
-			transition?.effect.getComputedTiming().progress === 0 &&
+			isStill &&
 			barWidth > 0 && fillWidth > 0 &&
 			Math.abs(fillWidth - barWidth * ${fraction}) <= ${LAYOUT_UNIT};
 	})()`);

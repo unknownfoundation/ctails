@@ -78,7 +78,6 @@ const openPlainForest = async (
 				...startLostGameRecovery({
 					readAreas: readSetupAreas,
 					startTable: startGame,
-					isSetupReview: () => false,
 				}),
 			})
 		: buildCheckpointStore({

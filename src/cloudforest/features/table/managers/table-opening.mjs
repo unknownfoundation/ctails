@@ -89,6 +89,7 @@ let readAreaOrder;
 let readCheckpointStore;
 
 let readPreferences;
+let buildDealSeed;
 
 let readAnswerHistory;
 
@@ -112,8 +113,6 @@ export let playDraft;
 
 export let shouldShowCardCaptions;
 
-export let isReviewing;
-
 const buildRestoredTableDraft = (tablePosition, names) => {
 	return {
 		...buildRestoredTableSettings(tablePosition),
@@ -128,7 +127,6 @@ const buildPlayingSession = (gameId, areas, options = {}) => {
 	// Both links leave by the same rules page and resume the same table on return.
 	paintRulesAddress(pageDocument, findElement, gameData.rulesPages[gameId]);
 	const cards = areas.flatMap((id) => readDeck(id));
-	isReviewing = Boolean(options.keeper);
 	shouldShowCardCaptions =
 		options.captionShown ?? gameData.offers[gameId].captionShown;
 	isTableLost = false;
@@ -172,7 +170,7 @@ const buildPlayingSession = (gameId, areas, options = {}) => {
 					seed >= 0 &&
 					seed < TABLE_SEED_RANGE
 						? seed
-						: buildRandomTableSeed(),
+						: buildDealSeed(),
 				tableId: buildTableId(),
 			};
 		},
@@ -273,6 +271,7 @@ export const bindTableOpening = ({
 	readAreaOrder: readAreaOrderInput,
 	readCheckpointStore: readCheckpointStoreInput,
 	readPreferences: readPreferencesInput,
+	buildDealSeed: buildDealSeedInput = buildRandomTableSeed,
 	readAnswerHistory: readAnswerHistoryInput,
 	takeLostGame: takeLostGameInput,
 	startReplacementGame: startReplacementGameInput,
@@ -293,6 +292,7 @@ export const bindTableOpening = ({
 	readAreaOrder = readAreaOrderInput;
 	readCheckpointStore = readCheckpointStoreInput;
 	readPreferences = readPreferencesInput;
+	buildDealSeed = buildDealSeedInput;
 	readAnswerHistory = readAnswerHistoryInput;
 	takeLostGame = takeLostGameInput;
 	startReplacementGame = startReplacementGameInput;
@@ -324,16 +324,24 @@ export const startPlayReview = async (gameId) => {
 		loadPlayCheckpoint: () => ({ table: tablePosition, events: [] }),
 		saveCheckpointTransition: (_expectedPosition, applyMove) => applyMove(),
 		saveOpeningCheckpoint: ({ start }) => start(),
+		clearTableCheckpoint: () => undefined,
 	};
-	// A review clock stands at the printed instant until somebody acts on the table.
-	let origin = null;
-	const readReviewNow = () => {
-		if (origin === null) origin = readPlayClock();
-		return (tablePosition.runningSince ?? 0) + readPlayClock() - origin;
-	};
+	// Showing the question also reads the clock. Only the first accepted move can release it.
+	let firstMoveAt;
+	const initialTime = tablePosition.runningSince ?? 0;
 	buildPlayingSession(tablePosition.game, tablePosition.areas, {
 		keeper,
-		now: readReviewNow,
+		now: () =>
+			firstMoveAt === undefined
+				? initialTime
+				: initialTime + readPlayClock() - firstMoveAt,
+		paint(current, events, action) {
+			if (action && firstMoveAt === undefined) {
+				firstMoveAt = readPlayClock();
+				startPlayClock();
+			}
+			return applyPlayingPosition(current, events, action);
+		},
 	});
 	const reviewState = parameters.get(parameterNames.state);
 	if ([COVER_BACK, COVER_SLEPT].includes(reviewState))

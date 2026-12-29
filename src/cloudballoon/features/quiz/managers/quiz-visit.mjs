@@ -1,6 +1,5 @@
 // The catalogue and answer histories stay available while area parts are unloaded.
 
-import { parameters, reviewParameters } from "../../../adapters/address.mjs";
 import { buildBrowserAnswerHistory } from "../../../adapters/answer-history.mjs";
 import {
 	listQuizElements,
@@ -32,8 +31,6 @@ export let answerHistory;
 
 export let rows;
 
-let defaultRow;
-
 // A storage event can name a retired group whose answers belong to a different area.
 const onAnswerHistoryStorage = () => {
 	answerHistory?.loadPreviousProgress();
@@ -62,12 +59,12 @@ export const applyQuizTime = (seconds) => {
 	preference = selectQuizTime(preference, seconds, rules);
 };
 
-export const startQuizVisit = (loaded, requestedLength) => {
+export const startQuizVisit = (loaded, { requestedLength, origin }) => {
 	quizCatalogue = loaded;
 	preference = buildQuizPreference(rules, requestedLength);
 	answerHistory = buildBrowserAnswerHistory({
 		catalogue: quizCatalogue,
-		origin: window,
+		origin,
 		notice: showLostAnswersNotice,
 		unavailable: showStorageUnavailableNotice,
 	});
@@ -76,9 +73,6 @@ export const startQuizVisit = (loaded, requestedLength) => {
 
 export const bindQuizVisit = () => {
 	rows = listQuizElements(`.${QUIZ_ROW_CLASS}`);
-	defaultRow = findQuizRow(readQuizElement(SETUP_DIALOG).dataset.area);
-	selectQuizRow(
-		findQuizRow(parameters.get(reviewParameters.area)) || defaultRow,
-	);
+	selectQuizRow(findQuizRow(readQuizElement(SETUP_DIALOG).dataset.area));
 	window.addEventListener(STORAGE_EVENT, onAnswerHistoryStorage);
 };

@@ -16,6 +16,15 @@ export default [
 		writers: ["src/cloudsoup/page-registry.mjs#states"],
 	},
 	{
+		name: "load",
+		pages: ["cloudsoup/storage/index.html"],
+		values:
+			"loading or failed: the waiting or retry state of a search in a review build",
+		appliesTo: "Reference pages with a search query",
+		readers: ["src/cloudsoup/app.mjs"],
+		writers: ["src/cloudsoup/page-registry.mjs#states"],
+	},
+	{
 		name: "q",
 		pages: ["cloudsoup/storage/index.html"],
 		values:

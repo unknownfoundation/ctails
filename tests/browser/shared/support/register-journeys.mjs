@@ -9,7 +9,7 @@ import { browser } from "./browser-session.mjs";
 import { test, usingBrowser } from "./register-case.mjs";
 import { registerJourneyCases } from "./register-pages.mjs";
 import { readSceneList } from "./scene-list.mjs";
-import { PHONE_BELOW, viewsOf } from "./viewports.mjs";
+import { PHONE_TAG_BELOW, viewsOf } from "./viewports.mjs";
 
 const SESSION_PORT = 9270;
 
@@ -17,7 +17,7 @@ const OPEN_WAIT_MS = 700;
 
 const STEP_PAUSE_MS = 300;
 
-const deviceTag = (width) => (width < PHONE_BELOW ? "@phone" : "@desktop");
+const deviceTag = (width) => (width < PHONE_TAG_BELOW ? "@phone" : "@desktop");
 
 // The names of the address cases a site's journeys list holds, so the pages kind leaves them to the journeys.
 export const journeyCaseNames = (site, kind = "journeys") =>

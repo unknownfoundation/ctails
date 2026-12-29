@@ -4,10 +4,10 @@ export default {
 	items: [
 		{
 			$comment:
-				"The bar's four dresses: the plate in the product's colour, its logo on a disc of the bar's ground. A page dresses it by data-product on <html>; the design system's sheet by data-dress on the bar. Every name 4.5:1 on its plate, every mark 3:1 on its disc.",
+				"The bar's four dresses: the plate in the product's colour, its logo on a disc of the bar's ground. A page dresses it by data-product on <html>. Every name 4.5:1 on its plate, every mark 3:1 on its disc.",
 		},
 		{
-			selector: '[data-product="cloudsoup"] .fam, .fam[data-dress="cloudsoup"]',
+			selector: '[data-product="cloudsoup"] .fam',
 			tokens: [
 				{ name: "--fam-background", $value: "#ffffff", $type: "color" },
 				{ name: "--fam-ink", $value: "#10131c", $type: "color" },
@@ -40,8 +40,7 @@ export default {
 			],
 		},
 		{
-			selector:
-				'[data-product="cloudballoon"] .fam, .fam[data-dress="cloudballoon"]',
+			selector: '[data-product="cloudballoon"] .fam',
 			tokens: [
 				{ name: "--fam-background", $value: "#f3f8fd", $type: "color" },
 				{ name: "--fam-ink", $value: "#1f3566", $type: "color" },
@@ -69,8 +68,7 @@ export default {
 			],
 		},
 		{
-			selector:
-				'[data-product="cloudforest"] .fam, .fam[data-dress="cloudforest"]',
+			selector: '[data-product="cloudforest"] .fam',
 			tokens: [
 				{ name: "--fam-background", $value: "#0c1611", $type: "color" },
 				{ name: "--fam-ink", $value: "#f1e8cf", $type: "color" },
@@ -93,8 +91,7 @@ export default {
 			],
 		},
 		{
-			selector:
-				'[data-product="cloudsunset"] .fam, .fam[data-dress="cloudsunset"]',
+			selector: '[data-product="cloudsunset"] .fam',
 			tokens: [
 				{ name: "--fam-background", $value: "#1a1820", $type: "color" },
 				{ name: "--fam-ink", $value: "#e9e4f0", $type: "color" },
@@ -121,8 +118,7 @@ export default {
 				"The foot's four dresses. The quiet button keeps one colour in every state: its face and block are the product's own raised panel or quiet button.",
 		},
 		{
-			selector:
-				'[data-product="cloudsoup"] .foot, .foot[data-dress="cloudsoup"]',
+			selector: '[data-product="cloudsoup"] .foot',
 			tokens: [
 				{
 					$comment:
@@ -144,8 +140,7 @@ export default {
 			],
 		},
 		{
-			selector:
-				'[data-product="cloudballoon"] .foot, .foot[data-dress="cloudballoon"]',
+			selector: '[data-product="cloudballoon"] .foot',
 			tokens: [
 				{
 					$comment:
@@ -173,8 +168,7 @@ export default {
 			],
 		},
 		{
-			selector:
-				'[data-product="cloudforest"] .foot, .foot[data-dress="cloudforest"]',
+			selector: '[data-product="cloudforest"] .foot',
 			tokens: [
 				{
 					$comment:
@@ -190,8 +184,7 @@ export default {
 			],
 		},
 		{
-			selector:
-				'[data-product="cloudsunset"] .foot, .foot[data-dress="cloudsunset"]',
+			selector: '[data-product="cloudsunset"] .foot',
 			tokens: [
 				{
 					$comment:

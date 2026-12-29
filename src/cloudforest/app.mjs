@@ -14,7 +14,25 @@ import {
 	applyAnswerIndex,
 	startAnswerIndex,
 } from "./adapters/answer-index.mjs";
-import { root, startBoardPage, table } from "./adapters/board-page.mjs";
+import {
+	address,
+	parameterNames,
+	pageDocument,
+	root,
+	startBoardPage,
+	table,
+} from "./adapters/board-page.mjs";
+import {
+	ACTION_RESUME,
+	ACTION_VISIBLE,
+	ACTION_WAKE,
+	COVER_REASON_AWAY,
+	COVER_REASON_SLEEP,
+	PAGE_SCREEN,
+} from "./consts/game-vocabulary.mjs";
+import { HOME_PAGE } from "./consts/resource-addresses.mjs";
+import { isPageHidden } from "./adapters/page-lifecycle.mjs";
+import { hasReviewAddress } from "./adapters/address.mjs";
 import { buildCheckpointStore } from "./adapters/checkpoint-store.mjs";
 import {
 	hasValidSetupPortraits,
@@ -61,7 +79,6 @@ import {
 	hideSetup,
 	isGameStorageUnavailable,
 	isSetupOpen,
-	isSetupReviewActive,
 	isStartPending,
 	populatedAreas,
 	readAreaName,
@@ -114,7 +131,6 @@ import {
 	bindPauseCover,
 	bindPauseOwlKeyAction,
 	bindPileMotion,
-	bindPlayWake,
 	bindQuestionWindow,
 	bindQuestionWindowElements,
 	bindSeats,
@@ -165,22 +181,27 @@ let checkpointStore;
 
 let tableSettingsStore;
 
-const startStores = (isSetupReview) => {
-	const source = isSetupReview
-		? buildReviewPreferenceOrigin()
-		: { origin: window };
+const applyNoPageEffect = () => undefined;
+const readSampleSeed = () => 0;
+const readReturnAction = (covers) => {
+	if (!isPageHidden(pageDocument) && covers.includes(COVER_REASON_AWAY))
+		return ACTION_VISIBLE;
+	if (covers.includes(COVER_REASON_SLEEP)) return ACTION_WAKE;
+	return ACTION_RESUME;
+};
+const startStores = (source, reportHistory, reportLoss) => {
 	const recovery = startLostGameRecovery({
 		readAreas: readSetupAreas,
 		startTable: () => startGame(),
-		isSetupReview: () => isSetupReviewActive,
 	});
 	checkpointStore = buildCheckpointStore({
 		...source,
 		...recovery,
+		notice: reportLoss ?? recovery.notice,
 		readClock: Date.now,
 		fingerprint: gameData.fingerprint,
 	});
-	startAnswerIndex(source, showAnswerStorageNotice);
+	startAnswerIndex(source, reportHistory);
 	tableSettingsStore = buildTableSettings({
 		...source,
 		maximumCharacters: gameData.shared.seatNames.maximumCharacters,
@@ -191,7 +212,7 @@ const startStores = (isSetupReview) => {
 	return tableSettingsStore;
 };
 
-const bindOpeningFeatures = () => {
+const bindOpeningFeatures = (review, updateWake) => {
 	bindParts({
 		readQuestionWindow: () => questionWindow,
 		bindQuestionWindowElements,
@@ -217,8 +238,10 @@ const bindOpeningFeatures = () => {
 		applyPlayFocus,
 	});
 	bindPause({
-		applyPlayWake,
-		isSetupReview: () => isSetupReviewActive,
+		catalogue: review
+			? `${HOME_PAGE}?${parameterNames.screen}=${PAGE_SCREEN.setup}`
+			: HOME_PAGE,
+		applyPlayWake: updateWake,
 		isGameStorageUnavailable: () => isGameStorageUnavailable,
 	});
 	bindCritterMotion({ showTableSpeech });
@@ -231,13 +254,14 @@ const bindOpeningFeatures = () => {
 		applyWrappedNames,
 	});
 	bindStartTable({
-		applyPlayingCheckpointRecovery,
+		applyPlayingCheckpointRecovery: review
+			? () => false
+			: applyPlayingCheckpointRecovery,
 		startPlayReview,
 		startPlaying,
 		applyTableResources,
 		loadBoardViews,
 	});
-	bindPlayWake(() => isSetupReviewActive);
 	bindTableLeaving({
 		readPreferences: () => tableSettingsStore,
 		applyAnswerIndex,
@@ -248,8 +272,9 @@ const bindOpeningFeatures = () => {
 	});
 };
 
-const bindPlayFeatures = () => {
+const bindPlayFeatures = (review, updateWake) => {
 	bindTableOpening({
+		buildDealSeed: review ? readSampleSeed : undefined,
 		showReviewNotice,
 		applySetupPrompt,
 		readAreaOrder: () => populatedAreas,
@@ -261,26 +286,31 @@ const bindPlayFeatures = () => {
 		applyAnswerIndex,
 	});
 	bindTableSessionActions({
+		readResumeAction: review ? readReturnAction : undefined,
 		startAfterRules,
-		isSetupReview: () => isSetupReviewActive,
 	});
 	bindPileMotion({ readViewportHeight });
 	bindTablePainting({
 		observeViewportResize: bindViewportResize,
 		applyTableOwl,
-		applyPlayWake,
+		applyPlayWake: updateWake,
 		applySceneSoundCues,
 		applyAfterPlayFocus,
 		clearTurnLightHold,
-		showPlayReport,
+		showPlayReport: (position, action) =>
+			showPlayReport(
+				position,
+				!review ||
+					Boolean(action) ||
+					address.get(parameterNames.ceremony) === "1",
+			),
 		applyTurnLightHold,
 		applyActingSeat,
 		applyDecks,
 		applyDealOwl,
 		applySeatLights,
 		onTableEvent,
-		isSetupReview: () => isSetupReviewActive,
-		readCheckpointStore: () => checkpointStore,
+		readCheckpointStore: () => (review ? undefined : checkpointStore),
 		showTabsNotice,
 		hideSetup,
 	});
@@ -288,7 +318,9 @@ const bindPlayFeatures = () => {
 		applyPlayFocus,
 		applyQuietFocus,
 		applyPointerPause,
-		onTablePress,
+		onTablePress: review
+			? (event) => onTablePress(event, applyNoPageEffect)
+			: onTablePress,
 		clearCardLifts,
 		applyPlayIntent,
 		readTableScene: () => tableScene,
@@ -299,8 +331,8 @@ const bindPlayFeatures = () => {
 		readSetupAreaNames: () => readAreaNames(areaChips),
 	});
 	bindSetup({
+		buildPresentationSeed: review ? readSampleSeed : undefined,
 		applyQuietFocus,
-		isSetupReview: () => isSetupReviewActive,
 		applyRestoredSettings,
 		showAreasLine,
 		readSetupAreas,
@@ -312,6 +344,7 @@ const bindPlayFeatures = () => {
 		isOutsideSheet,
 	});
 	bindAreas({
+		suggestSeatName: review ? applyNoPageEffect : undefined,
 		startGame,
 		buildSetupDraft,
 		hasValidSetupPortraits,
@@ -337,8 +370,10 @@ export const startPage = (settings) => {
 		bindPauseOwlKeyAction();
 	});
 	bindMotionPreference(globalThis, applyReducedEndingMotion);
-	bindOpeningFeatures();
-	bindPlayFeatures();
+	const review = hasReviewAddress(address, parameterNames);
+	const updateWake = review ? applyNoPageEffect : applyPlayWake;
+	bindOpeningFeatures(review, updateWake);
+	bindPlayFeatures(review, updateWake);
 	bindScrollbarRoom();
 	bindPageNotices();
 	bindSiteBar();
@@ -356,14 +391,23 @@ export const startPage = (settings) => {
 	startTablePainting();
 	startQuestionWindow();
 	startSetup();
-	startAreas(startStores);
+	startAreas(() =>
+		review
+			? startStores(
+					buildReviewPreferenceOrigin(),
+					applyNoPageEffect,
+					applyNoPageEffect,
+				)
+			: startStores({ origin: window }, showAnswerStorageNotice),
+	);
 	bindSoundCues();
 	startTableMotionState();
 	startAboutSheet();
-	bindTableVisibility();
+	if (!review) bindTableVisibility();
 	root.classList.replace("script-not-ready", "script-ready");
 	startEntrance();
 	startTableControls();
-	startAddress().catch(showGameProblem);
+	const opening = startAddress().catch(showGameProblem);
 	startTabTitle(readSetupGame);
+	return opening;
 };

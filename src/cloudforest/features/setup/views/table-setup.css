@@ -38,9 +38,6 @@
 .areas .area-chips {
 	margin-block-start: var(--space-2);
 }
-.areas .subtitle {
-	margin-block-start: var(--space-3);
-}
 .set:not([data-ways]) .group.way {
 	display: none;
 }
@@ -79,10 +76,6 @@ textarea.name-in {
 		);
 	}
 }
-/* a game the chosen areas cannot deal: the line says why, in the warning's tone, and Start holds */
-.areas .warning.not-offered {
-	display: block;
-}
 /* a window too short for the sheet's head, its page and its foot at once (a phone on its side, a page zoomed to 400%):
    the whole sheet scrolls, its head with it, and the foot with Back, Next and Start stays at its bottom */
 @media (--condition-setup-shallow) {
@@ -98,15 +91,6 @@ textarea.name-in {
 		inset-block-end: 0;
 		background: var(--paper);
 	}
-}
-.warning {
-	display: none;
-	margin-block-start: var(--space-3);
-	padding: var(--space-2) var(--space-3);
-	border-radius: var(--radius-2);
-	background: var(--paper-dark);
-	color: var(--paper-ink);
-	font-weight: 700;
 }
 @scope (:root[data-screen-class="phone"]) {
 	.set-pages {

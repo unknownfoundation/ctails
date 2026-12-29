@@ -21,15 +21,14 @@ const UNAVAILABLE_LENGTH_PATTERN = /Unavailable length 60/;
 
 const UNAVAILABLE_QUESTION_TIME_PATTERN = /Unavailable question time 45/;
 
-it("takes the requested row when present and registers one storage listener for the visit", (test) => {
+it("takes the row Set the quiz names and registers one storage listener for the visit", (test) => {
 	const listeners = [];
 	const rows = [
 		{ dataset: { area: "compute" } },
 		{ dataset: { area: "storage" } },
 	];
 	supplyQuizDocument(test, {
-		query: "area=storage",
-		nodes: { "#dialog-set": { dataset: { area: "compute" } } },
+		nodes: { "#dialog-set": { dataset: { area: "storage" } } },
 		lists: { ".quiz-row": rows },
 		window: { addEventListener: (type) => listeners.push(type) },
 	});
@@ -40,8 +39,11 @@ it("takes the requested row when present and registers one storage listener for 
 });
 
 it("offers the preferred length and time of the visit, which the visitor changes only to an available choice", (test) => {
-	supplyQuizDocument(test, { rules, window: { localStorage: storeOf() } });
-	startQuizVisit({ areas: {}, fingerprint: "visit" }, 40);
+	supplyQuizDocument(test, { rules });
+	startQuizVisit(
+		{ areas: {}, fingerprint: "visit" },
+		{ requestedLength: 40, origin: { localStorage: storeOf() } },
+	);
 
 	assert.deepEqual(readQuizOffer(100), {
 		length: 40,
@@ -80,10 +82,13 @@ it("starts a visit with the loaded catalogue, its answer history and the buttons
 	supplyQuizDocument(test, {
 		rules,
 		lists: { "button[disabled]": buttons },
-		window: { localStorage: storeOf() },
 	});
 
-	startQuizVisit(catalogue, 20);
+	const store = storeOf();
+	startQuizVisit(catalogue, {
+		requestedLength: 20,
+		origin: { localStorage: store },
+	});
 
 	assert.equal(quizCatalogue, catalogue);
 	assert.deepEqual(
@@ -92,4 +97,5 @@ it("starts a visit with the loaded catalogue, its answer history and the buttons
 	);
 	answerHistory.saveAnsweredId("storage", "storage/000");
 	assert.deepEqual(answerHistory.readAnsweredIds("storage"), ["storage/000"]);
+	assert.equal(store.length, 1, "the visit writes to the store it was given");
 });

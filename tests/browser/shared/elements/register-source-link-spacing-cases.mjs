@@ -4,7 +4,7 @@ import {
 	checkBalloonVerdictLinks,
 	measureBalloonVerdictLinks,
 } from "../../cloudballoon/support/verdict-links.mjs";
-import { PHONE, VIEWS, builtAddress } from "../support/look/catalogue-page.mjs";
+import { PHONE, VIEWS, builtAddress } from "../support/look/built-pages.mjs";
 
 const checkOk = ({ seen, product, width }) => {
 	assert.ok(

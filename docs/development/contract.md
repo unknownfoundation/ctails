@@ -1,6 +1,6 @@
 # Family Contract
 
-The four sites share a navigation bar, a foot, common controls and a window model. Each keeps its own character through its palette, shape, shadow, scene and drawings. The [design system](../design-system/index.html) shows the components and their states.
+The four sites share a navigation bar, a foot, common controls and a window model. Each keeps its own character through its palette, shape, shadow, scene and drawings. The [design system](build.md#design-system) opens a site's states at three widths.
 
 ## Evidence
 

@@ -317,3 +317,44 @@ for (const [title, rejected] of [
 		);
 	});
 }
+
+it("counts the time after a player's first choice and leaves the time spent looking at a review question out", async () => {
+	let instant = 0;
+	const { runtime } = createBoardRuntime({
+		generated: true,
+		address: new URLSearchParams("state=played"),
+		now: () => instant,
+	});
+	await runtime.opening();
+	const { question, turnSeat } = runtime.table;
+	assert.equal(question.picks.length, 0);
+	instant = 81000;
+	await runtime.applyPlayAction({
+		type: "pick",
+		choice: question.choices[0],
+		id: question.id,
+	});
+	assert.deepEqual(Array.from(runtime.table.question.picks), [
+		question.choices[0],
+	]);
+	assert.equal(runtime.table.seatTimes[turnSeat], 0);
+	instant += 2000;
+	await runtime.applyPlayAction({ type: "clock" });
+	assert.equal(runtime.table.seatTimes[turnSeat], 2000);
+});
+
+it("a spoken miss on the three-player ladder takes the player down from the first rung", async () => {
+	const { runtime } = createBoardRuntime({
+		generated: true,
+		address: new URLSearchParams(
+			"game=ladder&state=shown&answers=aloud&seats=3",
+		),
+	});
+	await runtime.opening();
+	const { ladder, turnSeat } = runtime.table;
+	assert.equal(ladder.rungs[turnSeat], 1);
+	await runtime.clickControl({
+		element: runtime.page.querySelector('[data-verdict-pick="wrong"]'),
+	});
+	assert.equal(runtime.table.ladder.rungs[turnSeat], 0);
+});

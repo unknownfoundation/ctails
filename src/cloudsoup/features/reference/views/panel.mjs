@@ -232,6 +232,9 @@ export const buildPanelView = ({
 		});
 	};
 
+	const renderKindHead = (headId, panelKind, label) =>
+		`<div class="kind-head"><h2 id="${headId}" tabindex="-1">${renderPanelKindMark(panelKind)}${renderLabelledWord(label)}</h2></div>`;
+
 	const renderPanel = (entry, card, pagePath) => {
 		const {
 			panelKind,
@@ -247,7 +250,7 @@ export const buildPanelView = ({
 		const groupTable = comparison
 			? renderGroupComparison(comparison, card)
 			: "";
-		return `<section class="panel" data-kind="${panelKind}" id="${id}" aria-labelledby="${headId}"><div class="kind-head"><h2 id="${headId}" tabindex="-1">${renderPanelKindMark(panelKind)}${renderLabelledWord(label)}</h2></div>
+		return `<section class="panel" data-kind="${panelKind}" id="${id}" aria-labelledby="${headId}">${renderKindHead(headId, panelKind, label)}
 ${sections.join("\n")}${groupTable}</section>`;
 	};
 

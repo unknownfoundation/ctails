@@ -1,12 +1,9 @@
-// Bind the page only when the review address allows its script.
-
 import {
 	RULES_ID,
 	SCRIPT_NOT_READY,
 	SCRIPT_WORDS_ID,
 	WORLD_CLASS,
 } from "../consts/quiz-page-selectors.mjs";
-import { NO_SCRIPT, reviewState, writeQuizAddress } from "./address.mjs";
 import { writeQuizWords } from "./script-words.mjs";
 import { bindSoundCues } from "./sound-cues.mjs";
 import { bindTokenReads } from "./token-reads.mjs";
@@ -38,11 +35,17 @@ export const focusQuizHeading = (element) =>
 export const scrollQuizIntoView = (element) =>
 	element.scrollIntoView({ block: "nearest" });
 
-export const writeQuizPageBindings = (settings, readQuizElements) => {
-	writeQuizAddress(settings);
-	if (reviewState === NO_SCRIPT) {
+const resolveOrdinaryOpening = () => ({ isScripted: true });
+
+// The opening is resolved inside the one call that comes before the keys, so a page whose script stays out binds none of them.
+export const writeQuizPageBindings = (
+	readQuizElements,
+	resolveOpening = resolveOrdinaryOpening,
+) => {
+	const opening = resolveOpening();
+	if (!opening.isScripted) {
 		document.documentElement.className = SCRIPT_NOT_READY;
-		return;
+		return null;
 	}
 	world = readQuizElement(`.${WORLD_CLASS}`);
 	({ questionCards, end } = readQuizElements());
@@ -52,4 +55,5 @@ export const writeQuizPageBindings = (settings, readQuizElements) => {
 		JSON.parse(readQuizElement(`#${RULES_ID}`).textContent),
 	);
 	bindTokenReads();
+	return opening;
 };

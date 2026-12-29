@@ -42,7 +42,7 @@ describe("Focus after pausing", () => {
 		bindQuestionWindowElements(question, {});
 		pause = page.getElementById("pause");
 		bindPauseControls(null, pause, page.getElementById("lamp"));
-		bindTableSessionActions({ isSetupReview: () => false });
+		bindTableSessionActions({});
 		bindTablePainting({ applyAfterPlayFocus, applySceneSoundCues });
 		const seat = table.querySelector(
 			`.seat[data-seat="${play.table.turnSeat}"]`,

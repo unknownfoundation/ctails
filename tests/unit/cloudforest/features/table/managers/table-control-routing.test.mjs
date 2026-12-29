@@ -25,7 +25,6 @@ it("intercepts the plain home press while leaving a new-tab press alone", async 
 	globalThis.window.addEventListener = () => undefined;
 	bindPause({
 		applyPlayWake: () => undefined,
-		isSetupReview: () => false,
 		isGameStorageUnavailable: () => false,
 	});
 	startPause();

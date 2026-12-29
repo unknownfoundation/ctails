@@ -91,6 +91,16 @@ describe("a condition in a table", () => {
 		assert.deepEqual(conditionsOf([...listMarkupNodes(second)]), []);
 	});
 
+	it("stands in a table whose every column has its heading's role", () => {
+		const headings = render([["16", SHORT]]).filter(
+			(node) => node.attributes?.role === "columnheader",
+		);
+		assert.deepEqual(
+			headings.map((heading) => heading.attributes.scope),
+			["col", "col"],
+		);
+	});
+
 	it("is never inside a column heading", () => {
 		const nodes = render([
 			["16", SHORT],

@@ -73,14 +73,14 @@
 		var(--button-padding, var(--button-default-padding))
 	);
 }
-.action-button:is(:hover, .is-hover) > span,
-.press-control:is(:hover, .is-hover) > .press-face {
+.action-button:hover > span,
+.press-control:hover > .press-face {
 	transform: translateY(var(--control-hover-lift));
 	background: var(--press-face-hover, var(--button-face));
 	color: var(--press-ink-hover, var(--button-ink));
 }
-.action-button:is(:active, .is-down) > span,
-.press-control:is(:active, .is-down) > .press-face {
+.action-button:active > span,
+.press-control:active > .press-face {
 	transform: translate(var(--button-shadow-x, 0px), var(--button-depth));
 	background: var(
 		--press-face-down,
@@ -88,7 +88,7 @@
 	);
 	color: var(--press-ink-down, var(--press-ink-hover, var(--button-ink)));
 }
-:is(.action-button, .press-control):is(:focus-visible, .is-focus) {
+:is(.action-button, .press-control):focus-visible {
 	outline: var(--line) solid var(--button-focus, var(--local-focus));
 	outline-offset: var(--ring-gap);
 }

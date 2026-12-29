@@ -78,14 +78,6 @@ export const browserImportValues = (name, boundary) => {
 	}
 };
 
-export const builtinImportValues = (source, name) => {
-	const builtin = edge(name, target(name), "core");
-	return [
-		row(source, [builtin]),
-		{ ...row(builtin.resolved), coreModule: true },
-	];
-};
-
 export const viewImportValues = (view, imported) => [
 	row(view, [edge(imported, imported)]),
 	row(imported),

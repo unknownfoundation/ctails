@@ -105,7 +105,7 @@ it("accepts a listed system folder beside the roles and refuses an unlisted one"
 			"scripts/build/site/site.mjs": code,
 			"scripts/build/site/site.test.mjs": code,
 			"scripts/design-system/design-system.mjs": code,
-			"scripts/design-system/model/derive-catalogue.mjs": code,
+			"scripts/design-system/menu/render-menu-page.mjs": code,
 		}),
 	);
 	assert.equal(system.code, 0, system.lines.join("\n"));

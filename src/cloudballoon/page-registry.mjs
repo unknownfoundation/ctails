@@ -12,26 +12,25 @@ export default {
 			state: "",
 			shows:
 				"the home as a plain visit opens it: the large masthead and the list of quizzes",
-			plays:
-				"two clouds part (on a desktop the pair beside the panel) as the aerostat rises with them, then the sun opens its rays once; the masthead's aerostat rises once",
 		},
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=home",
-			shows: "the home: the large masthead and the list of quizzes",
-			plays:
-				"the masthead's aerostat rises on entrance and on a press. Pressing the sun opens its rays. Pressing the score aerostat lights its burner and lifts it above its score.",
+			choice: "overview",
+			shows: "The home page shows the quizzes under the large masthead.",
 		},
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=home&dialog=about",
-			shows: "the dialog About this page over the dimmed home",
+			choice: "about",
+			shows: "The About this page dialog sits over the dimmed home page.",
 		},
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=home&notice=1",
+			choice: "lost-answers",
 			shows:
-				"The information notice on the home after an unreadable saved answer history. “Got it” dismisses it.",
+				"A notice says the saved answers are lost. The quizzes remain available.",
 		},
 		{
 			page: "cloudballoon/index.html",
@@ -47,14 +46,15 @@ export default {
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=setup",
-			shows:
-				"“Set the quiz” over the home with the Storage name and icons, all three question-count choices and 2 min per question selected under “Time to answer”",
+			choice: "ready-to-start",
+			shows: "The Storage icons sit above the quiz lengths and time limits.",
 		},
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=question",
+			choice: "one-answer",
 			shows:
-				"question 3 of 8, the second missed before it: the small masthead, where the quiz stands, the fresh question clock, the stem and its choices",
+				"Question 3 of 8 needs one answer. A full clock sits above the choices.",
 		},
 		{
 			page: "cloudballoon/index.html",
@@ -77,8 +77,8 @@ export default {
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=question&signal=10",
-			shows:
-				"a question at ten seconds left, the bar and the figure in their late colour, and the ten-second announcement",
+			choice: "ten-seconds-left",
+			shows: "The number and the clock bar change colour at ten seconds.",
 		},
 		{
 			page: "cloudballoon/index.html",
@@ -88,12 +88,14 @@ export default {
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=question&dialog=away",
-			shows: "the paused question waiting for Resume quiz",
+			choice: "paused",
+			shows: "A paused question waits with its clock stopped.",
 		},
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=question&dialog=leave",
-			shows: "the dialog Leave the quiz? over a question",
+			choice: "leaving",
+			shows: "The leave dialog offers a return to the current question.",
 		},
 		{
 			page: "cloudballoon/index.html",
@@ -122,8 +124,8 @@ export default {
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=wrong",
-			shows:
-				"Question 3 with “Not this one”, the judged choices with their explanations and sources",
+			choice: "wrong",
+			shows: "The verdict marks the wrong answer and explains each choice.",
 		},
 		{
 			page: "cloudballoon/index.html",
@@ -134,23 +136,22 @@ export default {
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=late",
+			choice: "time-up",
 			design: "?state=timeout",
-			shows:
-				"Question 3 with “Time is up.” and the right answer marked. “Next question” opens question 4.",
+			shows: "The clock runs out. The verdict marks the right answer.",
 		},
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=end",
+			choice: "some-missed",
 			shows:
-				"the report: five right, three missed and “Missed answers”. The flag’s cloud stands halfway up the sky and the sun grows.",
+				"The report shows five right answers and three misses. The flag sits halfway up the pole.",
 		},
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=summit",
-			shows:
-				"the summit's yellow report: every answer right and “Nothing missed.”",
-			plays:
-				"the rays turn three times by a twelfth and rest within five seconds. Pressing the resting sun repeats the motion",
+			choice: "nothing-missed",
+			shows: "The report says “Nothing missed.” The flag sits at the top.",
 		},
 		{
 			page: "cloudballoon/index.html",
@@ -198,13 +199,15 @@ export default {
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=setup&load=loading",
-			shows: "“Loading the questions…” with Start disabled",
+			choice: "loading-quiz",
+			shows:
+				"The loading message replaces the questions. Start is unavailable.",
 		},
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=setup&load=failed",
-			shows:
-				"The error notice offers Retry while Start stays visible and disabled",
+			choice: "failed-quiz",
+			shows: "The failure notice offers Retry. Start stays unavailable.",
 		},
 		{
 			page: "cloudballoon/index.html",
@@ -236,7 +239,9 @@ export default {
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=paired-evidence",
-			shows: "Two correct answers with their own Cloud Soup and AWS page chips",
+			choice: "right",
+			shows:
+				"The verdict explains both right answers and links to their sources.",
 		},
 		{
 			page: "cloudballoon/index.html",
@@ -247,8 +252,9 @@ export default {
 		{
 			page: "cloudballoon/index.html",
 			state: "?state=longstem&area=analytics",
+			choice: "two-answers",
 			shows:
-				"A long question about transforming and delivering events and accessing topics, with its service choices",
+				"Two marked choices fill the longest question. The confirmation button is ready.",
 		},
 		{
 			page: "cloudballoon/index.html",
@@ -313,5 +319,95 @@ export default {
 			state: "?state=setup&area=identity&steps=12",
 			shows: "Setup with a 12-question review pool and no length choices",
 		},
+	],
+	animations: [
+		{
+			choice: "page-opens",
+			page: "cloudballoon/index.html",
+			state: "",
+			plays:
+				"The clouds part and the logo’s aerostat rises. The sun opens its rays.",
+		},
+		{
+			choice: "logo-pressed",
+			page: "cloudballoon/index.html",
+			state: "?state=home",
+			press: ".masthead-large .masthead-logo",
+			plays: "The logo’s aerostat dips and rises again.",
+		},
+		{
+			choice: "sun-pressed",
+			page: "cloudballoon/index.html",
+			state: "?state=home",
+			press: ".sun",
+			plays: "The sun opens its rays.",
+		},
+		{
+			choice: "aerostat-pressed",
+			page: "cloudballoon/index.html",
+			state: "?state=home",
+			press: ".flyer .aerostat",
+			plays: "The burner lights and lifts the aerostat above the score.",
+		},
+		{
+			choice: "right",
+			page: "cloudballoon/index.html",
+			state: "?state=question",
+			press:
+				'.question.is-current [data-choice="bucket-event-destination-notifications"]',
+			plays:
+				"The aerostat climbs as the clouds sink. The sun turns behind the verdict.",
+		},
+		{
+			choice: "wrong",
+			page: "cloudballoon/index.html",
+			state: "?state=question",
+			press:
+				'.question.is-current [data-choice]:not([data-choice="bucket-event-destination-notifications"])',
+			plays: "A cloud crosses the sun and the verdict appears.",
+		},
+		{
+			choice: "next-question",
+			page: "cloudballoon/index.html",
+			state: "?state=right",
+			press: ".question.is-current .next",
+			plays: "The next question slides in and the clock bar runs down.",
+		},
+		{
+			choice: "report-opens",
+			page: "cloudballoon/index.html",
+			state: "?state=right&q=8",
+			press: ".question.is-current .next",
+			plays: "The aerostat flies away as the flag rises and the sun grows.",
+		},
+		{
+			choice: "nothing-missed",
+			page: "cloudballoon/index.html",
+			state: "?state=summit",
+			plays: "The sun’s rays turn three times and come to rest.",
+		},
+		{
+			choice: "notice-appears",
+			page: "cloudballoon/index.html",
+			state: "?state=home&notice=1",
+			plays: "The notice slides in over the home page.",
+		},
+		{
+			choice: "notice-closes",
+			page: "cloudballoon/index.html",
+			state: "?state=home&notice=1",
+			press: "[data-notice-acknowledge]",
+			plays: "The notice slides away.",
+		},
+	],
+	sounds: [
+		{ name: "choose" },
+		{ name: "soft" },
+		{ name: "right" },
+		{ name: "climb" },
+		{ name: "wrong" },
+		{ name: "late" },
+		{ name: "summit" },
+		{ name: "puff" },
 	],
 };

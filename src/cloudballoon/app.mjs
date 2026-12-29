@@ -7,7 +7,6 @@ import { bindSiteBar } from "../shared/navigation/bind-site-bar.mjs";
 import { writePartsLoader } from "../shared/parts/write-parts-loader.mjs";
 import { bindScrollbarRoom } from "../shared/windows/bind-scrollbar-room.mjs";
 import { bindPageNotices } from "../shared/windows/page-notices.mjs";
-import { NO_SCRIPT, reviewState } from "./adapters/address.mjs";
 import { writeQuizPageBindings } from "./adapters/page-elements.mjs";
 import {
 	bindFlight,
@@ -22,7 +21,7 @@ import {
 	bindQuiz,
 	readQuizElements,
 	resolveReportFlightScreen,
-	shouldPartClouds,
+	resolveReviewOpening,
 } from "./features/quiz/quiz.mjs";
 
 const readLastCloud = () =>
@@ -34,8 +33,10 @@ const readLastCloud = () =>
 
 /** @public The generated page start code calls this entry. */
 export const startPage = async (settings) => {
-	writeQuizPageBindings(settings, readQuizElements);
-	if (reviewState === NO_SCRIPT) return;
+	const opening = writeQuizPageBindings(readQuizElements, () =>
+		resolveReviewOpening(settings, isMastheadLink),
+	);
+	if (!opening) return;
 	bindKeyboard(settings.familyBindings, settings.productBindings);
 	bindMotionPreference();
 	bindScrollbarRoom();
@@ -43,9 +44,9 @@ export const startPage = async (settings) => {
 	bindSiteBar();
 	writePartsLoader();
 	bindFocusRing();
-	await bindQuiz(scoreFlight, isMastheadLink);
+	await bindQuiz(scoreFlight, isMastheadLink, opening.visit);
 	bindFlight({
-		shouldPartClouds: shouldPartClouds(),
+		shouldPartClouds: opening.hasEntrance,
 		readLastCloud,
 		resolveReportFlightScreen,
 	});

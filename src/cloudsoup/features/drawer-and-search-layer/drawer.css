@@ -45,9 +45,6 @@
 	.script-ready .side.open {
 		transform: none;
 	}
-	.script-ready .side .site {
-		display: none;
-	}
 }
 
 /* On phones, the masthead and search field have their own places outside the drawer. */

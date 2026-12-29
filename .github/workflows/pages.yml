@@ -37,19 +37,17 @@ jobs:
         run: npm run release:version-raised -- "$PREVIOUS_COMMIT"
       - name: Check the project
         run: npm run check
-      - name: Report the design system
-        run: npm run report:design-system
       - name: Build for review
         env:
-          SITE_REVIEW_ADDRESSES: "1"
+          SITE_STATE_ADDRESSES_ENABLED: "1"
         run: npm run build
       - name: Check the review build
         env:
-          SITE_REVIEW_ADDRESSES: "1"
+          SITE_STATE_ADDRESSES_ENABLED: "1"
         run: npm run check:review-build
       - name: Build for publication
         env:
-          SITE_REVIEW_ADDRESSES: "0"
+          SITE_STATE_ADDRESSES_ENABLED: "0"
         run: npm run build
       - name: Upload the publication
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1

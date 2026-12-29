@@ -366,13 +366,3 @@
 	stroke-linejoin: round;
 	overflow: visible;
 }
-.double-badge {
-	display: inline-grid;
-	place-items: center;
-	min-inline-size: var(--space-7);
-	min-block-size: var(--chip-height);
-	border-radius: var(--radius-round);
-	background: var(--gold);
-	color: var(--gold-ink);
-	font: 800 var(--type-2) / 1 var(--display);
-}

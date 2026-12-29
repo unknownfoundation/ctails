@@ -9,27 +9,19 @@ import {
 	loadScreenWakeLock,
 	readWakeLock,
 } from "../adapters/play-page.mjs";
-import { isReviewing, isTableLost, playing } from "./table-opening.mjs";
+import { isTableLost, playing } from "./table-opening.mjs";
 
 let heldWake;
 
 let requestingWake;
 
-let isSetupReview;
-
 const isWakeWanted = () =>
 	playing?.table &&
-	!isReviewing &&
-	!isSetupReview() &&
 	!isTableLost &&
 	!isPageHidden(pageDocument) &&
 	!playing.table.endReason &&
 	!playing.table.covers.length &&
 	gameData.shared.keepScreenAwake;
-
-export const bindPlayWake = (isSetupReviewInput) => {
-	isSetupReview = isSetupReviewInput;
-};
 
 export const applyPlayWake = () => {
 	if (!isWakeWanted()) {

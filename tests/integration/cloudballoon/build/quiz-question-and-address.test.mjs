@@ -187,7 +187,7 @@ const verdictState = {
 	wrong140: "wrong",
 };
 
-const { states } = readSourceRecord(
+const { states, animations } = readSourceRecord(
 	read(resolveSourcePath(join(app, "page-registry.mjs"))),
 );
 
@@ -410,5 +410,36 @@ for (const { state } of states) {
 		if (params.has("steps"))
 			assert.equal(page.sittingLength, Number(params.get("steps")));
 		checkParamsHasSignalAssertEqual({ params, question, screen, expected });
+	});
+}
+
+for (const { title, state, press } of animations.filter(
+	(animation) => animation.press,
+)) {
+	it(`the animation “${title}” finds what it presses`, async () => {
+		const page = openBuiltQuiz(state);
+		await page.ready;
+		const pressed = page.document.querySelectorAll(press);
+		// The page double keeps a notice as its words, so its buttons are never drawn there.
+		if (page.notice()) return assert.equal(page.notice().retry, undefined);
+		assert.ok(pressed.length);
+		assert.notEqual(pressed[0].disabled, true);
+		assert.equal(pressed[0].closest("[hidden]"), null);
+	});
+}
+
+for (const [title, verdict] of [
+	["A right answer", "right"],
+	["A wrong answer", "wrong"],
+	["The report", "end"],
+]) {
+	it(`the animation “${title}” presses its way to ${verdict}`, async () => {
+		const { state, press } = animations.find(
+			(animation) => animation.title === title,
+		);
+		const page = openBuiltQuiz(state);
+		await page.ready;
+		await page.select(press).click();
+		assert.equal(page.select(".world").dataset.state, verdict);
 	});
 }

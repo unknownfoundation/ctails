@@ -8,7 +8,7 @@ import {
 	buildQuestionView,
 	buildRenderedVerdictLinks,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
-import { renderChoiceFace } from "../../../../../../src/shared/controls/render-choice-face.mjs";
+import { renderChoiceFace } from "../../../../../../src/cloudballoon/features/quiz/views/render-choice-face.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
 import { formatWord } from "../../../../../../src/cloudballoon/build/content/locales.mjs";
 import { checkBalloonVerdictLinks } from "../../../../../browser/cloudballoon/support/verdict-links.mjs";

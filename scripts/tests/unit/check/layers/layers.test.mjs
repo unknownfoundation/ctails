@@ -174,8 +174,6 @@ const fileGroups = {
 		cloudforest/build/templates/foot-content cloudforest/build/templates/masthead
 
 		cloudforest/build/review-states/review-cases-page cloudforest/build/templates/render-script-words
-		 shared/controls/render-choice-face
-		shared/sources/render-source-address
 		shared/sources/source-links shared/sources/web-search-config
 		shared/sources/render-web-search shared/sources/web-search shared/windows/render-about-body
 		shared/windows/credits shared/windows/render-maker-link

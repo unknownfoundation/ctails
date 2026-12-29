@@ -197,6 +197,16 @@ const url = (source, page, state = "") => {
 // a state as a registry holds it: its page and its state, for a state of one page is no state of another
 export const knownAs = (s) => `${s.page}${s.state || ""}`;
 
+// The motion a page plays on its own: the states that say what plays and the animations that no press starts.
+export const listArrivalMotions = ({ states, animations = [] }) =>
+	[
+		...states.filter(({ plays }) => plays),
+		...animations.filter(({ press }) => !press),
+	].map((motion) => ({
+		...motion,
+		name: motion.page + (motion.state || " (plain)"),
+	}));
+
 const addressesOf = (root, site) => {
 	const path = referenceSourceFile(root, site, REPOSITORY_LAYOUT.pageRegistry);
 	return new Set(path ? readPageRegistry(path).states.map(knownAs) : []);

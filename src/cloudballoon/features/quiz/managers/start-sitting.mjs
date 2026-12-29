@@ -29,7 +29,6 @@ import {
 	applySittingRandom,
 	readActiveQuizParts,
 	sittingState,
-	stopReviewClockHold,
 } from "./sitting-state.mjs";
 
 export const startQuizSitting = (requestedLength) => {
@@ -58,7 +57,6 @@ export const startQuizSitting = (requestedLength) => {
 	if (draw.areasRestarted.length)
 		paintQuestionRestart(readQuizElement(".restart-say"), writeWord);
 	if (hasOpenDialog()) hideOpenDialog(false);
-	stopReviewClockHold();
 	clearPendingSignals();
 	paintEmptyClockSignals(readQuizElement(SIGNAL_LOG));
 	const transition = buildSittingOpening({

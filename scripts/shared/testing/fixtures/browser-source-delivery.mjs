@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { isReviewAddressMode } from "../../../../src/shared/build/review-addresses.mjs";
+import { isStateAddressMode } from "../../../../src/shared/build/review-addresses.mjs";
 import {
 	buildFileHash,
 	buildInventoryPath,
@@ -109,7 +109,7 @@ export const buildSourceDeliveryCase = (
 					},
 				}),
 			buildBundle: (_root, _site, { buildOptions }) => ({
-				text: isReviewAddressMode(buildOptions.environment)
+				text: isStateAddressMode(buildOptions.environment)
 					? REVIEW_BUNDLE
 					: NORMAL_BUNDLE,
 				emittedModules,

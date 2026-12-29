@@ -13,10 +13,6 @@
 	}
 }
 
-.retire,
-.lead {
-	max-width: var(--measure);
-}
 .card-columns {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -118,6 +114,7 @@
 }
 .step-label,
 .step-name {
+	padding-inline: calc(var(--icon-small) + var(--space-2));
 	overflow-wrap: anywhere;
 }
 @media (--condition-desktop) {
@@ -139,14 +136,14 @@ a.step:hover {
 .step > span {
 	flex: 1 1 auto;
 	display: grid;
-	justify-items: center;
+	justify-items: stretch;
 	gap: var(--space-1);
 	line-height: var(--line-height-head);
+	text-align: start;
 }
 .step-label {
 	position: relative;
 	display: block;
-	padding-inline: calc(var(--icon-small) + var(--space-2));
 	font-weight: var(--weight-strong);
 }
 .step-label > svg {
@@ -288,11 +285,6 @@ a.step:hover {
 	gap: var(--control-gap);
 	inline-size: 100%;
 }
-.lead {
-	font-size: var(--type-2);
-	font-weight: var(--weight-text);
-	line-height: var(--line-height-wrap);
-}
 @container (--condition-card-multiple-tracks) {
 	/* the picture stands beside the name and spans the rows of the left column: the name, the note of a retiring service,
      the meaning and the lead (the meaning is the last row where there is no lead) */
@@ -432,6 +424,10 @@ a.step:hover {
 .figure-tile > span:empty {
 	position: absolute;
 	inset-block-start: 0;
+}
+/* The step to the next page keeps its words at its own side; its id outranks every plain span above. */
+#next > span {
+	text-align: end;
 }
 .figure-value,
 .figure-of {

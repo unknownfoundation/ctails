@@ -1,5 +1,5 @@
 // Live choices retain the tag of their original sitting and question.
-import { renderChoiceFace } from "../../../../shared/controls/render-choice-face.mjs";
+import { renderChoiceFace } from "../views/render-choice-face.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { hasControlSelection } from "../../../../shared/sound/bind-press.mjs";
 import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
@@ -26,7 +26,6 @@ import { flight, showCurrentScore } from "./quiz-flight.mjs";
 import {
 	applyLiveCard,
 	buildInputTag,
-	isReviewClockHeld,
 	list,
 	readServicesInPlay,
 	shell,
@@ -114,7 +113,7 @@ export const showQuestion = (isQuiet) => {
 		scrollQuizToTop();
 		focusQuizHeading(readQuizElement(STEM, sittingState.liveCard));
 	}
-	if (!isReviewClockHeld()) startAnswerClock();
+	startAnswerClock();
 };
 
 export const bindQuestionDispatch = (dispatchCallback) => {

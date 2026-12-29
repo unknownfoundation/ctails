@@ -22,6 +22,11 @@ import {
 	screenClasses,
 	screenConditions,
 } from "../content/page-settings.mjs";
+import {
+	buildReviewOpening,
+	isStateAddressMode,
+} from "../../../shared/build/review-addresses.mjs";
+import { readForestParameterNames } from "../content/page-addresses.mjs";
 import { renderEarlyOpeningScript } from "./early-opening.mjs";
 import { tableDimensionsStyle } from "./table-dimensions.mjs";
 
@@ -29,8 +34,21 @@ const renderDocumentHead = ({
 	title,
 	description,
 	isGamePage,
-	reviewAddresses,
+	environment,
 }) => {
+	const names = readForestParameterNames();
+	const opening = isGamePage
+		? buildReviewOpening(environment, [
+				names.state,
+				names.screen,
+				names.step,
+				names.game,
+				names.seats,
+				names.turn,
+				names.dialog,
+				names.notice,
+			])
+		: "";
 	return `<!DOCTYPE html>
 <html style="${tableDimensionsStyle}" lang="en"${isGamePage ? ' class="script-not-ready"' : ""} data-product="${PRODUCT_ID}"${isGamePage ? ` data-board-views="${DEFERRED_BOARD_FILE}" data-part-list=""` : ""}>
 <head>
@@ -41,7 +59,7 @@ const renderDocumentHead = ({
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="${LOGO}">
 <script>${renderScreenClassScript(screenClasses, screenConditions)}</script>
-${isGamePage ? `<script>${renderEarlyOpeningScript(reviewAddresses)}</script>\n` : ""}<link rel="stylesheet" href="../${FAMILY_FONTS_PATH}">
+${isGamePage ? `<script>${renderEarlyOpeningScript(isStateAddressMode(environment))}${opening}</script>\n` : ""}<link rel="stylesheet" href="../${FAMILY_FONTS_PATH}">
 <link rel="stylesheet" href="${STYLESHEET_FILE}">
 <link rel="stylesheet" href="${COMPONENT_STYLE_FILE}">
 ${isGamePage ? "" : `<link rel="stylesheet" href="${TABLE_STYLE_FILE}">\n`}<link rel="stylesheet" href="${SCREEN_STYLE_FILE}">
@@ -49,14 +67,14 @@ ${isGamePage ? `<script id="${STYLE_END_ID}" src="${SOUND_FILE}" defer></script>
 `;
 };
 
-const renderTableDocumentHead = (reviewAddresses = false) =>
+const renderTableDocumentHead = (environment = {}) =>
 	renderDocumentHead({
 		title: renderWord("site.title", {
 			game: renderWord(`game.${config.firstGame}`),
 		}),
 		description: renderWord("site.description"),
 		isGamePage: true,
-		reviewAddresses,
+		environment,
 	});
 
 const renderRulesDocumentHead = (game) =>

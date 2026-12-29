@@ -227,7 +227,6 @@ it("reports a rejected visibility move when returning to a saved playing page", 
 	bindTablePainting({ observeViewportResize: () => undefined });
 	bindTableSessionActions({
 		startAfterRules: () => undefined,
-		isSetupReview: () => false,
 	});
 	startTablePainting();
 	test.mock.method(console, "error", (...messages) => warnings.push(messages));
@@ -247,7 +246,6 @@ it("reports a failed resume action through the game problem notice", async (test
 	bindTablePainting({ observeViewportResize: () => undefined });
 	bindTableSessionActions({
 		startAfterRules: () => undefined,
-		isSetupReview: () => false,
 	});
 	startTablePainting();
 	test.mock.method(play, "actions", () => {
@@ -271,7 +269,6 @@ it("reports a rejected checkpoint match on a storage event", async (test) => {
 	test.mock.method(keeper, "matches", () => Promise.reject(error));
 	bindTablePainting({
 		observeViewportResize: () => undefined,
-		isSetupReview: () => false,
 		readCheckpointStore: () => keeper,
 	});
 	startTablePainting();

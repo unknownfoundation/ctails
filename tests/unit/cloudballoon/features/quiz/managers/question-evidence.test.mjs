@@ -13,7 +13,7 @@ import {
 	parseHtml,
 	readTextContent,
 } from "../../../../../../src/shared/build/html.mjs";
-import { renderChoiceFace } from "../../../../../../src/shared/controls/render-choice-face.mjs";
+import { renderChoiceFace } from "../../../../../../src/cloudballoon/features/quiz/views/render-choice-face.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
 import { resolveSourcePageAddress } from "../../../../../../src/shared/sources/source-addresses.mjs";
 import { renderSourceLinks } from "../../../../../../src/shared/sources/source-links.mjs";

@@ -87,7 +87,12 @@ export const startPage = (settings, browser = window, services = family) => {
 		keyboard: services.keyboard,
 		placeLayout: (isNarrow) => paintResponsivePlacement(isNarrow, placement),
 	});
-	const search = bindSearch(page, layers);
+	const { reviewQuery, params: reviewParameters } = settings;
+	const search = bindSearch(
+		page,
+		layers,
+		reviewQuery.get(reviewParameters.load),
+	);
 	const about = bindAbout(page, () => {
 		layers.hideDrawer(false);
 		layers.hideSearch(false);
@@ -121,7 +126,6 @@ export const startPage = (settings, browser = window, services = family) => {
 			search.applySearchProjection();
 		},
 		onAddress: () => {
-			const { reviewQuery, params: reviewParameters } = settings;
 			if (reviewQuery.get(reviewParameters.drawer) === "open")
 				layers.showDrawer(true);
 			if (

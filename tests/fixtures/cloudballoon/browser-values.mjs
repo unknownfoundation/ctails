@@ -27,7 +27,6 @@ export const supplyQuizDocument = (
 		lists = {},
 		words = {},
 		rules = {},
-		query = "",
 		documentElement = {},
 		css = {},
 		motionPreference = "full",
@@ -59,18 +58,6 @@ export const supplyQuizDocument = (
 		}),
 		...globals,
 	});
-	writeQuizPageBindings(
-		{
-			params: {
-				state: "state",
-				area: "area",
-				dialog: "dialog",
-				time: "time",
-				notice: "notice",
-			},
-			reviewQuery: new URLSearchParams(query),
-		},
-		readQuizElements,
-	);
+	writeQuizPageBindings(readQuizElements);
 	return document;
 };
