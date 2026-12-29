@@ -31,4 +31,4 @@ See [Build](build.md) for output and prerequisites, and [Tests](tests.md) for th
 
 Choose the increment from the commit titles since the last raise. Run `npm version <patch|minor|major> --no-git-tag-version`, then commit through the commit hook.
 
-The version check compares with the pull request's base or the previous main tip. An equal version or an unreadable revision fails. Manual dispatch skips the comparison. The [delivery guide](build.md#release) describes the release steps.
+For each push to `main`, the version check compares the new tip with the previous tip. An equal version or an unreadable revision fails. Manual dispatch skips the comparison. The [delivery guide](build.md#release) describes the release steps.

@@ -32,4 +32,4 @@ Use current Chrome, Edge, Safari or Firefox. The delivered styles require native
 
 ## Release
 
-GitHub Pages publishes on pushes to main or manual dispatch. After installing dependencies and checking the version against the base commit where applicable, the workflow runs the check gate, prepares a review build, runs the review-build checks and builds the plain distribution for upload. Pull requests run those checks and builds without publishing. The developers run the applicable tests by hand and the owners run the full browser wall before publication. Follow [Release Version](commands.md#release-version) before a release.
+GitHub Pages publishes on pushes to main or manual dispatch. After installing dependencies and checking the version against the base commit where applicable, the workflow runs the check gate, prepares a review build, runs the review-build checks and builds the plain distribution for upload. The developers run the applicable tests by hand and the owners run the full browser wall before publication. Follow [Release Version](commands.md#release-version) before a release.
