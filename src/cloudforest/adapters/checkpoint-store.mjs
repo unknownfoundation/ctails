@@ -1,6 +1,6 @@
 // Read and write the current checkpoint under an origin-wide lock.
 
-import { readStoredProgress } from "../../shared/adapters/read-stored-progress.mjs";
+import { readStoredProgress } from "./read-stored-progress.mjs";
 import { MILLISECONDS_PER_DAY } from "../../shared/consts/time.mjs";
 import { CHECKPOINT_RETENTION_DAYS } from "../config/checkpoint.mjs";
 import { EVENT_ABANDONED, EVENT_ENDED } from "../consts/game-vocabulary.mjs";

@@ -1,5 +1,4 @@
 // Legal moves on the generated deck keep gallery positions reachable in live play.
-import { SIGNAL_STATE_PREFIX } from "../../consts/resource-addresses.mjs";
 
 import { buildSeededRandom } from "../../../shared/adapters/build-seeded-random.mjs";
 import { MILLISECONDS_PER_SECOND } from "../../../shared/consts/time.mjs";
@@ -16,10 +15,6 @@ import {
 	ACTION_VISIBLE,
 	ACTION_WAKE,
 	ANSWER_MODE_ALOUD,
-	COVER_BACK,
-	COVER_PAUSED,
-	COVER_REASON_AWAY,
-	COVER_SLEPT,
 	VERDICT_LATE,
 	VERDICT_RIGHT,
 } from "../../consts/game-vocabulary.mjs";
@@ -34,13 +29,19 @@ import { readForestParameterNames } from "../content/page-addresses.mjs";
 import { forest, ruleBook } from "../content/page-data.mjs";
 
 const coverMoves = {
-	[COVER_PAUSED]: [ACTION_PAUSE],
-	[COVER_REASON_AWAY]: [ACTION_HIDE],
-	[COVER_BACK]: [ACTION_HIDE, ACTION_VISIBLE],
-	[COVER_SLEPT]: [ACTION_SLEEP, ACTION_WAKE],
+	pressed: [ACTION_PAUSE],
+	"tab-hidden": [ACTION_HIDE],
+	"tab-returned": [ACTION_HIDE, ACTION_VISIBLE],
+	"device-slept": [ACTION_SLEEP, ACTION_WAKE],
 };
 
-export const coverStates = Object.keys(coverMoves);
+export const readReviewMoment = (parameters) => {
+	return {
+		state: parameters.get(readForestParameterNames().state),
+		pause: parameters.get(readForestParameterNames().pause),
+		secondsLeft: parameters.get(readForestParameterNames()["seconds-left"]),
+	};
+};
 
 const pickReviewAnswer = ({ table, source, outcome, move }) => {
 	if (outcome !== VERDICT_RIGHT)
@@ -110,7 +111,7 @@ export const buildReviewPosition = (game, parameters, options) => {
 		answerSeconds: ruleBook.shared.timer.chosen,
 		...(rule.heights && {
 			height: Number(
-				parameters.get(readForestParameterNames().height) ??
+				parameters.get(readForestParameterNames().rungs) ??
 					findDefaultOfferCount(rule, offer),
 			),
 		}),
@@ -173,17 +174,15 @@ export const buildReviewPosition = (game, parameters, options) => {
 		pick(outcome);
 		return applyReviewMove(ACTION_CONFIRM);
 	};
-	const applyReviewCover = (state) => {
-		for (const type of coverMoves[state]) applyReviewMove(type);
+	const applyReviewCover = (pause) => {
+		for (const type of coverMoves[pause]) applyReviewMove(type);
 		return table;
 	};
-	const advanceToWarning = (state) => {
+	const advanceToWarning = (secondsLeft) => {
 		applyReviewMove(
 			ACTION_CLOCK,
 			{},
-			table.answerLeftMs -
-				Number(state.slice(SIGNAL_STATE_PREFIX.length)) *
-					MILLISECONDS_PER_SECOND,
+			table.answerLeftMs - Number(secondsLeft) * MILLISECONDS_PER_SECOND,
 		);
 		return table;
 	};

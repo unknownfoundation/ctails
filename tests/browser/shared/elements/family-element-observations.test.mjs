@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { sleep } from "../support/browser-session.mjs";
 import { loadPreviewPage } from "../support/load-preview-page.mjs";
-import { builtAddress, VIEWS } from "../support/look/catalogue-page.mjs";
+import { builtAddress, VIEWS } from "../support/look/built-pages.mjs";
 import { test, usingBrowser } from "../support/register-case.mjs";
 import { registerSourceMotionAndSunsetCases } from "./register-source-motion-and-sunset-cases.mjs";
 import { registerFamilySourceAndForestCases } from "./register-family-source-and-forest-cases.mjs";
@@ -47,15 +47,15 @@ const WAIT_INTERVAL = 30;
 
 const S3 = "storage/amazon-s3/index.html";
 
-const TABLE = "?state=choose";
+const TABLE = "?screen=table&game=last-card&state=your-turn";
 
-const LADDER = "?game=ladder&state=choose";
+const LADDER = "?screen=table&game=ladder&state=your-turn";
 
 const GAMES = [
 	["last-card", TABLE],
 	["ladder", LADDER],
-	["collect", "?game=collect&state=ready"],
-	["flash", "?game=flash&state=pick&seats=4"],
+	["collect", "?screen=table&game=collect&state=your-turn"],
+	["flash", "?screen=table&game=flash&state=your-turn&seats=4"],
 ];
 
 const CHIME_LINKS = [
@@ -65,12 +65,16 @@ const CHIME_LINKS = [
 	"Search the web",
 ];
 
-const SUNSET_DAYS = ["", "?at=2027-05"];
+const SUNSET_DAYS = ["", "?day=2027-05"];
 
 const SOURCE_PAGES = [
 	["cloudsoup", S3, "#amazon-s3--data-protection [data-web-search]"],
-	["cloudballoon", "?state=right", ".source-links-compact"],
-	["cloudforest", "?state=right", ".source-links-large"],
+	["cloudballoon", "?screen=question&state=right", ".source-links-compact"],
+	[
+		"cloudforest",
+		"?screen=table&game=last-card&state=right",
+		".source-links-large",
+	],
 	["cloudsunset", "#snowball-edge", null],
 ];
 
@@ -219,7 +223,7 @@ const owlPlacement = () => {
 const rulePaint = () => {
 	const sheet = document.querySelector("main .rules-page");
 	const cardParts =
-		".rule-picture, .rule-picture :is(.card, .card-back, .corner, .field, .art, .sign, .effect-sign, .rule-deck-example, .rule-levels)";
+		".rule-picture, .rule-picture :is(.card, .card-back, .corner, .field, .art, .sign, .effect-sign, .rule-deck-example)";
 	const pieces = [...sheet.querySelectorAll(cardParts)];
 	const painted = [];
 	for (const piece of pieces) {
@@ -232,9 +236,7 @@ const rulePaint = () => {
 					style.opacity === "0")
 			)
 				continue;
-			const surround = piece.matches(
-				".rule-picture, .rule-deck-example, .rule-levels",
-			);
+			const surround = piece.matches(".rule-picture, .rule-deck-example");
 			if (
 				(surround &&
 					(style.backgroundColor !== "rgba(0, 0, 0, 0)" ||

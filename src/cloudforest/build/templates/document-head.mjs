@@ -1,7 +1,11 @@
 // Render the shared head, keeping the game's early opening ahead of its styles and deferred scripts.
 
+import { parameters } from "../content/page-settings.mjs";
 import { PRODUCT_ID, LOGO, SCRIPT_FILE, STYLESHEET_FILE } from "../paths.mjs";
-import { FAMILY_FONTS_PATH } from "../../../shared/build/places.mjs";
+import {
+	FAMILY_FONTS_PATH,
+	FAMILY_PRESS_SOUND_PATH,
+} from "../../../shared/build/places.mjs";
 import { STYLE_END_ID } from "../../consts/page-markup.mjs";
 import {
 	DEFERRED_BOARD_FILE,
@@ -19,17 +23,25 @@ import {
 	screenClasses,
 	screenConditions,
 } from "../content/page-settings.mjs";
+import {
+	buildReviewOpening,
+	isStateAddressMode,
+} from "../../../shared/build/review-addresses.mjs";
 import { renderEarlyOpeningScript } from "./early-opening.mjs";
 import { tableDimensionsStyle } from "./table-dimensions.mjs";
 
 const renderDocumentHead = ({
 	title,
 	description,
-	isGamePage,
-	reviewAddresses,
+	isGamePage = false,
+	environment = {},
 }) => {
+	const opening = buildReviewOpening(environment, isGamePage ? parameters : []);
+	const entrance = isGamePage
+		? renderEarlyOpeningScript(isStateAddressMode(environment))
+		: "";
 	return `<!DOCTYPE html>
-<html style="${tableDimensionsStyle}" lang="en" class="script-not-ready" data-product="${PRODUCT_ID}"${isGamePage ? ` data-board-views="${DEFERRED_BOARD_FILE}" data-part-list=""` : ""}>
+<html style="${tableDimensionsStyle}" lang="en"${isGamePage ? ' class="script-not-ready"' : ""} data-product="${PRODUCT_ID}"${isGamePage ? ` data-board-views="${DEFERRED_BOARD_FILE}" data-part-list=""` : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -38,28 +50,29 @@ const renderDocumentHead = ({
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="${LOGO}">
 <script>${renderScreenClassScript(screenClasses, screenConditions)}</script>
-${isGamePage ? `<script>${renderEarlyOpeningScript(reviewAddresses)}</script>\n` : ""}<link rel="stylesheet" href="../${FAMILY_FONTS_PATH}">
+${entrance || opening ? `<script>${entrance}${opening}</script>\n` : ""}<link rel="stylesheet" href="../${FAMILY_FONTS_PATH}">
 <link rel="stylesheet" href="${STYLESHEET_FILE}">
 <link rel="stylesheet" href="${COMPONENT_STYLE_FILE}">
 ${isGamePage ? "" : `<link rel="stylesheet" href="${TABLE_STYLE_FILE}">\n`}<link rel="stylesheet" href="${SCREEN_STYLE_FILE}">
-${isGamePage ? `<script id="${STYLE_END_ID}" src="${SOUND_FILE}" defer></script>\n<script src="${SCRIPT_FILE}" defer></script>\n` : ""}</head>
+${isGamePage ? `<script id="${STYLE_END_ID}" src="${SOUND_FILE}" defer></script>\n<script src="${SCRIPT_FILE}" defer></script>\n` : `<script src="../${FAMILY_PRESS_SOUND_PATH}" defer></script>\n`}</head>
 `;
 };
 
-const renderTableDocumentHead = (reviewAddresses = false) =>
+const renderTableDocumentHead = (environment = {}) =>
 	renderDocumentHead({
 		title: renderWord("site.title", {
 			game: renderWord(`game.${config.firstGame}`),
 		}),
 		description: renderWord("site.description"),
 		isGamePage: true,
-		reviewAddresses,
+		environment,
 	});
 
-const renderRulesDocumentHead = (game) =>
+const renderRulesDocumentHead = (game, environment) =>
 	renderDocumentHead({
 		title: renderWord("deck.title", { game: renderWord(`game.${game}`) }),
 		description: renderWord("site.rulesDescription"),
+		environment,
 	});
 
 export { renderDocumentHead, renderRulesDocumentHead, renderTableDocumentHead };

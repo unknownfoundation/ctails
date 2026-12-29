@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { PHONE } from "../../shared/support/look/catalogue-page.mjs";
+import { PHONE } from "../../shared/support/look/built-pages.mjs";
 import { assertSearchMarkAppearance } from "../../shared/support/addresses/search-mark-appearance.mjs";
 
 const checkServiceRowAndTilePaint = ({ registerCardCase, read, stepState }) => {

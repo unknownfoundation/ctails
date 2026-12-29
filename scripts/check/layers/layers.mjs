@@ -302,7 +302,8 @@ const readImportCrossing = (
 ) => {
 	const specifier = readModulePath(tokens, index);
 
-	if (specifier === "") return `${folder} cannot use a nonliteral module path`;
+	if (specifier === "" && allowed)
+		return `${folder} cannot use a nonliteral module path`;
 	if (specifier?.startsWith(".")) {
 		const owner = FEATURE_ROOT.exec(file)?.[1];
 		const target = resolveImportPath(file, specifier);
@@ -311,11 +312,10 @@ const readImportCrossing = (
 				return `use a feature's selector through site composition: ${specifier}`;
 		}
 	}
-	if (
-		specifier !== null &&
-		!allowed.has(resolveTargetFolder(file, specifier, resolveImportPath))
-	) {
-		return `${folder} cannot import ${specifier}`;
+	if (specifier !== null) {
+		const target = resolveTargetFolder(file, specifier, resolveImportPath);
+		if (allowed && !allowed.has(target))
+			return `${folder} cannot import ${specifier}`;
 	}
 };
 
@@ -376,7 +376,7 @@ function* readBoundaryCrossings(
 		const previous = tokens[index - 1]?.value;
 		const next = tokens[index + 1]?.value;
 		const member = [".", "?."].includes(previous);
-		if (token.kind === "code" && !member && allowed) {
+		if (token.kind === "code" && !member) {
 			const importCrossing = readImportCrossing(tokens, index, {
 				file,
 				folder,

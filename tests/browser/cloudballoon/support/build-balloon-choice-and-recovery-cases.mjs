@@ -15,7 +15,7 @@ const buildNextAdvancesTimeoutCases = () => [
 	[
 		"Next advances a timeout",
 		async ({ open, press, page }) => {
-			await open("?state=late");
+			await open("?screen=question&state=time-up");
 			await press(".question.is-current .next", { scroll: true });
 			await page.until(
 				() =>
@@ -29,7 +29,7 @@ const buildNextAdvancesTimeoutCases = () => [
 	[
 		"the list reopens and drawn or answered reviews keep the live history",
 		async ({ open, press, page, url }) => {
-			await open("?state=summit");
+			await open("?screen=report&earlier-answers=all-right");
 			await press(".end-summit .other-quizzes", { scroll: true });
 			await page.until(
 				() => document.querySelector(".world").dataset.state === "home",
@@ -45,7 +45,7 @@ const buildNextAdvancesTimeoutCases = () => [
 	[
 		"a refused store shows one quiet line while the quiz stays reachable",
 		async ({ open, press, page }) => {
-			await open("?state=home");
+			await open("?screen=home");
 			await page.read(refuseSavedAnswers, false);
 			const status = await page.read(() => {
 				const plate = document.querySelector(".page-notice:popover-open");
@@ -73,7 +73,7 @@ const buildNextAdvancesTimeoutCases = () => [
 	[
 		"Got it returns focus to the quiz row that had it",
 		async ({ open, press, page }) => {
-			await open("?state=home");
+			await open("?screen=home");
 			await page.read(refuseSavedAnswers, true);
 			await press("[data-notice-acknowledge]");
 			await page.until(
@@ -97,15 +97,28 @@ const buildCaptureVerdictReviewSourceRegionsCases = ({
 				startedAt: new Date(),
 				pid: process.pid,
 			});
-			for (const [state, selector] of [
-				["evidence", ".is-current [data-explanation]"],
-				["paired-evidence", ".is-current [data-explanation]"],
-				["paired-services", ".is-current [data-explanation]"],
-				["sources", ".is-current [data-explanation]"],
-				["end", ".missed [data-explanation]"],
+			for (const [query, selector] of [
+				[
+					"screen=question&state=wrong&example=evidence",
+					".is-current [data-explanation]",
+				],
+				[
+					"screen=question&state=right&example=paired-evidence",
+					".is-current [data-explanation]",
+				],
+				[
+					"screen=question&state=right&example=paired-services",
+					".is-current [data-explanation]",
+				],
+				[
+					"screen=question&state=right&example=sources",
+					".is-current [data-explanation]",
+				],
+				["screen=report", ".missed [data-explanation]"],
 			]) {
-				await open(`?state=${state}`);
-				if (state === "end")
+				const name = new URLSearchParams(query).get("example") ?? "end";
+				await open(`?${query}`);
+				if (query === "screen=report")
 					await page.read(() => {
 						for (const row of document.querySelectorAll(".missed details"))
 							row.open = true;
@@ -114,7 +127,7 @@ const buildCaptureVerdictReviewSourceRegionsCases = ({
 					(target) => document.querySelectorAll(target).length,
 					selector,
 				);
-				if (!count) throw new Error(`${state} has no source regions`);
+				if (!count) throw new Error(`${name} has no source regions`);
 				for (let index = 0; index < count; index++) {
 					const visible = await page.read(
 						async (target, targetIndex, measure) => {
@@ -132,9 +145,9 @@ const buildCaptureVerdictReviewSourceRegionsCases = ({
 						wholeBalloonControl,
 					);
 					if (!visible)
-						throw new Error(`${state} source region ${index + 1} is cut`);
+						throw new Error(`${name} source region ${index + 1} is cut`);
 					writeFileSync(
-						join(folder, `${state}-${index + 1}.png`),
+						join(folder, `${name}-${index + 1}.png`),
 						await tab.captureFrame(),
 					);
 				}
@@ -174,10 +187,10 @@ export const buildBalloonChoiceAndRecoveryCases = ({
 			try {
 				// untouched, picked and capped, right with the others locked, wrong with the right answer shown
 				for (const state of [
-					"?state=question",
-					"?state=picktwo",
-					"?state=right",
-					"?state=wrong",
+					"?screen=question",
+					"?screen=question&state=picked&example=two-answers",
+					"?screen=question&state=right",
+					"?screen=question&state=wrong",
 				]) {
 					await open(state);
 					// the whole page in view, so every row stands on one frame

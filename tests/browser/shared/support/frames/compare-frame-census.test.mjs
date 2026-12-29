@@ -97,8 +97,8 @@ test("review catalogue includes the review page, case headings and end-table lin
 
 	assert.deepEqual(reviewAddresses(reviewCatalogue + reviewCatalogue, sites), [
 		"cloudforest/review-cases.html",
-		"cloudforest/index.html?step=3&game=ladder",
-		"cloudballoon/index.html?state=review",
+		"cloudforest/index.html?screen=setup&step=game&game=ladder",
+		"cloudballoon/index.html?screen=report",
 	]);
 	assert.throws(
 		() =>
@@ -126,8 +126,8 @@ test("dry list uses both sizes and retains zones, modalities and build modes", (
 	for (const site of PROFILE_SAMPLE.sites) {
 		const address =
 			site === "cloudforest"
-				? "cloudforest/index.html?step=3&game=ladder"
-				: `${site}/index.html?state=review`;
+				? "cloudforest/index.html?screen=setup&step=game&game=ladder"
+				: `${site}/index.html?screen=report`;
 		for (const width of [phoneWidth, desktopWidth])
 			assert.equal(
 				matches({
@@ -155,7 +155,7 @@ test("dry list uses both sizes and retains zones, modalities and build modes", (
 	for (const height of [heightBoundary.at, heightBoundary.above])
 		assert.ok(
 			matches({
-				address: "cloudforest/index.html?step=3&game=ladder",
+				address: "cloudforest/index.html?screen=setup&step=game&game=ladder",
 				height,
 				width: phoneWidth,
 			}).length,
@@ -163,18 +163,19 @@ test("dry list uses both sizes and retains zones, modalities and build modes", (
 	assert.ok(matches({ address: page, forced: true }).length);
 	assert.ok(
 		matches({
-			address: "cloudforest/index.html?step=3&game=ladder",
+			address: "cloudforest/index.html?screen=setup&step=game&game=ladder",
 			reduced: true,
 		}).length,
 	);
 	assert.ok(
 		matches({
-			address: "cloudsunset/index.html?state=review",
+			address: "cloudsunset/index.html?screen=report",
 			zone: "America/Los_Angeles",
 		}).length,
 	);
 	assert.ok(
-		matches({ address: `${page}?state=review`, mode: "ordinary" }).length,
+		matches({ address: `${page}?screen=home&script=off`, mode: "ordinary" })
+			.length,
 	);
 });
 
@@ -235,9 +236,9 @@ test("each side opens its own build and the same query and fragment", () => {
 	])
 		for (const mode of ["ordinary", "review"]) {
 			const url = new URL(
-				route(side, { address: `${page}?state=review#a`, mode }),
+				route(side, { address: `${page}?sound=off#a`, mode }),
 			);
-			assert.equal(url.search + url.hash, "?state=review#a");
+			assert.equal(url.search + url.hash, "?sound=off#a");
 			assert.equal(readFileSync(fileURLToPath(url), "utf8"), `${text} ${mode}`);
 		}
 

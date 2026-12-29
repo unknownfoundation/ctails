@@ -60,9 +60,6 @@ html:has(.is-current .question-actions > .action-button:not([hidden])) {
 		var(--notice-room)
 	);
 }
-.question .choice.is-capped .choice-text > span:first-child {
-	text-decoration: none;
-}
 
 @media (--condition-under-tablet) {
 	.question-head {

@@ -87,7 +87,6 @@ export const probePauseCover = async (
 	});
 	bindPause({
 		applyPlayWake: () => undefined,
-		isSetupReview: () => false,
 		isGameStorageUnavailable: () => false,
 	});
 	startPause();

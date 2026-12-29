@@ -44,7 +44,7 @@
 		"page": "cloudsoup/storage/index.html",
 		"reasons": [
 			"Registered group state (#ov-file-system)",
-			"Registered search state (?q=s3)"
+			"Registered search state (?search=s3)"
 		]
 	},
 	{

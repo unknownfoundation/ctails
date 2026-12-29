@@ -4,7 +4,7 @@ import { formatHtmlText } from "../../../src/shared/markup/escape.mjs";
 import { resolveWordForm } from "../../../src/shared/words/format-word.mjs";
 import { requireQuizArea } from "../../../src/cloudballoon/features/quiz/adapters/question-parts.mjs";
 import { renderSourceLinks } from "../../../src/shared/sources/source-links.mjs";
-import { renderChoiceFace } from "../../../src/shared/controls/render-choice-face.mjs";
+import { renderChoiceFace } from "../../../src/cloudballoon/features/quiz/views/render-choice-face.mjs";
 import { buildQuestionView } from "../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import { buildMissedAnswersView } from "../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
 import { renderField } from "../../../src/cloudsoup/build/templates/render-field.mjs";

@@ -15,7 +15,7 @@ import {
 } from "../support/addresses/page-keys.mjs";
 import { reachedState } from "../support/addresses/registered.mjs";
 import { browser } from "../support/browser-session.mjs";
-import { PORT, VIEWS, builtAddress } from "../support/look/catalogue-page.mjs";
+import { PORT, VIEWS, builtAddress } from "../support/look/built-pages.mjs";
 
 const prepareCreateEnterOpensFirstSettingSpaceTakesCase = () => {
 	const createEnterOpensFirstSettingSpaceTakesCase =
@@ -46,7 +46,7 @@ const prepareCreateEnterOpensFirstSettingSpaceTakesCase = () => {
 		async () => {
 			for (const [state, selector] of [
 				["", 'a[href="rules-last-card.html"]'],
-				["?state=choose", "#rules-open"],
+				["?screen=table&game=last-card&state=your-turn", "#rules-open"],
 			]) {
 				await open(FOREST, state, view);
 				await page.read(
@@ -71,7 +71,11 @@ const prepareCreateEnterOpensFirstSettingSpaceTakesCase = () => {
 	const createSpacePressesBalloonSActionCase =
 		({ state, view, selector, label }) =>
 		async () => {
-			await open(BALLOON, `?state=${state}`, view);
+			await open(
+				BALLOON,
+				`?screen=report${state === "summit" ? "&earlier-answers=all-right" : ""}`,
+				view,
+			);
 			assert.equal(
 				await page.read(() =>
 					Boolean(document.activeElement.closest("input,button,a[href]")),
@@ -112,13 +116,21 @@ const prepareCreateSpaceConfirmsPairOnlyBothChoicesCase = () => {
 	const createSpaceConfirmsPairOnlyBothChoicesCase =
 		({ view }) =>
 		async () => {
-			await open(BALLOON, "?state=picktwo&picked=1", view);
+			await open(
+				BALLOON,
+				"?screen=question&state=picked&example=two-answers&answers-picked=1",
+				view,
+			);
 			await page.key(" ");
 			assert.equal(
 				await page.read(() => document.querySelector(".world").dataset.state),
 				"question",
 			);
-			await open(BALLOON, "?state=picktwo", view);
+			await open(
+				BALLOON,
+				"?screen=question&state=picked&example=two-answers",
+				view,
+			);
 			await page.key(" ");
 			await page.until(
 				() =>
@@ -131,7 +143,7 @@ const prepareCreateSpaceConfirmsPairOnlyBothChoicesCase = () => {
 	const createEscapeTogglesForestSPauseRestoresCase =
 		({ view }) =>
 		async () => {
-			await open(FOREST, "?state=choose", view);
+			await open(FOREST, "?screen=table&game=last-card&state=your-turn", view);
 			await page.read(() => document.querySelector("#pause").focus());
 			const table = await page.read(readTableState);
 			assert.equal(table.cover, "");
@@ -155,21 +167,26 @@ const prepareCreateSpaceConfirmsPairOnlyBothChoicesCase = () => {
 			);
 			assert.deepEqual(await page.read(readTableState), table);
 
-			for (const [state, ready] of [
-				["away", "back"],
-				["back", null],
-				["slept", null],
+			for (const [state, cover, ready] of [
+				["tab-hidden", "away", "back"],
+				["tab-returned", "back", null],
+				["device-slept", "slept", null],
 			]) {
-				await open(FOREST, `?state=${state}`, view);
+				await open(
+					FOREST,
+					`?screen=table&game=last-card&state=question&pause=${state}`,
+					view,
+				);
 				const before = await page.read(readTableState);
-				assert.equal(before.cover, state);
+				assert.equal(before.cover, cover);
 				assert.equal(before.focus, "cover-heading");
 				assert.equal(before.outline, null);
 				await page.key("Escape");
 				if (ready) {
 					await tab.settle();
 					await page.until(
-						(cover) => document.querySelector("#table").dataset.cover === cover,
+						(expected) =>
+							document.querySelector("#table").dataset.cover === expected,
 						"Escape did not reach the return pause",
 						ready,
 					);
@@ -195,7 +212,11 @@ const prepareCreateSpaceConfirmsPairOnlyBothChoicesCase = () => {
 				);
 			}
 
-			await open(FOREST, "?state=suit", view);
+			await open(
+				FOREST,
+				"?screen=table&game=last-card&state=suit-choice",
+				view,
+			);
 			const suit = await page.read(readTableState);
 			assert.equal(suit.suit.length, SUIT_COUNT);
 			await page.key("Escape");
@@ -218,7 +239,7 @@ const registerEnterOpensFirstSettingSpaceCases = ({
 	const createEscapeFamilySEndConfirmationResumesCase =
 		({ view }) =>
 		async () => {
-			await open(FOREST, "?state=choose", view);
+			await open(FOREST, "?screen=table&game=last-card&state=your-turn", view);
 			const before = await page.read(readTableState);
 			assert.ok(await tab.press("document.querySelector('.fam-forest')"));
 			await page.until(

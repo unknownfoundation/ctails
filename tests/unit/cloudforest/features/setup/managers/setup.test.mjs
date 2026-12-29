@@ -75,7 +75,9 @@ it("limits a player's editable name to the current configuration", (test) => {
 			],
 		]) {
 			const { dialog } = setup(
-				asked === undefined ? "step=3" : `step=3&seats=${asked}`,
+				asked === undefined
+					? "screen=setup&step=game&game=last-card"
+					: `screen=setup&step=game&game=last-card&seats=${asked}`,
 				test,
 			);
 			const fields = dialog.querySelectorAll('input[name="seats"]');

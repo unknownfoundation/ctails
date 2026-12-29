@@ -9,7 +9,7 @@ it("leaves an explicit Setup address on the opening sheet", () => {
 	const dataset = {};
 	const sandbox = {
 		document: { documentElement: { dataset } },
-		location: { search: "?game=last-card&screen=setup" },
+		location: { search: "?screen=setup&step=players&game=last-card" },
 		window: {
 			localStorage: { getItem: () => "cloudforest.table-checkpoint.last-card" },
 		},
@@ -18,7 +18,7 @@ it("leaves an explicit Setup address on the opening sheet", () => {
 	};
 	runInNewContext(renderEarlyOpeningScript(true), sandbox);
 	assert.deepEqual(dataset, {});
-	sandbox.location.search = "?game=last-card";
+	sandbox.location.search = "?screen=table&game=last-card&state=your-turn";
 	runInNewContext(renderEarlyOpeningScript(true), sandbox);
 	assert.deepEqual(dataset, { openingTable: "" });
 });
@@ -27,7 +27,7 @@ it("uses the supplied review mode for the address ahead of styles", () => {
 	const dataset = {};
 	const sandbox = {
 		document: { documentElement: { dataset } },
-		location: { search: "?game=last-card" },
+		location: { search: "?screen=table&game=last-card&state=your-turn" },
 		window: { localStorage: { getItem: () => null } },
 		addEventListener: () => undefined,
 		URLSearchParams,
@@ -42,7 +42,7 @@ it("a failed opening bundle drops the restoring mask once without navigating", (
 	const dataset = {},
 		events = [];
 	const { location, requests } = buildPageNavigationProbe();
-	location.search = "?game=last-card";
+	location.search = "?screen=table&game=last-card&state=your-turn";
 	const sandbox = {
 		document: { documentElement: { dataset } },
 		location,

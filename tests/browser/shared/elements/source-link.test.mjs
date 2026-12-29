@@ -8,15 +8,15 @@ import {
 	PORT,
 	VIEWS,
 	builtAddress,
-} from "../support/look/catalogue-page.mjs";
+} from "../support/look/built-pages.mjs";
 import { registerSourceLinkSpacingCases } from "./register-source-link-spacing-cases.mjs";
 import { registerSourceLinkNavigationCases } from "./register-source-link-navigation-cases.mjs";
 
 // the pages that show source links, one or more a product
 const PAGES = {
-	cloudballoon: ["index.html?state=right"],
-	cloudforest: ["index.html?state=right"],
-	cloudsoup: ["storage/index.html?q=qldb"],
+	cloudballoon: ["index.html?screen=question&state=right"],
+	cloudforest: ["index.html?screen=table&game=last-card&state=right"],
+	cloudsoup: ["storage/index.html?search=qldb"],
 	cloudsunset: ["index.html#snowball-edge", "index.html#amazon-chime"],
 };
 

@@ -5,26 +5,22 @@
 import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";
 import { browser } from "../support/browser-session.mjs";
-import {
-	DESKTOP,
-	PORT,
-	builtAddress,
-} from "../support/look/catalogue-page.mjs";
+import { DESKTOP, PORT, builtAddress } from "../support/look/built-pages.mjs";
 
 // the screens and windows that hold actions, a product's own addresses
 const PAGES = {
 	cloudballoon: [
 		"index.html",
-		"index.html?state=setup",
-		"index.html?state=right",
-		"index.html?state=end",
-		"index.html?state=summit",
-		"index.html?state=question&dialog=leave",
+		"index.html?screen=setup",
+		"index.html?screen=question&state=right",
+		"index.html?screen=report",
+		"index.html?screen=report&earlier-answers=all-right",
+		"index.html?screen=question&dialog=leave",
 		"index.html?dialog=about",
 	],
 	cloudforest: [
-		"index.html?step=3",
-		"index.html?screen=end",
+		"index.html?screen=setup&step=game&game=last-card",
+		"index.html?screen=end&game=last-card",
 		"index.html?dialog=about",
 	],
 	cloudsoup: ["index.html?dialog=about"],
@@ -42,7 +38,7 @@ const MAIN_ACTIONS_OF_BALLOON = 4;
 
 // The end screen uses the Leave role for New game.
 const FOREST_DANGER_ACTIONS = {
-	"index.html?screen=end": ["New game", "rgb(201, 154, 53)"],
+	"index.html?screen=end&game=last-card": ["New game", "rgb(201, 154, 53)"],
 };
 
 const readActions = (notARole) => {

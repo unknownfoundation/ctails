@@ -217,10 +217,20 @@ const registerKeepsQuestionAnswerOnwardActionsCases = ({
 	caseHrefOkNoPattern,
 }) => {
 	for (const [game, states] of [
-		[lastCardGame, ["played", "right", "wrong", "late", "shown"]],
-		[collect, ["question", "right", "wrong", "late", "shown"]],
-		[ladder, ["question", "up", "down", "stay", "late", "shown"]],
-		[flash, ["question", "shown", "marked", "late"]],
+		[lastCardGame, ["question", "right", "wrong", "time-up", "answer-shown"]],
+		[collect, ["question", "right", "wrong", "time-up", "answer-shown"]],
+		[
+			ladder,
+			[
+				"question",
+				"rung-up",
+				"rung-down",
+				"rung-same",
+				"time-up",
+				"answer-shown",
+			],
+		],
+		[flash, ["question", "answer-shown", "right", "time-up"]],
 	]) {
 		it(
 			game.id +

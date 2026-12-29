@@ -1,5 +1,6 @@
 // Page configuration supplies the default area, review length and missed positions and sound settings.
 
+import parameters from "../../parameters.mjs";
 import { join } from "node:path";
 import { buildSourceFileReader } from "../../../shared/build/source-files.mjs";
 import { readSourceRecord } from "../../../shared/build/source-record.mjs";
@@ -24,4 +25,4 @@ const reviewConfig = readProductConfiguration(
 	"review.mjs",
 );
 
-export { reviewConfig, siteConfig, soundConfig };
+export { parameters, reviewConfig, siteConfig, soundConfig };

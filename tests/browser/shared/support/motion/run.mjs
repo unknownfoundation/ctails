@@ -22,6 +22,7 @@ import {
 import {
 	ROOT,
 	flag,
+	listArrivalMotions,
 	registry,
 } from "../../../../../scripts/shared/testing/roots.mjs";
 import {
@@ -268,12 +269,7 @@ export const compareMotion = async (args, givenCases) => {
 				: readSceneList(site, "motion");
 			const plays = args.includes("--no-plays")
 				? []
-				: registry(site, flag(args, "root", ROOT))
-						.states.filter((state) => state.plays)
-						.map((state) => ({
-							...state,
-							name: state.page + (state.state || " (plain)"),
-						}));
+				: listArrivalMotions(registry(site, flag(args, "root", ROOT)));
 			const selected = select(givenCases ?? [...plays, ...scenes]);
 			if (!selected.length) continue;
 			await withComparisonRoots(

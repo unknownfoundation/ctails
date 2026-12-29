@@ -6,22 +6,22 @@
 	},
 	{
 		"page": "cloudsoup/storage/index.html",
-		"state": "?drawer=open",
+		"state": "?dialog=areas",
 		"reasons": ["drawer open"]
 	},
 	{
 		"page": "cloudsoup/storage/index.html",
-		"state": "?search=open",
+		"state": "?search=",
 		"reasons": ["search open"]
 	},
 	{
 		"page": "cloudsoup/storage/index.html",
-		"state": "?q=s3",
+		"state": "?search=s3",
 		"reasons": ["search with results"]
 	},
 	{
 		"page": "cloudsoup/storage/index.html",
-		"state": "?q=qldb",
+		"state": "?search=qldb",
 		"reasons": ["search finding a Sunset entry"]
 	},
 	{

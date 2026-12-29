@@ -1,6 +1,6 @@
 {
 	"name": "ctales",
-	"version": "1.2.0",
+	"version": "1.2.1",
 	"private": true,
 	"type": "module",
 	"engines": {
@@ -8,13 +8,13 @@
 	},
 	"scripts": {
 		"build": "node scripts/build/site/site.mjs --build",
-		"build:design-system": "node scripts/build/design-system.mjs",
 		"build:fonts": "node scripts/build/fonts/fonts.mjs",
 		"build:schema": "node scripts/build/schema/schema.mjs",
 		"build:wordmarks": "node scripts/build/wordmarks/wordmarks.mjs",
 		"check": "node scripts/run/gates/gates.mjs check",
 		"check:review-build": "node scripts/check/all.mjs --review-build",
-		"release:version-raised": "node scripts/release/version-raised/version-raised.mjs",
+		"design-system": "node scripts/design-system/design-system.mjs",
+		"release:version-raised": "node scripts/release/version-raised.mjs",
 		"report:build-comparison": "node scripts/run/build-golden/build-golden.mjs",
 		"report:changed-pages": "node scripts/report/changed-pages/changed-pages.mjs",
 		"report:frames": "node scripts/report/capture-frames.mjs",

@@ -344,7 +344,7 @@ const main = async (argv) => {
 	const dryRun = flags.includes("--dry-run");
 	const prepared =
 		process.env.SITE_TEST_BUILD_READY === "1" &&
-		process.env.SITE_REVIEW_ADDRESSES === "1";
+		process.env.SITE_STATE_ADDRESSES_ENABLED === "1";
 	const products =
 		target === "all"
 			? listProductsInBarOrder()
@@ -378,7 +378,7 @@ const main = async (argv) => {
 			});
 			if (problem) {
 				writeProblemLine(
-					`${product}: ${problem}. Run SITE_REVIEW_ADDRESSES=1 npm run build`,
+					`${product}: ${problem}. Run SITE_STATE_ADDRESSES_ENABLED=1 npm run build`,
 				);
 				return BUILD_REQUIRED;
 			}

@@ -2,7 +2,7 @@
 	{
 		"name": "a quiz chosen and started",
 		"page": "cloudballoon/index.html",
-		"state": "?state=home",
+		"state": "?screen=home",
 		"steps": [
 			{
 				"press": ".quiz-row[data-area=\"compute\"]",
@@ -23,7 +23,7 @@
 	{
 		"name": "two questions answered",
 		"page": "cloudballoon/index.html",
-		"state": "?state=question",
+		"state": "?screen=question",
 		"steps": [
 			{
 				"press": ".question.is-current .choice[data-choice=\"bucket-event-destination-notifications\"]",
@@ -55,7 +55,7 @@
 		"also": [
 			{
 				"page": "cloudballoon/index.html",
-				"state": "?state=picktwo&picked=1",
+				"state": "?screen=question&state=picked&example=two-answers&answers-picked=1",
 				"steps": [
 					{
 						"press": ".question.is-current .choice[aria-checked=\"false\"]",
@@ -86,7 +86,7 @@
 	{
 		"name": "the last question, the end, a retry",
 		"page": "cloudballoon/index.html",
-		"state": "?state=question&q=8",
+		"state": "?screen=question&question-number=8",
 		"steps": [
 			{
 				"press": ".question.is-current .choice[data-choice=\"lifecycle-actions-lifecycle\"]",
@@ -131,7 +131,7 @@
 	{
 		"name": "time up, then the next question",
 		"page": "cloudballoon/index.html",
-		"state": "?state=late",
+		"state": "?screen=question&state=time-up",
 		"steps": [
 			{
 				"press": ".question.is-current .next",
@@ -148,7 +148,7 @@
 	{
 		"name": "leaving a quiz, then staying",
 		"page": "cloudballoon/index.html",
-		"state": "?state=question&dialog=leave",
+		"state": "?screen=question&dialog=leave",
 		"steps": [
 			{
 				"press": "[data-do=\"stay\"]",
@@ -172,7 +172,7 @@
 		"also": [
 			{
 				"page": "cloudballoon/index.html",
-				"state": "?state=question&dialog=away",
+				"state": "?screen=question&pause=tab-hidden",
 				"steps": [
 					{
 						"press": "[data-do=resume]",
@@ -195,7 +195,7 @@
 	{
 		"name": "retry a failed area load",
 		"page": "cloudballoon/index.html",
-		"state": "?state=setup&area=cost&load=failed",
+		"state": "?screen=setup&area=cost&loading=failed",
 		"steps": [
 			{
 				"press": "[data-notice-retry]",
@@ -217,7 +217,7 @@
 		"name": "every sound by its name",
 		"sound": true,
 		"page": "cloudballoon/index.html",
-		"state": "?state=question",
+		"state": "?screen=question",
 		"steps": [
 			{
 				"call": "CTales.balloonSound.play('choose')",

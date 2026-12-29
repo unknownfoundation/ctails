@@ -14,7 +14,7 @@ const POINTS_PATTERN = /points/i;
 
 readPageInputs();
 
-const BOARD = "?game=flash&state=pick";
+const BOARD = "?screen=table&game=flash&state=your-turn";
 
 const PHONE = 360;
 

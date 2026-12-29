@@ -89,7 +89,7 @@ import {
 
 let applyQuietFocus;
 
-let isSetupReview;
+let buildPresentationSeed = buildRandomTableSeed;
 
 let applyRestoredSettings;
 
@@ -110,8 +110,6 @@ let readPreferences;
 let isOutsideSheet;
 
 export let setupDialogElement;
-
-const REVIEW_SETUP_SEED = 0;
 
 let portraitChoices;
 
@@ -147,9 +145,7 @@ const listAvailableSeatNames = (names, placeholder, taken) =>
 	names.filter((name) => name !== placeholder && !taken.includes(name));
 
 const applySetupPresentation = () => {
-	setupPresentationRandom ??= buildSeededRandom(
-		isSetupReview() ? REVIEW_SETUP_SEED : buildRandomTableSeed(),
-	);
+	setupPresentationRandom ??= buildSeededRandom(buildPresentationSeed());
 	return setupPresentationRandom();
 };
 
@@ -167,7 +163,7 @@ const findOffsetSetupPage = (by) => {
 
 export const bindSetup = ({
 	applyQuietFocus: applyQuietFocusInput,
-	isSetupReview: isSetupReviewInput,
+	buildPresentationSeed: buildPresentationSeedInput = buildRandomTableSeed,
 	applyRestoredSettings: applyRestoredSettingsInput,
 	showAreasLine: showAreasLineInput,
 	readSetupAreas: readSetupAreasInput,
@@ -179,7 +175,7 @@ export const bindSetup = ({
 	isOutsideSheet: isOutsideSheetInput,
 }) => {
 	applyQuietFocus = applyQuietFocusInput;
-	isSetupReview = isSetupReviewInput;
+	buildPresentationSeed = buildPresentationSeedInput;
 	applyRestoredSettings = applyRestoredSettingsInput;
 	showAreasLine = showAreasLineInput;
 	readSetupAreas = readSetupAreasInput;

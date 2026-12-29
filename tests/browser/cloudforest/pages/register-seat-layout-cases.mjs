@@ -226,7 +226,7 @@ const registerScrollsOneRowInsideLaneCases = ({
 		test("scrolls in one row inside its lane at the right seat, its first card whole inside the lane at rest", async () => {
 			await openTable({
 				page: liveBindings.page,
-				query: "?state=choose",
+				query: "?screen=table&game=last-card&state=your-turn",
 				width: 1440,
 				height: 900,
 			});
@@ -267,10 +267,10 @@ export const registerSeatLayoutCases = ({ liveBindings }) => {
 	const { comments, ...tableConfig } = tableLayout;
 
 	const GAMES = [
-		["last-card", "?state=choose"],
-		["collect", "?game=collect&state=ready"],
-		["ladder", "?game=ladder&state=choose"],
-		["flash", "?game=flash&state=pick"],
+		["last-card", "?screen=table&game=last-card&state=your-turn"],
+		["collect", "?screen=table&game=collect&state=your-turn"],
+		["ladder", "?screen=table&game=ladder&state=your-turn"],
+		["flash", "?screen=table&game=flash&state=your-turn"],
 	];
 	const GAMES_WITH_HANDS = ["last-card", "collect", "ladder"];
 	const SEAT_COUNTS = [2, 3, 4];

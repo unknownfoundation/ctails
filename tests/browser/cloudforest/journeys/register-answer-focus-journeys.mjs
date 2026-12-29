@@ -10,7 +10,8 @@ const registerScrollsLongestExplanationUnderStationaryCases = ({
 }) => {
 	test("scrolls the longest explanation under a stationary Continue action", async () => {
 		await open({
-			query: "?state=wrong&face=explanation",
+			query:
+				"?screen=table&game=last-card&state=wrong&example=longest-explanation",
 			width: 360,
 			height: 460,
 		});
@@ -49,7 +50,10 @@ const registerScrollsLongestExplanationUnderStationaryCases = ({
 		assert.deepEqual(await readVerdict(), verdict);
 	});
 	test("restores the held question, its choice and focus after Pause and End game", async () => {
-		await open({ query: "?state=played", width: 360 });
+		await open({
+			query: "?screen=table&game=last-card&state=question",
+			width: 360,
+		});
 		await enter("#question-window .choice-item button");
 		const createRestoresHeldQuestionChoiceFocusPauseCase = () => () =>
 			liveBindings.page.js(
@@ -124,8 +128,8 @@ const registerMovesFocusHeadingSpokenFlashCases = ({
 				await open({
 					query:
 						game === "last-card"
-							? "?state=played&answers=aloud"
-							: "?game=flash&state=question&seats=1",
+							? "?screen=table&game=last-card&state=question&answers=aloud"
+							: "?screen=table&game=flash&state=question&seats=1",
 					width: 360,
 				});
 			}
@@ -152,7 +156,10 @@ const registerMovesFocusHeadingSpokenFlashCases = ({
 	test("shows no control that changes the time of an answer at its first warning, before and after a pause", async () => {
 		const timeControls =
 			"[...document.querySelectorAll('#question-window .timer-bar button, #question-window [data-extend]')].length";
-		await open({ query: "?state=signal30", width: 360 });
+		await open({
+			query: "?screen=table&game=last-card&state=question&seconds-left=30",
+			width: 360,
+		});
 		assert.equal(
 			await liveBindings.page.js(
 				"document.querySelector('#question-window').dataset.signal",
@@ -176,7 +183,10 @@ const registerMovesFocusHeadingSpokenFlashCases = ({
 	const createLeavesPxBetweenStackedChoicesCase =
 		({ width }) =>
 		async () => {
-			await open({ query: "?state=played", width });
+			await open({
+				query: "?screen=table&game=last-card&state=question",
+				width,
+			});
 			const token = "--space-3";
 			const gap = await liveBindings.page.js(`(() => {
       const choices=document.querySelector('#question-window .choices');

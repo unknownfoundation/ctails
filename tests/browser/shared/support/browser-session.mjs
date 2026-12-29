@@ -9,7 +9,8 @@ import { SCORE, relativeScore } from "./score.mjs";
 import { observeAnimations } from "./browser-animations.mjs";
 import {
 	DESKTOP_PROJECT,
-	PHONE_BELOW,
+	MOBILE_DEVICE_BELOW,
+	TOUCH_POINTER_BELOW,
 	viewsOf as namedViews,
 } from "./viewports.mjs";
 
@@ -45,8 +46,6 @@ const resolveAddressScheme = (url, requested) => {
 
 const NET_ERR_PATTERN = /\bnet::ERR_[A-Z_]+\b/;
 
-export { PHONE_BELOW };
-
 let activeSession;
 
 const EXPECTED_STATE_WAIT_MS = 5000;
@@ -57,15 +56,10 @@ export const sleep = wait;
 
 export const viewsOf = namedViews;
 
-export const settleDocumentAnimations = async ({
-	holdLoops,
-	preservePaused = false,
-}) => {
+const settleDocumentAnimations = async ({ holdLoops }) => {
 	const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 	await frame();
 	for (const animation of document.getAnimations()) {
-		// A specimen can deliberately hold a finite animation at its displayed state.
-		if (preservePaused && animation.playState === "paused") continue;
 		const { endTime } = animation.effect.getComputedTiming();
 		const isClock = animation.effect.target?.matches?.(".bar-fill");
 		if (!isClock && Number.isFinite(endTime)) animation.finish();
@@ -372,7 +366,7 @@ const openSession = async (browserDriver, use, options) => {
 				width,
 				height,
 				wait: waitMs,
-				touch = width < PHONE_BELOW,
+				touch = width < TOUCH_POINTER_BELOW,
 				scheme,
 				origin = new URL(url).origin === "null"
 					? "file://"
@@ -393,7 +387,7 @@ const openSession = async (browserDriver, use, options) => {
 					width,
 					height,
 					deviceScaleFactor: 1,
-					mobile: width < PHONE_BELOW,
+					mobile: width < MOBILE_DEVICE_BELOW,
 				},
 			});
 			await session.send("Emulation.setTouchEmulationEnabled", {

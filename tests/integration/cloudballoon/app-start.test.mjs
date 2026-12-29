@@ -101,7 +101,7 @@ it("starting a fresh sitting clears the ending, lands the scene and focuses the 
 });
 
 it("an ordinary one-answer review shows its full initial clock and hides Confirm", async () => {
-	const page = madePage("?state=question&area=storage");
+	const page = madePage("?screen=question&area=storage");
 	await page.ready;
 
 	assert.equal(
@@ -112,18 +112,21 @@ it("an ordinary one-answer review shows its full initial clock and hides Confirm
 });
 
 it("the two-pick review shows disabled Confirm while one choice remains", async () => {
-	const page = madePage("?state=picktwo&area=storage&picked=1", {
-		catalogue: JSON.stringify({
-			...envelope,
-			reviewCases: { picktwo: { id: "storage/001", area: "storage" } },
-		}),
-		prepareQuestion(question) {
-			if (question.id !== "storage/001") return question;
-			const prepared = structuredClone(question);
-			prepared.choices[0].is_right = true;
-			return prepared;
+	const page = madePage(
+		"?screen=question&state=picked&example=two-answers&area=storage&answers-picked=1",
+		{
+			catalogue: JSON.stringify({
+				...envelope,
+				reviewCases: { "two-answers": { id: "storage/001", area: "storage" } },
+			}),
+			prepareQuestion(question) {
+				if (question.id !== "storage/001") return question;
+				const prepared = structuredClone(question);
+				prepared.choices[0].is_right = true;
+				return prepared;
+			},
 		},
-	});
+	);
 	await page.ready;
 
 	const confirm = page.select(".question.is-current .confirm-two");
@@ -137,7 +140,7 @@ it("the two-pick review shows disabled Confirm while one choice remains", async 
 });
 
 it("a short live report replaces the reading example with the missed question and its counts", async () => {
-	const page = madePage("?state=question&area=storage");
+	const page = madePage("?screen=question&area=storage");
 	await page.ready;
 	assert.ok(page.select("#end .missed").children.length > 1);
 	await page.select('.question.is-current .choice[data-choice="a"]').click();
@@ -154,7 +157,7 @@ it("a short live report replaces the reading example with the missed question an
 });
 
 it("a two-answer question shows Confirm before the first pick", async () => {
-	const page = madePage("?state=question&area=storage", {
+	const page = madePage("?screen=question&area=storage", {
 		prepareQuestion(question) {
 			if (question.area !== "storage") return question;
 			const prepared = structuredClone(question);

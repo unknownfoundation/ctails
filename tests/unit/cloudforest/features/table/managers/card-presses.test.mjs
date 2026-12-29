@@ -15,7 +15,7 @@ describe("Escape at the table", () => {
 		({ page, play } = await active({
 			test,
 			gameId: "last-card",
-			query: "step=3&seed=0",
+			query: "screen=setup&step=game&game=last-card&seed=0",
 		}));
 		table = page.getElementById("table");
 		question = page.createElement("dialog");
@@ -27,7 +27,7 @@ describe("Escape at the table", () => {
 			page.getElementById("pause"),
 			page.getElementById("lamp"),
 		);
-		bindTableSessionActions({ isSetupReview: () => false });
+		bindTableSessionActions({});
 		startCardPresses(() => undefined);
 		bindKeyboard([{ action: "closeTopLayer", keys: ["Escape"] }], []);
 		press = async () => {

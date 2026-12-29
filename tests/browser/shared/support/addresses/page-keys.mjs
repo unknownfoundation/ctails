@@ -35,7 +35,7 @@ const prepareCases = ({ url, product, address }) => {
 			);
 		});
 	}
-	if (product === "cloudballoon" && query.get("dialog") === "away") {
+	if (product === "cloudballoon" && query.get("pause") === "tab-hidden") {
 		check("Escape closes the return window", async (page) => {
 			await page.key("Escape");
 			await page.until(
@@ -46,9 +46,10 @@ const prepareCases = ({ url, product, address }) => {
 	}
 	if (
 		product === "cloudballoon" &&
-		query.get("state") === "setup" &&
-		!query.has("load") &&
-		!query.has("dialog")
+		query.get("screen") === "setup" &&
+		!query.has("loading") &&
+		!query.has("dialog") &&
+		!query.has("pause")
 	) {
 		check("Space selects the focused quiz time", async (page) => {
 			const selector =
@@ -72,18 +73,35 @@ const prepareCases = ({ url, product, address }) => {
 	}
 	if (
 		product === "cloudballoon" &&
-		["right", "wrong", "late"].includes(query.get("state")) &&
+		["right", "wrong", "time-up"].includes(query.get("state")) &&
 		!query.has("dialog")
 	) {
 		check("Space advances the answered question", async (page) => {
+			const asked = Number(query.get("question-number"));
+			const perfect =
+				query.get("earlier-answers") === "all-right" &&
+				query.get("state") === "right";
 			await page.key(" ");
 			await page.until(
-				() => document.querySelector(".world").dataset.state === "question",
+				(position, allRight) => {
+					const world = document.querySelector(".world");
+					const length = Number(world.style.getPropertyValue("--steps"));
+					if (!Number.isInteger(length) || length < 1) return false;
+					if (position === length)
+						return world.dataset.state === (allRight ? "summit" : "end");
+					return world.dataset.state === "question";
+				},
 				"Space did not advance the answered quiz question",
+				asked,
+				perfect,
 			);
 		});
 	}
-	if (product === "cloudballoon" && query.get("state") === "summit") {
+	if (
+		product === "cloudballoon" &&
+		query.get("screen") === "report" &&
+		query.get("earlier-answers") === "all-right"
+	) {
 		check("Space starts a new quiz from the summit", async (page) => {
 			await page.key(" ");
 			await page.until(
@@ -102,7 +120,11 @@ const checkProductCloudballoonQueryGetState = ({
 	address,
 	url,
 }) => {
-	if (product === "cloudballoon" && query.get("state") === "end") {
+	if (
+		product === "cloudballoon" &&
+		query.get("screen") === "report" &&
+		query.get("earlier-answers") !== "all-right"
+	) {
 		check("Space starts a new quiz from the report", async (page) => {
 			await page.key(" ");
 			await page.until(
@@ -130,7 +152,8 @@ const checkProductCloudballoonQueryGetState = ({
 	}
 	if (
 		product === "cloudforest" &&
-		address === "cloudforest/index.html?state=paused"
+		address ===
+			"cloudforest/index.html?screen=table&game=last-card&state=question&pause=pressed"
 	) {
 		check("Escape resumes play and pauses it again", async (page, view) => {
 			await page.key("Escape");
@@ -169,7 +192,10 @@ const checkProductCloudballoonQueryGetState = ({
 			);
 		});
 	}
-	if (address === "cloudforest/index.html?state=suit") {
+	if (
+		address ===
+		"cloudforest/index.html?screen=table&game=last-card&state=suit-choice"
+	) {
 		check("Escape leaves the suit choice open", async (page) => {
 			await page.key("Escape");
 			assert.equal(

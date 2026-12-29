@@ -196,7 +196,7 @@ const registerGameDealsHandDealsSixCases = ({
 		for (const { game } of caseGames) {
 			await openTable({
 				page: liveBindings.page,
-				query: "?screen=setup",
+				query: "?screen=setup&step=players&game=last-card",
 				width,
 				height: height(width),
 			});

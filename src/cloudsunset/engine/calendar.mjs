@@ -9,9 +9,9 @@ const LAST_DAY = 31;
 
 const CALENDAR_YEAR_DIGITS = 4;
 
-export const YEAR_MONTH_LENGTH = 7;
+const YEAR_MONTH_LENGTH = 7;
 
-export const CALENDAR_ISO_LENGTH = 10;
+const CALENDAR_ISO_LENGTH = 10;
 
 export const SAME_MONTH = "same-month";
 

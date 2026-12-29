@@ -1,8 +1,16 @@
+import { readFileSync } from "node:fs";
+import { WEB_SEARCH_CONFIG_PATH } from "../../../../check/web-search-links/settings.mjs";
+import { ROOT } from "../../../../../src/shared/build/source-files.mjs";
+import { WEIGHT_BUDGETS_FILE } from "../../../../shared/config/repository-layout.mjs";
+import { join } from "node:path";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readCheckCount } from "../../../../shared/repository/command-metadata.mjs";
+import { buildScratchRoot } from "../../../../shared/testing/test-scratch.mjs";
+import { listProductsInBarOrder } from "../../../../../src/shared/build/places.mjs";
 import { describe, it } from "node:test";
 import {
 	readRequestedChecks,
-	runCheckLeaf,
 	runCheckSelection,
 } from "../../../../check/all.mjs";
 import { runLinkFragments } from "../../../../check/link-fragments.mjs";
@@ -108,7 +116,63 @@ const reply = (name, count = "1 page read, 0 findings", status = 0) => ({
 
 const notStarted = (name) => assert.fail(`${name} ran out of scope`);
 
-const inspectAll = ({
+it("starts each check after the one before has ended, runs the rest after a failure, and prints each finding with its own count in order", async () => {
+	const selected = readRequestedChecks([], {
+		readChecks: () =>
+			collectCheckEntries(
+				["a", "b", "c", "d"].map((name) => buildCheck(name)),
+				CHECK_CATALOGUE,
+			),
+		readContext: () => ({ discoveredProducts: ["soup"] }),
+		readFeatures: () => ({ hasFeature: assert.fail }),
+	});
+	const events = [];
+	const lines = [];
+	const status = await runCheckSelection(selected, {
+		// The offered number is ignored: no second way to overlap checks exists.
+		concurrency: 4,
+		async startLeaf(address) {
+			const name = address.slice(root.length + 1);
+
+			events.push(`${name} started`);
+			await new Promise((resolve) => setImmediate(resolve));
+			events.push(`${name} ended`);
+
+			return name === "b.mjs"
+				? reply("b", "1 page read, 1 finding", 1)
+				: reply(name.slice(0, 1));
+		},
+		writeLine: (line) => lines.push(line),
+		writeOutput: (output) => lines.push(output.trimEnd()),
+	});
+
+	assert.deepEqual(events, [
+		"a.mjs started",
+		"a.mjs ended",
+		"b.mjs started",
+		"b.mjs ended",
+		"c.mjs started",
+		"c.mjs ended",
+		"d.mjs started",
+		"d.mjs ended",
+	]);
+	assert.equal(status, 1);
+	assert.deepEqual(lines, [
+		"check\texit\tcount",
+		"a: 1 page read, 0 findings",
+		"a.mjs\t0\ta: 1 page read, 0 findings",
+		"b: 1 page read, 1 finding",
+		"b.mjs\t1\tb: 1 page read, 1 finding",
+		"c: 1 page read, 0 findings",
+		"c.mjs\t0\tc: 1 page read, 0 findings",
+		"d: 1 page read, 0 findings",
+		"d.mjs\t0\td: 1 page read, 0 findings",
+		"failed checks: b.mjs",
+		"all: 4 checks run, 1 failed",
+	]);
+});
+
+const inspectAll = async ({
 	checks,
 	replies,
 	site = "soup",
@@ -141,29 +205,23 @@ const inspectAll = ({
 	const writeLine = (line) => {
 		stdout += `${line}\n`;
 	};
-	const status = runCheckSelection(selected, {
+	const status = await runCheckSelection(selected, {
 		writeLine,
 		isPublic: (_, product) => publicProducts.includes(product),
 		readScope: (_, check) => held[check],
-		runLeaf: (leaf, args) =>
-			runCheckLeaf(leaf, args, {
-				startLeaf: (_address, childArgs) => {
-					const prepared = replies[leaf.name.slice(0, -".mjs".length)];
-					return typeof prepared === "function"
-						? prepared(childArgs)
-						: prepared;
-				},
-				writeLine,
-				writeOutput: (output) => {
-					stdout += output;
-				},
-				writeError: (output) => {
-					stderr += output;
-				},
-				writeProblem: (line) => {
-					stderr += `${line}\n`;
-				},
-			}),
+		startLeaf: (address, childArgs) => {
+			const prepared = replies[address.slice(root.length + 1, -".mjs".length)];
+			return typeof prepared === "function" ? prepared(childArgs) : prepared;
+		},
+		writeOutput: (output) => {
+			stdout += output;
+		},
+		writeError: (output) => {
+			stderr += output;
+		},
+		writeProblem: (line) => {
+			stderr += `${line}\n`;
+		},
 	});
 	return { status, stdout, stderr };
 };
@@ -193,8 +251,8 @@ for (const [args, message] of [
 	});
 }
 
-it("reports an empty selection when a site is absent from an explicit list", () => {
-	const result = inspectAll({
+it("reports an empty selection when a site is absent from an explicit list", async () => {
+	const result = await inspectAll({
 		checks: [buildCheck("sample", { products: "forest, sunset" })],
 		replies: { sample: () => notStarted("sample") },
 	});
@@ -203,8 +261,8 @@ it("reports an empty selection when a site is absent from an explicit list", () 
 	assert.match(result.stdout, NO_CHECKS_SELECTED_SUMMARY_PATTERN);
 });
 
-it("keeps a comma-listed site and leaves invalid held scopes to their own checks", () => {
-	const result = inspectAll({
+it("keeps a comma-listed site and leaves invalid held scopes to their own checks", async () => {
+	const result = await inspectAll({
 		checks: [
 			buildCheck("listed", { products: "sunset, soup" }),
 			buildCheck("duplicate", { products: "held" }),
@@ -227,8 +285,8 @@ it("keeps a comma-listed site and leaves invalid held scopes to their own checks
 	assert.match(result.stdout, FOUR_CHECKS_PASSED_PATTERN);
 });
 
-it("runs a feature check in dry mode even on a site without its feature", () => {
-	const result = inspectAll({
+it("runs a feature check in dry mode even on a site without its feature", async () => {
+	const result = await inspectAll({
 		checks: [
 			buildCheck("feature", { products: "feature sample", usage: "[--dry]" }),
 		],
@@ -249,8 +307,8 @@ for (const [result, exit, problem] of [
 	[{ signal: "SIGTERM", stderr: "interrupted\n" }, "SIGTERM", "interrupted\n"],
 	[{ status: 0, stdout: "" }, "0", ""],
 ]) {
-	it(`reports a missing child count beside ${exit}`, () => {
-		const inspection = inspectAll({
+	it(`reports a missing child count beside ${exit}`, async () => {
+		const inspection = await inspectAll({
 			checks: [buildCheck("sample")],
 			replies: { sample: result },
 		});
@@ -264,8 +322,8 @@ for (const [result, exit, problem] of [
 
 // biome-ignore lint/complexity/noExcessiveLinesPerFunction: The suite callback registers named cases; each case keeps the function length limit.
 describe("all checks", () => {
-	it("preserves a failing exit and still runs the next check with the site and root", () => {
-		const result = inspectAll({
+	it("preserves a failing exit and still runs the next check with the site and root", async () => {
+		const result = await inspectAll({
 			checks: ["a", "b"].map((name) => buildCheck(name)),
 			replies: {
 				a: reply("a", "1 page read, 1 finding", 7),
@@ -279,8 +337,8 @@ describe("all checks", () => {
 		assert.match(result.stdout, ONE_OF_TWO_CHECKS_FAILED_PATTERN);
 	});
 
-	it("refuses a nonzero child exit despite a clean count without a site selector", () => {
-		const result = inspectAll({
+	it("refuses a nonzero child exit despite a clean count without a site selector", async () => {
+		const result = await inspectAll({
 			checks: ["x", "y"].map((name) => buildCheck(name)),
 			replies: { x: reply("x", "1 page read, 0 findings", 3), y: reply("y") },
 			site: null,
@@ -291,8 +349,8 @@ describe("all checks", () => {
 		assert.match(result.stdout, EXACT_ALL_2_CHECKS_RUN_1_FAILED_LINES_PATTERN);
 	});
 
-	it("reports nonapplicable checks without running them on a product with generated data", () => {
-		const result = inspectAll({
+	it("reports nonapplicable checks without running them on a product with generated data", async () => {
+		const result = await inspectAll({
 			checks: [
 				buildCheck("rules", { products: "feature rules" }),
 				buildCheck("schemas", { products: "feature schemas" }),
@@ -312,7 +370,7 @@ describe("all checks", () => {
 		assert.match(result.stdout, ALL_1_CHECKS_RUN_0_FAILED_PATTERN);
 	});
 
-	it("runs publication checks on the published build only", () => {
+	it("runs publication checks on the published build only", async () => {
 		const input = {
 			checks: [
 				buildCheck("ordinary"),
@@ -323,7 +381,7 @@ describe("all checks", () => {
 				publication: reply("publication", "1 page read, 1 finding", 1),
 			},
 		};
-		const review = inspectAll({
+		const review = await inspectAll({
 			...input,
 			replies: {
 				...input.replies,
@@ -335,7 +393,7 @@ describe("all checks", () => {
 		assert.match(review.stdout, PUBLICATION_MJS_TAB_OUT_OF_SCOPE_PATTERN);
 		assert.match(review.stdout, ALL_1_CHECKS_RUN_0_FAILED_PATTERN);
 
-		const publication = inspectAll(input);
+		const publication = await inspectAll(input);
 		assert.equal(
 			publication.status,
 			1,
@@ -344,9 +402,9 @@ describe("all checks", () => {
 		assert.match(publication.stdout, PUBLICATION_CHECK_FAILURE_PATTERN);
 	});
 
-	it("skips the shared area check for Sunset, which has no area catalogue", () => {
+	it("skips the shared area check for Sunset, which has no area catalogue", async () => {
 		const areaSites = readAreaPolicy(AREA_ROLES).default;
-		const result = inspectAll({
+		const result = await inspectAll({
 			checks: [buildCheck("areas", { products: "held" }), buildCheck("a")],
 			replies: { areas: () => notStarted("areas"), a: reply("a") },
 			site: "cloudsunset",
@@ -358,7 +416,7 @@ describe("all checks", () => {
 		assert.match(result.stdout, ALL_1_CHECKS_RUN_0_FAILED_PATTERN);
 	});
 
-	it("routes a public check to a new registered product and skips an unregistered copy", () => {
+	it("routes a public check to a new registered product and skips an unregistered copy", async () => {
 		const input = {
 			checks: [
 				buildCheck("common", { products: "all-public" }),
@@ -368,10 +426,10 @@ describe("all checks", () => {
 			products: ["soup", "new-site", "local-site"],
 			publicProducts: ["new-site"],
 		};
-		const publicRun = inspectAll({ ...input, site: "new-site" });
+		const publicRun = await inspectAll({ ...input, site: "new-site" });
 		assert.equal(publicRun.status, 0, publicRun.stderr);
 		assert.match(publicRun.stdout, COMMON_CHECK_RECEIPT_PATTERN);
-		const localRun = inspectAll({
+		const localRun = await inspectAll({
 			...input,
 			site: "local-site",
 			replies: { ...input.replies, common: () => notStarted("common") },
@@ -383,7 +441,7 @@ describe("all checks", () => {
 		);
 	});
 
-	it("the held declaration routes both the normal site and an audit of an unheld site", () => {
+	it("the held declaration routes both the normal site and an audit of an unheld site", async () => {
 		const input = {
 			checks: [
 				buildCheck("audit", { products: "held", usage: "[<site>] [--dry]" }),
@@ -397,11 +455,11 @@ describe("all checks", () => {
 			products: ["soup", "local-site"],
 			held: { audit: ["soup"] },
 		};
-		const held = inspectAll(input);
+		const held = await inspectAll(input);
 		assert.equal(held.status, 0, held.stderr);
 		assert.match(held.stdout, SOUP_AUDIT_RECEIPT_PATTERN);
 
-		const skipped = inspectAll({
+		const skipped = await inspectAll({
 			...input,
 			site: "local-site",
 			replies: { ...input.replies, audit: () => notStarted("audit") },
@@ -412,13 +470,17 @@ describe("all checks", () => {
 			EXACT_AUDIT_MJS_TAB_OUT_OF_SCOPE_LINES_PATTERN,
 		);
 
-		const dry = inspectAll({ ...input, site: "local-site", flags: ["--dry"] });
+		const dry = await inspectAll({
+			...input,
+			site: "local-site",
+			flags: ["--dry"],
+		});
 		assert.equal(dry.status, 0, dry.stderr);
 		assert.match(dry.stdout, DRY_AUDIT_RECEIPT_PATTERN);
 	});
 
-	it("still runs applicable checks when their required input is absent", () => {
-		const result = inspectAll({
+	it("still runs applicable checks when their required input is absent", async () => {
+		const result = await inspectAll({
 			checks: ["rules", "schemas"].map((name) => buildCheck(name)),
 			replies: {
 				rules: reply("rules", "0 files read, 1 finding", 1),
@@ -431,8 +493,8 @@ describe("all checks", () => {
 		assert.match(result.stdout, ALL_2_CHECKS_RUN_FAILED_PATTERN);
 	});
 
-	it("rejects an unknown product before running checks", () => {
-		const result = inspectAll({
+	it("rejects an unknown product before running checks", async () => {
+		const result = await inspectAll({
 			checks: [buildCheck("a")],
 			replies: { a: () => notStarted("a") },
 			site: "cloudsop",
@@ -442,17 +504,21 @@ describe("all checks", () => {
 		assert.equal(result.stdout, "");
 	});
 
-	it("accepts a clean count and rejects a silent check", () => {
+	it("accepts a clean count and rejects a silent check", async () => {
 		const checks = [buildCheck("a")];
-		assert.equal(inspectAll({ checks, replies: { a: reply("a") } }).status, 0);
 		assert.equal(
-			inspectAll({ checks, replies: { a: { status: 0, stdout: "" } } }).status,
+			(await inspectAll({ checks, replies: { a: reply("a") } })).status,
+			0,
+		);
+		assert.equal(
+			(await inspectAll({ checks, replies: { a: { status: 0, stdout: "" } } }))
+				.status,
 			1,
 		);
 	});
 
-	it("refuses a misspelled global option before starting the named check", () => {
-		const result = inspectAll({
+	it("refuses a misspelled global option before starting the named check", async () => {
+		const result = await inspectAll({
 			checks: [buildCheck("names")],
 			replies: { names: () => notStarted("names") },
 			flags: ["--check=names", "--rooot=nowhere"],
@@ -462,12 +528,12 @@ describe("all checks", () => {
 		assert.equal(result.stdout, "");
 	});
 
-	it("passes each scoped option to its check", () => {
+	it("passes each scoped option to its check", async () => {
 		for (const [name, flag] of [
 			["laws", "--dry"],
 			["links", "--assembled=dist"],
 		]) {
-			const result = inspectAll({
+			const result = await inspectAll({
 				checks: [
 					buildCheck(name, {
 						usage: `[${flag.replace(SCOPED_OPTION_VALUE_PATTERN, "=<value>")}]`,
@@ -486,7 +552,7 @@ describe("all checks", () => {
 		}
 	});
 
-	it("partitions grouped options among their owning checks", () => {
+	it("partitions grouped options among their owning checks", async () => {
 		const options = {
 			links: ["--assembled=dist"],
 			diagnostic: ["--dry"],
@@ -502,7 +568,7 @@ describe("all checks", () => {
 				},
 			]),
 		);
-		const result = inspectAll({
+		const result = await inspectAll({
 			checks: Object.entries(options).map(([name, flags]) =>
 				buildCheck(name, {
 					usage: flags
@@ -526,7 +592,7 @@ describe("all checks", () => {
 	});
 });
 
-it("a fifth public product gets shared checks and record validation when it supplies records", () => {
+it("a fifth public product gets shared checks and record validation when it supplies records", async () => {
 	const site = "new-site";
 	const input = {
 		checks: [
@@ -537,7 +603,7 @@ it("a fifth public product gets shared checks and record validation when it supp
 		products: ["cloudsoup", "cloudforest", "cloudballoon", "cloudsunset", site],
 		publicProducts: [site],
 	};
-	const search = inspectAll({
+	const search = await inspectAll({
 		...input,
 		replies: { "public-check": reply("public-check") },
 		flags: ["--check=public-check"],
@@ -545,7 +611,7 @@ it("a fifth public product gets shared checks and record validation when it supp
 	assert.equal(search.status, 0, search.stderr);
 	assert.match(search.stdout, PUBLIC_CHECK_RECEIPT_PATTERN);
 
-	const records = inspectAll({
+	const records = await inspectAll({
 		...input,
 		replies: { "product-records": () => notStarted("product-records") },
 		flags: ["--check=product-records"],
@@ -555,7 +621,7 @@ it("a fifth public product gets shared checks and record validation when it supp
 		EXACT_PRODUCT_RECORDS_MJS_TAB_OUT_OF_SCOPE_LINES_PATTERN,
 	);
 
-	const planted = inspectAll({
+	const planted = await inspectAll({
 		...input,
 		replies: {
 			"product-records": reply(
@@ -571,8 +637,8 @@ it("a fifth public product gets shared checks and record validation when it supp
 	assert.match(planted.stdout, RECORD_CHECK_FAILURE_PATTERN);
 });
 
-it("keeps a clean summary with a nonempty read beside an empty read", () => {
-	const result = inspectAll({
+it("keeps a clean summary with a nonempty read beside an empty read", async () => {
+	const result = await inspectAll({
 		checks: [buildCheck("c")],
 		replies: { c: reply("c", "2 pages read, 0 links read, 0 findings") },
 	});
@@ -580,8 +646,8 @@ it("keeps a clean summary with a nonempty read beside an empty read", () => {
 	assert.match(result.stdout, ONE_CHECK_PASSED_PATTERN);
 });
 
-it("rejects an early zero-findings count followed by a finding", () => {
-	const result = inspectAll({
+it("rejects an early zero-findings count followed by a finding", async () => {
+	const result = await inspectAll({
 		checks: [buildCheck("a")],
 		replies: {
 			a: reply("a", "1 page read, 0 findings\na: 1 page read, 1 finding"),
@@ -592,8 +658,8 @@ it("rejects an early zero-findings count followed by a finding", () => {
 	assert.match(result.stdout, EXACT_ALL_1_CHECKS_RUN_FAILED_LINES_PATTERN);
 });
 
-const inspectScopedLinks = (files) => {
-	const result = inspectAll({
+const inspectScopedLinks = async (files) => {
+	const result = await inspectAll({
 		checks: [buildCheck("link-fragments")],
 		replies: {
 			"link-fragments": ([site]) => {
@@ -633,8 +699,8 @@ for (const [markup, finding] of [
 	it(
 		"the aggregate keeps the site scope " +
 			(finding ? "with a finding" : "with clean links"),
-		() => {
-			const result = inspectScopedLinks(
+		async () => {
+			const result = await inspectScopedLinks(
 				{
 					[soup]: `${guide}\n${markup}`,
 					[sunset]: section,
@@ -663,3 +729,59 @@ for (const [markup, finding] of [
 		},
 	);
 }
+
+it("every catalogue command accepts the site that acceptance passes to it", async (context) => {
+	const { root: folder, write } = buildScratchRoot("check-site-", context);
+	write("scripts/sample.mjs", "");
+	for (const file of [
+		WEB_SEARCH_CONFIG_PATH,
+		"src/shared/consts/web-search-routes.mjs",
+		WEIGHT_BUDGETS_FILE,
+	])
+		write(file, readFileSync(join(ROOT, file)));
+
+	for (const site of listProductsInBarOrder()) {
+		write(`src/${site}/sample.mjs`, "");
+		const selected = readRequestedChecks([site, "--root", folder], {
+			readContext: () => ({ discoveredProducts: [site] }),
+			readFeatures: () => ({ hasFeature: () => true }),
+		});
+		const expected = new Set(selected.leaves.map(({ address }) => address));
+		await runCheckSelection(selected, {
+			isPublic: () => true,
+			readScope: () => [site],
+			writeLine: () => undefined,
+			writeOutput: () => undefined,
+			writeProblem: assert.fail,
+			startLeaf(address, args) {
+				const { name } = selected.leaves.find(
+					(leaf) => leaf.address === address,
+				);
+				const check = name.slice(0, -CHECK_CATALOGUE.extension.length);
+				const run = spawnSync(process.execPath, [address, ...args], {
+					encoding: "utf8",
+				});
+				if (run.error) throw run.error;
+				assert.ok(expected.delete(address), address);
+				// The type checker accepts the root and records its missing compiler configuration in its own report.
+				if (check === "types") {
+					const path = run.stdout.trim().slice("types details: ".length);
+					assert.equal(run.status, 2);
+					assert.ok(
+						readFileSync(path, "utf8").includes(
+							"Cannot read compiler configuration",
+						),
+						path,
+					);
+				} else {
+					const explanation = `${address} for ${site}: ${run.stderr || run.stdout}`;
+					assert.ok([0, 1].includes(run.status), explanation);
+					assert.equal(run.stderr, "", explanation);
+					assert.ok(readCheckCount(check, run.stdout).count, explanation);
+				}
+				return reply(check);
+			},
+		});
+		assert.deepEqual([...expected], []);
+	}
+});

@@ -8,7 +8,7 @@ import {
 	listMarkupNodes,
 } from "../../../../../src/shared/build/html.mjs";
 import { registeredAddresses } from "../addresses/registered-addresses.mjs";
-import { PHONE_BELOW } from "../browser-session.mjs";
+import { TOUCH_POINTER_BELOW } from "../viewports.mjs";
 import {
 	knownAs,
 	registry,
@@ -25,7 +25,7 @@ const checkHeightState = ({
 	const heightState =
 		site === "cloudforest"
 			? [...addresses.keys()].find((address) =>
-					address.includes("step=3&game=ladder"),
+					address.includes("screen=setup&step=game&game=ladder"),
 				)
 			: representative;
 	if (!heightState) throw Error("no Ladder setup state");
@@ -41,7 +41,7 @@ const checkHeightState = ({
 
 const checkSetup = ({ addresses, include, homeAddress }) => {
 	const setup = [...addresses.keys()].find((address) =>
-		address.includes("step=3&game=ladder"),
+		address.includes("screen=setup&step=game&game=ladder"),
 	);
 	include({
 		address: setup ?? homeAddress,
@@ -217,7 +217,7 @@ export const declareSample = (root, census) => {
 			mode: "review",
 			width,
 			height: width === PHONE_WIDTH ? PHONE_HEIGHT : DEFAULT_HEIGHT,
-			pointer: width < PHONE_BELOW ? "touch" : "mouse",
+			pointer: width < TOUCH_POINTER_BELOW ? "touch" : "mouse",
 			scrollbar: width === DESKTOP_WIDTH ? "classic" : "hidden",
 			zone: "UTC",
 			forced: false,
@@ -255,7 +255,7 @@ export const declareSample = (root, census) => {
 		});
 		if (site === "cloudballoon")
 			include({
-				address: `${homeAddress}?state=noscript`,
+				address: `${homeAddress}?screen=home&script=off`,
 				width: PHONE_WIDTH,
 				reason: "ordinary script-off query",
 				changes: { mode: "ordinary" },

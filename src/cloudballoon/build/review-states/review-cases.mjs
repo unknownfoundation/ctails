@@ -2,11 +2,10 @@
 import { selectCorrectChoices } from "../../features/quiz/quiz.mjs";
 
 const reviewIds = {
-	sentence: "aws-verified-access-application-requests",
-	sentencepair: "amazon-ecr/constraint-1#setting",
-	facts:
+	"sentence-answers": "aws-verified-access-application-requests",
+	"two-sentence-answers": "amazon-ecr/constraint-1#setting",
+	"type-answers":
 		"amazon-efs/elastic:maximum-read-throughput-regional-general-purpose#type-figure",
-	statements: "amazon-fsx/lustre:designed-for#type-figure",
 	evidence: "amazon-efs-shared-nfs-service",
 	"paired-evidence": "aws-batch/purpose-3#component-to-job",
 	"paired-services": "amazon-opensearch-service/use-2#compose",
@@ -40,25 +39,25 @@ export const selectReviewCases = ({
 			.map((question) => [question.id, question]),
 	);
 	const reviewCases = {};
-	for (const [state, id] of Object.entries(reviewIds)) {
+	for (const [example, id] of Object.entries(reviewIds)) {
 		const question = convertedQuestions.get(id);
-		// A question that was left out leaves its review state without an example, and the report names the state.
+		// A question that was left out leaves its review example without an example, and the report names the example.
 		if (!question) {
 			report.leftOut.push({
 				file: "review-cases.mjs reviewIds",
-				id: state,
+				id: example,
 				followed: [id],
 			});
 			continue;
 		}
 		if (playableQuestions.has(id))
-			reviewCases[state] = { id, area: question.area };
+			reviewCases[example] = { id, area: question.area };
 	}
-	for (const [state, required, size] of [
-		["longest-single", 1, calculateLongestChoiceLength],
-		["longest-pair", 2, calculateLongestChoiceLength],
-		["longest-single-stem", 1, calculateQuestionStemLength],
-		["longstem", 2, calculateQuestionStemLength],
+	for (const [example, required, size] of [
+		["longest-answer", 1, calculateLongestChoiceLength],
+		["longest-two-answers", 2, calculateLongestChoiceLength],
+		["longest-question", 1, calculateQuestionStemLength],
+		["longest-two-answer-question", 2, calculateQuestionStemLength],
 	]) {
 		const candidates = [...playableQuestions.values()].filter(
 			(candidateQuestion) =>
@@ -68,13 +67,13 @@ export const selectReviewCases = ({
 		const question = candidates.reduce((longest, current) =>
 			size(current) > size(longest) ? current : longest,
 		);
-		reviewCases[state] = { id: question.id, area: question.area };
+		reviewCases[example] = { id: question.id, area: question.area };
 	}
 	const reviewPair = [...homePool, ...playableQuestions.values()].find(
 		(question) => countCorrectChoices(question) === 2,
 	);
 	if (reviewPair) {
-		reviewCases.picktwo = { id: reviewPair.id, area: reviewPair.area };
+		reviewCases["two-answers"] = { id: reviewPair.id, area: reviewPair.area };
 	}
 	const byKind = [...new Set(homePool.map((question) => question.kind))].map(
 		(kind) => homePool.find((question) => question.kind === kind),

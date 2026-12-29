@@ -14,7 +14,10 @@ export default {
 		{
 			page: "cloudforest/rules-last-card.html",
 			state: "",
-			shows: "Last card's rules, then its cards row by row",
+			group: "rules",
+			choice: "last-card",
+			shows:
+				"The rules for Last card explain how to play and what each card does.",
 		},
 		{
 			page: "cloudforest/rules-ladder.html",

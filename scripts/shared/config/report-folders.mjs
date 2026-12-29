@@ -7,4 +7,5 @@ export const REPORT_FOLDERS = Object.freeze({
 	acceptance: `${REPORT_ROOT}/acceptance`,
 	addresses: `${REPORT_ROOT}/addresses`,
 	frames: `${REPORT_ROOT}/frames`,
+	designSystem: `${REPORT_ROOT}/design-system`,
 });

@@ -50,10 +50,9 @@ export default {
 		{
 			page: "cloudsoup/storage/index.html",
 			state: "",
-			shows:
-				"The Storage overview shows five groups, including File system and Block.",
-			plays:
-				"once the masthead's plates have come into register, the abbreviations in its masthead rise out of the bowl and sink back",
+			group: "main-page",
+			choice: "overview",
+			shows: "The Storage overview groups services by what they store.",
 		},
 		{
 			page: "cloudsoup/storage/index.html",
@@ -62,38 +61,69 @@ export default {
 		},
 		{
 			page: "cloudsoup/storage/index.html",
-			state: "?q=s3",
-			shows: "Search shows the match count and matching cards grouped by area.",
+			state: "?search=s3",
+			group: "search",
+			choice: "matches",
+			shows: "The results for “s3” show a count and matching cards by area.",
 		},
 		{
 			page: "cloudsoup/storage/index.html",
-			state: "?q=elastic%20disaster%20recovery",
+			state: "?search=elastic%20disaster%20recovery",
 			shows:
 				"The service name finds the AWS Elastic Disaster Recovery card under Storage",
 		},
 		{
 			page: "cloudsoup/storage/index.html",
-			state: "?q=qldb",
-			shows:
-				"The Amazon QLDB result gives its migration option with named AWS page and Cloud Sunset chips.",
+			state: "?search=qldb",
+			group: "search",
+			choice: "retired-service",
+			shows: "The QLDB result links to the AWS page and Cloud Sunset.",
 		},
 		{
 			page: "cloudsoup/storage/index.html",
-			state: "?search=open",
-			shows: "the search, open and empty",
+			state: "?search=zzzz",
+			group: "search",
+			choice: "nothing-found",
+			shows:
+				"The search for “zzzz” leaves an empty list with the no-matches message.",
+		},
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "?search=s3&loading=waiting",
+			group: "search",
+			choice: "waiting",
+			shows:
+				"The loading message stays below the search field while the index is on its way.",
+		},
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "?search=s3&loading=failed",
+			group: "search",
+			choice: "failed",
+			shows: "A notice says the search could not load and offers Retry.",
+		},
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "?search=",
+			group: "search",
+			choice: "empty-search",
+			device: "mobile",
+			shows: "The empty search field has focus above the list.",
 		},
 		{
 			page: "cloudsoup/storage/index.html",
 			state: "?dialog=about",
-			shows:
-				"The family reading sheet opens over the page, with focus on About this page. The Close button returns focus to the opener in the foot.",
+			group: "main-page",
+			choice: "about",
+			shows: "The About this page sheet sits over the dimmed overview.",
 		},
 		{
 			page: "cloudsoup/storage/amazon-s3/index.html",
 			state: "",
+			group: "cards",
+			choice: "full-card",
+			shows: "Amazon S3 opens with Rules, Parts, Choosing and Cost.",
 			design: "cloudsoup/storage/index.html#amazon-s3",
-			shows:
-				"the card of Amazon S3 with two closing features, a wide storage-class table and facts",
 		},
 		{
 			page: "cloudsoup/storage/amazon-s3/index.html",
@@ -103,68 +133,71 @@ export default {
 		{
 			page: "cloudsoup/storage/amazon-s3/index.html",
 			state: "#amazon-s3--parts",
-			design: "cloudsoup/storage/index.html#amazon-s3--parts",
 			shows:
 				"the Parts panel of Amazon S3 shows components and settings, including Object Ownership and its default",
+			design: "cloudsoup/storage/index.html#amazon-s3--parts",
 		},
 		{
 			page: "cloudsoup/storage/amazon-ebs/index.html",
 			state: "",
-			design: "cloudsoup/storage/index.html#amazon-ebs",
 			shows:
 				"the card of Amazon EBS: a name that unfolds from its letters, the largest figures of a table",
+			design: "cloudsoup/storage/index.html#amazon-ebs",
 		},
 		{
 			page: "cloudsoup/storage/amazon-efs/index.html",
 			state: "",
-			design: "cloudsoup/storage/index.html#amazon-efs",
 			shows: "the card of Amazon EFS: a row",
+			design: "cloudsoup/storage/index.html#amazon-efs",
 		},
 		{
 			page: "cloudsoup/storage/amazon-efs/index.html",
 			state: "#amazon-efs--throughput-modes",
-			design: "cloudsoup/storage/index.html#amazon-efs--throughput-modes",
 			shows:
 				"the Throughput modes table and its plain-text default, Elastic; on a phone each row lists its column labels above or beside their values",
+			design: "cloudsoup/storage/index.html#amazon-efs--throughput-modes",
 		},
 		{
 			page: "cloudsoup/storage/amazon-file-cache/index.html",
 			state: "",
-			design: "cloudsoup/storage/index.html#amazon-file-cache",
 			shows: "the card of Amazon File Cache",
+			design: "cloudsoup/storage/index.html#amazon-file-cache",
 		},
 		{
 			page: "cloudsoup/storage/amazon-fsx/index.html",
 			state: "",
-			design: "cloudsoup/storage/index.html#amazon-fsx",
 			shows:
 				"the card of Amazon FSx: many statements, the longest name of a set of kinds, the longest comparison cell and figure",
+			design: "cloudsoup/storage/index.html#amazon-fsx",
 		},
 		{
 			page: "cloudsoup/storage/aws-storage-gateway/index.html",
 			state: "",
-			design: "cloudsoup/storage/index.html#aws-storage-gateway",
 			shows:
 				"the card of AWS Storage Gateway: rows whose targets are services of another area (AWS Direct Connect, Amazon VPC)",
+			design: "cloudsoup/storage/index.html#aws-storage-gateway",
 		},
 		{
 			page: "cloudsoup/storage/aws-backup/index.html",
 			state: "",
-			design: "cloudsoup/storage/index.html#aws-backup",
 			shows:
 				"the card of AWS Backup: a capability in no group beside named groups (Other settings), its detailed rules in full",
+			design: "cloudsoup/storage/index.html#aws-backup",
 		},
 		{
 			page: "cloudsoup/storage/aws-backup/index.html",
 			state: "#aws-backup--how-it-works",
-			design: "cloudsoup/storage/index.html#aws-backup--how-it-works",
 			shows: "the card of AWS Backup at How it works: all five rows visible",
+			design: "cloudsoup/storage/index.html#aws-backup--how-it-works",
 		},
 		{
 			page: "cloudsoup/storage/aws-elastic-disaster-recovery/index.html",
 			state: "",
+			group: "cards",
+			choice: "brief-card",
+			shows:
+				"The AWS Elastic Disaster Recovery card shows its definition and sources.",
 			design: "cloudsoup/storage/index.html#aws-elastic-disaster-recovery",
-			shows: "The AWS Elastic Disaster Recovery card with its definition",
 		},
 	],
 };

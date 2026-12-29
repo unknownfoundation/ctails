@@ -3,7 +3,6 @@ import { it } from "node:test";
 import { bindPageNotices } from "../../../../../../src/shared/windows/page-notices.mjs";
 import {
 	showLostAnswersNotice,
-	showReviewStorageNotices,
 	showStorageUnavailableNotice,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/storage-notices.mjs";
 import {
@@ -17,10 +16,9 @@ const LOST = "Your earlier answers were lost.";
 
 const UNAVAILABLE = "This browser cannot keep your answers.";
 
-const openNotices = (test, query = "") => {
+const openNotices = (test) => {
 	const panel = openNoticePanel();
 	supplyQuizDocument(test, {
-		query,
 		words: { "notice.lost": LOST, "notice.unavailable": UNAVAILABLE },
 	});
 	supplyGlobals(test, { document: panel.document });
@@ -30,10 +28,10 @@ const openNotices = (test, query = "") => {
 
 it("shows the requested storage notice without displacing Setup", async () => {
 	for (const [notice, label] of [
-		["1", "notice.lost"],
-		["unavailable", "notice.unavailable"],
+		["progress-lost", "notice.lost"],
+		["storage-unavailable", "notice.unavailable"],
 	]) {
-		const page = madePage(`?state=setup&notice=${notice}`);
+		const page = madePage(`?screen=setup&notice=${notice}`);
 		await page.ready;
 		assert.equal(page.set.open, true);
 		assert.equal(page.notice().label, label);
@@ -50,16 +48,8 @@ it("tells the visitor that saved answers were lost, or that this browser cannot 
 	assert.equal(panel.words.textContent, UNAVAILABLE);
 });
 
-it("shows only the notice the review address names", (test) => {
-	for (const [notice, words] of [
-		["1", LOST],
-		["unavailable", UNAVAILABLE],
-		["other", ""],
-	]) {
-		const panel = openNotices(test, `notice=${notice}`);
-
-		showReviewStorageNotices();
-
-		assert.equal(panel.words.textContent, words, notice);
-	}
+it("shows no notice when the review address names an unknown one", async () => {
+	const page = madePage("?screen=home&notice=unknown");
+	await page.ready;
+	assert.equal(page.notice(), null);
 });

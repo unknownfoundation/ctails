@@ -16,7 +16,9 @@ const buildEnterOpensFirstCardOrCases = ({
 				["storage", "#results a.overview-service-link"],
 				["amazon chime", '#no-cards a[href*="#amazon-chime"]'],
 			]) {
-				await page.open(url(`${caseStorage}?q=${encodeURIComponent(query)}`));
+				await page.open(
+					url(`${caseStorage}?search=${encodeURIComponent(query)}`),
+				);
 				await page.until(
 					(target) => document.querySelector(target),
 					"The expected first result did not appear",

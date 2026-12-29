@@ -5,7 +5,7 @@ import { buildTestChildEnvironment } from "../../../../run/script-tests/build-te
 it("clears inherited test state and supplies only the requested child state", () => {
 	const inherited = {
 		NODE_TEST_CONTEXT: "child",
-		SITE_REVIEW_ADDRESSES: "1",
+		SITE_STATE_ADDRESSES_ENABLED: "1",
 		SITE_TEST_BUILD_READY: "1",
 		PATH: "keep",
 	};
@@ -14,7 +14,7 @@ it("clears inherited test state and supplies only the requested child state", ()
 	});
 	assert.deepEqual(
 		buildTestChildEnvironment(inherited, { reviewAddresses: true }),
-		{ PATH: "keep", SITE_REVIEW_ADDRESSES: "1" },
+		{ PATH: "keep", SITE_STATE_ADDRESSES_ENABLED: "1" },
 	);
 	assert.deepEqual(buildTestChildEnvironment(inherited, { buildReady: true }), {
 		PATH: "keep",

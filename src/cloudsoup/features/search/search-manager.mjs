@@ -18,12 +18,22 @@ const isDropHidden = (state, hasQuery) => {
 	return state === SEARCH_FAILED && !hasQuery;
 };
 
+// A failure waits for its notice's Retry while the notice shows; once the notice is gone, the next request may go.
+const isSearchLoadAllowed = (page, request) => {
+	const state = page.readLoadState();
+
+	if (state === SEARCH_FAILED) return !page.notices().hasNoticeFrom(request);
+
+	return state === SEARCH_IDLE || state === SEARCH_IDLE_AFTER_LOAD;
+};
+
 export const bindSearchManager = (
 	page,
 	view,
 	{ showSearch, hideSearch, isSearchOpen },
 ) => {
 	const { part } = page;
+	let { reviewLoad } = page;
 	const words = page.readWords();
 	let pending;
 	let searchIndex = null;
@@ -99,30 +109,32 @@ export const bindSearchManager = (
 		return pending;
 	};
 
-	// A failure waits for its notice's Retry while the notice shows; once the notice is gone, the next request may go.
-	const isSearchLoadAllowed = () => {
-		const state = page.readLoadState();
-
-		if (state === SEARCH_FAILED)
-			return !page.notices().hasNoticeFrom(applySearchRequest);
-
-		return state === SEARCH_IDLE || state === SEARCH_IDLE_AFTER_LOAD;
+	const showSearchFailure = () => {
+		if (page.isNarrow() && !isSearchOpen()) {
+			paintLoadState(SEARCH_IDLE_AFTER_LOAD);
+			return;
+		}
+		page.notices().show({
+			owner: applySearchRequest,
+			words: page.readFailure(),
+			label: "search.failed",
+			retry: applySearchRequest,
+		});
 	};
 
 	const startSearchLoad = () => {
-		if (pending || !isSearchLoadAllowed()) return;
+		if (pending || !isSearchLoadAllowed(page, applySearchRequest)) return;
+		if (reviewLoad === "waiting" || reviewLoad === SEARCH_FAILED) {
+			paintLoadState(
+				reviewLoad === "waiting" ? SEARCH_LOADING_STATE : SEARCH_FAILED,
+			);
+			if (reviewLoad === SEARCH_FAILED) showSearchFailure();
+			reviewLoad = undefined;
+			return;
+		}
 		applySearchRequest().catch((error) => {
 			page.reportFailure(error);
-			if (page.isNarrow() && !isSearchOpen()) {
-				paintLoadState(SEARCH_IDLE_AFTER_LOAD);
-				return;
-			}
-			page.notices().show({
-				owner: applySearchRequest,
-				words: page.readFailure(),
-				label: "search.failed",
-				retry: applySearchRequest,
-			});
+			showSearchFailure();
 		});
 	};
 

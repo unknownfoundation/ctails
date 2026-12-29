@@ -90,7 +90,7 @@ const registerFlashEndsFirstPlaceSeatsCases = ({
 				),
 			);
 			const paused = Object.entries(gallery.positions).find(
-				([query]) => new URLSearchParams(query).get("state") === "paused",
+				([query]) => new URLSearchParams(query).get("pause") === "pressed",
 			);
 			assert.ok(paused, game.id);
 			const table = Object.fromEntries(
@@ -107,7 +107,7 @@ const registerFlashEndsFirstPlaceSeatsCases = ({
 
 	const threeSeatEnding = () => {
 		const review = part("review-last-card");
-		const stored = review.positions["?screen=end&seats=3"];
+		const stored = review.positions["game=last-card&screen=end&seats=3"];
 		const table = Object.fromEntries(
 			Object.entries(stored).map(([field, index]) => [
 				field,

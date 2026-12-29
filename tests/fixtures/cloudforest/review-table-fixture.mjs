@@ -3,7 +3,8 @@ import { buildReviewTables } from "../../../src/cloudforest/build/review-states/
 
 export const buildReviewTable = (game, input) => {
 	const parameters = new URLSearchParams(input);
-	if (game !== "last-card") parameters.set("game", game);
+	parameters.set("game", game);
+	if (!parameters.has("screen")) parameters.set("screen", "table");
 	const address = `?${parameters.toString()}`;
 	const packed = buildReviewTables([
 		{ page: "cloudforest/index.html", state: address },
@@ -12,7 +13,7 @@ export const buildReviewTable = (game, input) => {
 		gunzipSync(Buffer.from(packed, "base64")),
 	);
 	parameters.sort();
-	const key = game === "last-card" ? address : parameters.toString();
+	const key = parameters.toString();
 	return Object.fromEntries(
 		Object.entries(positions[key]).map(([name, index]) => [
 			name,

@@ -1,0 +1,209 @@
+:root {
+	font:
+		100% / 1.5 system-ui,
+		sans-serif;
+	color: rgb(27 41 44);
+	background: rgb(247 248 248);
+}
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+}
+header {
+	padding: 0.75rem 1rem 0;
+	border-bottom: 1px solid rgb(200 208 208);
+	background: white;
+}
+.site-row,
+.section-row,
+#dimensions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+}
+.section-row {
+	justify-content: space-between;
+	margin-top: 0.75rem;
+}
+#dimensions {
+	padding-bottom: 0.5rem;
+	margin-inline-start: auto;
+}
+#dimensions[hidden] {
+	visibility: hidden;
+}
+h1,
+h2 {
+	margin: 0;
+	font-size: 1rem;
+}
+.panel h2 {
+	padding: 0 0.5rem 0.25rem;
+	font-size: 0.875rem;
+}
+.panel ul + h2 {
+	margin-top: 1rem;
+}
+ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+header ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+}
+a {
+	color: inherit;
+}
+.menu-link {
+	display: block;
+	padding: 0.25rem 0.5rem;
+	border-radius: 0.25rem;
+	text-decoration: none;
+}
+.menu-link:hover {
+	background: rgb(230 235 235);
+}
+.menu-link[aria-current] {
+	background: rgb(27 41 44);
+	color: white;
+}
+.section-row ul {
+	gap: 0.5rem;
+}
+.section-row .menu-link {
+	padding: 0.5rem 0.75rem;
+	border: 1px solid transparent;
+	border-radius: 0.25rem 0.25rem 0 0;
+	margin-bottom: -1px;
+}
+.section-row .menu-link[aria-current] {
+	color: inherit;
+	background: rgb(247 248 248);
+	border-color: rgb(200 208 208);
+	border-bottom-color: rgb(247 248 248);
+}
+.site-row .menu-link {
+	border-radius: 2rem;
+	padding-inline: 0.75rem;
+}
+:focus-visible {
+	outline: 2px solid rgb(0 95 163);
+	outline-offset: 2px;
+}
+main {
+	display: grid;
+	grid-template-columns: 18rem minmax(0, 1fr);
+	gap: 1rem;
+	padding: 1rem;
+}
+.panel:has(.menu-link) {
+	overflow-y: auto;
+}
+@media (min-width: 48.01rem) {
+	body:has(#stage:not([hidden])) {
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+		height: 100dvh;
+	}
+	main:has(#stage:not([hidden])) {
+		grid-template-rows: minmax(0, 1fr);
+	}
+	#stage {
+		overflow-y: auto;
+	}
+}
+/* Sounds and colours have no frame beside them, so their rows take the whole width. */
+main:has(> #stage[hidden]) {
+	grid-template-columns: minmax(0, 1fr);
+}
+#stage p {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1rem;
+	margin: 0 0 0.5rem;
+}
+button,
+select {
+	padding: 0.25rem 0.75rem;
+	font: inherit;
+}
+select {
+	margin-inline-start: 0.5rem;
+}
+#frame-room {
+	position: relative;
+	overflow: clip;
+}
+#frame-room iframe {
+	position: absolute;
+	inset: 0 auto auto 0;
+	display: block;
+	border: 0;
+	outline: 1px solid rgb(200 208 208);
+	outline-offset: -1px;
+	background: white;
+	transform-origin: 0 0;
+}
+/* A frame that is not drawn may give its scripts no style values, and the sounds read their lengths there. */
+.player {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	border: 0;
+	opacity: 0;
+	pointer-events: none;
+}
+.panel li:has(> .sound) {
+	padding: 0.25rem 0.5rem;
+}
+.sound {
+	margin-right: 0.5rem;
+}
+.colours {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+	gap: 0.5rem;
+	padding: 0 0.5rem;
+}
+.colour {
+	display: grid;
+	grid-template-columns: 3rem minmax(0, auto) minmax(0, 1fr);
+	align-items: center;
+	gap: 0.75rem;
+	overflow-wrap: anywhere;
+}
+.swatch {
+	height: 3rem;
+	border: 1px solid rgb(200 208 208);
+	border-radius: 0.25rem;
+}
+@media (max-width: 48rem) {
+	.section-row {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.section-row .menu-link {
+		padding-inline: 0.25rem;
+	}
+	.section-row ul {
+		gap: 0.25rem;
+	}
+	#dimensions {
+		justify-content: flex-end;
+	}
+
+	main {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.panel:has(.menu-link) {
+		padding: 0.25rem;
+		max-height: 35vh;
+	}
+}

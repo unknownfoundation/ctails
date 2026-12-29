@@ -40,6 +40,9 @@ export const renderRuledSheetActions = (
 	return `<${tag} class="dialog-sheet-foot">${renderSheetActionRow(actions, hasCompactActions)}</${tag}>`;
 };
 
+const renderReadingBody = (body) =>
+	`<div class="dialog-sheet-body">${body}</div>`;
+
 export const renderReadingSheet = ({
 	id,
 	heading,
@@ -63,7 +66,7 @@ export const renderReadingSheet = ({
 		heading,
 		shape: "reading",
 		attributes: isInitiallyOpen ? " open" : "",
-		body: `<div class="dialog-sheet-body">${body}</div>
+		body: `${renderReadingBody(body)}
   ${foot}`,
 	});
 };

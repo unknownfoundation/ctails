@@ -36,7 +36,7 @@ export function* listTopLevelDelimiters(text, punctuation) {
 	}
 }
 
-export const readDeclarations = (css) => {
+export const readDeclarations = (css, resolveHeader = (text) => text) => {
 	const declarations = [],
 		stack = [];
 	let start = 0;
@@ -46,7 +46,7 @@ export const readDeclarations = (css) => {
 		const text = css.slice(start, index);
 		start = index + 1;
 		if (character === "{") {
-			stack.push(text.trim());
+			stack.push(resolveHeader(text.trim(), stack.at(-1)));
 			continue;
 		}
 		if (stack.length) declarations.push(...readDeclaration(text, stack.at(-1)));

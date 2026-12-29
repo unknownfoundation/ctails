@@ -28,7 +28,7 @@ const prepareEqual = ({ page, params }) => {
 	assert.equal(page.set.open, true);
 	if (params.has("area"))
 		assert.equal(page.set.dataset.area, params.get("area"));
-	assert.equal(page.start.disabled, params.has("load"));
+	assert.equal(page.start.disabled, params.has("loading"));
 	const labels = page.set
 		.querySelectorAll(".set-fields [data-label]")
 		.map((element) => element.getAttribute("data-label"));
@@ -42,17 +42,18 @@ const prepareEqual = ({ page, params }) => {
 	);
 	assert.equal(
 		typeof page.notice()?.retry === "function",
-		params.get("load") === "failed",
+		params.get("loading") === "failed",
 	);
-	const short = params.get("area") === "cost" || params.get("steps") === "12";
+	const short =
+		params.get("area") === "cost" || params.get("questions-available") === "12";
 	return { short };
 };
 
 const checkParamsHasTimeAssertEqual = ({ params, page }) => {
-	if (params.has("time"))
+	if (params.has("question-time"))
 		assert.equal(
 			page.select("input[name=time]:checked").value,
-			params.get("time"),
+			params.get("question-time"),
 		);
 };
 
@@ -71,22 +72,22 @@ const checkParamsHasSignalAssertEqual = ({
 	screen,
 	expected,
 }) => {
-	if (params.has("signal"))
+	if (params.has("seconds-left"))
 		assert.equal(
 			question.querySelector(".timer").dataset.signal,
-			params.get("signal"),
+			params.get("seconds-left"),
 		);
-	if (screen === "picktwo")
+	if (screen === "two-answers")
 		assert.equal(
 			question.querySelectorAll('[aria-checked="true"]').length,
-			params.get("picked") === "1" ? 1 : 2,
+			params.get("answers-picked") === "1" ? 1 : 2,
 		);
 	if (expected !== "question") {
 		assert.equal(question.querySelector(".answer").open, true);
 		assert.equal(question.querySelector(".timer").hidden, true);
 		assert.equal(question.querySelector(".question-result").hidden, false);
 	}
-	if (screen === "late") {
+	if (screen === "time-up") {
 		assert.equal(
 			question.querySelector(".verdict-late").textContent.trim(),
 			"Time is up.",
@@ -177,17 +178,18 @@ const withClass = (buildRoot, name) =>
 		classesOf(node).includes(name),
 	);
 
-const verdictState = {
-	evidence: "wrong",
-	"paired-evidence": "right",
-	"paired-services": "right",
-	statements: "wrong",
-	sources: "right",
-	late: "wrong",
-	wrong140: "wrong",
+const readQuizScreen = (params) => {
+	if (params.has("script")) return "noscript";
+	if (params.get("screen") === "report")
+		return params.has("earlier-answers") ? "summit" : "end";
+	return (
+		params.get("example") ??
+		params.get("state") ??
+		params.get("screen") ??
+		"home"
+	);
 };
-
-const { states } = readSourceRecord(
+const { states, animations } = readSourceRecord(
 	read(resolveSourcePath(join(app, "page-registry.mjs"))),
 );
 
@@ -259,7 +261,7 @@ for (const [state, score, rowState, name] of [
 	["wrong", "1 right", "wrong", "Wrong"],
 ]) {
 	it(`shows ${score} and names the ${state} pick as ${name}`, async () => {
-		const page = openBuiltQuiz(`?state=${state}`);
+		const page = openBuiltQuiz(`?screen=question&state=${state}`);
 		await page.ready;
 		assert.equal(
 			page.select(".question.is-current .question-right").textContent.trim(),
@@ -308,7 +310,9 @@ it("nothing scrolls or clips inside the quiz card: the page scrolls the verdict"
 it("the action of a question follows its step: Confirm says how many picks are still to make, Next question comes with the verdict", async () => {
 	const faceOf = (page, selector) =>
 		page.select(`${selector} > span`).textContent.trim();
-	const picking = openBuiltQuiz("?state=picktwo&picked=1");
+	const picking = openBuiltQuiz(
+		"?screen=question&state=picked&example=two-answers&answers-picked=1",
+	);
 	await picking.ready;
 	assert.equal(
 		picking.select(".question.is-current .confirm-two").hidden,
@@ -326,14 +330,16 @@ it("the action of a question follows its step: Confirm says how many picks are s
 		faceOf(picking, ".question.is-current .confirm-two"),
 		"Pick 2 more to confirm",
 	);
-	const ready = openBuiltQuiz("?state=picktwo");
+	const ready = openBuiltQuiz(
+		"?screen=question&state=picked&example=two-answers",
+	);
 	await ready.ready;
 	assert.equal(faceOf(ready, ".question.is-current .confirm-two"), "Confirm");
-	const single = openBuiltQuiz("?state=question");
+	const single = openBuiltQuiz("?screen=question");
 	await single.ready;
 	assert.equal(single.select(".question.is-current .confirm-two").hidden, true);
 	assert.equal(single.select(".question.is-current .next").hidden, true);
-	const answered = openBuiltQuiz("?state=right");
+	const answered = openBuiltQuiz("?screen=question&state=right");
 	await answered.ready;
 	assert.equal(
 		answered.select(".question.is-current .confirm-two").hidden,
@@ -348,7 +354,7 @@ for (const { state } of states) {
 		await page.ready;
 		assert.deepEqual(page.logged, []);
 		const params = new URLSearchParams(state);
-		const screen = params.get("state") ?? "home";
+		const screen = readQuizScreen(params);
 		const world = page.select(".world");
 		if (screen === "noscript") {
 			assert.equal(page.document.documentElement.className, "script-not-ready");
@@ -358,7 +364,7 @@ for (const { state } of states) {
 			);
 			return;
 		}
-		const dialog = params.get("dialog");
+		const dialog = params.has("pause") ? "away" : params.get("dialog");
 		if (dialog) {
 			checkActive({ page, dialog });
 		}
@@ -378,11 +384,13 @@ for (const { state } of states) {
 				chosen.map(([length]) => length),
 				[20, 40, 60],
 			);
-			if (params.has("length"))
+			if (params.has("quiz-length"))
 				assert.ok(
 					chosen.some(
 						([length, disabled, checked]) =>
-							length === Number(params.get("length")) && !disabled && checked,
+							length === Number(params.get("quiz-length")) &&
+							!disabled &&
+							checked,
 					),
 				);
 			checkParamsHasTimeAssertEqual({ params, page });
@@ -393,22 +401,57 @@ for (const { state } of states) {
 			return;
 		}
 		const expected =
-			verdictState[screen] ??
-			(["right", "wrong"].includes(screen) ? screen : "question");
+			{ "time-up": "wrong", right: "right", wrong: "wrong" }[
+				params.get("state")
+			] ?? "question";
 		assert.equal(world.dataset.state, expected);
 		const question = page.select(".question.is-current");
 		assert.ok(question.dataset.question);
 		assert.ok(question.querySelector(".stem").textContent.trim());
 		const { reviewCases } = JSON.parse(page.select("#catalogue").textContent);
-		if (reviewCases[screen])
-			assert.equal(question.dataset.question, reviewCases[screen].id);
-		if (params.has("q"))
+		if (reviewCases[params.get("example")])
+			assert.equal(
+				question.dataset.question,
+				reviewCases[params.get("example")].id,
+			);
+		if (params.has("question-number"))
 			assert.match(
 				question.querySelector(".counter").textContent,
-				new RegExp(`^Question ${params.get("q")} of `),
+				new RegExp(`^Question ${params.get("question-number")} of `),
 			);
-		if (params.has("steps"))
-			assert.equal(page.sittingLength, Number(params.get("steps")));
+		if (params.has("quiz-length"))
+			assert.equal(page.sittingLength, Number(params.get("quiz-length")));
 		checkParamsHasSignalAssertEqual({ params, question, screen, expected });
+	});
+}
+
+for (const { choice, state, press } of animations.filter(
+	(animation) => animation.press,
+)) {
+	it(`the animation “${choice}” finds what it presses`, async () => {
+		const page = openBuiltQuiz(state);
+		await page.ready;
+		const pressed = page.document.querySelectorAll(press);
+		// The page double keeps a notice as its words, so its buttons are never drawn there.
+		if (page.notice()) return assert.equal(page.notice().retry, undefined);
+		assert.ok(pressed.length);
+		assert.notEqual(pressed[0].disabled, true);
+		assert.equal(pressed[0].closest("[hidden]"), null);
+	});
+}
+
+for (const [choice, verdict] of [
+	["right", "right"],
+	["wrong", "wrong"],
+	["report-opens", "end"],
+]) {
+	it(`the animation “${choice}” presses its way to ${verdict}`, async () => {
+		const { state, press } = animations.find(
+			(animation) => animation.choice === choice,
+		);
+		const page = openBuiltQuiz(state);
+		await page.ready;
+		await page.select(press).click();
+		assert.equal(page.select(".world").dataset.state, verdict);
 	});
 }

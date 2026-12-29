@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test, usingBrowser } from "./register-case.mjs";
 import { pixelsAt } from "../../../../scripts/shared/testing/pixels.mjs";
-import { VIEWS } from "./look/catalogue-page.mjs";
+import { VIEWS } from "./look/built-pages.mjs";
 
 const FOREST_QUESTION = [
 	"cloudforest",
-	"index.html?state=picked",
+	"index.html?screen=table&game=last-card&state=picked",
 	".question-window",
 ];
 
@@ -24,7 +24,7 @@ const DESKTOP_WOOD_SHADOW = [52, 28, 16];
 const ABOUT_WINDOWS = [
 	[["cloudsoup", "storage/index.html?dialog=about", "#about"], SOUP_SHADOW],
 	[
-		["cloudballoon", "index.html?state=home&dialog=about", "#dialog-about"],
+		["cloudballoon", "index.html?screen=home&dialog=about", "#dialog-about"],
 		BALLOON_SHADOW,
 	],
 	[["cloudforest", "index.html?dialog=about", "#about"], FOREST_SHADOW],
@@ -34,26 +34,35 @@ const ABOUT_WINDOWS = [
 const SHADOW_WINDOWS = [...ABOUT_WINDOWS, [FOREST_QUESTION, WOOD_SHADOW]];
 
 const WINDOWS = [
-	["cloudforest", "index.html?screen=end", "#end", ["New game", "Play again"]],
+	[
+		"cloudforest",
+		"index.html?screen=end&game=last-card",
+		"#end",
+		["New game", "Play again"],
+	],
 	[
 		"cloudballoon",
-		"index.html?state=question&dialog=leave",
+		"index.html?screen=question&dialog=leave",
 		"#dialog-leave",
 		["Keep answering", "Leave quiz"],
 	],
 	[
 		"cloudballoon",
-		"index.html?state=question&dialog=away",
+		"index.html?screen=question&pause=tab-hidden",
 		"#dialog-away",
 		["Resume quiz"],
 	],
 ];
 
 const SETUPS = [
-	["cloudballoon", "index.html?state=setup", "#dialog-set"],
-	["cloudballoon", "index.html?state=setup&load=failed", "#dialog-set"],
-	["cloudforest", "index.html?step=2", ".set"],
-	["cloudforest", "index.html?step=3", ".set"],
+	["cloudballoon", "index.html?screen=setup", "#dialog-set"],
+	["cloudballoon", "index.html?screen=setup&loading=failed", "#dialog-set"],
+	[
+		"cloudforest",
+		"index.html?screen=setup&step=players&game=last-card",
+		".set",
+	],
+	["cloudforest", "index.html?screen=setup&step=game&game=last-card", ".set"],
 ];
 
 export const TOLERANCE = 1;
@@ -276,7 +285,7 @@ const registerFittedActions = (view, current, open) => {
 	});
 	test(`Balloon’s setup choices stretch across their field at ${view.width}`, async () => {
 		const { page } = current();
-		await open("cloudballoon", "index.html?state=setup", view);
+		await open("cloudballoon", "index.html?screen=setup", view);
 		const choices = await page.read(() =>
 			[...document.querySelectorAll("#dialog-set .length-choices")]
 				.filter((row) => row.checkVisibility())

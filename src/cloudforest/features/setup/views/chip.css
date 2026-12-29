@@ -44,26 +44,13 @@
 	transition: transform calc(var(--duration-1) * var(--motion-share))
 		var(--easing-out);
 }
-.chip .chip-count {
-	display: inline-grid;
-	place-items: center;
-	min-inline-size: var(--space-6);
-	block-size: var(--space-6);
-	padding-inline: var(--space-2);
-	border-radius: var(--radius-round);
-	background: var(--local-background);
-	color: var(--local-ink);
-}
-.chip:hover > span,
-.chip.is-hover > span {
+.chip:hover > span {
 	transform: translateY(var(--control-hover-lift));
 }
-.chip:active > span,
-.chip.is-down > span {
+.chip:active > span {
 	transform: translateY(var(--control-press-depth));
 }
-.chip:focus-visible,
-.chip.is-focus {
+.chip:focus-visible {
 	outline: var(--line) solid var(--local-focus);
 	outline-offset: var(--ring-gap);
 }
@@ -86,22 +73,4 @@
 .chip[aria-pressed="true"] > span::after,
 .chip[aria-current] > span::after {
 	opacity: 1;
-}
-.chip[aria-disabled="true"] {
-	cursor: not-allowed;
-}
-.chip[aria-disabled="true"]::before {
-	opacity: 0;
-}
-.chip[aria-disabled="true"] > span {
-	color: var(--local-soft);
-	transform: translateY(var(--control-press-depth));
-	outline: var(--surface-hair) solid var(--local-soft);
-	outline-offset: calc(var(--surface-hair) * -1);
-	text-decoration: line-through;
-}
-.chip[aria-pressed="true"] .chip-count,
-.chip[aria-current] .chip-count {
-	background: var(--here-ink);
-	color: var(--here);
 }

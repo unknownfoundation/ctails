@@ -51,19 +51,6 @@
 		transform: none;
 	}
 }
-@keyframes register-second {
-	from {
-		opacity: 1;
-		transform: var(--register-second-from);
-	}
-	85% {
-		opacity: 1;
-	}
-	to {
-		opacity: 0;
-		transform: none;
-	}
-}
 @keyframes register-third {
 	from {
 		opacity: 1;

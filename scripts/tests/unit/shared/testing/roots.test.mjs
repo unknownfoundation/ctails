@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import { it, describe, after } from "node:test";
 import {
 	flag,
+	listArrivalMotions,
 	pageAndRest,
+	registry as readSiteRegistry,
 	resolveCandidateRoot,
 	roots,
 	ROOT,
 	sweepOf,
 } from "../../../../shared/testing/roots.mjs";
+import { SITES } from "../../../../../src/sites.mjs";
 import { buildTestScratch } from "../../../../shared/testing/test-scratch.mjs";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -57,18 +60,18 @@ it("resolves the selected candidate root and defaults to the current tree", () =
 });
 
 it("keeps the state's page for a query or an anchor of it", () => {
-	assert.deepEqual(pageAndRest(page, "?drawer=open#parts"), {
+	assert.deepEqual(pageAndRest(page, "?dialog=areas#parts"), {
 		page,
-		rest: "?drawer=open#parts",
+		rest: "?dialog=areas#parts",
 	});
 	assert.deepEqual(pageAndRest(page, "#parts"), { page, rest: "#parts" });
 	assert.deepEqual(pageAndRest(page, ""), { page, rest: "" });
 });
 
 it("takes the page a whole address names, with its query and its anchor", () => {
-	assert.deepEqual(pageAndRest(page, "example/index.html?drawer=open#parts"), {
+	assert.deepEqual(pageAndRest(page, "example/index.html?dialog=areas#parts"), {
 		page: "example/index.html",
-		rest: "?drawer=open#parts",
+		rest: "?dialog=areas#parts",
 	});
 	assert.deepEqual(pageAndRest(page, "example/index.html"), {
 		page: "example/index.html",
@@ -97,8 +100,8 @@ it("opens only the candidate build when the caller asks for no comparison", () =
 	assert.equal(rootB, "/checkout");
 	assert.deepEqual(known, []);
 	assert.equal(
-		resolvedUrl(b, page, "?drawer=open"),
-		"file:///checkout/dist/example/path/index.html?drawer=open",
+		resolvedUrl(b, page, "?dialog=areas"),
+		"file:///checkout/dist/example/path/index.html?dialog=areas",
 	);
 });
 
@@ -194,6 +197,16 @@ it("refuses a sample page the registry does not hold, naming it", () => {
 		() => sweepOf(registry, ["example/missing.html"]),
 		EXAMPLE_MISSING_HTML_PATTERN,
 	);
+});
+
+// The browser suite names one case after each arrival, and one repeated name stops the whole suite from starting.
+it("lists the arrival motions of every site once each", () => {
+	for (const site of Object.keys(SITES)) {
+		const names = listArrivalMotions(readSiteRegistry(site)).map(
+			({ name }) => name,
+		);
+		assert.deepEqual(names, [...new Set(names)], site);
+	}
 });
 
 const CARD = "cloudsoup/storage/amazon-s3/index.html";

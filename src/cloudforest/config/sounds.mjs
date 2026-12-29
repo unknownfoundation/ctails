@@ -86,8 +86,6 @@ export default {
 		],
 		// One G in octave 5 bar note confirms a named suit.
 		suit: [{ kind: "bar", pitchHz: 783.99 }],
-		// C, E and G in octave 5, a rising major triad, for a won deal, one note short of the win's four.
-		dealwon: [{ kind: "notes", pitchesHz: [523.25, 659.25, 783.99] }],
 		// C in octave 5 to E in octave 5 at 0.9, the first two steps of the win's arpeggio, marks a rung climbed.
 		climb: [{ kind: "notes", pitchesHz: [523.25, 659.25], levelRatio: 0.9 }],
 		// Two upward noise sweeps (2.4→4.2 kHz, then 1.8→3.6 kHz a tap later and quieter) overlap as the riffle of a shuffled deck.
@@ -137,7 +135,5 @@ export default {
 		],
 		// C, E and G in octave 5, then C in octave 6, the C major arpeggio up to the octave and the longest rising cue, for the winner.
 		win: [{ kind: "notes", pitchesHz: [523.25, 659.25, 783.99, 1046.5] }],
-		// The lantern has a registered cue with no layers.
-		lantern: [],
 	},
 };

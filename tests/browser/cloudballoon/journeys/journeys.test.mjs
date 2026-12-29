@@ -96,7 +96,9 @@ for (const [area, field, before, after, label] of [
 test("Space on the AWS page link keeps the current verdict @desktop", async ({
 	page,
 }) => {
-	await page.goto("/cloudballoon/index.html?state=right&q=6");
+	await page.goto(
+		"/cloudballoon/index.html?screen=question&state=right&question-number=6",
+	);
 	const verdict = page.locator(".question.is-current.has-verdict");
 	const link = verdict.getByRole("link", { name: /^AWS page/ }).first();
 	await expect(verdict).toBeVisible();
@@ -112,7 +114,7 @@ test("Space on the AWS page link keeps the current verdict @desktop", async ({
 test("Space presses Stay and returns to the same question @desktop", async ({
 	page,
 }) => {
-	await page.goto("/cloudballoon/index.html?state=question");
+	await page.goto("/cloudballoon/index.html?screen=question");
 	const question = page.locator(".question.is-current");
 	await expect(question).toBeVisible();
 	const id = await question.getAttribute("data-question");
@@ -129,7 +131,7 @@ test("a modified Forest link opens a new tab and preserves the quiz @desktop", a
 	page,
 	context,
 }) => {
-	await page.goto("/cloudballoon/index.html?state=question");
+	await page.goto("/cloudballoon/index.html?screen=question");
 	const question = page.locator(".question.is-current");
 	await expect(question).toBeVisible();
 	const popup = context.waitForEvent("page");
@@ -244,7 +246,9 @@ test("summit rays complete three turns within five seconds and replay on a press
 				});
 		});
 	});
-	await page.goto("/cloudballoon/index.html?state=summit");
+	await page.goto(
+		"/cloudballoon/index.html?screen=report&earlier-answers=all-right",
+	);
 	await expect(page.locator(".world")).toHaveAttribute("data-state", "summit");
 	const rays = page.locator(".rays");
 	await expect
@@ -285,7 +289,7 @@ test("summit rays complete three turns within five seconds and replay on a press
 test("the ordinary report shows five right, three missed and all missed detail rows @desktop", async ({
 	page,
 }) => {
-	await page.goto("/cloudballoon/index.html?state=end");
+	await page.goto("/cloudballoon/index.html?screen=report");
 	const report = page.locator(".end-ordinary");
 	await expect(report.getByText("5 right.", { exact: true })).toBeVisible();
 	await expect(report.getByText("3 missed.", { exact: true })).toBeVisible();
@@ -339,7 +343,7 @@ for (const [outcome, height, verdict, animation] of [
 	}) => {
 		await page.emulateMedia({ reducedMotion: "no-preference" });
 		await page.goto(
-			"/cloudballoon/index.html?state=question&area=storage&q=3&clean",
+			"/cloudballoon/index.html?screen=question&earlier-answers=all-right&area=storage&question-number=3",
 		);
 		const question = page.locator(".question.is-current");
 		await expect(question).toBeVisible();

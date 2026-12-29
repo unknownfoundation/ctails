@@ -18,7 +18,7 @@ import {
 	paintStartAvailability,
 	paintStartDisabled,
 } from "../views/setup-areas.mjs";
-import { currentOffer, isSetupReviewActive, showAreasLine } from "./areas.mjs";
+import { currentOffer, showAreasLine } from "./areas.mjs";
 import { readChosenSetupValue, setupDialogElement } from "./setup.mjs";
 import { buildSetupDraft } from "./setup-draft.mjs";
 
@@ -74,10 +74,9 @@ export const bindStartTable = ({
 };
 
 export const resolveTableOpening = async ({ screen, playView, gameId }) => {
-	if (!(isSetupReviewActive || playView))
-		return await applyPlayingCheckpointRecovery();
-	if (!playView && screen !== PAGE_SCREEN.end) return false;
-	return await startPlayReview(gameId);
+	if (playView || screen === PAGE_SCREEN.end)
+		return await startPlayReview(gameId);
+	return await applyPlayingCheckpointRecovery();
 };
 
 export const isStartPending = () => Boolean(starting);

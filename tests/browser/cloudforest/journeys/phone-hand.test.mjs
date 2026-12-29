@@ -205,11 +205,19 @@ const CARD_STEP = 40;
 const HAND_WIDTH = 336;
 
 const GAMES = [
-	{ name: "Last card", query: "?state=choose", most: 9 },
-	{ name: "Ladder", query: "?game=ladder&state=choose", most: 3 },
+	{
+		name: "Last card",
+		query: "?screen=table&game=last-card&state=your-turn",
+		most: 9,
+	},
+	{
+		name: "Ladder",
+		query: "?screen=table&game=ladder&state=your-turn",
+		most: 3,
+	},
 	{
 		name: "Collect",
-		query: "?game=collect&state=ready",
+		query: "?screen=table&game=collect&state=your-turn",
 		most: 7,
 		cardWidth: 96,
 	},

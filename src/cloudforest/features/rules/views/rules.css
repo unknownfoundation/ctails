@@ -89,13 +89,6 @@
 		var(--rule-back-width)
 	);
 }
-.rule-levels {
-	display: grid;
-	justify-items: center;
-}
-.rule-levels > * + * {
-	margin-block-start: calc(var(--card-width) * -0.96);
-}
 .rule-picture :is(.card, .card-back, .corner, .field, svg, img) {
 	box-shadow: none;
 	filter: none;

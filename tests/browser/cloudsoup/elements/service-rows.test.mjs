@@ -9,7 +9,7 @@ import {
 	PHONE,
 	PORT,
 	VIEWS,
-} from "../../shared/support/look/catalogue-page.mjs";
+} from "../../shared/support/look/built-pages.mjs";
 import { openPreviewSession } from "../../shared/support/preview-fixture.mjs";
 import { test } from "../../shared/support/register-case.mjs";
 import {

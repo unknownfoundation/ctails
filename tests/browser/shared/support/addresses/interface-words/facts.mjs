@@ -95,7 +95,7 @@ export const pageFacts = (root, product) => {
 };
 
 export const factsForAddress = (facts, url) => {
-	const query = new URL(url).searchParams.get("q");
+	const query = new URL(url).searchParams.get("search");
 
 	return indexFacts(query ? [...facts, query] : facts);
 };

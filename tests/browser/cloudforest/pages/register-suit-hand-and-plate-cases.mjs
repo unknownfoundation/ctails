@@ -34,7 +34,7 @@ const registerJokerAndSpeechCases = ({
 		id: "joker-suit-sign",
 		title:
 			"gives every suit its sign in the joker\u2019s corner and keeps its name accessible",
-		query: "?state=suit",
+		query: "?screen=table&game=last-card&state=suit-choice",
 		check: async (width) => {
 			for (const [index, suit] of [
 				"mushroom",
@@ -45,7 +45,7 @@ const registerJokerAndSpeechCases = ({
 				if (index)
 					await openTable({
 						page: liveBindings.page,
-						query: "?state=suit",
+						query: "?screen=table&game=last-card&state=suit-choice",
 						width,
 					});
 				const namingSeat = await read(
@@ -360,7 +360,7 @@ const registerCloudPlateAndChoiceCases = ({
 	registerCase({
 		id: "game-choice-shadow",
 		title: "gives the game choices the window’s shadow",
-		query: "?step=2",
+		query: "?screen=setup&step=players&game=last-card",
 		check: async (width) => {
 			const shadow = await read(() => {
 				const sample = document.createElement("span");
@@ -370,7 +370,11 @@ const registerCloudPlateAndChoiceCases = ({
 				sample.remove();
 				return value;
 			});
-			await openTable({ page: liveBindings.page, query: "?step=1", width });
+			await openTable({
+				page: liveBindings.page,
+				query: "?screen=home",
+				width,
+			});
 			assert.deepEqual(
 				await read(() => [
 					...new Set(

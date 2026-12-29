@@ -49,11 +49,12 @@ const forestPage = (page, built) => {
 		await page.open(pathToFileURL(join(built, file)).href + query, storage);
 		if (file !== "index.html") return;
 		const params = new URLSearchParams(query);
-		const step = Number(params.get("step"));
+		const step = params.get("step");
 		const game = params.get("game");
 		const unknownGame = game && !Object.hasOwn(ruleBook.games, game);
-		const setupPage =
-			step > 1 && !unknownGame ? String(Math.min(2, step - 1)) : null;
+		const setupPage = unknownGame
+			? null
+			: ({ players: "1", game: "2" }[step] ?? null);
 		await waitForStartup(setupPage);
 	};
 	const reload = async () => {

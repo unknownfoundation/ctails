@@ -155,8 +155,29 @@
 	.cover {
 		--pause-owl-size: var(--pause-owl-phone);
 		--pause-title-size: var(--pause-title-phone);
+		container-type: inline-size;
+	}
+	.pause-art {
+		gap: var(--space-2);
+		margin-inline-end: var(--space-8);
 	}
 	.pause-art > .lantern {
 		inline-size: var(--space-7);
+	}
+	.pause-bubble {
+		/* The owl sits right of the lantern; leave room for the bubble's pointer and edge inside the cover. */
+		max-inline-size: min(
+			var(--pause-bubble-width),
+			calc(
+				50cqi -
+				50% +
+				var(--pause-owl-clear) +
+				var(--space-8) /
+				2 -
+				var(--space-2) -
+				var(--space-1)
+			)
+		);
+		overflow-wrap: anywhere;
 	}
 }

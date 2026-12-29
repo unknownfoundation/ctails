@@ -9,7 +9,7 @@ export const registerFamilyKeys = (view, current, open) => {
 		const { tab, page } = current();
 		for (const [product, address, selector] of [
 			["cloudsoup", "storage/index.html?dialog=about", "#about"],
-			["cloudballoon", "index.html?state=home&dialog=about", "#dialog-about"],
+			["cloudballoon", "index.html?screen=home&dialog=about", "#dialog-about"],
 			[FOREST, "index.html?dialog=about", "#about"],
 			["cloudsunset", "index.html?dialog=about", "#about"],
 		]) {
@@ -50,7 +50,11 @@ export const registerFamilyKeys = (view, current, open) => {
 	});
 	test(`Escape closes Balloon's return window at ${view.width}`, async () => {
 		const { tab, page } = current();
-		await open("cloudballoon", "index.html?state=question&dialog=away", view);
+		await open(
+			"cloudballoon",
+			"index.html?screen=question&pause=tab-hidden",
+			view,
+		);
 		await tab.key("Escape");
 		await page.until(
 			() => !document.querySelector("#dialog-away").open,
@@ -59,8 +63,12 @@ export const registerFamilyKeys = (view, current, open) => {
 	});
 	test(`Space advances Balloon after a right, wrong or timed-out answer at ${view.width}`, async () => {
 		const { tab, page } = current();
-		for (const state of ["right", "wrong", "late"]) {
-			await open("cloudballoon", `index.html?state=${state}`, view);
+		for (const state of ["right", "wrong", "time-up"]) {
+			await open(
+				"cloudballoon",
+				`index.html?screen=question&state=${state}`,
+				view,
+			);
 			await tab.key(" ");
 			await page.until(
 				() => document.querySelector(".world").dataset.state === "question",
@@ -70,7 +78,11 @@ export const registerFamilyKeys = (view, current, open) => {
 	});
 	test(`Enter wakes the owl and Space resumes the paused table at ${view.width}`, async () => {
 		const { tab, page } = current();
-		await open(FOREST, "index.html?state=paused", view);
+		await open(
+			FOREST,
+			"index.html?screen=table&game=last-card&state=question&pause=pressed",
+			view,
+		);
 		await tab.key("Enter");
 		await page.until(() => {
 			const art = document.querySelector('.pause-art[data-owl-mood="wake"]');

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";
-import { DESKTOP } from "../support/look/catalogue-page.mjs";
+import { DESKTOP } from "../support/look/built-pages.mjs";
 import { PAUSE_WORDS } from "../../cloudforest/support/pause-actions.mjs";
 import TABLE_LAYOUT from "../../../../src/cloudforest/config/table-layout/table.mjs";
 
@@ -165,7 +165,7 @@ const registerFittingSunsetEntryHasOneCases = ({
 		async (view, id) => {
 			await visit({
 				product: "cloudforest",
-				address: "?state=paused",
+				address: "?screen=table&game=last-card&state=question&pause=pressed",
 				view,
 				id,
 			});

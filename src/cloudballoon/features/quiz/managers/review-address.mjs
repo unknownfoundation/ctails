@@ -1,255 +1,135 @@
-// Review addresses use the review length, or the area's first offer for a drawn example, without recording answers.
+// The one reader of a review address: it prepares the screen the address names and hands the ordinary start what differs from a plain visit.
 
-import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
-import { MILLISECONDS_PER_SECOND } from "../../../../shared/consts/time.mjs";
-import { resolveCountdownSignal } from "../../../../shared/controls/resolve-countdown-signal.mjs";
-import {
-	parameters,
-	reviewParameters,
-	reviewState,
-} from "../../../adapters/address.mjs";
-import { writeQuizTitle } from "../../../adapters/page-elements.mjs";
-import { readMonotonicTime } from "../../../adapters/browser-time.mjs";
-import { formatWord, rules } from "../../../adapters/script-words.mjs";
+import { buildAnswerMemory } from "../../../adapters/answer-history.mjs";
+import { rules } from "../../../adapters/script-words.mjs";
 import { ALL_AREAS_SCOPE } from "../../../consts/quiz-vocabulary.mjs";
 import { REVIEW_ADDRESS } from "../config/review-address.mjs";
-import { LINK_WITH_ADDRESS } from "../consts/quiz-selectors.mjs";
-import { QUESTION_PHASE } from "../consts/sitting-phase.mjs";
+import { openAbout } from "./about.mjs";
 import {
-	selectCorrectChoices,
-	hasSeveralRequiredPicks,
-} from "../engine/answer-choices.mjs";
+	applyQuizSetRequest,
+	listAreaIds,
+	loadSittingParts,
+	resolveQuestionCountForRow,
+	showSetupLoadFailure,
+} from "./quiz-setup.mjs";
 import {
-	buildReviewQuestionOrder,
-	findLongestWrongChoice,
-	findReviewQuestion,
-	resolveReviewLength,
-} from "../engine/review-arrangement.mjs";
+	applyQuizTime,
+	findQuizRow,
+	quizCatalogue,
+	selectQuizRow,
+	visitSelection,
+} from "./quiz-visit.mjs";
+import { showReviewSitting } from "./review-sitting.mjs";
+import { showQuizHome } from "./start-visit.mjs";
 import {
-	applySittingInput,
-	buildQuestionControls,
-} from "../engine/sitting.mjs";
-import { buildSittingReport } from "../engine/sitting-report.mjs";
-import {
-	applyClockState,
-	showClockSignal,
-	stopClockForAbsence,
-} from "./answer-timer.mjs";
-import { hideOpenDialog } from "./dialogs.mjs";
-import { showLeaveDialog } from "./leave-quiz.mjs";
-import { showCurrentPicks, showQuestion } from "./question-controls.mjs";
-import { applySittingTransition } from "./quiz-session.mjs";
-import { capacity } from "./quiz-setup.mjs";
-import { quizCatalogue, readQuizOffer, visitSelection } from "./quiz-visit.mjs";
-import { showEnd } from "./report-presentation.mjs";
-import {
-	applyNextSittingId,
-	applySitting,
-	applySittingRandom,
-	buildInputTag,
-	readActiveQuizParts,
-	sittingState,
-	startReviewClockHold,
-	startReviewSitting,
-} from "./sitting-state.mjs";
-import { showVerdict } from "./verdict-presentation.mjs";
+	showLostAnswersNotice,
+	showStorageUnavailableNotice,
+} from "./storage-notices.mjs";
 
-let isMastheadLink;
+const SETUP = "setup";
 
-export let dialogAt;
-
-export const reviewStates = [
-	"question",
-	"right",
-	"wrong",
-	"wrong140",
-	"late",
-	"end",
-	"summit",
-];
-
-export let requestedSeconds;
-
-const applyReview = (input) => {
-	applySitting(
-		applySittingInput(sittingState.sitting, {
-			...buildInputTag(),
-			at: sittingState.sitting.lastAt,
-			...input,
-		}).state,
-	);
+const readReviewRequest = ({
+	params: reviewParameters,
+	reviewQuery: parameters,
+}) => {
+	return {
+		screen: parameters.get(reviewParameters.screen),
+		state: parameters.get(reviewParameters.state),
+		exampleName: parameters.get(reviewParameters.example),
+		area: parameters.get(reviewParameters.area),
+		dialog: parameters.get(reviewParameters.dialog),
+		pause: parameters.get(reviewParameters.pause),
+		loading: parameters.get(reviewParameters.loading),
+		script: parameters.get(reviewParameters.script),
+		notice: parameters.get(reviewParameters.notice),
+		length: Number(parameters.get(reviewParameters["quiz-length"])),
+		position: Number(parameters.get(reviewParameters["question-number"])),
+		seconds: Number(parameters.get(reviewParameters["question-time"])),
+		signal: Number(parameters.get(reviewParameters["seconds-left"])),
+		available: Number(parameters.get(reviewParameters["questions-available"])),
+		hasOnePick: parameters.get(reviewParameters["answers-picked"]) === "1",
+		hasSignal: parameters.has(reviewParameters["seconds-left"]),
+		isClean:
+			parameters.get(reviewParameters["earlier-answers"]) === "all-right",
+	};
 };
 
-const applyReviewAnswers = (isRight, wrongChoice) => {
-	const question = buildQuestionControls(sittingState.sitting).question;
-	const correct = selectCorrectChoices(question);
-	const picks = isRight
-		? correct
-		: [
-				wrongChoice ?? question.choices.find((choice) => !choice.is_right),
-				...correct.slice(1),
-			];
-	for (const choice of picks) applyReview({ type: "pick", choice: choice.id });
-	if (picks.length > 1) applyReview({ type: "confirm" });
-};
-
-const showReviewQuestion = (now, shownAt) => {
-	applyReview({ type: "tick", at: shownAt });
-	showQuestion(true);
-	const question = buildQuestionControls(sittingState.sitting).question;
-	if (
-		[
-			"right",
-			"wrong",
-			"wrong140",
-			"statements",
-			"evidence",
-			"paired-evidence",
-			"paired-services",
-			"sources",
-		].includes(reviewState)
-	) {
-		const longestWrong =
-			reviewState === "wrong140" ? findLongestWrongChoice(question) : undefined;
-		applyReviewAnswers(
-			["right", "paired-evidence", "paired-services", "sources"].includes(
-				reviewState,
-			),
-			longestWrong,
+// Set the quiz waits here for a part that never arrives.
+const showWaitingSetup = (row, poolSize) =>
+	new Promise((resolve, reject) => {
+		const arrivingCount = Math.min(
+			REVIEW_ADDRESS.loadingAreasCount,
+			listAreaIds(row.dataset.area).length - 1,
 		);
-		showVerdict(sittingState.sitting.results[question.id], true);
-	} else if (reviewState === "late") {
-		applySittingTransition(
-			applySittingInput(sittingState.sitting, {
-				...buildInputTag(),
-				type: "tick",
-				at: now,
-			}),
-			true,
-		);
-	} else if (
-		["picktwo", "sentencepair", "longest-pair", "longstem"].includes(
-			reviewState,
-		) &&
-		hasSeveralRequiredPicks(
-			buildQuestionControls(sittingState.sitting).required,
-		)
-	) {
-		applyReview({
-			type: "pick",
-			choice: question.choices.find((choice) => choice.is_right).id,
-		});
-		if (parameters.get(reviewParameters.picked) !== "1")
-			applyReview({
-				type: "pick",
-				choice: question.choices.find((choice) => !choice.is_right).id,
-			});
-		showCurrentPicks();
-	}
-};
-
-const applyReviewHold = (signal) => {
-	applyReview({ type: "visibility", visible: false });
-	if (dialogAt === "away") stopClockForAbsence();
-	if (dialogAt === "leave")
-		showLeaveDialog(
-			[...sittingState.liveCard.querySelectorAll(LINK_WITH_ADDRESS)].find(
-				isMastheadLink,
-			),
-		);
-	if (sittingState.sitting.phase === QUESTION_PHASE && signal) {
-		applyClockState();
-		const due = rules.signals.find(
-			(item) =>
-				item.at === signal &&
-				sittingState.sitting.signalsSent.includes(item.signal),
-		);
-		if (due) showClockSignal({ signalId: due.signal, figure: due.figure });
-	}
-};
-
-export const showReviewSitting = () => {
-	hideOpenDialog(false);
-	const candidates = readActiveQuizParts().flatMap((part) => part.questions);
-	const requested = Number(parameters.get(reviewParameters.steps));
-	const hasDrawnExample = Boolean(
-		quizCatalogue.reviewCases[reviewState] && reviewState !== "picktwo",
-	);
-	const defaultLength =
-		hasDrawnExample ||
-		(visitSelection.row.dataset.area === ALL_AREAS_SCOPE &&
-			parameters.has(reviewParameters.signal))
-			? readQuizOffer(capacity).length
-			: quizCatalogue.review.length;
-	const special = findReviewQuestion(candidates, {
-		example: quizCatalogue.reviewCases[reviewState],
-		state: reviewState,
+		let requestedCount = 0;
+		const loadArea = () => {
+			if (requestedCount++ < arrivingCount) return;
+			resolve();
+			return new Promise(() => undefined);
+		};
+		applyQuizSetRequest(row, { poolSize, loadArea }).catch(reject);
 	});
-	const { questions, length, position } = buildReviewQuestionOrder({
-		candidates,
-		special,
-		length: resolveReviewLength(requested, {
-			fallback: defaultLength,
-			minimum: REVIEW_ADDRESS.minimumStepsCount,
-			maximum: REVIEW_ADDRESS.maximumStepsCount,
-		}),
-		position:
-			Math.trunc(Number(parameters.get(reviewParameters.q))) ||
-			(REVIEW_ADDRESS.positionsIndex[reviewState] ??
-				REVIEW_ADDRESS.defaultPositionIndex),
-	});
-	applySittingRandom(buildSeededRandom(0));
-	const choiceOrders = Object.fromEntries(
-		questions.map((question) => [
-			question.id,
-			question.choices.map((choice) => choice.id),
-		]),
-	);
-	const signal = Number(parameters.get(reviewParameters.signal));
-	const { durationMs: duration, seconds } = readQuizOffer(capacity);
-	const remaining = rules.signals.some((item) => item.at === signal)
-		? Math.min(duration, signal * MILLISECONDS_PER_SECOND)
-		: duration;
-	startReviewClockHold();
-	const now = readMonotonicTime();
-	const shownAt = reviewState === "late" ? now - remaining : now;
-	startReviewSitting({
-		sittingId: applyNextSittingId(),
-		scope: visitSelection.row.dataset.area,
-		questions,
-		choiceOrders,
-		rules,
-		signalAt: resolveCountdownSignal,
-		seconds,
-		at: shownAt - (duration - remaining),
-	});
-	const isEnding = reviewState === "end" || reviewState === "summit";
-	for (let index = 0; index < (isEnding ? length : position - 1); index++) {
-		applyReviewAnswers(
-			isEnding
-				? reviewState === "summit" ||
-						!quizCatalogue.review.misses.includes(index)
-				: parameters.has(reviewParameters.clean) ||
-						index !== REVIEW_ADDRESS.missPositionIndex,
-		);
-		applyReview({ type: "next" });
-	}
-	writeQuizTitle(
-		formatWord("site.quizTitle", {
-			quiz: visitSelection.row.dataset.name,
-			site: formatWord("site.name"),
-		}),
-	);
-	if (isEnding) {
-		showEnd(buildSittingReport(sittingState.sitting), true);
-		return;
-	}
-	showReviewQuestion(now, shownAt);
-	applyReviewHold(signal);
+
+const showReviewSetup = async ({ available, loading }) => {
+	const { row } = visitSelection;
+	const isSmallPool =
+		Number.isInteger(available) &&
+		available >= REVIEW_ADDRESS.minimumStepsCount &&
+		available < rules.length[0] &&
+		row.dataset.area !== ALL_AREAS_SCOPE;
+	const poolSize = isSmallPool
+		? Math.min(available, resolveQuestionCountForRow(row))
+		: null;
+	if (!["waiting", "failed"].includes(loading))
+		return applyQuizSetRequest(row, { poolSize });
+	await showWaitingSetup(row, poolSize);
+	if (loading === "failed") showSetupLoadFailure(row, { poolSize });
 };
 
-export const bindReviewAddress = (mastheadLinkPredicate) => {
-	isMastheadLink = mastheadLinkPredicate;
-	dialogAt = parameters.get(reviewParameters.dialog);
-	requestedSeconds = Number(parameters.get(reviewParameters.time));
+const findReviewExample = (name) =>
+	Object.hasOwn(quizCatalogue.reviewCases, name)
+		? quizCatalogue.reviewCases[name]
+		: undefined;
+
+const findSittingRow = (area, example) => {
+	const { row } = visitSelection;
+	const isInNamedArea =
+		area !== null &&
+		quizCatalogue.areas[row.dataset.area]?.includes(example?.id);
+	return example && !isInNamedArea ? findQuizRow(example.area) : row;
+};
+
+const showReviewScreen = (request, isMastheadLink) => {
+	const { screen, area, dialog, notice, seconds, exampleName } = request;
+	if (notice === "progress-lost") showLostAnswersNotice();
+	if (notice === "storage-unavailable") showStorageUnavailableNotice();
+	selectQuizRow(findQuizRow(area) ?? visitSelection.row);
+	if (rules.time.options.includes(seconds)) applyQuizTime(seconds);
+	const example = findReviewExample(exampleName);
+	if (screen === "question" || screen === "report")
+		return loadSittingParts(findSittingRow(area, example), () =>
+			showReviewSitting(request, { example, isMastheadLink }),
+		);
+	showQuizHome();
+	if (dialog === "about") return openAbout();
+	if (screen === SETUP) return showReviewSetup(request);
+};
+
+export const resolveReviewOpening = (settings, isMastheadLink) => {
+	if (!settings.reviewQuery.size)
+		return { isScripted: true, hasEntrance: true, visit: {} };
+	const request = readReviewRequest(settings);
+	const { screen, dialog, length, script } = request;
+	return {
+		isScripted: script !== "off",
+		hasEntrance: !(screen || dialog),
+		visit: {
+			requestedLength: screen === SETUP ? length : undefined,
+			origin:
+				screen === "question" || screen === "report"
+					? buildAnswerMemory(window)
+					: window,
+			showOpening: () => showReviewScreen(request, isMastheadLink),
+		},
+	};
 };

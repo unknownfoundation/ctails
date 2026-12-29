@@ -113,7 +113,12 @@ test.describe("The middle of the table", () => {
 	const createReservesDeckLanternPileFollowMarkerCase =
 		({ width, height }) =>
 		async () => {
-			await openTable({ page, query: "?state=must-take", width, height });
+			await openTable({
+				page,
+				query: "?screen=table&game=last-card&state=must-draw",
+				width,
+				height,
+			});
 			const shown = await page.js(BOXES);
 			assert.ok(
 				shown && Object.values(shown).every((box) => box.width && box.height),
@@ -253,12 +258,12 @@ const WIDTHS_PILE_RULE = [360, 840, 1440];
 const NO_DECK_ACTION = null;
 
 const STATES = [
-	"choose",
+	"your-turn",
 	"picked",
-	"special-miss",
-	"suit",
-	"must-take",
-	"king-take",
+	"king-missed",
+	"suit-choice",
+	"must-draw",
+	"king-debt",
 ];
 
 const readMarker = () => {
@@ -289,7 +294,11 @@ test.describe("The pile follow marker", () => {
 	const createStockCountStaysDeckPileHasCase =
 		({ state, width }) =>
 		async () => {
-			await openTable({ page, query: `?state=${state}`, width });
+			await openTable({
+				page,
+				query: `?screen=table&game=last-card&state=${state}`,
+				width,
+			});
 			const marker = await page.js(`(${readMarker})()`);
 			assert.ok(marker.stockInside && marker.stockSize, JSON.stringify(marker));
 			assert.equal(marker.marks, 0);
@@ -335,7 +344,7 @@ test.describe("The deck and pile in play", () => {
 		async () => {
 			await openTable({
 				page: activePage,
-				query: "?state=choose",
+				query: "?screen=table&game=last-card&state=your-turn",
 				width,
 				height,
 			});
@@ -357,11 +366,11 @@ test.describe("The deck and pile in play", () => {
 		[1440, 847],
 	]) {
 		for (const [state, owed] of [
-			["?game=collect&state=ready", false],
-			["?game=collect&state=must-take", true],
-			["?game=ladder&state=must-take", true],
-			["?state=must-take", true],
-			["?state=king-take", true],
+			["?screen=table&game=collect&state=your-turn", false],
+			["?screen=table&game=collect&state=must-draw", true],
+			["?screen=table&game=ladder&state=must-draw", true],
+			["?screen=table&game=last-card&state=must-draw", true],
+			["?screen=table&game=last-card&state=king-debt", true],
 		])
 			test(
 				`draw cue for ${state} at ${width}`,
@@ -379,7 +388,7 @@ test.describe("The deck and pile in play", () => {
 // Usage:
 // On the wide table the game's name is the page's title under the logo, with its deal or round line under the name, from the table's
 // top left, as the earlier build had it; not beside the logo.
-const LAST_CARD_TABLE = "?state=choose";
+const LAST_CARD_TABLE = "?screen=table&game=last-card&state=your-turn";
 
 const DESKTOP = [1440, 900];
 

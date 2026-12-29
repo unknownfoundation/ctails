@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "../support/register-case.mjs";
 import { browser } from "../support/browser-session.mjs";
-import { PORT, VIEWS, builtAddress } from "../support/look/catalogue-page.mjs";
+import { PORT, VIEWS, builtAddress } from "../support/look/built-pages.mjs";
 import {
 	assertActionPositions,
 	readActionPositions,
@@ -21,51 +21,61 @@ await registerWindowObservations("cloudforest");
 const RENDERING_TOLERANCE = 1;
 
 const ACTION_WINDOWS = [
-	["cloudballoon", "?state=setup", "#dialog-set:modal", ["Back", "Start"]],
+	["cloudballoon", "?screen=setup", "#dialog-set:modal", ["Back", "Start"]],
 	[
 		"cloudballoon",
-		"?state=setup&load=failed",
+		"?screen=setup&loading=failed",
 		"#dialog-set:modal",
 		["Back", "Start"],
 	],
 	[
 		"cloudballoon",
-		"?state=end",
+		"?screen=report",
 		".end-ordinary",
 		["Retry missed", "Start new"],
 	],
 	[
 		"cloudballoon",
-		"?state=summit",
+		"?screen=report&earlier-answers=all-right",
 		".end-summit",
 		["Other quizzes", "Start new"],
 	],
 	[
 		"cloudballoon",
-		"?state=question&dialog=leave",
+		"?screen=question&dialog=leave",
 		"#dialog-leave:modal",
 		["Keep answering", "Leave quiz"],
 	],
 	[
 		"cloudballoon",
-		"?state=question&dialog=away",
+		"?screen=question&pause=tab-hidden",
 		"#dialog-away:modal",
 		["Resume quiz"],
 	],
 	[
 		"cloudballoon",
-		"?state=home&dialog=about",
+		"?screen=home&dialog=about",
 		"#dialog-about:modal",
 		["Close"],
 	],
-	["cloudforest", "?state=picked", "#question-window[open]", ["Choose"]],
 	[
 		"cloudforest",
-		"?game=flash&state=shown",
+		"?screen=table&game=last-card&state=picked",
+		"#question-window[open]",
+		["Choose"],
+	],
+	[
+		"cloudforest",
+		"?screen=table&game=flash&state=answer-shown",
 		"#question-window[open]",
 		["Missed", "Right"],
 	],
-	["cloudforest", "?step=2", "#set:modal", ["Back", "Next"]],
+	[
+		"cloudforest",
+		"?screen=setup&step=players&game=last-card",
+		"#set:modal",
+		["Back", "Next"],
+	],
 	["cloudforest", "?dialog=about", "#about:modal", ["Close"]],
 	["cloudsoup", "storage/index.html?dialog=about", "#about:modal", ["Close"]],
 	["cloudsunset", "?dialog=about", "#about:modal", ["Close"]],
@@ -130,8 +140,8 @@ if (process.env.CTALES_PLAYWRIGHT) {
 
 const windowsWithRules = ACTION_WINDOWS.filter(
 	([site, state]) =>
-		state.includes("state=summit") ||
-		state.includes("state=shown") ||
+		state.includes("screen=report&earlier-answers=all-right") ||
+		state.includes("screen=table&game=last-card&state=answer-shown") ||
 		["cloudsoup", "cloudsunset"].includes(site),
 );
 
@@ -170,7 +180,7 @@ test.describe("window footer rules", () => {
 						measured.colour !== "rgba(0, 0, 0, 0)",
 					JSON.stringify(measured),
 				);
-				if (state.includes("summit"))
+				if (new URLSearchParams(state).get("earlier-answers") === "all-right")
 					assert.equal(measured.background, "rgba(0, 0, 0, 0)");
 				assertActionPositions(
 					await tab.js(

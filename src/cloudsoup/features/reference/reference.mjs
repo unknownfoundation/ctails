@@ -163,6 +163,8 @@ export const buildReferencePage = (inputs, signs) => {
 				inputs.buildSourceList(addresses, pricing, costId),
 				cardId,
 			),
+		renderRetirementNote: (entry) =>
+			buildCardView().renderRetirementNote(entry),
 		renderServiceCard: ({ service, area, path, group }) => {
 			const article = prepared.buildServiceArticle(service, area, group);
 			return buildCardView().renderServiceCard({

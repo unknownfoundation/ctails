@@ -32,10 +32,8 @@ import { buildSittingReport } from "../engine/sitting-report.mjs";
 import { paintQuizScreen } from "../views/screen.mjs";
 import {
 	applyClockVisibility,
-	isClockAvailable,
 	showClockSignal,
 	showTimer,
-	startAnswerClock,
 	stopClock,
 } from "./answer-timer.mjs";
 import { showCurrentPicks, showQuestion } from "./question-controls.mjs";
@@ -47,9 +45,7 @@ import {
 	bindQuestionList,
 	buildInputTag,
 	hasActiveSitting,
-	isReviewClockHeld,
 	sittingState,
-	stopReviewClockHold,
 	stopSitting,
 } from "./sitting-state.mjs";
 import { showVerdict } from "./verdict-presentation.mjs";
@@ -82,11 +78,7 @@ export const applySittingTransition = (transition, isQuiet = false) => {
 			case "retryStarted":
 				break; // questionOpened draws the first card of either round.
 			case "answered":
-				if (
-					!isQuiet &&
-					event.right &&
-					sittingState.sitting.sittingId !== sittingState.reviewSittingId
-				)
+				if (!isQuiet && event.right)
 					answerHistory.saveAnsweredId(event.area, event.id);
 				break;
 			case "questionOpened":
@@ -119,23 +111,10 @@ export const applySittingTransition = (transition, isQuiet = false) => {
 
 export const applyQuizInput = (input) => {
 	if (!hasActiveSitting()) return;
-	const at = readMonotonicTime();
-	if (isReviewClockHeld()) {
-		stopReviewClockHold();
-		applySitting(
-			applySittingInput(sittingState.sitting, {
-				...buildInputTag(),
-				type: "visibility",
-				visible: isClockAvailable(),
-				at,
-			}).state,
-		);
-		startAnswerClock();
-	}
 	applySittingTransition(
 		applySittingInput(sittingState.sitting, {
 			...buildInputTag(),
-			at,
+			at: readMonotonicTime(),
 			...input,
 		}),
 	);

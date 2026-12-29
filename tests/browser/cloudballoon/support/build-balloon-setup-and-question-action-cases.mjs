@@ -13,7 +13,9 @@ const buildSpaceStartsFreshSittingEitherCases = ({
 				["summit", ["Other quizzes", "Start new"], caseFreshSittingLength],
 				["end", ["Retry missed", "Start new"], caseFreshSittingLength],
 			]) {
-				await open(`?state=${state}&area=storage&time=120`);
+				await open(
+					`?screen=report&area=storage&question-time=120${state === "summit" ? "&earlier-answers=all-right" : ""}`,
+				);
 				const actions = await page.read((targetState) => {
 					const form = document.querySelector(
 						targetState === "end" ? ".end-ordinary" : ".end-summit",
@@ -50,8 +52,8 @@ const buildSetupKeepsChoicesFailedLoadCases = ({ casePhoneWidth, close }) => [
 		async ({ open, page }) => {
 			for (const area of ["storage", "cost", "all"]) {
 				const snapshots = [];
-				for (const load of ["", "&load=loading", "&load=failed"]) {
-					await open(`?state=setup&area=${area}${load}`);
+				for (const load of ["", "&loading=waiting", "&loading=failed"]) {
+					await open(`?screen=setup&area=${area}${load}`);
 					const state = await page.read(async (phoneWidth) => {
 						await document.fonts.ready;
 
@@ -93,7 +95,7 @@ const buildSetupKeepsChoicesFailedLoadCases = ({ casePhoneWidth, close }) => [
 						};
 					}, casePhoneWidth);
 					const mark = (() => {
-						if (load.endsWith("loading")) {
+						if (load === "&loading=waiting") {
 							if (area === "all") {
 								return "setup.loadingAll";
 							}
@@ -154,13 +156,13 @@ const buildQuestionActionFollowsCardEndCases = ({
 		"the question action follows the card end and reaches its right edge",
 		async ({ open, page, press }) => {
 			for (const state of [
-				"wrong140",
-				"longstem&area=analytics&notice=1",
-				"picktwo",
-				"picktwo&picked=1",
+				"screen=question&state=wrong&example=long-wrong-answer",
+				"screen=question&state=picked&example=longest-two-answer-question&notice=progress-lost&area=analytics",
+				"screen=question&state=picked&example=two-answers",
+				"screen=question&state=picked&example=two-answers&answers-picked=1",
 			]) {
-				await open(`?state=${state}`);
-				if (state === "wrong140") {
+				await open(`?${state}`);
+				if (state.includes("example=long-wrong-answer")) {
 					const reasons = await page.read(() =>
 						[...document.querySelectorAll(".is-current .choice-say")].map(
 							(line) => line.textContent,
@@ -168,10 +170,10 @@ const buildQuestionActionFollowsCardEndCases = ({
 					);
 					assert.ok(
 						reasons.includes(caseLongWrongReason),
-						"wrong140 shows the long selected reason before measuring",
+						"The long wrong answer shows the long selected reason before measuring",
 					);
 				}
-				if (state.startsWith("longstem")) {
+				if (state.includes("example=longest-two-answer-question")) {
 					await dismissLossBeforeConfirm({ page, press });
 					await press(".is-current .confirm-two", { scroll: true });
 					await page.until(

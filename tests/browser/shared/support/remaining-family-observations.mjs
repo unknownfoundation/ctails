@@ -44,7 +44,11 @@ const LONG_CAPTION = "Application integration ".repeat(6);
 const registerCardShadows = (view, current, open) => {
 	test(`a lying card and a seat plate have one shadow at ${view.width}`, async () => {
 		const { tab, page } = current();
-		await open(FOREST, "index.html?state=choose", view);
+		await open(
+			FOREST,
+			"index.html?screen=table&game=last-card&state=your-turn",
+			view,
+		);
 		for (const selector of [
 			".seat .hand .card",
 			".seat .plate",
@@ -66,7 +70,11 @@ const registerCardShadows = (view, current, open) => {
 	});
 	test(`a lifted and a flying card each cast one shadow at ${view.width}`, async () => {
 		const { tab, page } = current();
-		await open(FOREST, "index.html?state=choose", view);
+		await open(
+			FOREST,
+			"index.html?screen=table&game=last-card&state=your-turn",
+			view,
+		);
 		const lifted = await page.read((selector) => {
 			const control = document.querySelector(selector);
 			control.focus();
@@ -98,7 +106,11 @@ const registerCardShadows = (view, current, open) => {
 const registerCardSurfaces = (view, current, open) => {
 	test(`faces and backs share a rim and a radius at ${view.width}`, async () => {
 		const { page } = current();
-		await open(FOREST, "index.html?state=choose", view);
+		await open(
+			FOREST,
+			"index.html?screen=table&game=last-card&state=your-turn",
+			view,
+		);
 		const measured = await page.read(() => {
 			const face = document.querySelector(".seat.is-turn .hand .card");
 			const back = document.querySelector(".deck .card-back");
@@ -125,10 +137,16 @@ const registerCardSurfaces = (view, current, open) => {
 	test(`a special and a joker keep the shared field and index inset at ${view.width}`, async () => {
 		const { page } = current();
 		for (const [state, variant] of [
-			["king", '.card[data-kind="king"]'],
-			["joker-ready", '.card[data-kind="joker"]'],
+			[
+				"screen=table&game=last-card&state=king-answered",
+				'.card[data-kind="king"]',
+			],
+			[
+				"screen=table&game=last-card&state=joker-ready",
+				'.card[data-kind="joker"]',
+			],
 		]) {
-			await open(FOREST, `index.html?state=${state}`, view);
+			await open(FOREST, `index.html?${state}`, view);
 			const measured = await page.read((selector) => {
 				const card = [...document.querySelectorAll(selector)].find((element) =>
 					element.checkVisibility(),
@@ -166,7 +184,11 @@ const registerCardSurfaces = (view, current, open) => {
 	});
 	test(`a Collect service icon keeps the shared inset where the strip has room at ${view.width}`, async () => {
 		const { page } = current();
-		await open(FOREST, "index.html?game=collect&state=ready", view);
+		await open(
+			FOREST,
+			"index.html?screen=table&game=collect&state=your-turn",
+			view,
+		);
 		const icons = await page.read(() =>
 			[
 				...document.querySelectorAll(
@@ -221,7 +243,11 @@ const registerCardSurfaces = (view, current, open) => {
 const registerCardCaption = (view, current, open) => {
 	test(`a long caption is clamped inside its card at ${view.width}`, async () => {
 		const { page } = current();
-		await open(FOREST, "index.html?state=choose", view);
+		await open(
+			FOREST,
+			"index.html?screen=table&game=last-card&state=your-turn",
+			view,
+		);
 		const measured = await page.read((longCaption) => {
 			const caption = document.querySelector(
 				".seat.is-turn .hand .card .caption",

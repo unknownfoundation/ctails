@@ -247,7 +247,7 @@ const readSunWalk = () => {
 
 const REGISTER_LAYOUT_CASES = {
 	"sun-walk-stability": [
-		"?walk=2027-06",
+		"?day-moves-to=2027-06",
 		readSunWalk,
 		({ shifted, samples, sunTravel, scrolled, day }) => {
 			assert.deepEqual(

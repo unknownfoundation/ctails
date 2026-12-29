@@ -5,6 +5,7 @@ import { REPORT_FOLDERS } from "../../../../scripts/shared/config/report-folders
 import {
 	ROOT,
 	knownAs,
+	listArrivalMotions,
 	registry,
 	roots,
 } from "../../../../scripts/shared/testing/roots.mjs";
@@ -72,12 +73,7 @@ export const compareKeyStateFrame = async (site, state, width) => {
 
 // The motion scenes of a site (tests/browser/<site>/motion/scenes.json), each held at its start and end moments at both widths.
 export const registerMotionComparisons = (site) => {
-	const arrivals = registry(site, ROOT)
-		.states.filter((state) => state.plays)
-		.map((state) => ({
-			...state,
-			name: state.page + (state.state || " (plain)"),
-		}));
+	const arrivals = listArrivalMotions(registry(site, ROOT));
 	for (const entry of [...arrivals, ...readSceneList(site, "motion")]) {
 		for (const width of ["360", "1440"]) {
 			test(

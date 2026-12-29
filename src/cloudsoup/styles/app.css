@@ -12,7 +12,6 @@
 @import "../../shared/tokens/interaction.tokens.mjs";
 @import "../../shared/tokens/sound.tokens.mjs";
 @import "../../shared/styles/surfaces.css";
-@import "../../shared/controls/verdict-mark.css";
 @import "../../shared/windows/notice.css";
 @import "../../shared/windows/notice.motion.css";
 @import "../../shared/controls/button.css";

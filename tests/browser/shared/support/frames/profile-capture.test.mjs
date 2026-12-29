@@ -12,6 +12,7 @@ const observeCapture = ({
 	mode = "review",
 	fillWidth = 145,
 	barWidth = 290,
+	isBarStanding = false,
 }) => {
 	const url = `file:///reference/dist/${address}`;
 	const profile = {
@@ -72,18 +73,21 @@ const observeCapture = ({
 			if (expression.includes(".bar-fill")) {
 				calls.push("signal readiness");
 				const fill = {
-					getAnimations: () => [
-						{
-							transitionProperty: "inline-size",
-							effect: { getComputedTiming: () => ({ progress: 0 }) },
-						},
-					],
+					getAnimations: () =>
+						isBarStanding
+							? []
+							: [
+									{
+										transitionProperty: "inline-size",
+										effect: { getComputedTiming: () => ({ progress: 0 }) },
+									},
+								],
 					getBoundingClientRect: () => ({ width: fillWidth }),
 				};
 				const bar = { getBoundingClientRect: () => ({ width: barWidth }) };
 				const timer = {
 					dataset: { signal: "60" },
-					style: { getPropertyValue: () => "60000" },
+					style: { getPropertyValue: () => (isBarStanding ? "0" : "60000") },
 					querySelector: (selector) =>
 						({
 							".bar": bar,
@@ -116,7 +120,8 @@ const observeCapture = ({
 
 test("a replacement profile pins the same seed and clock, then awaits the table twice", async () => {
 	const observed = observeCapture({
-		address: "cloudforest/index.html?notice=1",
+		address:
+			"cloudforest/index.html?screen=table&game=last-card&state=your-turn&notice=progress-lost",
 		settling: [false, true, true],
 	});
 	await assert.rejects(observed.run(), UNEXPECTED_CAPTURE);
@@ -134,7 +139,8 @@ test("a replacement profile pins the same seed and clock, then awaits the table 
 
 test("a signal profile pins the clock and observes the bar after the entrance", async () => {
 	const observed = observeCapture({
-		address: "cloudballoon/index.html?state=question&time=120&signal=60",
+		address:
+			"cloudballoon/index.html?screen=question&question-time=120&seconds-left=60",
 	});
 	await assert.rejects(observed.run(), UNEXPECTED_CAPTURE);
 	assert.deepEqual(observed.calls.slice(2), [
@@ -149,9 +155,20 @@ test("a signal profile pins the clock and observes the bar after the entrance", 
 	]);
 });
 
+test("a signal bar that stands without a run reaches capture", async () => {
+	const observed = observeCapture({
+		address:
+			"cloudballoon/index.html?screen=question&question-time=120&seconds-left=60",
+		isBarStanding: true,
+	});
+	await assert.rejects(observed.run(), UNEXPECTED_CAPTURE);
+	assert.equal(observed.calls.at(-1), "capture");
+});
+
 test("a one-pixel signal fill is refused before capture", async () => {
 	const observed = observeCapture({
-		address: "cloudballoon/index.html?state=question&time=120&signal=60",
+		address:
+			"cloudballoon/index.html?screen=question&question-time=120&seconds-left=60",
 		fillWidth: 1,
 	});
 	await assert.rejects(
@@ -163,7 +180,7 @@ test("a one-pixel signal fill is refused before capture", async () => {
 
 test("an ordinary no-script profile reaches capture with its scripted home", async () => {
 	const observed = observeCapture({
-		address: "cloudballoon/index.html?state=noscript",
+		address: "cloudballoon/index.html?screen=home&script=off",
 		mode: "ordinary",
 	});
 	await assert.rejects(observed.run(), UNEXPECTED_CAPTURE);

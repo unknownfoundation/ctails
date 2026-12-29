@@ -18,7 +18,7 @@ const registerHasOnlyHandLanternPoolsCases = ({
 		async () => {
 			await openTable({
 				page: liveBindings.page,
-				query: "?state=choose",
+				query: "?screen=table&game=last-card&state=your-turn",
 				width,
 				height,
 			});
@@ -72,7 +72,7 @@ const registerHasOnlyHandLanternPoolsCases = ({
 	test("has the pool under the hand as one flat step: no inner ring of light on the bark's own rings", async () => {
 		await openTable({
 			page: liveBindings.page,
-			query: "?state=choose",
+			query: "?screen=table&game=last-card&state=your-turn",
 			width: 1440,
 		});
 		const content = await liveBindings.page.js(
@@ -92,13 +92,13 @@ const registerPaintsPoolOneFlatEllipseCases = ({
 			"[...document.querySelectorAll('.turn-light,.action-light,.glow')].filter(pool=>getComputedStyle(pool).backgroundColor!=='rgba(0, 0, 0, 0)').map(pool=>{const box=pool.getBoundingClientRect();return {name:pool.className,colour:getComputedStyle(pool).backgroundColor,radius:getComputedStyle(pool).borderRadius,animation:getComputedStyle(pool).animationName,steps:['::before','::after'].map(pseudo=>getComputedStyle(pool,pseudo).content),ratio:box.height/box.width};})";
 		await openTable({
 			page: liveBindings.page,
-			query: "?state=choose",
+			query: "?screen=table&game=last-card&state=your-turn",
 			width: 1440,
 		});
 		const handPools = await liveBindings.page.js(look);
 		await openTable({
 			page: liveBindings.page,
-			query: "?state=must-take",
+			query: "?screen=table&game=last-card&state=must-draw",
 			width: 1440,
 		});
 		const deckPools = await liveBindings.page.js(look);
@@ -140,7 +140,7 @@ const registerPaintsPoolOneFlatEllipseCases = ({
 	test("keeps the lantern pool and the hand spotlight still in an idle turn", async () => {
 		await openTable({
 			page: liveBindings.page,
-			query: "?state=choose",
+			query: "?screen=table&game=last-card&state=your-turn",
 			width: 1440,
 		});
 		const names = `['.glow','.turn-light'].map(selector => getComputedStyle(document.querySelector(selector)).animationName)`;
@@ -156,7 +156,7 @@ const registerDoesNotTravelOrFadeCases = ({
 	test("does not travel or fade from seat to seat: the old pool goes out as the new one comes on", async () => {
 		await openTable({
 			page: liveBindings.page,
-			query: "?state=choose",
+			query: "?screen=table&game=last-card&state=your-turn",
 			width: 1440,
 		});
 
@@ -200,7 +200,7 @@ const registerDoesNotTravelOrFadeCases = ({
 	test("lights only the hand a taken card flies to: the deck's pool is out while the card is in flight", async () => {
 		await openTable({
 			page: liveBindings.page,
-			query: "?state=must-take",
+			query: "?screen=table&game=last-card&state=must-draw",
 			width: 1440,
 		});
 		const lit =

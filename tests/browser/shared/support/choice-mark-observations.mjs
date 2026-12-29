@@ -9,7 +9,7 @@ import { openTable } from "../../cloudforest/support/table-page.mjs";
 
 export const registerChoiceMarkObservations = () => {
 	const WIDTHS = [360, 1440];
-	const OPEN_QUESTION = "?state=played";
+	const OPEN_QUESTION = "?screen=table&game=last-card&state=question";
 	const LINES = [1, 2, 3, 4];
 	const CHOICES = ["a", "b", "c"];
 	// one short word at a time, so the words reach each number of lines in turn

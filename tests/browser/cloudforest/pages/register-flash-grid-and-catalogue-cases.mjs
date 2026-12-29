@@ -18,7 +18,7 @@ const registerUsesPhoneFlashGridUpCases = ({ liveBindings, read }) => {
 		]) {
 			await openTable({
 				page: liveBindings.page,
-				query: "?game=flash&state=pick",
+				query: "?screen=table&game=flash&state=your-turn",
 				width,
 			});
 			const grid = await read(() => {
@@ -42,7 +42,10 @@ const registerUsesPhoneFlashGridUpCases = ({ liveBindings, read }) => {
 		]) {
 			await openTable({
 				page: liveBindings.page,
-				query: tableWithSeats("?state=choose", 4),
+				query: tableWithSeats(
+					"?screen=table&game=last-card&state=your-turn",
+					4,
+				),
 				width,
 				height,
 			});
@@ -91,7 +94,7 @@ const registerKeepsTwentyFlashFacesOneCases = ({ liveBindings, read }) => {
 		const { endPlateAir, cardWidth, rows } = tableLayout.games.flash.board;
 		await openTable({
 			page: liveBindings.page,
-			query: tableWithSeats("?game=flash&state=pick", 4),
+			query: tableWithSeats("?screen=table&game=flash&state=your-turn", 4),
 			width: 1440,
 			height: 900,
 		});
@@ -158,7 +161,7 @@ const registerKeepsTwentyFlashFacesOneCases = ({ liveBindings, read }) => {
 		]) {
 			await openTable({
 				page: liveBindings.page,
-				query: "?screen=setup",
+				query: "?screen=setup&step=players&game=last-card",
 				width,
 				height: 900,
 			});

@@ -109,17 +109,17 @@ it("parameters follow the path after a question mark, in the order given", () =>
 		buildAddress({
 			page: BALLOON_PAGE,
 			from: SOUP_PAGE,
-			params: { state: "home", area: "storage" },
+			params: { screen: "home", area: "storage" },
 		}),
-		"../../cloudballoon/index.html?state=home&area=storage",
+		"../../cloudballoon/index.html?screen=home&area=storage",
 	);
 	assert.equal(
 		buildAddress({
 			page: BALLOON_PAGE,
 			from: SOUP_PAGE,
-			params: { area: "storage", state: "home" },
+			params: { area: "storage", screen: "home" },
 		}),
-		"../../cloudballoon/index.html?area=storage&state=home",
+		"../../cloudballoon/index.html?area=storage&screen=home",
 	);
 });
 
@@ -128,9 +128,9 @@ it("a parameter value is percent-encoded, so a space, an ampersand and a hash ca
 		buildAddress({
 			page: SOUP_PAGE,
 			from: SOUP_PAGE,
-			params: { q: "a b&c#d" },
+			params: { search: "a b&c#d" },
 		}),
-		"index.html?q=a%20b%26c%23d",
+		"index.html?search=a%20b%26c%23d",
 	);
 });
 
@@ -139,9 +139,9 @@ it("a number or an empty string is a value as it reads", () => {
 		buildAddress({
 			page: FOREST_PAGE,
 			from: FOREST_PAGE,
-			params: { seats: 3, q: "" },
+			params: { seats: 3, search: "" },
 		}),
-		"index.html?seats=3&q=",
+		"index.html?seats=3&search=",
 	);
 });
 
@@ -190,24 +190,24 @@ it("the path, the parameters and the anchor come in that order", () => {
 		buildAddress({
 			page: SUNSET_PAGE,
 			from: SOUP_PAGE,
-			params: { at: "2027-01-01" },
+			params: { day: "2027-01-01" },
 			anchor: "amazon-simpledb",
 		}),
-		"../../cloudsunset/index.html?at=2027-01-01#amazon-simpledb",
+		"../../cloudsunset/index.html?day=2027-01-01#amazon-simpledb",
 	);
 });
 
 it("the parameters given are not changed", () => {
-	const params = { state: "home" };
+	const params = { screen: "home" };
 	buildAddress({ page: BALLOON_PAGE, from: SOUP_PAGE, params });
-	assert.deepEqual(params, { state: "home" });
+	assert.deepEqual(params, { screen: "home" });
 });
 
 it("a page that is empty, absolute, or holds ? # .. or a double slash is refused, naming the page", () => {
 	for (const page of [
 		"",
 		"/cloudsoup/index.html",
-		"cloudsoup/index.html?q=a",
+		"cloudsoup/index.html?search=a",
 		"cloudsoup/index.html#a",
 		"cloudsoup/../index.html",
 		"cloudsoup//index.html",
@@ -267,7 +267,7 @@ it("a parameter whose value is not a string or a finite number is refused, namin
 				buildAddress({
 					page: SOUP_PAGE,
 					from: SOUP_PAGE,
-					params: { q: value },
+					params: { search: value },
 				}),
 			{ message: new RegExp(PARAMETER_PATTERN) },
 			`the value ${String(value)}`,

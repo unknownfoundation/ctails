@@ -15,7 +15,7 @@ const BUILT_ADDRESSES_CHOOSE_ALL_PATTERN =
 	/built-addresses: choose all or one of/;
 
 const CLOUDFOREST_FILE_DIST_INDEX_PATTERN =
-	/cloudforest file:\/\/\/dist\/cloudforest\/index\.html\?state=played 1440x900 address case broken desktop action: A desktop action failed/;
+	/cloudforest file:\/\/\/dist\/cloudforest\/index\.html\?screen=table&game=last-card&state=question 1440x900 address case broken desktop action: A desktop action failed/;
 
 const CLOUDSOUP_INDEX_CASE_BROKEN_PATTERN =
 	/cloudsoup\/index\.html\?case=broken 360x740 registered address check — measurement unavailable/;
@@ -108,10 +108,10 @@ it("keeps the failed phone visit and measures its desktop twin", () => {
 it("partitions every narrow Balloon address at its configured dimensions exactly once", () => {
 	const product = "cloudballoon";
 	const root = addressTree(product, [
-		"?state=right",
-		"?state=longest-pair",
-		"?state=right&q=6",
-		"?state=wrong",
+		"?screen=question&state=right",
+		"?screen=question&state=picked&example=longest-two-answers",
+		"?screen=question&state=right&question-number=6",
+		"?screen=question&state=wrong",
 	]);
 	const serial = runAddresses({ root, product, flags: ["--plan"] });
 	const parts = ["1/2", "2/2"].map((shard) =>
@@ -122,10 +122,18 @@ it("partitions every narrow Balloon address at its configured dimensions exactly
 	const visits = (result) =>
 		addressObservations(result, "planned", "Balloon narrow view");
 	const expected = [
-		["cloudballoon/index.html?state=longest-pair", 430, 300],
-		["cloudballoon/index.html?state=right", 320, 568],
-		["cloudballoon/index.html?state=right&q=6", 320, 568],
-		["cloudballoon/index.html?state=wrong", 320, 568],
+		[
+			"cloudballoon/index.html?screen=question&state=picked&example=longest-two-answers",
+			430,
+			300,
+		],
+		["cloudballoon/index.html?screen=question&state=right", 320, 568],
+		[
+			"cloudballoon/index.html?screen=question&state=right&question-number=6",
+			320,
+			568,
+		],
+		["cloudballoon/index.html?screen=question&state=wrong", 320, 568],
 	];
 	assert.deepEqual(visits(serial), expected);
 	assert.deepEqual(
@@ -248,7 +256,7 @@ it("names the failed Forest viewport and still runs the next case on the phone",
       export const forestCases = page => [{
         name: 'broken desktop action',
         steps: [{ view: { width: 1440, height: 900, mobile: false }, async run() {
-          await page.open('file:///dist/cloudforest/index.html?state=played');
+          await page.open('file:///dist/cloudforest/index.html?screen=table&game=last-card&state=question');
           throw new Error('A desktop action failed');
         } }],
       }, {
@@ -276,7 +284,7 @@ it("names the failed Forest viewport and still runs the next case on the phone",
 
 it("the shard with Balloon home runs each home-bound action once at both widths", () => {
 	const product = "cloudballoon";
-	const root = addressTree(product, ["?state=right"]);
+	const root = addressTree(product, ["?screen=question&state=right"]);
 	const one = runAddresses({
 		root,
 		product,
@@ -302,7 +310,10 @@ it("the shard with Balloon home runs each home-bound action once at both widths"
 		.map(([, line]) => JSON.parse(line))
 		.filter((row) => row.action === "play a quiz" && row.status === "measured")
 		.map((row) => new URL(row.reachedAddress).search);
-	assert.deepEqual(reached, ["?state=played", "?state=played"]);
+	assert.deepEqual(reached, [
+		"?screen=table&game=last-card&state=question",
+		"?screen=table&game=last-card&state=question",
+	]);
 	assert.deepEqual(
 		addressObservations(one, "attempted", "play a quiz"),
 		plays(one),
@@ -321,14 +332,18 @@ it("the shard with Balloon home runs each home-bound action once at both widths"
 it("exercises the Forest comparison once when both builds are supplied and records a named due case otherwise", () => {
 	const product = "cloudforest";
 	const action = "both builds can confirm a choice and leave the answer window";
-	const root = addressTree(product, ["?state=paused"], {
-		forest: `
+	const root = addressTree(
+		product,
+		["?screen=table&game=last-card&state=question&pause=pressed"],
+		{
+			forest: `
       export const forestCases = (page, { built, previousBuild }) => [{
         name: ${JSON.stringify(action)}, skip: !previousBuild && 'set FOREST_TEST_PREVIOUS_BUILD',
         async run() { process.stdout.write('compared ' + previousBuild + ' against ' + built + '\\n'); }
       }];
     `,
-	});
+		},
+	);
 	const complete = runAddresses({
 		root,
 		product,

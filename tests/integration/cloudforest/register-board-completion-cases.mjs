@@ -14,7 +14,6 @@ import {
 } from "../../../src/cloudforest/engine/offer.mjs";
 import { collectGame as collect } from "../../../src/cloudforest/features/table/engine/games/game-collect.mjs";
 import { listMarkupNodes, parseHtml } from "../../../src/shared/build/html.mjs";
-import { isReviewAddressMode } from "../../../src/shared/build/review-addresses.mjs";
 import { part, views } from "../../support/cloudforest/built-board.mjs";
 
 const checkPausedAwayBackSleptIncludes = ({
@@ -26,31 +25,56 @@ const checkPausedAwayBackSleptIncludes = ({
 	controls,
 	viewMarkup,
 }) => {
-	if (["paused", "away", "back", "slept"].includes(state)) {
-		assert.ok(t.covers.includes({ away: "away" }[state] ?? "pause"), row.state);
+	if (
+		["pressed", "tab-hidden", "tab-returned", "device-slept"].includes(state)
+	) {
+		assert.ok(
+			t.covers.includes({ "tab-hidden": "away" }[state] ?? "pause"),
+			row.state,
+		);
 		assert.ok(t.question, row.state);
 	} else if (state) {
+		const gameId = new URLSearchParams(row.state).get("game");
 		const cycleStates = {
-			// Ladder's seat draws one card a press, so its must-take is a legal draw; the other games owe one
-			"must-take": () =>
+			// Ladder's seat draws one card a press, so its must-draw is a legal draw; the other games owe one
+			"must-draw": () =>
 				t.ladder
 					? engine.listLegalActions(t).some((a) => a.type === "draw")
 					: t.phase === "owing" && t.askedThisTurn,
 			"no-deck": () => t.phase === "choose" && t.zones.deck.length === 0,
-			shuffle: () => t.rebuilds > 0 && t.zones.deck.length > 0,
+			"deck-shuffled": () => t.rebuilds > 0 && t.zones.deck.length > 0,
 			"last-deck": () =>
 				t.rules.game.deckCount - t.rebuilds === 1 && t.zones.deck.length > 0,
-			"round-finishing": () => t.finishingRound?.toPlay[0] === t.turnSeat,
+			"last-round": () => t.finishingRound?.toPlay[0] === t.turnSeat,
 		};
 		if (cycleStates[state]) assert.ok(cycleStates[state](), row.state);
 		const equivalent = cycleStates[state]
 			? t.phase
 			: ({
-					signal30: "question",
-					deck: "question",
-					"deck-right": "right",
-					"board-two": "pick",
-					exchanged: "ready",
+					"your-turn": {
+						"last-card": "choose",
+						ladder: "choose",
+						collect: "ready",
+						flash: "pick",
+					}[gameId],
+					"answer-shown": "shown",
+					"time-up": "late",
+					"second-board": "pick",
+					question: "question",
+					"question-resumed": "resumed",
+					right: gameId === "flash" ? "marked" : "right",
+					"jack-answered": "jack",
+					"queen-answered": "queen",
+					"king-answered": "king",
+					"ace-answered": "reverse",
+					"king-missed": "special-miss",
+
+					"suit-choice": "suit",
+					"card-removal": "remove",
+
+					"rung-up": "up",
+					"rung-same": "stay",
+					"rung-down": "down",
 				}[state] ?? state);
 		assert.equal(view.state, equivalent, row.state);
 	}
@@ -73,8 +97,12 @@ const registerNamesServiceAwsTopicSourceCases = ({
 		const group = part(`review-${game.id}`),
 			deck = cards;
 		const engine = tableFor(game, deck);
-		const state = { collect: "right", ladder: "up", flash: "shown" }[game.id];
-		const refs = group.positions[`game=${game.id}&state=${state}`];
+		const state = {
+			collect: "right",
+			ladder: "rung-up",
+			flash: "answer-shown",
+		}[game.id];
+		const refs = group.positions[`game=${game.id}&screen=table&state=${state}`];
 		const table = Object.fromEntries(
 			Object.entries(refs).map(([k, i]) => [k, group.fields[k][i]]),
 		);
@@ -123,24 +151,21 @@ const registerOpensRegisteredReviewShippedCheckpointCases = ({
 	controls,
 	viewMarkup,
 }) => {
-	it(`${game.id} opens every registered review from its shipped checkpoint`, () => {
+	it(`${game.id} opens every registered review from its prepared checkpoint`, () => {
 		const gallery = part(`review-${game.id}`),
 			deck = cards,
 			engine = tableFor(game, deck);
-		// the build registers the page's states and, on a review build, every end of the matrix (build.mjs)
+		// Review builds also ship the starting positions of motions and every end of the matrix.
+		const { states, animations } = readSiteRegistry("cloudforest");
 		const ends = endReviews
 			.filter((row) => row.game === game.id)
 			.map(({ state }) => ({ page: "cloudforest/index.html", state }));
-		const rows = [
-			...readSiteRegistry("cloudforest").states,
-			...(isReviewAddressMode(process.env) ? ends : []),
-		].filter((row) => {
+		const rows = [...states, ...animations, ...ends].filter((row) => {
 			const q = new URLSearchParams(row.state);
 			return (
 				row.page.endsWith("/index.html") &&
 				q.get("game") === game.id &&
-				!q.has("step") &&
-				(q.has("state") || ["rules", "end"].includes(q.get("screen")))
+				["table", "end"].includes(q.get("screen"))
 			);
 		});
 		// an end the page's list names and the matrix names again is one position
@@ -164,7 +189,7 @@ const registerOpensRegisteredReviewShippedCheckpointCases = ({
 				continue;
 			}
 			assert.ok(engine.isCheckpointValid(t), row.state);
-			const state = q.get("state"),
+			const state = q.get("pause") ?? q.get("state"),
 				view = draw({
 					table: t,
 					engine,

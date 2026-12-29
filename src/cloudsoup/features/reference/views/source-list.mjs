@@ -1,7 +1,7 @@
 // List every source once, in the order in which the card first uses it.
 
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
-import { renderSourceAddress } from "../../../../shared/sources/render-source-address.mjs";
+import { renderSourceAddress } from "./render-source-address.mjs";
 import { renderDetailSection } from "./section.mjs";
 
 export const buildSourceListView = ({

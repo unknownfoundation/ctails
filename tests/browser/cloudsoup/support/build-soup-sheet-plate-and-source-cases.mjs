@@ -82,7 +82,7 @@ export const buildSoupSheetPlateAndSourceCases = ({
 	{
 		name: "menu-icon the 20 px artwork sits in a tinted 26 px well in each 44 px row",
 		async run() {
-			const { sideRows } = await measure(`${caseCard}?drawer=open`);
+			const { sideRows } = await measure(`${caseCard}?dialog=areas`);
 			assert.ok(sideRows.length > 0);
 			for (const {
 				icon,

@@ -10,7 +10,7 @@
 	{
 		"name": "Tab reaches a service directly from the open area",
 		"page": "cloudsoup/storage/index.html",
-		"state": "?drawer=open",
+		"state": "?dialog=areas",
 		"steps": [
 			{
 				"call": "(() => { document.querySelector('.go-side-area[aria-current=\"page\"]').focus(); })()",

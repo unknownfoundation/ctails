@@ -242,31 +242,28 @@ const sourceRules = (path) =>
 		),
 	);
 
-it("Forest keeps the paper-edge ink and label weight of unavailable choices", () => {
+it("Forest uses the family ink and reading weight for unavailable choices", () => {
 	const disabled = (selector) =>
 		selector.includes(".choice-mark:disabled") &&
-		selector.endsWith(".choice-face");
-	assert.deepEqual(values(forest, "color", disabled), [
-		"var(--choice-disabled-ink, var(--local-soft))",
-	]);
+		selector.includes(">.choice-face");
+	assert.deepEqual(values(forest, "color", disabled), ["var(--local-soft)"]);
 	assert.deepEqual(values(forest, "font-weight", disabled), [
-		"var(--choice-disabled-weight, var(--text-weight))",
+		"var(--text-weight)",
 	]);
 	assert.deepEqual(
-		values(
-			forest,
-			"--choice-disabled-ink",
-			exact(".question-window .choice-item"),
-		),
-		["var(--paper-edge)"],
+		values(forest, "--local-soft", exact(".question-window .choice-item")),
+		["var(--paper-muted)"],
 	);
+	assert.deepEqual(values(forest, "--text-weight", exact(":root")), ["400"]);
 	assert.deepEqual(
 		values(
 			forest,
-			"--choice-disabled-weight",
-			exact(".question-window .choice-item"),
+			"text-decoration",
+			(selector) =>
+				selector.includes(".choice-mark:disabled") &&
+				selector.endsWith(".choice-text"),
 		),
-		["var(--label-weight)"],
+		["line-through"],
 	);
 });
 

@@ -1,5 +1,6 @@
 // Outputs and resource settings for the site build.
 import { AWS_ICON_DIRECTORY } from "../../shared/consts/icon-paths.mjs";
+import { isStateAddressMode } from "../../shared/build/review-addresses.mjs";
 import { GAME } from "../consts/game-vocabulary.mjs";
 import {
 	ANSWER_INDEX_PART,
@@ -34,18 +35,11 @@ export const PAGE_CONFIG = Object.freeze({
 			Object.freeze({
 				name: TABLE_PART,
 			}),
-			Object.freeze({
-				name: REVIEW_PART_PREFIX + GAME.lastCard,
-			}),
-			Object.freeze({
-				name: REVIEW_PART_PREFIX + GAME.collect,
-			}),
-			Object.freeze({
-				name: REVIEW_PART_PREFIX + GAME.ladder,
-			}),
-			Object.freeze({
-				name: REVIEW_PART_PREFIX + GAME.flash,
-			}),
+			...(isStateAddressMode(process.env)
+				? Object.values(GAME).map((game) =>
+						Object.freeze({ name: REVIEW_PART_PREFIX + game }),
+					)
+				: []),
 			Object.freeze({
 				name: END_PART,
 			}),

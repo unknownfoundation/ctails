@@ -1,5 +1,5 @@
 // Keep each area's admitted answers in order and discard entries outside its admitted set.
-import { readStoredProgress } from "../../shared/adapters/read-stored-progress.mjs";
+import { readStoredProgress } from "./read-stored-progress.mjs";
 
 export const ANSWER_HISTORY_VERSION = 1;
 

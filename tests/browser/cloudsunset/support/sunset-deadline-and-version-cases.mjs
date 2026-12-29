@@ -79,7 +79,7 @@ const checkCrossedDeadline = async ({ page, tab, deadlines, checkedOn }) => {
 		.toISOString()
 		.slice(0, first.end.length);
 	const base = new URL(page.address);
-	base.searchParams.set("at", priorDay);
+	base.searchParams.set("day", priorDay);
 	await page.open(base.href);
 	const read = () => page.read(readDeadlineTiles, second.id);
 	await page.until(
@@ -162,7 +162,7 @@ const checkVersionYear = async ({ page, tab, records, versions }) => {
 		"the version deadlines are in two years",
 	);
 	const address = new URL(page.address);
-	address.searchParams.set("at", firstEnd);
+	address.searchParams.set("day", firstEnd);
 	await page.open(address.href);
 	await page.until(
 		isPaintedEntry,

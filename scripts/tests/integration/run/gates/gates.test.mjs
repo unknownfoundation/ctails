@@ -90,6 +90,25 @@ for (const status of [0, 1]) {
 	});
 }
 
+it("finishes the publication build and address check in turn before starting the review build", () => {
+	checkPublishedTranscript(["test", "all"], "reports/tests/test.log", {
+		terminal: "none",
+		status: 0,
+		outcome: "order",
+	});
+
+	const events = JSON.parse(
+		readFileSync(join(root, "build-order.json"), "utf8"),
+	);
+	assert.deepEqual(events.slice(0, 5), [
+		"build started",
+		"build finished",
+		"published-addresses started",
+		"published-addresses finished",
+		"review-build started",
+	]);
+});
+
 it("publishes the blocked address gate when the required build fails", () => {
 	const output = checkPublishedTranscript(
 		["test", "all"],
@@ -102,3 +121,61 @@ it("publishes the blocked address gate when the required build fails", () => {
 	);
 	assert.doesNotMatch(output, ADDRESS_PUBLICATION_BUILD_PATTERN);
 });
+
+const ORDER_EVENT = /^(?:first|second) /;
+const assertCheckOrder = () => {
+	const events = JSON.parse(
+		readFileSync(join(root, "check-order.json"), "utf8"),
+	);
+	assert.deepEqual(
+		events.filter((event) => ORDER_EVENT.test(event)),
+		["first started", "first finished", "second started", "second finished"],
+	);
+};
+for (const [outcome, status, counts, names] of [
+	["passed", 0, "3 groups passed, 0 failed, 0 blocked", "none"],
+	["failed", 1, "2 groups passed, 1 failed, 0 blocked", "failed: second"],
+	[
+		"blocked",
+		1,
+		"1 groups passed, 1 failed, 1 blocked",
+		"failed: first / blocked: reader (requires first)",
+	],
+]) {
+	it(`runs independent commands one after another and keeps the ${outcome} check transcript whole`, () => {
+		const output = checkPublishedTranscript(
+			["check"],
+			"reports/checks/check.log",
+			{
+				terminal: `check | ${counts} | ${names}`,
+				status,
+				outcome,
+			},
+		);
+		assertCheckOrder();
+		const receipts = output
+			.split("\n")
+			.filter((line) => line.includes(": exit "));
+		const commands =
+			outcome === "blocked"
+				? ["first", "second"]
+				: ["first", "second", "reader"];
+
+		assert.equal(receipts.length, commands.length);
+		for (const [index, command] of commands.entries())
+			assert.match(
+				receipts[index],
+				new RegExp(`^${command}: exit [01], [0-9]+ ms$`),
+			);
+		if (outcome === "blocked") assert.ok(!output.includes("reader saw"));
+		else assert.ok(output.includes("reader saw finished"));
+		assert.ok(
+			output.includes("first opening\nfirst closing\nfirst: exit "),
+			output,
+		);
+		assert.ok(
+			output.includes("second opening\nsecond saw finished\nsecond: exit "),
+			output,
+		);
+	});
+}

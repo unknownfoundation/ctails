@@ -57,7 +57,9 @@ test("the Forest deck arrow settles when the system's preference changes during 
 	page,
 }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await page.goto("/cloudforest/index.html?state=must-take");
+	await page.goto(
+		"/cloudforest/index.html?screen=table&game=last-card&state=must-draw",
+	);
 	const arrow = page.locator(".deck-arrow");
 	await expect(arrow).toBeVisible();
 	await page.waitForFunction(() =>
@@ -81,7 +83,9 @@ test("a running Balloon summit animation settles when reduced motion is enabled 
 	page,
 }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await page.goto("/cloudballoon/index.html?state=summit");
+	await page.goto(
+		"/cloudballoon/index.html?screen=report&earlier-answers=all-right",
+	);
 	const rays = page.locator(".rays");
 	await expect
 		.poll(() =>

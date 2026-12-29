@@ -16,7 +16,10 @@ const registerClearsThirtySecondWarningCases = ({
 	testAtWidths(
 		"clears the thirty-second warning in the final ten seconds",
 		async (width) => {
-			await open("?state=signal10", width);
+			await open(
+				"?screen=table&game=last-card&state=question&seconds-left=10",
+				width,
+			);
 			const final = await liveBindings.page.js(
 				"document.querySelector('.timer-word').textContent",
 			);
@@ -33,7 +36,10 @@ const registerClearsThirtySecondWarningCases = ({
 				),
 				caseMatchTextPattern,
 			);
-			await open("?state=signal30", width);
+			await open(
+				"?screen=table&game=last-card&state=question&seconds-left=30",
+				width,
+			);
 			assert.match(
 				await liveBindings.page.js(
 					"document.querySelector('.timer-word').textContent",
@@ -48,13 +54,13 @@ const registerClearsThirtySecondWarningCases = ({
 		async (width) => {
 			let offset;
 			for (const query of [
-				"?state=played",
-				"?state=played&face=long",
-				"?state=played&face=ask",
-				"?state=played&answers=aloud",
-				"?game=ladder&state=question",
-				"?game=collect&state=question",
-				"?game=flash&state=question",
+				"?screen=table&game=last-card&state=question",
+				"?screen=table&game=last-card&state=question&example=long-answers",
+				"?screen=table&game=last-card&state=question&example=figure-answers",
+				"?screen=table&game=last-card&state=question&answers=aloud",
+				"?screen=table&game=ladder&state=question",
+				"?screen=table&game=collect&state=question",
+				"?screen=table&game=flash&state=question",
 			]) {
 				await open(query, width);
 				const geometry = await read(questionOrder);
@@ -65,7 +71,7 @@ const registerClearsThirtySecondWarningCases = ({
 						geometry.choices.every((gap) => near(gap, caseChoiceGap)),
 					JSON.stringify(geometry),
 				);
-				if (query.startsWith("?state=played")) {
+				if (query.startsWith("?screen=table&game=last-card&state=question")) {
 					offset ??= geometry.offset;
 					assert.ok(
 						near(geometry.offset, offset),
@@ -88,11 +94,11 @@ const registerKeepsActionsViewWhileQuestionCases = ({
 		"keeps the actions in view while the question reading scrolls",
 		async (width) => {
 			for (const query of [
-				"?state=played",
-				"?state=picked&face=long",
-				"?state=shown&answers=aloud",
-				"?state=wrong&face=explanation",
-				"?state=late",
+				"?screen=table&game=last-card&state=question",
+				"?screen=table&game=last-card&state=picked&example=long-answers",
+				"?screen=table&game=last-card&state=answer-shown&answers=aloud",
+				"?screen=table&game=last-card&state=wrong&example=longest-explanation",
+				"?screen=table&game=last-card&state=time-up",
 			]) {
 				await open(query, width);
 				const positions = await read(() => {
@@ -137,14 +143,23 @@ const registerKeepsActionsViewWhileQuestionCases = ({
 	testAtWidths(
 		"leaves the pile and owl instruction on the table",
 		async (width) => {
-			for (const query of ["?state=played", "?state=wrong&face=back"]) {
+			for (const query of [
+				"?screen=table&game=last-card&state=question",
+				"?screen=table&game=last-card&state=wrong&example=long-explanation",
+			]) {
 				await open(query, width);
 				const counts =
 					await liveBindings.page.js(`['#question-window .pile','#question-window .question-owl','#table .pile .card',
         '#table .owl-words svg[aria-label]','#question-window .question-portraits img'].map(selector=>document.querySelectorAll(selector).length)`);
 				assert.deepEqual(
 					counts,
-					[0, 0, 1, query === "?state=played" ? 0 : 1, 1],
+					[
+						0,
+						0,
+						1,
+						query === "?screen=table&game=last-card&state=question" ? 0 : 1,
+						1,
+					],
 					query,
 				);
 				const hasInstruction =
@@ -173,7 +188,10 @@ const registerGivesOrdinaryMissExplanationCases = ({
 	showPairedVerdict,
 }) => {
 	testAtWidths("gives the ordinary miss to the explanation", async (width) => {
-		for (const query of [verdict, "?state=late"]) {
+		for (const query of [
+			verdict,
+			"?screen=table&game=last-card&state=time-up",
+		]) {
 			await open(query, width);
 			assert.equal(
 				await liveBindings.page.js(
@@ -190,14 +208,17 @@ const registerGivesOrdinaryMissExplanationCases = ({
 				query,
 			);
 		}
-		await open("?state=shown&answers=aloud", width);
+		await open(
+			"?screen=table&game=last-card&state=answer-shown&answers=aloud",
+			width,
+		);
 		assert.equal(
 			await liveBindings.page.js(
 				"document.querySelectorAll('#question-window [data-web-search]').length",
 			),
 			0,
 		);
-		await open("?state=special-miss", width);
+		await open("?screen=table&game=last-card&state=king-missed", width);
 		assert.equal(
 			await liveBindings.page.js(
 				`!!document.querySelector('[data-label="verdict.specialMiss"]')`,
@@ -215,9 +236,15 @@ const registerGivesOrdinaryMissExplanationCases = ({
 				answer.oneLine && answer.inside && answer.correct > answer.recorded,
 				JSON.stringify(answer),
 			);
-			await open("?state=wrong&face=back", width);
+			await open(
+				"?screen=table&game=last-card&state=wrong&example=long-explanation",
+				width,
+			);
 			assert.equal((await read(recordedAnswer)).inside, true);
-			await open("?state=picked&face=long", width);
+			await open(
+				"?screen=table&game=last-card&state=picked&example=long-answers",
+				width,
+			);
 			await liveBindings.page.js(
 				"document.querySelector('#question-window .confirm').click()",
 			);
@@ -303,7 +330,10 @@ export const registerClockQuestionAndVerdictCases = ({
 	testAtWidths(
 		"gives the 44 px source chips their approved rows",
 		async (width) => {
-			for (const query of [verdict, "?state=wrong&face=explanation"]) {
+			for (const query of [
+				verdict,
+				"?screen=table&game=last-card&state=wrong&example=longest-explanation",
+			]) {
 				await open(query, width);
 				const [soup, aws, ai] = await read(
 					rows,

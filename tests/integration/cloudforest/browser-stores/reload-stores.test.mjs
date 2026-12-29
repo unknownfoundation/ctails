@@ -74,7 +74,7 @@ const openReview = (
 	test,
 	store,
 	{
-		search = "game=flash&state=choose",
+		search = "screen=table&game=flash&state=your-turn",
 		sound = null,
 		reviewGame = flashGame,
 		reviewSearch = search,
@@ -92,8 +92,7 @@ const openReview = (
 		Object.entries(position).map(([key, value]) => [key, [value]]),
 	);
 	const fixtureQuery = new URLSearchParams(address);
-	for (const key of ["sound", "notice", "dialog", "ceremony"])
-		fixtureQuery.delete(key);
+	for (const key of ["sound"]) fixtureQuery.delete(key);
 	fixtureQuery.sort();
 	const positions = {
 		[fixtureQuery.toString()]: Object.fromEntries(
@@ -146,6 +145,7 @@ const openReview = (
 			}),
 		loadBoardViews: startBoardViews,
 		startShufflePreview: noop,
+		startPlayClock: noop,
 		showReviewNotice: noop,
 		readAreaOrder: () => populatedAreas,
 		readCheckpointStore: () => assert.fail("review reads live checkpoint"),
@@ -234,7 +234,7 @@ for (const [caseName, savedSound, isOn] of [
 			const records = forestKeys.map((key) => store.getItem(key));
 			assert.ok(records.every((record) => record !== null));
 			const writes = store.writes.length;
-			const search = "game=flash&state=choose&sound=off";
+			const search = "screen=table&game=flash&state=your-turn&sound=off";
 			const reviewSound = openSound(store, search);
 			const { frame, about, close, storeAccesses } = openReview(test, store, {
 				search,
@@ -364,18 +364,35 @@ it("confirming a right answer in another seat keeps its first place in history",
 	}
 });
 
-it("an out-of-range turn opens the default registered review and a valid second seat acts", async (test) => {
+const TURN_NOT_PREPARED = /No prepared table.*turn=7/;
+it("refuses an unprepared turn and lets the registered second seat act", async (test) => {
 	let defaultSeat;
 	for (const [search, reviewSearch, expected] of [
-		["state=choose", "state=choose", null],
-		["state=choose&turn=7", "state=choose", null],
-		["state=choose&turn=2", "state=choose&turn=2", "2"],
+		[
+			"screen=table&game=last-card&state=your-turn",
+			"screen=table&game=last-card&state=your-turn",
+			null,
+		],
+		[
+			"screen=table&game=last-card&state=your-turn&turn=7",
+			"screen=table&game=last-card&state=your-turn",
+			false,
+		],
+		[
+			"screen=table&game=last-card&state=your-turn&turn=2",
+			"screen=table&game=last-card&state=your-turn&turn=2",
+			"2",
+		],
 	]) {
 		const { frame } = openReview(test, storeFixture(), {
 			search,
 			reviewSearch,
 			reviewGame: lastCardGame,
 		});
+		if (expected === false) {
+			await assert.rejects(frame.startPlayReview(), TURN_NOT_PREPARED);
+			continue;
+		}
 		assert.equal(await frame.startPlayReview(), true, search);
 		assert.equal(playing.table.seats.length, 4);
 		defaultSeat ??= playing.table.turnSeat;

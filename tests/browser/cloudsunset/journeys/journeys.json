@@ -2,7 +2,7 @@
 	{
 		"name": "the day moved away, then brought back to the day of the check",
 		"page": "cloudsunset/index.html",
-		"state": "?at=2027-03",
+		"state": "?day=2027-03",
 		"steps": [
 			{
 				"call": "(() => { const { start, checkedOn } = JSON.parse(document.querySelector('#sunset-words').textContent); window.__checkedAt = (Date.parse(checkedOn) - Date.parse(start)) / 86400000; if (Number(document.querySelector('#when').value) === window.__checkedAt) throw new Error('The review address must start away from the checked day.'); })()",

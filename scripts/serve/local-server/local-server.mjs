@@ -149,7 +149,12 @@ export const startLocalPreview = (
 			writePreviewResponse(request, response, { dist, files, readStream }),
 		);
 		server.on("error", (error) => {
-			writeProblem(`serve: ${error.message}`);
+			writeProblem(
+				"serve: " +
+					(error.code === "EADDRINUSE"
+						? `Port ${port} is in use. Choose another with --port=<port>`
+						: error.message),
+			);
 			setExit(1);
 		});
 		server.listen(port, HOST, () =>

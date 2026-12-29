@@ -30,6 +30,6 @@ export const readHandLight = (seat, findElement, selectElements) => {
 };
 
 export const readOpeningLightAnimations = (table) =>
-	Array.from(table.querySelectorAll(".dark,.rays")).flatMap((element) =>
+	Array.from(table.querySelectorAll(".dark")).flatMap((element) =>
 		element.getAnimations(),
 	);

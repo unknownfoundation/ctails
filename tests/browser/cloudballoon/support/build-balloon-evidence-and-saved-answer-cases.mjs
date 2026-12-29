@@ -36,7 +36,7 @@ const buildStartNewKeepsQuizSettingsCases = ({
 			const earlier = part.questions
 				.map((question) => question.id)
 				.filter((id) => !previous.includes(id));
-			await open("?state=end&area=storage&time=120", {
+			await open("?screen=report&area=storage&question-time=120", {
 				"cloudballoon.answered.storage": {
 					v: 2,
 					fingerprint: "previous",
@@ -84,7 +84,7 @@ const buildStartNewKeepsQuizSettingsCases = ({
 				earlier.includes(restart.question),
 				"Start new drew a question from Storage outside the previous sitting",
 			);
-			await open("?state=home");
+			await open("?screen=home");
 			await press('.quiz-row[data-area="storage"]', { scroll: true });
 			await page.until(
 				() => document.querySelector("#dialog-set").open,
@@ -98,7 +98,7 @@ const buildMissedAnswersOpenIndependentlyPointerCases = () => [
 	[
 		"missed answers open independently by pointer and keyboard and keep open when a source is used",
 		async ({ open, page }) => {
-			await open("?state=end");
+			await open("?screen=report");
 			const first = ".missed > li:nth-child(1) summary";
 			const second = ".missed > li:nth-child(2) summary";
 			const source = ".missed > li:nth-child(1) details .source-link";
@@ -155,7 +155,7 @@ const buildVerdictsKeepJudgmentMarksExplainCases = () => [
 	[
 		"verdicts keep judgment marks and explain each choice",
 		async ({ open, page }) => {
-			await open("?state=wrong140");
+			await open("?screen=question&state=wrong&example=long-wrong-answer");
 			assert.deepEqual(
 				await page
 					.read(() => ({
@@ -213,7 +213,7 @@ export const buildBalloonEvidenceAndSavedAnswerCases = ({
 	[
 		"the evidence verdict gives Search the web and both source chips 44 px targets",
 		async ({ open, page }) => {
-			await open("?state=evidence");
+			await open("?screen=question&state=wrong&example=evidence");
 			const verdict =
 				".is-current [data-explanation] .source-links:has(> [data-web-search]) > .source-link";
 			const targets = await page.read(

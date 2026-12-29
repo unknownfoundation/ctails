@@ -11,7 +11,6 @@ import {
 } from "../../../adapters/script-words.mjs";
 import { loadAreas } from "./load-areas.mjs";
 import { readArea } from "../adapters/question-part-loader.mjs";
-import { REVIEW_ADDRESS } from "../config/review-address.mjs";
 import {
 	LENGTH_OPTIONS,
 	QUIZ_ICONS,
@@ -120,13 +119,20 @@ const selectSetRow = (button) => {
 	});
 };
 
-const showQuestionLoadFailure = (owner, retry) => {
+const showQuestionNotice = (retry) => {
 	readPageNotices().show({
-		owner,
+		owner: applyQuizSetRequest,
 		words: formatWord("notice.questions"),
 		label: "notice.questions",
 		retry,
 	});
+};
+
+export const showSetupLoadFailure = (button, { poolSize } = {}) => {
+	showLoadState("failed");
+	showQuestionNotice(() =>
+		applyQuizSetRequest(button, { retry: true, poolSize }),
+	);
 };
 
 export const listAreaIds = (id) => listScopeAreas(id, quizCatalogue.rows);
@@ -138,16 +144,43 @@ export const resolveQuestionCountForRow = (button) =>
 		(id) => quizCatalogue.areas[id],
 	);
 
+const loadQuizParts = async (ids, current, load) => {
+	clearQuizParts();
+	const parts = await loadAreas({ ids, current, load });
+	if (!(parts && current())) return false;
+	applyQuizParts(parts);
+	return true;
+};
+
+export const loadSittingParts = async (button, onReady, retry = false) => {
+	selectQuizRow(button);
+	capacity = resolveQuestionCountForRow(button);
+	const ticket = ++requestNumber;
+	const isCurrent = () => ticket === requestNumber;
+	const ids = listAreaIds(button.dataset.area);
+	if (!retry) readPageNotices().withdraw(applyQuizSetRequest);
+	try {
+		if (!(await loadQuizParts(ids, isCurrent, (id) => readArea(id, retry))))
+			return;
+	} catch (error) {
+		if (!isCurrent()) return;
+		if (retry) throw error;
+		logError(error);
+		showQuestionNotice(() => loadSittingParts(button, onReady, true));
+		return;
+	}
+	onReady();
+};
+
 export const applyQuizSetRequest = async (
 	button,
-	{ retry = false, onReady, preview, poolSize = null } = {},
+	{ retry = false, poolSize = null, loadArea = readArea } = {},
 ) => {
 	selectSetRow(button);
 	capacity = poolSize ?? resolveQuestionCountForRow(button);
 	if (!retry) readPageNotices().withdraw(applyQuizSetRequest);
 	const ticket = ++requestNumber;
 	const ids = listAreaIds(visitSelection.row.dataset.area);
-	clearQuizParts();
 	showSetupOptions(capacity, readQuizOffer(capacity));
 	if (dialogState.dialog !== set)
 		showDialog(SETUP_DIALOG_ID, visitSelection.row);
@@ -155,41 +188,24 @@ export const applyQuizSetRequest = async (
 		dialogState.dialog === set && ticket === requestNumber;
 	let loadedCount = 0;
 	showLoadState("loading", { n: loadedCount, m: ids.length });
-	const onSetupRetry = () =>
-		applyQuizSetRequest(button, { retry: true, onReady, poolSize });
-	if (preview) {
-		showLoadState(preview, {
-			n: Math.min(REVIEW_ADDRESS.loadingAreasCount, ids.length),
-			m: ids.length,
-		});
-		if (preview === "failed")
-			showQuestionLoadFailure(applyQuizSetRequest, onSetupRetry);
-		return;
-	}
 	try {
-		const parts = await loadAreas({
-			ids,
-			current: isCurrent,
-			load: async (id) => {
-				const part = await readArea(id, retry);
-				if (isCurrent() && ++loadedCount < ids.length)
-					showLoadState("loading", { n: loadedCount, m: ids.length });
-				return part;
-			},
+		const ready = await loadQuizParts(ids, isCurrent, async (id) => {
+			const part = await loadArea(id, retry);
+			if (isCurrent() && ++loadedCount < ids.length)
+				showLoadState("loading", { n: loadedCount, m: ids.length });
+			return part;
 		});
-		if (!(parts && isCurrent())) return;
-		applyQuizParts(parts);
-		showLoadState("ready");
+		if (ready) showLoadState("ready");
 	} catch (error) {
 		if (isCurrent()) {
-			showLoadState("failed");
-			if (retry) throw error;
+			if (retry) {
+				showLoadState("failed");
+				throw error;
+			}
 			logError(error);
-			showQuestionLoadFailure(applyQuizSetRequest, onSetupRetry);
+			showSetupLoadFailure(button, { poolSize });
 		}
-		return;
 	}
-	if (onReady) onReady();
 };
 
 const bindQuizRow = (button) => {
@@ -197,10 +213,7 @@ const bindQuizRow = (button) => {
 		if (event.detail && hasControlSelection(button)) return;
 		return applyQuizSetRequest(button).catch((error) => {
 			logError(error);
-			showLoadState("failed");
-			showQuestionLoadFailure(applyQuizSetRequest, () =>
-				applyQuizSetRequest(button, { retry: true }),
-			);
+			showSetupLoadFailure(button);
 		});
 	});
 };

@@ -16,7 +16,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "A tab on an earlier build can reload once for each page.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Build"
     },
     {
@@ -25,7 +25,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "An invalid build value leaves the page open.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Build"
     },
     {
@@ -34,7 +34,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "A failed update check leaves the current page usable.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Build"
     },
     {
@@ -43,7 +43,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Publishing protects the source folder.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Build"
     },
     {
@@ -52,7 +52,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Local links still open after publishing.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Build"
     },
     {
@@ -61,7 +61,7 @@ export default {
       "source": "Owner, translated",
       "words": "One card came forward before I pressed anything. The cards should stay in place.",
       "verdict": "Start the game and pass a turn with the pointer clear of the hand. All cards rest in their row. Point to a playable card or tab to it to raise it.",
-      "state": "?step=3&game=last-card",
+      "state": "?screen=setup&step=game&game=last-card",
       "group": "Motion"
     },
     {
@@ -70,7 +70,7 @@ export default {
       "source": "Owner, translated",
       "words": "Every card I can play should have a yellow outline, and the current player’s profile should have the same outline.",
       "verdict": "Compare the edge of each playable card with the acting seat’s plate. Their colour and width match.",
-      "state": "?game=flash&state=pick",
+      "state": "?screen=table&game=flash&state=your-turn",
       "group": "Cycle"
     },
     {
@@ -79,7 +79,7 @@ export default {
       "source": "Owner, translated",
       "words": "Its ghost appears in the hand before the card flies in.",
       "verdict": "Press Start. Watch each destination during the deal. The face appears there only when its flying copy lands.",
-      "state": "?step=3&game=collect",
+      "state": "?screen=setup&step=game&game=collect",
       "group": "Motion"
     },
     {
@@ -88,7 +88,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Restore a table before its first play. The owl invites any card.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Saved progress"
     },
     {
@@ -97,7 +97,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "A saved settled play must have a suit to follow.",
-      "state": "?state=suit",
+      "state": "?screen=table&game=last-card&state=suit-choice",
       "group": "Saved progress"
     },
     {
@@ -106,7 +106,7 @@ export default {
       "source": "Owner, translated",
       "words": "The owl’s first message has a name instead of an icon. That should be consistent here too.",
       "verdict": "The owl shows the answerer’s portrait at the verdict and the acting seat’s portrait where it tells that player to continue.",
-      "state": "?game=ladder&state=up",
+      "state": "?screen=table&game=ladder&state=rung-up",
       "group": "Cycle"
     },
     {
@@ -115,7 +115,7 @@ export default {
       "source": "Review U02",
       "words": "The opening prompt tells the starter to follow a missing suit.",
       "verdict": "Press Start and wait for the deal to finish. The owl invites the starter to play any card. The line has no suit sign.",
-      "state": "?step=3&game=last-card",
+      "state": "?screen=setup&step=game&game=last-card",
       "group": "Cycle"
     },
     {
@@ -124,7 +124,7 @@ export default {
       "source": "Owner, translated",
       "words": "Every suit sign is filled with the suit colour, with white lines, everywhere.",
       "verdict": "Each suit button shows a filled sign with white lines. The signs beside missed answers use the same drawing at the end of the game.",
-      "state": "?state=suit",
+      "state": "?screen=table&game=last-card&state=suit-choice",
       "group": "Deck and pile"
     },
     {
@@ -133,7 +133,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Pass a turn away and back. The light returns to the active seat.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Motion"
     },
     {
@@ -142,7 +142,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Read the rank and caption at both widths.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -151,7 +151,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Compare the table with different numbers of seats.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -160,7 +160,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Compare the layout of a review position at both widths.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -178,7 +178,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Play a card, answer, and continue to the next legal move.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Cycle"
     },
     {
@@ -187,7 +187,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Resume a paused game at the same turn.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Cycle"
     },
     {
@@ -196,7 +196,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Take the king’s two cards before the next search.",
-      "state": "?state=king-take",
+      "state": "?screen=table&game=last-card&state=king-debt",
       "group": "Deck and pile"
     },
     {
@@ -205,7 +205,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Watch the spent pile return to the deck.",
-      "state": "?state=shuffle",
+      "state": "?screen=table&game=last-card&state=deck-shuffled",
       "group": "Deck and pile"
     },
     {
@@ -214,7 +214,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Take a card and open its question on the next play.",
-      "state": "?state=played",
+      "state": "?screen=table&game=last-card&state=question",
       "group": "Cycle"
     },
     {
@@ -223,7 +223,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Read a game’s rules before starting.",
-      "state": "?step=3&game=last-card",
+      "state": "?screen=setup&step=game&game=last-card",
       "group": "Cycle"
     },
     {
@@ -232,7 +232,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Answer a king and watch who takes the cards.",
-      "state": "?state=king-take",
+      "state": "?screen=table&game=last-card&state=king-debt",
       "group": "Cycle"
     },
     {
@@ -241,7 +241,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "An empty Ladder hand takes one card.",
-      "state": "?game=ladder&state=must-take",
+      "state": "?screen=table&game=ladder&state=must-draw",
       "group": "Cycle"
     },
     {
@@ -250,7 +250,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Exchange with a neighbour and let that seat refill.",
-      "state": "?game=collect&state=ready",
+      "state": "?screen=table&game=collect&state=your-turn",
       "group": "Cycle"
     },
     {
@@ -259,7 +259,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Play the remaining turns after a seat reaches its goal.",
-      "state": "?state=round-finishing",
+      "state": "?screen=table&game=last-card&state=last-round",
       "group": "Ends and standings"
     },
     {
@@ -268,7 +268,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Restore the table and resume from Pause.",
-      "state": "?state=paused",
+      "state": "?screen=table&game=last-card&state=question&pause=pressed",
       "group": "Saved progress"
     },
     {
@@ -277,7 +277,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Press a control in the review position to continue playing.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Cycle"
     },
     {
@@ -286,7 +286,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Start from a debt, an empty deck, or a finishing round.",
-      "state": "?state=must-take",
+      "state": "?screen=table&game=last-card&state=must-draw",
       "group": "Cycle"
     },
     {
@@ -295,7 +295,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Compare equal places at the ends of the game.",
-      "state": "?screen=end",
+      "state": "?screen=end&game=last-card",
       "group": "Ends and standings"
     },
     {
@@ -304,7 +304,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Play out the finishing round.",
-      "state": "?state=round-finishing",
+      "state": "?screen=table&game=last-card&state=last-round",
       "group": "Cycle"
     },
     {
@@ -313,7 +313,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Open the settings for the game.",
-      "state": "?step=3&game=last-card",
+      "state": "?screen=setup&step=game&game=last-card",
       "group": "Cycle"
     },
     {
@@ -322,7 +322,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Turn over a Flash card and judge its answer.",
-      "state": "?game=flash&state=pick",
+      "state": "?screen=table&game=flash&state=your-turn",
       "group": "Cycle"
     },
     {
@@ -331,7 +331,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Read the owl and press the indicated control.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Cycle"
     },
     {
@@ -340,7 +340,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Watch the face cross from stock to hand.",
-      "state": "?step=3&game=last-card",
+      "state": "?screen=setup&step=game&game=last-card",
       "group": "Motion"
     },
     {
@@ -349,7 +349,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "The receiving hand reveals the card when it lands.",
-      "state": "?state=must-take",
+      "state": "?screen=table&game=last-card&state=must-draw",
       "group": "Motion"
     },
     {
@@ -358,7 +358,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Press the outlined stock when a take is due.",
-      "state": "?state=must-take",
+      "state": "?screen=table&game=last-card&state=must-draw",
       "group": "Deck and pile"
     },
     {
@@ -367,7 +367,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Name a suit and find its mark on the joker.",
-      "state": "?state=suit",
+      "state": "?screen=table&game=last-card&state=suit-choice",
       "group": "Deck and pile"
     },
     {
@@ -376,7 +376,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Read the remaining cards on the front back.",
-      "state": "?state=last-deck",
+      "state": "?screen=table&game=last-card&state=last-deck",
       "group": "Deck and pile"
     },
     {
@@ -385,7 +385,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Watch the shuffle and listen for the count after the lay.",
-      "state": "?state=shuffle",
+      "state": "?screen=table&game=last-card&state=deck-shuffled",
       "group": "Motion"
     },
     {
@@ -394,7 +394,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Pause a shuffle and resume from the held instant.",
-      "state": "?state=shuffle&at=500",
+      "state": "?screen=table&game=last-card&state=deck-shuffled&shuffle-time=500",
       "group": "Motion"
     },
     {
@@ -403,7 +403,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Watch the answer clock after a played card lands.",
-      "state": "?state=played",
+      "state": "?screen=table&game=last-card&state=question",
       "group": "Cycle"
     },
     {
@@ -412,7 +412,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Compare the owl before and after a turn.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Cycle"
     },
     {
@@ -421,7 +421,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Read the result of a Collect exchange.",
-      "state": "?game=collect&state=ready",
+      "state": "?screen=table&game=collect&state=your-turn",
       "group": "Cycle"
     },
     {
@@ -430,7 +430,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Restore an incompatible saved table and acknowledge the loss.",
-      "state": "?notice=1",
+      "state": "?screen=table&game=last-card&state=your-turn&notice=progress-lost",
       "group": "Saved progress"
     },
     {
@@ -439,7 +439,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Continue play from a position opened by address.",
-      "state": "?state=must-take",
+      "state": "?screen=table&game=last-card&state=must-draw",
       "group": "Cycle"
     },
     {
@@ -448,7 +448,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Open the table and inspect its first load.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Build"
     },
     {
@@ -457,7 +457,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Press a fitting Ladder card to play it.",
-      "state": "?game=ladder&state=choose",
+      "state": "?screen=table&game=ladder&state=your-turn",
       "group": "Cycle"
     },
     {
@@ -466,7 +466,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Compare the table at desktop and phone widths.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -475,7 +475,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Compare the seat anchors with one to four players.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -484,7 +484,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Check the gap between each hand and the middle.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -493,7 +493,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Check the side plates against the rim.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -502,7 +502,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Inspect the top hand beside its plate.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -511,7 +511,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Compare the size of acting and waiting hands.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -520,7 +520,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Inspect the small turns of cards in a hand.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -529,7 +529,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Read the speech beside the owl.",
-      "state": "?game=collect&state=ready",
+      "state": "?screen=table&game=collect&state=your-turn",
       "group": "Layout"
     },
     {
@@ -538,7 +538,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Read the rung and its progress bar.",
-      "state": "?game=ladder&state=choose",
+      "state": "?screen=table&game=ladder&state=your-turn",
       "group": "Layout"
     },
     {
@@ -547,7 +547,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Resize across the four screen classes.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -556,7 +556,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Open and scroll a hand on a phone.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Phone"
     },
     {
@@ -565,7 +565,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Compare short hands and hands that need a rail.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Phone"
     },
     {
@@ -574,7 +574,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Inspect the centre, plates and hands as a turn passes.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -583,7 +583,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Compare Flash and the seated games.",
-      "state": "?game=flash&state=pick",
+      "state": "?screen=table&game=flash&state=your-turn",
       "group": "Layout"
     },
     {
@@ -592,7 +592,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Compare the rendered table across widths.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Layout"
     },
     {
@@ -601,7 +601,7 @@ export default {
       "source": "Owner, translated",
       "words": "Above the deck, moving up and down. Show it only when a player needs to draw.",
       "verdict": "Press the outlined deck when the gold arrow appears.",
-      "state": "?state=must-take",
+      "state": "?screen=table&game=last-card&state=must-draw",
       "group": "Deck and pile"
     },
     {
@@ -610,7 +610,7 @@ export default {
       "source": "Owner, translated",
       "words": "The shuffle is under the pile where the cards are played. The played cards should disappear, except the last one.",
       "verdict": "Watch the lower pile cards shuffle at the deck.",
-      "state": "?state=shuffle&at=500",
+      "state": "?screen=table&game=last-card&state=deck-shuffled&shuffle-time=500",
       "group": "Motion"
     },
     {
@@ -619,7 +619,7 @@ export default {
       "source": "Owner, translated",
       "words": "The suits already have icons. They don’t need their names printed as well.",
       "verdict": "Read a face’s area and identify its suit by its icon.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Deck and pile"
     },
     {
@@ -628,7 +628,7 @@ export default {
       "source": "Owner, translated",
       "words": "I thought we had dropped the suit disc.",
       "verdict": "Choose Leaf. Find the Leaf sign on the joker and hear it in the pile’s name.",
-      "state": "?state=suit",
+      "state": "?screen=table&game=last-card&state=suit-choice",
       "group": "Deck and pile"
     },
     {
@@ -637,7 +637,7 @@ export default {
       "source": "Owner, translated",
       "words": "One stump per player. I would remove the yellow ring from the winner.",
       "verdict": "Compare one stump per player at equal and unequal places.",
-      "state": "?screen=end&game=collect&seats=4&end=decks&outcome=shared-first-2",
+      "state": "?screen=end&game=collect&seats=4&finish=decks-empty&places=two-share-first",
       "group": "Ends and standings"
     },
     {
@@ -646,7 +646,7 @@ export default {
       "source": "Owner, translated",
       "words": "Remove the animations from the stumps. Leave them only on the winner.",
       "verdict": "Play the ceremony and watch the winners.",
-      "state": "?screen=end&ceremony=1",
+      "state": "?screen=end&game=last-card&awards=given",
       "group": "Ends and standings"
     },
     {
@@ -655,7 +655,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Read the owl after two players share first.",
-      "state": "?screen=end&game=collect&seats=4&end=decks&outcome=shared-first-2",
+      "state": "?screen=end&game=collect&seats=4&finish=decks-empty&places=two-share-first",
       "group": "Ends and standings"
     },
     {
@@ -691,7 +691,7 @@ export default {
       "source": "Owner, translated",
       "words": "Just a dialog saying the saved progress was lost.",
       "verdict": "Acknowledge the notice to start with a fresh quiz history.",
-      "state": "../cloudballoon/index.html?notice=1",
+      "state": "../cloudballoon/index.html?screen=home&notice=progress-lost",
       "group": "Saved progress"
     },
     {
@@ -700,7 +700,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Compare plates beside a twenty- or thirty-card Flash board.",
-      "state": "?game=flash&state=pick",
+      "state": "?screen=table&game=flash&state=your-turn",
       "group": "Layout"
     },
     {
@@ -709,7 +709,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Read the rung bar, compare seat anchors and check the owl on a phone.",
-      "state": "?game=ladder&state=choose",
+      "state": "?screen=table&game=ladder&state=your-turn",
       "group": "Layout"
     },
     {
@@ -718,7 +718,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Open an earlier case at either width.",
-      "state": "?state=choose",
+      "state": "?screen=table&game=last-card&state=your-turn",
       "group": "Cycle"
     },
     {
@@ -727,7 +727,7 @@ export default {
       "source": "Table requirements",
       "words": "",
       "verdict": "Dismiss the notice that the browser cannot save this game.",
-      "state": "?notice=unavailable",
+      "state": "?screen=home&notice=storage-unavailable",
       "group": "Saved progress"
     }
   ],

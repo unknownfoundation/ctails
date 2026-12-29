@@ -2,7 +2,7 @@
 	{
 		"name": "start Last card",
 		"page": "cloudforest/index.html",
-		"state": "?step=3&game=last-card&seats=2",
+		"state": "?screen=setup&step=game&game=last-card&seats=2",
 		"steps": [
 			{
 				"press": "#start",
@@ -19,7 +19,7 @@
 	{
 		"name": "ask with a card from the acting hand",
 		"page": "cloudforest/index.html",
-		"state": "?game=collect&state=ready",
+		"state": "?screen=table&game=collect&state=your-turn",
 		"steps": [
 			{
 				"press": ".seat[aria-current=true] .hand button[data-move]",
@@ -36,7 +36,7 @@
 	{
 		"name": "choose and answer a Ladder hand card",
 		"page": "cloudforest/index.html",
-		"state": "?game=ladder&state=choose",
+		"state": "?screen=table&game=ladder&state=your-turn",
 		"steps": [
 			{
 				"press": ".seat[aria-current=true] .hand button[data-move]",
@@ -65,7 +65,7 @@
 	{
 		"name": "mark a Flash answer and return to the board",
 		"page": "cloudforest/index.html",
-		"state": "?game=flash&state=shown",
+		"state": "?screen=table&game=flash&state=answer-shown",
 		"steps": [
 			{
 				"press": "[data-verdict-pick='wrong']",
@@ -90,7 +90,7 @@
 	{
 		"name": "confirm a choice and leave the answer window",
 		"page": "cloudforest/index.html",
-		"state": "?state=picked",
+		"state": "?screen=table&game=last-card&state=picked",
 		"steps": [
 			{
 				"press": "button.confirm",
@@ -119,7 +119,7 @@
 	{
 		"name": "pause the table, press End game and the setup screen shows",
 		"page": "cloudforest/index.html",
-		"state": "?state=choose",
+		"state": "?screen=table&game=last-card&state=your-turn",
 		"steps": [
 			{
 				"press": "#pause",
@@ -145,7 +145,7 @@
 		"name": "every sound by its name",
 		"sound": true,
 		"page": "cloudforest/index.html",
-		"state": "?state=choose",
+		"state": "?screen=table&game=last-card&state=your-turn",
 		"steps": [
 			{
 				"call": "CTales.forestSound.play('knock')",
@@ -268,14 +268,6 @@
 				"instruction": "Check that the cue played."
 			},
 			{
-				"call": "CTales.forestSound.play('dealwon')",
-				"instruction": "Play the deal won cue."
-			},
-			{
-				"heard": 1,
-				"instruction": "Check that the cue played."
-			},
-			{
 				"call": "CTales.forestSound.play('climb')",
 				"instruction": "Play the climb cue."
 			},
@@ -332,14 +324,6 @@
 				"instruction": "Check that the cue played."
 			},
 			{
-				"call": "CTales.forestSound.play('lantern')",
-				"instruction": "Play the lantern cue."
-			},
-			{
-				"heard": 0,
-				"instruction": "Check that the lantern is silent."
-			},
-			{
 				"call": "[0, 90, 180, 270].forEach((after) => CTales.forestSound.play('deal', after))",
 				"instruction": "Play the deal cue four times at spaced intervals."
 			}
@@ -348,6 +332,56 @@
 			{
 				"heard": 1,
 				"instruction": "Check that the last cue played."
+			}
+		]
+	},
+	{
+		"name": "the sound switch on each rules page turns the sound off and on",
+		"sound": true,
+		"page": "cloudforest/rules-last-card.html",
+		"state": "",
+		"steps": [
+			{
+				"call": "(() => { const s = document.querySelector('.fam-sound'); if (!s.checkVisibility({ visibilityProperty: true }) || s.getAttribute('aria-pressed') !== 'true' || localStorage.getItem('sound') !== null) throw new Error('The switch does not start visible, on and unsaved.'); window.__score.splice(0); })()",
+				"instruction": "Check that the switch starts visible, on and unsaved."
+			},
+			{
+				"press": ".fam-sound",
+				"instruction": "Press the sound switch."
+			},
+			{
+				"call": "(() => { const s = document.querySelector('.fam-sound'); if (s.getAttribute('aria-pressed') !== 'false' || localStorage.getItem('sound') !== 'off') throw new Error('The off press did not show and store the sound off.'); })()",
+				"instruction": "Check that the switch shows and stores the sound off."
+			},
+			{
+				"heard": 0,
+				"instruction": "Check that turning the sound off played nothing."
+			},
+			{
+				"press": ".fam-sound",
+				"instruction": "Press the sound switch again."
+			},
+			{
+				"call": "(() => { const s = document.querySelector('.fam-sound'); if (s.getAttribute('aria-pressed') !== 'true' || localStorage.getItem('sound') !== null) throw new Error('The on press did not show the sound on and drop the stored choice.'); const starts = window.__score.filter((line) => line.includes(' start at ')); if (starts.length !== 1) throw new Error('The on press scheduled ' + starts.length + ' sources instead of one press cue.'); })()",
+				"instruction": "Check that the sound is on, unsaved, with one scheduled press source."
+			},
+			{
+				"heard": 1,
+				"instruction": "Check that turning the sound on played the press cue."
+			}
+		],
+		"also": [
+			{
+				"page": "cloudforest/rules-ladder.html",
+				"state": ""
+			},
+			{
+				"page": "cloudforest/rules-collect.html",
+				"state": ""
+			},
+			{
+				"page": "cloudforest/rules-flash.html",
+				"state": ""
 			}
 		]
 	}

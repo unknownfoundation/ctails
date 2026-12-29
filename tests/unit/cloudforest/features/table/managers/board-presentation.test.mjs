@@ -69,7 +69,7 @@ it("Choose shows the picked and correct answers, Right stamp and joker effect", 
 	const { play } = await active({
 		test,
 		gameId: "last-card",
-		query: "step=3&seed=0",
+		query: "screen=setup&step=game&game=last-card&seed=0",
 	});
 	const joker = play
 		.actions()

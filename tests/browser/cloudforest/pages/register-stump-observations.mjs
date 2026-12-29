@@ -6,7 +6,7 @@ import { openTable } from "../support/table-page.mjs";
 import { loadPreviewPage } from "../../shared/support/load-preview-page.mjs";
 
 const registerStumpObservations = () => {
-	const LAST_CARD_TABLE = "?state=choose";
+	const LAST_CARD_TABLE = "?screen=table&game=last-card&state=your-turn";
 	const DESKTOP = [1440, 900];
 	const LAPTOPS = [
 		[1280, 720],

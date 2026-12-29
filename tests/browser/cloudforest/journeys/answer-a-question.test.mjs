@@ -88,7 +88,7 @@ const checkPicks = async ({ outcome, record, labels, frame, points }) => {
 			unavailable: marks.filter(mark => mark.disabled && mark.getAttribute('aria-checked') === 'false')
 				.map(mark => {
 					const words = getComputedStyle(mark.closest('.choice-face').querySelector('.choice-text'));
-					return [words.color, words.fontWeight];
+					return [words.color, words.fontWeight, words.textDecorationLine];
 				})
 		};
 	})()`);
@@ -107,7 +107,7 @@ const checkPicks = async ({ outcome, record, labels, frame, points }) => {
 		several
 			? labels
 					.filter((label) => !picks.includes(label))
-					.map(() => ["rgb(138, 122, 85)", "700"])
+					.map(() => ["rgb(90, 84, 70)", "400", "line-through"])
 			: [],
 	);
 	if (outcome === "right") await frame("right-selected");
@@ -392,7 +392,11 @@ test.describe("Live Forest answer verdicts", () => {
 					);
 				}
 			};
-			await openTable({ page, query: "?step=3&game=flash&seats=1", width });
+			await openTable({
+				page,
+				query: "?screen=setup&step=game&game=flash&seats=1",
+				width,
+			});
 			await frame("setup");
 			const modes = await page.js(
 				`[...document.querySelectorAll('#set input[name=answers]')].filter(input=>input.closest('label').checkVisibility()).map(input=>[input.value,input.checked,input.closest('label').textContent.trim()])`,
@@ -442,7 +446,11 @@ test.describe("Live Forest answer verdicts", () => {
 			await assertClean();
 		};
 	const createTwoRightCase = (width) => async () => {
-		await openTable({ page, query: "?game=flash&state=question", width });
+		await openTable({
+			page,
+			query: "?screen=table&game=flash&state=question",
+			width,
+		});
 		await waitFor(QUESTION);
 		// Render the supported two-answer state absent from the current deck, with the delivered stylesheet.
 		const view = twoRightQuestion();
@@ -456,7 +464,7 @@ test.describe("Live Forest answer verdicts", () => {
 					selected: marks.filter(mark => mark.getAttribute('aria-checked') === 'true').map(mark => getComputedStyle(mark).backgroundColor),
 					unavailable: marks.filter(mark => mark.disabled && mark.getAttribute('aria-checked') === 'false').map(mark => {
 						const words = getComputedStyle(mark.closest('.choice-face').querySelector('.choice-text'));
-						return [words.color, words.fontWeight];
+						return [words.color, words.fontWeight, words.textDecorationLine];
 					})
 				};
 			})()`);
@@ -464,7 +472,7 @@ test.describe("Live Forest answer verdicts", () => {
 		assert.deepEqual(paint.selected, Array(2).fill("rgba(0, 0, 0, 0)"));
 		assert.deepEqual(
 			paint.unavailable,
-			Array(2).fill(["rgb(138, 122, 85)", "700"]),
+			Array(2).fill(["rgb(90, 84, 70)", "400", "line-through"]),
 		);
 	};
 	for (const width of [360, 1440]) {

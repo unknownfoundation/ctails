@@ -47,7 +47,7 @@ const reviewGeometry = (address, phone, board) => {
 			);
 		}
 	}
-	if (url.searchParams.get("q") === "zzzz") {
+	if (url.searchParams.get("search") === "zzzz") {
 		const face = document.querySelector(".find-clear > span");
 		const { backgroundColor, color } = getComputedStyle(face);
 		check(

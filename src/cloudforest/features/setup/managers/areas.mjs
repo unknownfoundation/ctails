@@ -14,11 +14,10 @@ import { gameData } from "../../../adapters/game-tables.mjs";
 import { showPartError } from "../../../adapters/notices.mjs";
 import { hasDeck, readDeck, loadDecks } from "../../../adapters/parts.mjs";
 import { writeSoundCue } from "../../../adapters/sound-cues.mjs";
-import { PAGE_SCREEN, SOUND_CHOOSE } from "../../../consts/game-vocabulary.mjs";
+import { SOUND_CHOOSE } from "../../../consts/game-vocabulary.mjs";
 import {
 	buildOpeningSettings,
 	findDefaultOfferCount,
-	findSeatRange,
 	isOfferReady,
 	resolveSelectedOffer,
 } from "../../../engine/offer.mjs";
@@ -62,8 +61,6 @@ import {
 } from "./setup.mjs";
 
 // The narrow review shows the fullest setup.
-const SMALL_REVIEW_STATE = "small";
-
 let startGame;
 
 let buildSetupDraft;
@@ -74,7 +71,8 @@ let isStartPending;
 
 export let areaChips;
 
-export let isSetupReviewActive;
+const applyCurrentSeatSuggestion = (field) => applySeatNameSuggestion(field);
+let suggestSeatName = applyCurrentSeatSuggestion;
 
 let tableSettingsStore;
 
@@ -163,11 +161,13 @@ export const bindAreas = ({
 	buildSetupDraft: buildSetupDraftInput,
 	hasValidSetupPortraits: hasValidSetupPortraitsInput,
 	isStartPending: isStartPendingInput,
+	suggestSeatName: suggestSeatNameInput = applyCurrentSeatSuggestion,
 }) => {
 	startGame = startGameInput;
 	buildSetupDraft = buildSetupDraftInput;
 	hasValidSetupPortraits = hasValidSetupPortraitsInput;
 	isStartPending = isStartPendingInput;
+	suggestSeatName = suggestSeatNameInput;
 };
 
 export const readSetupAreas = () => {
@@ -182,16 +182,9 @@ export const readSelectedAreas = () => {
 	return on.includes(ALL_AREAS) ? populatedAreas : on;
 };
 
-export const findSmallReviewSeats = (state) => {
-	return state === SMALL_REVIEW_STATE
-		? String(findSeatRange(gameData.seats.choices.map(Number)).maximum)
-		: null;
-};
-
 export const applyRestoredSettings = (gameId, allow, replay) => {
 	const rule = gameData.offers[gameId];
-	const state = address.get(parameterNames.state),
-		asked = address.get(seatsParameter) ?? findSmallReviewSeats(state);
+	const asked = address.get(seatsParameter);
 	const preferred = readPreferredSeats(
 		setupDialogElement,
 		selectElements,
@@ -224,6 +217,9 @@ export const applyRestoredSettings = (gameId, allow, replay) => {
 	});
 	let requested =
 		draft.height ??
+		(rule.heights && !replay && address.has(parameterNames.rungs)
+			? Number(address.get(parameterNames.rungs))
+			: undefined) ??
 		(rule.listKits && !replay && address.has(parameterNames.services)
 			? Number(address.get(parameterNames.services))
 			: draft.services);
@@ -235,7 +231,7 @@ export const applyRestoredSettings = (gameId, allow, replay) => {
 		selectElements,
 		names: draft.names,
 		onName: (field) => {
-			if (!(isSetupReviewActive || replay)) applySeatNameSuggestion(field);
+			if (!replay) suggestSeatName(field);
 			applySeatNameLabels(field);
 		},
 	});
@@ -367,20 +363,7 @@ export const startAreas = (startStores) => {
 		findElement,
 		selectElements,
 	));
-	isSetupReviewActive =
-		[PAGE_SCREEN.setup, PAGE_SCREEN.end].includes(
-			address.get(parameterNames.screen),
-		) ||
-		[
-			parameterNames.state,
-			parameterNames.face,
-			parameterNames.step,
-			parameterNames.areas,
-			parameterNames.height,
-			parameterNames.services,
-			parameterNames.notice,
-		].some((key) => address.has(key));
-	tableSettingsStore = startStores(isSetupReviewActive);
+	tableSettingsStore = startStores();
 	populatedAreas = areaChips
 		.map(readAreaId)
 		.filter((area) => area !== ALL_AREAS);

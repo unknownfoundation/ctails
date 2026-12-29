@@ -1,7 +1,6 @@
 @import "./screen.tokens.mjs";
 @import "./dialogs.css";
 @import "./screen-frame.css";
-@import "./panel-subtitle.css";
 @import "../features/setup/views/game-choice.css";
 @import "../features/foot/foot.css";
 @import "../features/setup/views/entrance.css";

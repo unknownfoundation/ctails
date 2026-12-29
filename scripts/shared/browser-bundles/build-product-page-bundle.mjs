@@ -12,13 +12,18 @@ import {
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import { buildBrowserBundle } from "./build-browser-bundle.mjs";
 import { readRegisteredQueries } from "../../../src/shared/build/read-registered-queries.mjs";
-import { buildReviewQuerySource } from "../../../src/shared/build/review-addresses.mjs";
+import {
+	buildReviewQuerySource,
+	buildReviewStart,
+	isStateAddressMode,
+	REVIEW_RELEASE,
+} from "../../../src/shared/build/review-addresses.mjs";
 import { calculateTextOrder } from "../repository/calculate-text-order.mjs";
 
 const readProjectPageSettings = (
 	root,
 	product,
-	{ bundle, pageRegistry, readSources },
+	{ bundle, pageRegistry, readSources, environment },
 ) => {
 	const sources = readSources(root);
 	const readKeyboardBindings = (path) =>
@@ -34,8 +39,11 @@ const readProjectPageSettings = (
 	if (typeof pagesPath !== "string" || !pagesPath)
 		throw new Error(`${SITE_REGISTRY_PATH}: no page manifest for ${product}`);
 
+	const registered = readRegisteredQueries(pagesPath, sources.read);
 	const pageParameters = [
-		...readRegisteredQueries(pagesPath, sources.read).pageParameters,
+		...(isStateAddressMode(environment)
+			? registered.pageParameters
+			: registered.scriptParameters),
 	].sort(calculateTextOrder);
 
 	return {
@@ -62,8 +70,19 @@ export const buildProductPageBundle = (
 		bundle,
 		pageRegistry,
 		readSources,
+		environment,
 	});
-	const contents = `import { startPage } from "./${entry}";\nstartPage({ ...${JSON.stringify(settings)}, reviewQuery: ${buildReviewQuerySource(environment)} });`;
+	const start = `startPage({ ...${JSON.stringify(settings)}, reviewQuery: ${buildReviewQuerySource(environment)}${isStateAddressMode(environment) ? `,releaseReview:(message)=>globalThis.window?.[${JSON.stringify(REVIEW_RELEASE)}]?.(message)` : ""} })`;
+	const contents = `import { startPage } from "./${entry}";\n${buildReviewStart(environment, start)};`;
 
-	return bundleScript(root, { contents, output: out, minify }, bundle);
+	return bundleScript(
+		root,
+		{
+			contents,
+			output: out,
+			minify,
+			reviewAddresses: isStateAddressMode(environment),
+		},
+		bundle,
+	);
 };

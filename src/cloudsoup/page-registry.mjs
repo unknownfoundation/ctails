@@ -43,8 +43,11 @@ export default {
 		},
 		{
 			page: "cloudsoup/storage/index.html",
-			state: "?drawer=open",
-			shows: "The Areas drawer with direct links to the Storage services",
+			state: "?dialog=areas",
+			group: "main-page",
+			choice: "areas-menu",
+			device: "mobile",
+			shows: "The areas cover the overview on a phone. Storage is selected.",
 		},
 		{
 			page: "cloudsoup/storage/amazon-efs/index.html",
@@ -55,11 +58,47 @@ export default {
 		{
 			page: "cloudsoup/index.html",
 			state: "",
-			design: "cloudsoup/storage/index.html",
 			shows:
 				"the overview of Storage at the site's address, its masthead large",
+			design: "cloudsoup/storage/index.html",
+		},
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "#ov-object",
+			shows: "The Object group on the Storage overview",
+		},
+	],
+	animations: [
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "",
+			group: "main-page",
+			choice: "page-opens",
 			plays:
-				"once the masthead's plates have come into register, the abbreviations in its masthead rise out of the bowl and sink back",
+				"The blue and yellow plates line up with the masthead and area tiles.",
+		},
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "",
+			group: "main-page",
+			choice: "logo-pressed",
+			press: ".masthead-large .masthead-logo",
+			plays: "Service initials rise out of the bowl and sink back in.",
+		},
+		{
+			page: "cloudsoup/storage/amazon-s3/index.html",
+			state: "",
+			group: "cards",
+			choice: "card-opens",
+			plays: "The bowl’s colours line up as the service name appears.",
+		},
+		{
+			page: "cloudsoup/storage/index.html",
+			state: "#ov-object",
+			group: "main-page",
+			choice: "group-in-view",
+			plays:
+				"The Object tile lifts and settles when its group is already in view.",
 		},
 	],
 };

@@ -16,10 +16,10 @@ const registerPutsOnlyGoldOutlineActiveCases = ({
 	test("puts the only gold outline on the active plate and draws every portrait alike", async () => {
 		for (const width of caseWidths)
 			for (const query of [
-				"?game=collect&state=ready",
-				"?game=ladder&state=choose",
+				"?screen=table&game=collect&state=your-turn",
+				"?screen=table&game=ladder&state=your-turn",
 				`${caseFlash}&seats=3`,
-				"?state=choose",
+				"?screen=table&game=last-card&state=your-turn",
 			]) {
 				await open(query, width);
 				const verifyRing = async () => {
@@ -73,10 +73,10 @@ const registerPutsOnlyGoldOutlineActiveCases = ({
 
 	test("leaves the Ladder stock uncaptioned and Last card discard empty", async () => {
 		for (const width of caseWidths) {
-			await open("?game=ladder&state=choose", width);
+			await open("?screen=table&game=ladder&state=your-turn", width);
 			assert.equal(await visible(".heap .deck-label"), 0);
 			assert.equal(await visible(".deck .stack"), 1);
-			await open("?state=choose", width);
+			await open("?screen=table&game=last-card&state=your-turn", width);
 			assert.equal(await visible(".pile-stack .card, .pile-stack .under"), 0);
 		}
 	});
@@ -93,7 +93,7 @@ const registerUsesDrawnSetSignsEffectCases = ({
 }) => {
 	test("uses drawn Set A signs on effect corners and rule specimens", async () => {
 		for (const width of caseWidths) {
-			await open("?state=reverse", width);
+			await open("?screen=table&game=last-card&state=ace-answered", width);
 			const sign = await read(() =>
 				document
 					.querySelector('.last-card-face[data-kind="ace"] .effect-corner use')
@@ -136,7 +136,10 @@ const registerUsesDrawnSetSignsEffectCases = ({
 				effects: 0,
 				art: "#game-icon-moth",
 			});
-			await open("?state=reverse&seats=2", width);
+			await open(
+				"?screen=table&game=last-card&state=ace-answered&seats=2",
+				width,
+			);
 			assert.equal(
 				await read(() =>
 					document
@@ -150,7 +153,7 @@ const registerUsesDrawnSetSignsEffectCases = ({
 
 	test("gives the painted ladybird six legs and two feelers", async () => {
 		for (const width of caseWidths) {
-			await open("?state=played", width);
+			await open("?screen=table&game=last-card&state=question", width);
 			const limbs = await read(() =>
 				["legs", "feelers"].map(
 					(part) =>
@@ -192,7 +195,7 @@ const registerNamesOpensWarningSecondsGameCases = ({
 	test("names and opens the warning at 30 seconds in each game", async () => {
 		for (const width of caseWidths)
 			for (const game of ["collect", "ladder", "flash", "last-card"]) {
-				const query = `${game === "last-card" ? "?" : `?game=${game}&`}state=signal30`;
+				const query = `?screen=table&game=${game}&state=question&seconds-left=30`;
 				await open(query, width);
 				assert.equal(
 					await read(() =>

@@ -15,7 +15,7 @@ import { PRODUCT_FEATURES } from "../shared/config/product-features.mjs";
 import { CHECK_CONTEXT } from "../shared/config/check-context.mjs";
 import { readCheckScope } from "./check-policies/read-check-policy.mjs";
 import "../shared/require-node-version.mjs";
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -106,9 +106,20 @@ const isGlobalOption = (arg) => {
 const readCatalogue = () => listCheckEntries(CHECK_FOLDER, CHECK_CATALOGUE);
 
 const startCheckLeaf = (address, args) =>
-	spawnSync(process.execPath, [address, ...args], {
-		encoding: "utf8",
-		maxBuffer: CHECK_CONTEXT.maxCheckOutput,
+	new Promise((resolveResult) => {
+		const child = execFile(
+			process.execPath,
+			[address, ...args],
+			{ encoding: "utf8", maxBuffer: CHECK_CONTEXT.maxCheckOutput },
+			(error, stdout, stderr) => {
+				const status = child.exitCode;
+				const signal = child.signalCode;
+				const problem =
+					error && typeof error.code !== "number" && !signal ? error : null;
+
+				resolveResult({ status, signal, stdout, stderr, error: problem });
+			},
+		);
 	});
 
 export const readRequestedChecks = (
@@ -198,26 +209,22 @@ export const readRequestedChecks = (
 	return { args: selectedArguments, leaves, scope };
 };
 
-export const runCheckLeaf = (
-	leaf,
-	args,
-	{
-		startLeaf = startCheckLeaf,
-		writeLine = writeOutputLine,
-		writeOutput = (output) => process.stdout.write(output),
-		writeError = (output) => process.stderr.write(output),
-		writeProblem = writeProblemLine,
-	} = {},
-) => {
-	const { name } = leaf;
-
+const runCheckLeaf = (leaf, args, startLeaf) => {
 	const leafArgs = args.filter(
 		(arg) =>
 			!arg.startsWith("--") ||
 			isGlobalOption(arg) ||
 			leaf.options.has(readLeafOption(arg)),
 	);
-	const leafResult = startLeaf(leaf.address, leafArgs);
+
+	return startLeaf(leaf.address, leafArgs);
+};
+
+const writeCheckLeaf = (
+	name,
+	leafResult,
+	{ writeLine, writeOutput, writeError, writeProblem },
+) => {
 	const { count, clean } = readCheckCount(
 		name.slice(0, -CHECK_CATALOGUE.extension.length),
 		leafResult.stdout,
@@ -233,30 +240,62 @@ export const runCheckLeaf = (
 		].join("\t"),
 	);
 
-	return leafResult.status !== 0 || !clean;
+	return Boolean(leafResult.error) || leafResult.status !== 0 || !clean;
 };
 
-export const runCheckSelection = (
+export const runCheckSelection = async (
 	{ args, leaves, scope },
 	{
-		readScope = readCheckScope,
-		isPublic = isPublicProduct,
-		runLeaf = runCheckLeaf,
+		readScope,
+		isPublic,
+		startLeaf = startCheckLeaf,
 		writeLine = writeOutputLine,
+		writeOutput = (output) => process.stdout.write(output),
+		writeError = (output) => process.stderr.write(output),
+		writeProblem = writeProblemLine,
 	} = {},
 ) => {
+	const selection = selectCheckLeaves(leaves, scope, { readScope, isPublic });
+
+	writeLine("check\texit\tcount");
+	const results = [];
+	for (const { leaf, selected } of selection)
+		results.push(selected ? await runCheckLeaf(leaf, args, startLeaf) : false);
+
+	return writeCheckSummary(selection, {
+		writeLine,
+		reportLeaf: ({ name }, index) =>
+			writeCheckLeaf(name, results[index], {
+				writeLine,
+				writeOutput,
+				writeError,
+				writeProblem,
+			}),
+	});
+};
+
+export const selectCheckLeaves = (
+	leaves,
+	scope,
+	{ readScope = readCheckScope, isPublic = isPublicProduct },
+) =>
+	leaves.map((leaf) => ({
+		leaf,
+		selected: shouldRunCheck(leaf, scope, { readScope, isPublic }),
+	}));
+
+export const writeCheckSummary = (selection, { reportLeaf, writeLine }) => {
 	let countRun = 0;
 	const failedChecks = [];
 
-	writeLine("check\texit\tcount");
-	for (const leaf of leaves) {
+	for (const [index, { leaf, selected }] of selection.entries()) {
 		const { name } = leaf;
-		if (!shouldRunCheck(leaf, scope, { readScope, isPublic })) {
+		if (!selected) {
 			writeLine(`${name}\tout of scope`);
 			continue;
 		}
 		countRun++;
-		if (runLeaf(leaf, args)) failedChecks.push(name);
+		if (reportLeaf(leaf, index)) failedChecks.push(name);
 	}
 	if (failedChecks.length)
 		writeLine(`failed checks: ${failedChecks.join(", ")}`);
@@ -266,7 +305,7 @@ export const runCheckSelection = (
 
 if (import.meta.main) {
 	try {
-		process.exitCode = runCheckSelection(
+		process.exitCode = await runCheckSelection(
 			readRequestedChecks(process.argv.slice(2)),
 		);
 	} catch (error) {

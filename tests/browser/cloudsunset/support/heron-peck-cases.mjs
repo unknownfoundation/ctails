@@ -168,7 +168,7 @@ const checkOpenCountingPlain = async ({
 		height: shortView,
 		mobile: view.mobile,
 	});
-	await openCounting(`${plain}?peck`);
+	await openCounting(`${plain}?heron=pecks`);
 };
 
 // the heron's peck is two animations a trigger: the neck's tilt and the head's reach

@@ -178,7 +178,7 @@ const prepareIsFlashPageReadShownDraw = async ({
 
 const registerOrdinaryLastCardMissGivesCases = ({ test, page }) => {
 	test("an ordinary Last card miss gives the explanation and owes one deck press after Continue", async () => {
-		await page.open("?state=wrong");
+		await page.open("?screen=table&game=last-card&state=wrong");
 		assert.equal(
 			await page.read(
 				() => document.querySelectorAll(".question-content .effect").length,
@@ -202,7 +202,9 @@ const registerOrdinaryLastCardMissGivesCases = ({ test, page }) => {
 	});
 
 	test("a spoken Last card judgement focuses the ask again", async () => {
-		await page.open("?state=shown&answers=aloud");
+		await page.open(
+			"?screen=table&game=last-card&state=answer-shown&answers=aloud",
+		);
 		await page.press("[data-verdict-pick=right]", exists, move("next"));
 		await page.until(
 			(selector) => document.activeElement === document.querySelector(selector),
@@ -212,10 +214,13 @@ const registerOrdinaryLastCardMissGivesCases = ({ test, page }) => {
 	});
 
 	for (const [game, query] of [
-		["last-card", "?state=signal30"],
-		["collect", "?game=collect&state=signal30"],
-		["ladder", "?game=ladder&state=signal30"],
-		["flash", "?game=flash&state=signal30"],
+		[
+			"last-card",
+			"?screen=table&game=last-card&state=question&seconds-left=30",
+		],
+		["collect", "?screen=table&game=collect&state=question&seconds-left=30"],
+		["ladder", "?screen=table&game=ladder&state=question&seconds-left=30"],
+		["flash", "?screen=table&game=flash&state=question&seconds-left=30"],
 	]) {
 		test(
 			"the first warning offers no control that changes the time, and Pause and Play on leave none, in " +
@@ -295,7 +300,7 @@ const registerFlashKeepsChosenAnswerTimeCases = ({
 	});
 
 	test("the Last card table shows the played rank, printed suit and no follow disc during the first question", async () => {
-		await page.open("?state=played");
+		await page.open("?screen=table&game=last-card&state=question");
 		const visibleStates = await page.read(() => {
 			const window = document.querySelector("#question-window");
 			const face = document.querySelector("#table .pile .last-card-face");
@@ -320,7 +325,7 @@ const registerFlashKeepsChosenAnswerTimeCases = ({
 	});
 
 	test("Ladder opens the chosen hand card through its delegated control", async () => {
-		await page.open("?game=ladder&state=choose");
+		await page.open("?screen=table&game=ladder&state=your-turn");
 		await page.press(
 			".seat[aria-current=true] .hand button[data-move]",
 			shown,
@@ -336,7 +341,7 @@ const registerFlashKeepsChosenAnswerTimeCases = ({
 		views: TABLE_VIEWPORTS,
 		run: async () => {
 			for (const game of ["last-card", "collect", "ladder", "flash"]) {
-				await page.open(`?step=3&game=${game}`);
+				await page.open(`?screen=setup&step=game&game=${game}`);
 				const caption = await page.read(() =>
 					document.querySelector(".caption-setting").checkVisibility(),
 				);

@@ -133,7 +133,11 @@ const registerSaysNextLadderActWithoutCases = ({
 		`keeps question kinds off the Flash board at ${width}`,
 		createKeepsQuestionKindsOffFlashBoardCase({ width }),
 	);
-	for (const query of ["?state=king-take", gameAddresses[1], gameAddresses[2]])
+	for (const query of [
+		"?screen=table&game=last-card&state=king-debt",
+		gameAddresses[1],
+		gameAddresses[2],
+	])
 		test(
 			`exposes the widest rank and suit at ${width} ${query}`,
 			createExposesWidestRankSuitCase({ query, width }),
@@ -190,7 +194,10 @@ const registerKeepsTableToolsReachableDuringCases = ({
 		"keeps the table tools reachable during the question and verdict at " +
 			width,
 		async () => {
-			for (const query of ["?state=played", "?game=ladder&state=up"]) {
+			for (const query of [
+				"?screen=table&game=last-card&state=question",
+				"?screen=table&game=ladder&state=rung-up",
+			]) {
 				await open(query, width);
 				assert.ok(
 					await readTable(() => {
@@ -244,7 +251,10 @@ const registerKeepsTableToolsReachableDuringCases = ({
 			width,
 		async () => {
 			const frames = [];
-			for (const query of ["?state=shuffle", "?state=shuffle&at=500"]) {
+			for (const query of [
+				"?screen=table&game=last-card&state=deck-shuffled",
+				"?screen=table&game=last-card&state=deck-shuffled&shuffle-time=500",
+			]) {
 				await open(query, width);
 				frames.push(await readTable(shuffle));
 			}
@@ -282,13 +292,13 @@ const registerCentresSharedWinnersUnderOneCases = ({
 		async () => {
 			const stages = [];
 			for (const outcome of [
-				"one",
-				"shared-second",
-				"shared-first-2",
-				"all-tied",
+				"one-winner",
+				"two-share-second",
+				"two-share-first",
+				"all-share-first",
 			]) {
 				await open(
-					`?screen=end&game=ladder&seats=4&end=early&outcome=${outcome}`,
+					`?screen=end&game=ladder&seats=4&finish=early&places=${outcome}`,
 					width,
 				);
 				const stage = await readTable(() => {
@@ -313,7 +323,7 @@ const registerCentresSharedWinnersUnderOneCases = ({
 				stages.push(stage);
 				if (width === 360) {
 					assert.match(stage.places.join(" "), caseFirstPlacePattern);
-					if (outcome === "shared-second")
+					if (outcome === "two-share-second")
 						assert.ok(stage.places.includes("Shared 2nd"));
 					assert.ok(
 						Math.abs(stage.centre - width / 2) < 2,
@@ -321,7 +331,7 @@ const registerCentresSharedWinnersUnderOneCases = ({
 					);
 				} else {
 					assert.equal(new Set(stage.ys).size, 1);
-					if (outcome === "shared-second")
+					if (outcome === "two-share-second")
 						assert.ok(stage.places.includes("Shared 2nd"));
 					assert.deepEqual(stage.widths, stages[0].widths);
 				}
@@ -329,9 +339,9 @@ const registerCentresSharedWinnersUnderOneCases = ({
 		},
 	);
 	test(`keeps whole names and balanced lines in the winners’ heading at ${width}`, async () => {
-		for (const outcome of ["all-tied", "shared-first-2"]) {
+		for (const outcome of ["all-share-first", "two-share-first"]) {
 			await open(
-				`?screen=end&game=ladder&seats=4&end=early&outcome=${outcome}`,
+				`?screen=end&game=ladder&seats=4&finish=early&places=${outcome}`,
 				width,
 			);
 			const lines = await readTable(() => {
@@ -355,7 +365,7 @@ const registerCentresSharedWinnersUnderOneCases = ({
 				lines.length && lines.every((words) => words.length >= 2),
 				JSON.stringify(lines),
 			);
-			if (outcome === "shared-first-2")
+			if (outcome === "two-share-first")
 				for (const name of ["Bit Flip", "Byte Sized"])
 					assert.ok(lines.some((words) => words.join(" ").includes(name)));
 		}

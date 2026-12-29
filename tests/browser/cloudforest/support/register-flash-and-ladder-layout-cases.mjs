@@ -17,7 +17,7 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 		name: "the twenty cards of the Flash board stand whole in the window at 1440 by 900 and reach by scrolling the page at 360 by 740",
 		views: TABLE_VIEWPORTS,
 		run: async ({ width, mobile }) => {
-			await page.open("?game=flash&state=pick&seats=4");
+			await page.open("?screen=table&game=flash&state=your-turn&seats=4");
 			await page.until(
 				exists,
 				"Expected the complete Flash board",
@@ -139,7 +139,7 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 		name: "each Ladder hand uses equal full faces and keeps every card's area on its caption visible",
 		views: TABLE_VIEWPORTS,
 		run: async ({ width, mobile }) => {
-			await page.open("?game=ladder&state=choose&seats=4");
+			await page.open("?screen=table&game=ladder&state=your-turn&seats=4");
 			await page.active(".hand button[data-move]");
 			await page.until(
 				(wide) =>

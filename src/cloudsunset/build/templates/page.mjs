@@ -1,6 +1,7 @@
 // The page whole: its head (title, description, the icon, the stylesheets, the words the script reads, the scripts),
 // the family's bar, the sprite, the hero, the list's five groups, the foot and About this page.
 
+import { parameters } from "../content/page-settings.mjs";
 import { renderFoot as siteFoot } from "../../../shared/build/foot.mjs";
 import {
 	FAMILY_ADDRESS,
@@ -8,6 +9,7 @@ import {
 	FAMILY_PRESS_SOUND_PATH,
 } from "../../../shared/build/places.mjs";
 import { renderBar } from "../../../shared/build/render-bar.mjs";
+import { buildReviewOpening } from "../../../shared/build/review-addresses.mjs";
 import { renderNoticeHost } from "../../../shared/windows/render-notice-host.mjs";
 import {
 	LOGO_NAME,
@@ -64,6 +66,7 @@ import { renderRows } from "./render-entry-rows.mjs";
 
 const renderPage = ({ presentation, buildStamp, navigation }) => {
 	const { style } = presentation;
+	const opening = buildReviewOpening(navigation.environment ?? {}, parameters);
 	const hero = {
 		recordedDay: presentation.recordedDay,
 		recordedDayField: presentation.recordedDayField,
@@ -92,7 +95,7 @@ const renderPage = ({ presentation, buildStamp, navigation }) => {
 <title>${renderWord("site.title")}</title>
 <meta name="description" content="${renderWord("site.description")}">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="${FAMILY_ADDRESS}logos/${LOGO_NAME}.svg">
+${opening ? `<script>${opening}</script>\n` : ""}<link rel="icon" href="${FAMILY_ADDRESS}logos/${LOGO_NAME}.svg">
 <link rel="stylesheet" href="../${FAMILY_FONTS_PATH}">
 <link rel="stylesheet" href="${stylesheetFile}">
 <script type="application/json" id="${REGISTER_WORDS_ID}">${presentation.payload}</script>

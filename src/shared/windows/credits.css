@@ -14,9 +14,6 @@
 .credit > * {
 	margin: 0;
 }
-.credit h5 {
-	font-size: var(--type-2);
-}
 .credit dl {
 	display: grid;
 	grid-template-columns: auto 1fr;
@@ -29,10 +26,6 @@
 .credit dd {
 	margin: 0;
 	overflow-wrap: anywhere;
-}
-.gap-mark {
-	font-weight: var(--text-weight);
-	font-style: normal;
 }
 .credit dd a {
 	overflow-wrap: normal;

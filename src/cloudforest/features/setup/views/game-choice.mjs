@@ -9,7 +9,7 @@ import {
 	SETUP_HEADING_ID,
 } from "../consts/setup-markup.mjs";
 
-export const renderGameCatalogueRow = (
+const renderGameCatalogueRow = (
 	{ gameId, dataGame, isUnavailable, seats, seatSources, rulesAddress },
 	{ renderWord, renderWordSpan, use },
 ) => {

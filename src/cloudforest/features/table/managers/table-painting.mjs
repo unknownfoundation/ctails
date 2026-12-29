@@ -1,13 +1,7 @@
 // Paint the current play position without losing the transition from its previous view.
 import { readTableCover } from "../adapters/table-elements.mjs";
 
-import {
-	address,
-	main,
-	pageDocument,
-	parameterNames,
-	table,
-} from "../../../adapters/board-page.mjs";
+import { main, pageDocument, table } from "../../../adapters/board-page.mjs";
 import { gameData } from "../../../adapters/game-tables.mjs";
 import { showGameProblem } from "../../../adapters/notices.mjs";
 import {
@@ -81,7 +75,6 @@ import {
 } from "./table-open-position.mjs";
 import {
 	applyLostTable,
-	isReviewing,
 	playing,
 	playingGame,
 	shouldShowCardCaptions,
@@ -98,9 +91,7 @@ import {
 import {
 	applyPlayIntent,
 	applyVisibilityMove,
-	playingClock,
 	startAfterRulesOnPageReturn,
-	startPlayClock,
 	stopPlayClock,
 } from "./table-session-actions.mjs";
 import {
@@ -132,8 +123,6 @@ let applyDealOwl;
 let applySeatLights;
 
 let onTableEvent;
-
-let isSetupReview;
 
 let readCheckpointStore;
 
@@ -189,12 +178,7 @@ const applyFinishedTable = async ({
 		});
 	clearTurnLightHold();
 	if (readTableCover(table)) applyGameCover(false);
-	return showPlayReport(
-		tablePosition,
-		!isReviewing ||
-			Boolean(action) ||
-			address.get(parameterNames.ceremony) === "1",
-	);
+	return showPlayReport(tablePosition, action);
 };
 
 export const bindTablePainting = ({
@@ -211,7 +195,6 @@ export const bindTablePainting = ({
 	applyDealOwl: applyDealOwlInput,
 	applySeatLights: applySeatLightsInput,
 	onTableEvent: onTableEventInput,
-	isSetupReview: isSetupReviewInput,
 	readCheckpointStore: readCheckpointStoreInput,
 	showTabsNotice: showTabsNoticeInput,
 	hideSetup: hideSetupInput,
@@ -229,7 +212,6 @@ export const bindTablePainting = ({
 	applyDealOwl = applyDealOwlInput;
 	applySeatLights = applySeatLightsInput;
 	onTableEvent = onTableEventInput;
-	isSetupReview = isSetupReviewInput;
 	readCheckpointStore = readCheckpointStoreInput;
 	showTabsNotice = showTabsNoticeInput;
 	hideSetup = hideSetupInput;
@@ -397,7 +379,6 @@ const applyTablePosition = async (tablePosition, events, action) => {
 			action,
 			handover: handover && isQuestionHidden(questionWindow),
 		});
-	if (isSetupReview() && action && !playingClock) startPlayClock();
 	await questionMotion;
 	applyQuestionReceipt(
 		tablePosition,
@@ -484,11 +465,10 @@ export const startTablePainting = () => {
 		},
 		async onStorage(key) {
 			const position = playing?.table;
-			if (isReviewing || isSetupReview() || !position || position.endReason)
-				return;
+			if (!position || position.endReason) return;
 			const checkpoints = readCheckpointStore();
 			if (
-				checkpoints.observes(key) &&
+				checkpoints?.observes(key) &&
 				!(await checkpoints.matches(position)) &&
 				playing.table === position
 			)

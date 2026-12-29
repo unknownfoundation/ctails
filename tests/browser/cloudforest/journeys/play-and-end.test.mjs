@@ -38,20 +38,30 @@ const longestChoices =
 	ruleBook.shared.wrongChoiceCount;
 
 const questionAddresses = {
-	"?state=picked": ["confirm", longestChoices],
-	"?state=right": ["next", 0, "right"],
-	"?state=wrong": ["next", 0, "wrong"],
-	"?state=late": ["next", 0, "late"],
-	"?state=shown&answers=aloud": ["mark"],
-	"?state=played&face=clue": ["confirm", longestChoices],
-	"?state=played&face=long": ["confirm", longestChoices],
-	"?state=wrong&face=explanation": ["next", 0, "wrong"],
-	"?game=ladder&state=question": ["confirm", longestChoices],
-	"?game=ladder&state=shown&answers=aloud": ["mark"],
-	"?game=collect&state=question": ["confirm", longestChoices],
-	"?game=collect&state=right": ["next", 0, "right"],
-	"?game=flash&state=question": ["show"],
-	"?game=flash&state=shown": ["mark"],
+	"?screen=table&game=last-card&state=picked": ["confirm", longestChoices],
+	"?screen=table&game=last-card&state=right": ["next", 0, "right"],
+	"?screen=table&game=last-card&state=wrong": ["next", 0, "wrong"],
+	"?screen=table&game=last-card&state=time-up": ["next", 0, "late"],
+	"?screen=table&game=last-card&state=answer-shown&answers=aloud": ["mark"],
+	"?screen=table&game=last-card&state=question&example=long-clue": [
+		"confirm",
+		longestChoices,
+	],
+	"?screen=table&game=last-card&state=question&example=long-answers": [
+		"confirm",
+		longestChoices,
+	],
+	"?screen=table&game=last-card&state=wrong&example=longest-explanation": [
+		"next",
+		0,
+		"wrong",
+	],
+	"?screen=table&game=ladder&state=question": ["confirm", longestChoices],
+	"?screen=table&game=ladder&state=answer-shown&answers=aloud": ["mark"],
+	"?screen=table&game=collect&state=question": ["confirm", longestChoices],
+	"?screen=table&game=collect&state=right": ["next", 0, "right"],
+	"?screen=table&game=flash&state=question": ["show"],
+	"?screen=table&game=flash&state=answer-shown": ["mark"],
 };
 
 const previewSession = { page: undefined };
@@ -203,7 +213,7 @@ const enterPodiumMove = async (selector) => {
 };
 
 const startFromSetup = async (game, width, { aloud = false } = {}) => {
-	await open({ query: `?step=3&game=${game}&seats=2`, width });
+	await open({ query: `?screen=setup&step=game&game=${game}&seats=2`, width });
 	await previewSession.page.js(
 		"crypto.getRandomValues = values => values.fill(11)",
 	);

@@ -1,11 +1,8 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { it } from "node:test";
-import {
-	buildPseudoLocaleTree,
-	copyPseudoInputs,
-} from "../../../../build/pseudo-locale/pseudo-locale.mjs";
+import { buildPseudoLocaleTree } from "../../../../build/pseudo-locale/pseudo-locale.mjs";
 import { PSEUDO_BUILD } from "../../../../build/pseudo-locale/settings.mjs";
 import { runWeight } from "../../../../check/weight.mjs";
 import { buildCheckValues } from "../../../../shared/testing/fixtures/check-values.mjs";
@@ -14,98 +11,9 @@ import {
 	buildCheckFixtureTree,
 	stopFixtureTrees,
 } from "../../../../shared/testing/fixtures/check-tree.mjs";
-import { buildSourceFileReader } from "../../../../../src/shared/build/source-files.mjs";
 import { readSourceRecord } from "../../../../../src/shared/build/source-record.mjs";
 
 const PSEUDO_OPEN_MARK_PATTERN = /⟦/;
-
-it("keeps generated site reports out of scratch builds and preserves nested source", () => {
-	const root = "/source-values";
-	const scratch = "/pseudo-values";
-	const sources = {
-		[join(root, "reports", "frames", "fixture.html")]: "<p>Captured report</p>",
-		[join(root, "scripts", "reports", "example.mjs")]:
-			"export const example = true;",
-	};
-	const written = new Map();
-	copyPseudoInputs(
-		{
-			root,
-			scratch,
-			sources: { hasDirectory: () => false },
-			settings: {
-				...PSEUDO_BUILD,
-				budgetFile: "scripts/shared/config/weight-budgets.mjs",
-			},
-			layout: {
-				sourceFolder: "src",
-				familyFolder: "src/shared",
-				dataFolder: "data",
-				products: [],
-			},
-		},
-		{
-			copy: (source, destination, { filter }) => {
-				for (const [file, contents] of Object.entries(sources))
-					if (file.startsWith(`${source}/`) && filter(file))
-						written.set(destination + file.slice(source.length), contents);
-			},
-		},
-	);
-
-	assert.equal(
-		[...written.keys()].some((path) =>
-			path.startsWith(join(scratch, "reports")),
-		),
-		false,
-	);
-	assert.equal(
-		written.get(join(scratch, "scripts", "reports", "example.mjs")),
-		"export const example = true;",
-	);
-});
-
-it("copies authored family, product and data folders while skipping the old budget file", (t) => {
-	t.after(stopFixtureTrees);
-	const budgetFile = "scripts/shared/config/weight-budgets.mjs";
-	const sourceFiles = {
-		"src/sites.mjs": "export {};",
-		"src/shared/locales/shared.mjs": "export default { title: 'Family' };",
-		"src/demo/features/nested/record.mjs": "export const record = true;",
-		"src/other/page.mjs": "export {};",
-		"data/demo/words.json": '{"word":"Value"}',
-		"scripts/named.mjs": "export {};",
-		[budgetFile]: "export default 0;",
-	};
-	const root = buildCheckFixtureTree(sourceFiles);
-	const scratch = buildCheckFixtureTree();
-	copyPseudoInputs({
-		root,
-		scratch,
-		sources: buildSourceFileReader(root),
-		settings: { budgetFile, copiedFiles: ["scripts"] },
-		layout: {
-			sourceFolder: "src",
-			familyFolder: "src/shared",
-			dataFolder: "data",
-			products: ["demo"],
-		},
-	});
-
-	for (const siteFile of [
-		"src/sites.mjs",
-		"src/shared/locales/shared.mjs",
-		"src/demo/features/nested/record.mjs",
-		"data/demo/words.json",
-		"scripts/named.mjs",
-	])
-		assert.equal(
-			readFileSync(join(scratch, siteFile), "utf8"),
-			sourceFiles[siteFile],
-		);
-	assert.equal(existsSync(join(scratch, "src/other")), false);
-	assert.equal(existsSync(join(scratch, budgetFile)), false);
-});
 
 const scratch = "/pseudo-values";
 

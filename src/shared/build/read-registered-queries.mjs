@@ -10,6 +10,7 @@ export const readRegisteredQueries = (file, read = readFileSync) => {
 			throw new Error("expected a pages object and states list");
 		}
 		const pageParameters = new Set();
+		const scriptParameters = new Set();
 		for (const [path, page] of Object.entries(registry.pages)) {
 			if (
 				!isRecord(page) ||
@@ -17,7 +18,20 @@ export const readRegisteredQueries = (file, read = readFileSync) => {
 			) {
 				throw new Error(`invalid params for ${path}`);
 			}
-			for (const key of Object.keys(page.params ?? {})) pageParameters.add(key);
+			for (const [key, contract] of Object.entries(page.params ?? {})) {
+				pageParameters.add(key);
+				if (
+					Array.isArray(contract?.readers) &&
+					contract.readers.length &&
+					contract.readers.every(
+						(reader) =>
+							reader.includes("/build/") ||
+							reader.endsWith("/prepared-table.mjs"),
+					)
+				)
+					continue;
+				scriptParameters.add(key);
+			}
 		}
 		const stateParameters = new Set();
 		for (const entry of registry.states) {
@@ -33,6 +47,7 @@ export const readRegisteredQueries = (file, read = readFileSync) => {
 		return {
 			pages: Object.keys(registry.pages),
 			pageParameters,
+			scriptParameters,
 			stateParameters,
 		};
 	} catch (error) {

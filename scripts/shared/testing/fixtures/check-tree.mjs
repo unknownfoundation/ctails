@@ -124,6 +124,7 @@ export const writeSourceFiles = (root, { timestamp } = {}) => {
 		"src/shared/build/schema.mjs",
 		"src/shared/build/read-value-kind.mjs",
 		"src/shared/build/review-addresses.mjs",
+		"src/shared/addresses/read-calendar-day.mjs",
 		"scripts/shared/browser-bundles/list-syntax-nodes.mjs",
 		"scripts/shared/repository/product-discovery.mjs",
 		"scripts/shared/repository/test-discovery.mjs",
@@ -187,6 +188,7 @@ export const writeBuildFixtureTools = (root) => {
 	for (const path of [
 		"scripts",
 		"src/shared/build",
+		"src/shared/addresses/read-calendar-day.mjs",
 		"src/shared/is-record.mjs",
 		"src/shared/consts/time.mjs",
 		"src/shared/consts/family-global.mjs",

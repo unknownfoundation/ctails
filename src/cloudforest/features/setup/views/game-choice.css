@@ -25,21 +25,6 @@
 		var(--easing-in-out);
 }
 
-/* An unavailable game keeps its Rules link and explains why its start control is disabled. */
-.game.is-off {
-	background: var(--paper-dark);
-	color: var(--paper-muted);
-	box-shadow: none;
-	outline: var(--surface-hair) solid var(--paper-muted);
-	outline-offset: calc(var(--surface-hair) * -1);
-	cursor: default;
-}
-.game.is-off h3 {
-	color: var(--paper-muted);
-}
-.game.is-off:hover:not(:active) {
-	translate: none;
-}
 .game-reason {
 	font-size: var(--type-1);
 	font-weight: 700;
@@ -191,10 +176,6 @@
 	.games {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
-}
-.group .subtitle {
-	margin-block-start: var(--space-2);
-	color: var(--paper-muted);
 }
 
 @scope (

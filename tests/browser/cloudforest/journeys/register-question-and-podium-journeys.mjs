@@ -19,7 +19,7 @@ const checkOpenQueryWidthHeightUndefined = async ({
 		`[...document.querySelectorAll(${JSON.stringify(selector)})].filter(e=>e.checkVisibility({visibilityProperty:true}) && !e.disabled && e.getAttribute('aria-disabled')!=='true' && !e.closest('[inert]')).map(e=>e.id)`,
 	);
 	const count = controls.length;
-	if (new URLSearchParams(query).get("state") === "must-take")
+	if (new URLSearchParams(query).get("state") === "must-draw")
 		assert.ok(controls.includes("draw-card"), query);
 	if (!count) {
 		const covering = await liveBindings.page.js(
@@ -85,7 +85,7 @@ const registerKeepsQuestionWindowActionsWholeCases = ({
 	const createReturnsNextTurnRightCollectAnswerCase =
 		({ width }) =>
 		async () => {
-			await open({ query: "?game=collect&state=right", width });
+			await open({ query: "?screen=table&game=collect&state=right", width });
 			await enter("#question-window [data-game-go=next]");
 			assert.ok(
 				await liveBindings.page.js(
@@ -96,7 +96,7 @@ const registerKeepsQuestionWindowActionsWholeCases = ({
 	const createReturnsNextTurnWrongCollectAnswerCase =
 		({ width }) =>
 		async () => {
-			await open({ query: "?game=collect&state=wrong", width });
+			await open({ query: "?screen=table&game=collect&state=wrong", width });
 			await enter("#question-window [data-game-go=next]");
 			assert.ok(
 				await liveBindings.page.js(
@@ -107,7 +107,7 @@ const registerKeepsQuestionWindowActionsWholeCases = ({
 	const createShowsFocusedLastCardVerdictChooseCase =
 		({ width }) =>
 		async () => {
-			await open({ query: "?state=picked", width });
+			await open({ query: "?screen=table&game=last-card&state=picked", width });
 			await enter("#question-window .confirm");
 			assert.ok(
 				await liveBindings.page.js(
@@ -142,9 +142,8 @@ const registerReturnsNextTurnRightCollectCases = ({
 					const p = new URLSearchParams(query);
 					return (
 						(p.get("game") ?? "last-card") === game &&
-						p.has("state") &&
-						!p.has("step") &&
-						!p.has("screen")
+						p.get("screen") === "table" &&
+						p.has("state")
 					);
 				});
 			let presses = 0;
@@ -246,8 +245,8 @@ const registerPlaysPodiumVisibleFocusPressCases = ({
 			);
 		};
 	for (const [game, query, width] of [
-		["last-card", "?state=choose&seats=2", 360],
-		["collect", "?game=collect&state=ready&seats=2", 1440],
+		["last-card", "?screen=table&game=last-card&state=your-turn&seats=2", 360],
+		["collect", "?screen=table&game=collect&state=your-turn&seats=2", 1440],
 	])
 		test(
 			`${game} plays to its podium with visible focus after every press`,

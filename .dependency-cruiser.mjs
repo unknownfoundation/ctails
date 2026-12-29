@@ -44,6 +44,7 @@ const scriptLayers = [
 	["check"],
 	["run"],
 	["report", "release", "serve"],
+	["design-system"],
 ];
 // Shared proof fixtures may invoke only the specific check entries whose inputs they prepare.
 const proofCheckImports = {

@@ -16,7 +16,11 @@ const WIDE_DESKTOP_WIDTH = 1280;
 
 const FITTED_DESKTOP_HEIGHT = 720;
 
-export const PHONE_BELOW = 500;
+export const PHONE_TAG_BELOW = 500;
+
+export const MOBILE_DEVICE_BELOW = 500;
+
+export const TOUCH_POINTER_BELOW = 500;
 
 export const PREVIEW_PORT = 9765;
 

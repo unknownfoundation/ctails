@@ -26,7 +26,7 @@ const marchEnds = [
 ];
 
 const marchDeadline = async () => {
-	const { document, words, flush } = await openBuiltRegister("?at=2027-03-30");
+	const { document, words, flush } = await openBuiltRegister("?day=2027-03-30");
 	const dial = document.getElementById("when");
 	const ids = (scope) =>
 		document.querySelectorAll(`${scope} .row`).map((row) => row.id);
@@ -149,10 +149,10 @@ it("rewinding the dial restores the checked order and version membership", async
 
 it("leaves the dial on the checked day for impossible at and walk dates", async () => {
 	for (const state of [
-		"?at=2026-13-01",
-		"?at=2026-02-30",
-		"?walk=2026-13-01",
-		"?walk=2026-02-29",
+		"?day=2026-13-01",
+		"?day=2026-02-30",
+		"?day-moves-to=2026-13-01",
+		"?day-moves-to=2026-02-29",
 	]) {
 		const { document, words } = await openBuiltRegister(state);
 		assert.equal(
@@ -165,7 +165,7 @@ it("leaves the dial on the checked day for impossible at and walk dates", async 
 
 it("keeps the addressed row and its Back control in the current group under a search", async () => {
 	const { document, words, landings, location } = await openBuiltRegister(
-		"?at=2026-12-06&q=composer#infrastructure-composer",
+		"?day=2026-12-06&search=composer#infrastructure-composer",
 	);
 	const row = document.getElementById("infrastructure-composer");
 	const context = document.getElementById("entry-context");
@@ -203,7 +203,7 @@ it("keeps the addressed row and its Back control in the current group under a se
 	await back.click();
 	assert.deepEqual(landings.at(-1), { id: "shut-down", block: "start" });
 	assert.equal(location.hash, "");
-	assert.equal(location.searchParams.get("q"), "composer");
+	assert.equal(location.searchParams.get("search"), "composer");
 });
 
 it("renders the named links in Snowball Edge’s source column", () => {
@@ -253,10 +253,10 @@ it("opens the addressed entry behind About when the address asks for both", asyn
 
 for (const state of [
 	"",
-	"?at=2027-03",
-	"?at=2025-06",
-	"?q=glacier",
-	"?q=zzzz",
+	"?day=2027-03",
+	"?day=2025-06",
+	"?search=glacier",
+	"?search=zzzz",
 	"?dialog=about",
 	"#infrastructure-composer",
 	"#pinpoint",
@@ -266,7 +266,7 @@ for (const state of [
 	"#sdk-java-v1",
 	"#chatbot-rename",
 	"#sagemaker-ai-rename",
-	"?walk=2027-06",
+	"?day-moves-to=2027-06",
 ]) {
 	it(`the built register opens ${state || "the plain address"}`, async () => {
 		const { document, location, words, landings } =
@@ -285,7 +285,7 @@ for (const state of [
 			await knob.click();
 			assert.equal(knob.getAttribute("aria-expanded"), "true");
 		}
-		const query = location.searchParams.get("q");
+		const query = location.searchParams.get("search");
 		if (query) {
 			assert.equal(document.getElementById("find-input").value, query);
 			assert.deepEqual(landings, [{ id: "finder", block: "start" }]);
@@ -318,8 +318,8 @@ for (const state of [
 				document.getElementById(about.getAttribute("aria-labelledby")),
 			);
 		const date =
-			location.searchParams.get("at") ??
-			location.searchParams.get("walk") ??
+			location.searchParams.get("day") ??
+			location.searchParams.get("day-moves-to") ??
 			CHECKED_ON;
 		const dial = document.getElementById("when");
 		assert.equal(
@@ -336,7 +336,7 @@ for (const state of [
 
 it("keeps a matching version visible in its destination after the day moves both ways", async () => {
 	const { document, words, flush } = await openBuiltRegister(
-		"?q=SDK%20for%20Java%201.x",
+		"?search=SDK%20for%20Java%201.x",
 	);
 	const row = document.getElementById("sdk-java-v1");
 	const ahead = document.getElementById("versions-ahead");

@@ -76,8 +76,8 @@ it("The page builder takes the engine with the existing Balloon features and adm
 	writeSourceFiles(root);
 	for (const opens of [false, true]) {
 		const env = { ...process.env };
-		Reflect.deleteProperty(env, "SITE_REVIEW_ADDRESSES");
-		if (opens) env.SITE_REVIEW_ADDRESSES = "1";
+		Reflect.deleteProperty(env, "SITE_STATE_ADDRESSES_ENABLED");
+		if (opens) env.SITE_STATE_ADDRESSES_ENABLED = "1";
 		const result = spawnSync(
 			process.execPath,
 			[join(root, builder), "cloudballoon"],
@@ -94,7 +94,7 @@ it("The page builder takes the engine with the existing Balloon features and adm
 			},
 		}).text;
 		const page = openQuizPage({
-			search: "?dialog=about",
+			search: "?screen=home&dialog=about",
 			html: renderPage(undefined, readMastheadLogo(PAGE_ASSETS.logos), {
 				bar: readBarMarkup("cloudballoon", PAGE_ASSETS.bar),
 				foot: buildFootPresentation({ templatePath: PAGE_ASSETS.foot }),
@@ -108,7 +108,7 @@ it("The page builder takes the engine with the existing Balloon features and adm
 
 it("the Balloon bundle renders question text with markup characters as text", async () => {
 	const ask = 'Can <archive> preserve "A & B"?';
-	const page = madePage("?state=question&area=storage", {
+	const page = madePage("?screen=question&area=storage", {
 		prepareQuestion: (question) => ({ ...question, ask }),
 	});
 

@@ -19,8 +19,3 @@ export const readReviewNameHolder = (field) =>
 export const bindReviewBlurListener = (field, clear) => {
 	field.addEventListener("blur", clear, { once: true });
 };
-
-export const focusReviewName = (field) => {
-	field.focus({ preventScroll: true });
-	field.setSelectionRange(field.value.length, field.value.length);
-};

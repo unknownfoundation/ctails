@@ -1,5 +1,4 @@
 // The review advances Collect through the same legal moves as the live table.
-import { SIGNAL_30_STATE } from "../../consts/resource-addresses.mjs";
 
 import { JOKER_KIND_ID } from "../../consts/deck-vocabulary.mjs";
 import {
@@ -15,20 +14,21 @@ import {
 } from "../../consts/game-vocabulary.mjs";
 import { collectGame } from "../../features/table/table.mjs";
 import { readForestParameterNames } from "../content/page-addresses.mjs";
-import { buildReviewPosition, coverStates } from "./review-position.mjs";
+import { buildReviewPosition, readReviewMoment } from "./review-position.mjs";
 
 const COLLECT_REVIEW_SEED = 11;
 
 const findReviewOutcome = (state) => {
-	if (state === VERDICT_LATE || state === VERDICT_WRONG) return state;
+	if (state === "time-up") return VERDICT_LATE;
+	if (state === VERDICT_WRONG) return VERDICT_WRONG;
 	return VERDICT_RIGHT;
 };
 
-const buildEarlyCollectReview = (position, state) => {
-	if (state === SIGNAL_30_STATE) return { table: position.warning(state) };
-	if (coverStates.includes(state)) return { table: position.cover(state) };
+const buildEarlyCollectReview = (position, { state, pause, secondsLeft }) => {
+	if (secondsLeft) return { table: position.warning(secondsLeft) };
+	if (pause) return { table: position.cover(pause) };
 	if (state === STATE_QUESTION) return { table: position.table };
-	if (state === "shown") {
+	if (state === "answer-shown") {
 		position.move(ACTION_SHOW);
 		return { table: position.table };
 	}
@@ -48,23 +48,32 @@ export const findSpareCard = (table, plays) => {
 };
 
 export const buildCollectReviewPosition = (parameters) => {
-	const state = parameters.get(readForestParameterNames().state);
+	const { state, pause, secondsLeft } = readReviewMoment(parameters);
 	const screen = parameters.get(readForestParameterNames().screen);
 	const position = buildReviewPosition(collectGame, parameters, {
 		seed: COLLECT_REVIEW_SEED,
 	});
-	if (screen !== PAGE_SCREEN.end && state === "ready") return position.table;
+	if (screen !== PAGE_SCREEN.end && state === "your-turn")
+		return position.table;
 	while (!position.table.endReason) {
 		const play = findSpareCard(position.table, position.actions(ACTION_PLAY));
 		if (!play)
 			throw new Error(`No Collect card to play in review ${parameters}`);
 		const { type, ...fields } = play;
 		position.move(type, fields);
-		const early = buildEarlyCollectReview(position, state);
+		const early = buildEarlyCollectReview(position, {
+			state,
+			pause,
+			secondsLeft,
+		});
 		if (early) return early.table;
 		const outcome = findReviewOutcome(state);
 		position.answer(outcome);
-		if (screen !== PAGE_SCREEN.end && state === outcome) return position.table;
+		if (
+			screen !== PAGE_SCREEN.end &&
+			(state === outcome || state === "time-up")
+		)
+			return position.table;
 		position.move(ACTION_NEXT);
 		if (outcome !== VERDICT_RIGHT) continue;
 		if (!position.table.endReason) position.move(ACTION_DRAW);

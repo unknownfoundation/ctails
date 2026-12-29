@@ -192,7 +192,7 @@ export const active = async ({
 	test,
 	gameId = "flash",
 	paint = () => undefined,
-	query = "step=3&seed=17",
+	query = "screen=setup&step=game&game=last-card&seed=17",
 	names = ["Ada", "Bee", "Cee", "Dee"],
 	way,
 	drawReady = false,

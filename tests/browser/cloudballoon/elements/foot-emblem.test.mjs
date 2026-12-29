@@ -8,13 +8,13 @@ import {
 	PORT,
 	VIEWS,
 	builtAddress,
-} from "../../shared/support/look/catalogue-page.mjs";
+} from "../../shared/support/look/built-pages.mjs";
 import { openPreviewFixture } from "../../shared/support/preview-fixture.mjs";
 
 const SCREENS = [
 	"index.html",
-	"index.html?state=end",
-	"index.html?state=summit",
+	"index.html?screen=report",
+	"index.html?screen=report&earlier-answers=all-right",
 ];
 
 const readEmblem = () => {

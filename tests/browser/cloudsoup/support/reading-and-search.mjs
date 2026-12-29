@@ -302,7 +302,7 @@ export const soupCases = ({ tab, page, built, assembled, viewport }) => {
 	} = prepareUrl({ built, page, tab });
 	const checkCardStep = async () => {
 		const input = "#find";
-		await page.open(url(`${S3}?q=${encodeURIComponent(SERVICE_SEARCH)}`));
+		await page.open(url(`${S3}?search=${encodeURIComponent(SERVICE_SEARCH)}`));
 		await page.until(
 			() => document.querySelector("#drop").dataset.partState === "ready",
 			"The search did not finish",

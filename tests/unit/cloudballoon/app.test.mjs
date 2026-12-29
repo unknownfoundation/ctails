@@ -49,7 +49,7 @@ it("a corrupt save reports lost answers and clears the saved record", async () =
 });
 
 it("setup keeps the name and source of the selected area together", async () => {
-	const page = madePage("?state=setup&area=storage");
+	const page = madePage("?screen=setup&area=storage");
 	await page.ready;
 	for (const [id, name] of [
 		["storage", "Storage"],
@@ -71,7 +71,7 @@ it("setup keeps the name and source of the selected area together", async () => 
 });
 
 it("shows all three lengths and disables only those outside the selected pool", async () => {
-	const page = madePage("?state=setup&area=compute&length=60");
+	const page = madePage("?screen=setup&area=compute&quiz-length=60");
 	await page.ready;
 	assert.deepEqual(lengthChoices(page), [
 		[20, false, false],
@@ -115,7 +115,7 @@ it("shows all three lengths and disables only those outside the selected pool", 
 });
 
 it("opens the nearest offered length from an older setup address", async () => {
-	const page = madePage("?state=setup&area=all&length=80");
+	const page = madePage("?screen=setup&area=all&quiz-length=80");
 	await page.ready;
 	assert.equal(page.select(".set-pool-length"), null);
 	assert.deepEqual(lengthChoices(page), [
@@ -171,7 +171,9 @@ it("the closest offered setup length wins and an exact tie takes the smaller", a
 		[55, 60],
 	]) {
 		// The fixture's Compute pool admits all three offered lengths.
-		const page = madePage(`?state=setup&area=compute&length=${requested}`);
+		const page = madePage(
+			`?screen=setup&area=compute&quiz-length=${requested}`,
+		);
 		await page.ready;
 		assert.equal(page.set.open, true);
 		assert.deepEqual(
@@ -189,7 +191,7 @@ it("an unknown preview signal keeps a fresh question clock, while 30 has its war
 		[30, "30"],
 	]) {
 		const page = madePage(
-			`?state=question&area=storage&time=120&signal=${signal}`,
+			`?screen=question&area=storage&question-time=120&seconds-left=${signal}`,
 		);
 		await page.ready;
 		assert.equal(
@@ -208,7 +210,7 @@ it("a 25-question pool offers only 20, and explains each unavailable count", asy
 		...envelope,
 		areaIds: gzip({ ...areas, storage: areas.storage.slice(0, 25) }),
 	});
-	const page = madePage("?state=setup&area=storage", {
+	const page = madePage("?screen=setup&area=storage", {
 		catalogue,
 		storageQuestions: 25,
 	});
@@ -278,7 +280,7 @@ it("setup leaves arrow keys to native enabled length and time radio controls", a
 		...envelope,
 		areaIds: gzip({ ...areas, storage: areas.storage.slice(0, 25) }),
 	});
-	const short = madePage("?state=setup&area=storage", {
+	const short = madePage("?screen=setup&area=storage", {
 		catalogue,
 		storageQuestions: 25,
 	});
@@ -292,7 +294,7 @@ it("setup leaves arrow keys to native enabled length and time radio controls", a
 		[40, true, false],
 		[60, true, false],
 	]);
-	const cost = madePage("?state=setup&area=cost");
+	const cost = madePage("?screen=setup&area=cost");
 	await cost.ready;
 	assert.equal(cost.select("fieldset.setup-length").hidden, true);
 	const time = cost.select('input[name="time"][value="120"]');
@@ -301,7 +303,7 @@ it("setup leaves arrow keys to native enabled length and time radio controls", a
 	assert.equal(await cost.pressKey("ArrowRight", time), false);
 	await cost.select('input[name="time"][value="180"]').click();
 	assert.equal(cost.select('input[name="time"]:checked').value, "180");
-	const storage = madePage("?state=setup&area=storage&length=20");
+	const storage = madePage("?screen=setup&area=storage&quiz-length=20");
 	await storage.ready;
 	const current = storage.select('input[name="len"][value="20"]');
 	current.focus();
@@ -315,7 +317,7 @@ it("setup leaves arrow keys to native enabled length and time radio controls", a
 });
 
 it("no-script reading presents home, eight open answers, report and About in order", async () => {
-	const page = madePage("?state=noscript");
+	const page = madePage("?screen=home&script=off");
 	await page.ready;
 	assert.equal(page.document.documentElement.className, "script-not-ready");
 	assert.deepEqual(
@@ -331,7 +333,9 @@ it("no-script reading presents home, eight open answers, report and About in ord
 });
 
 it("submitting a wrong choice puts the recorded reasons under their choices", async () => {
-	const page = madePage("?state=longstem&q=1");
+	const page = madePage(
+		"?screen=question&state=picked&example=longest-two-answer-question&question-number=1",
+	);
 	await page.ready;
 	const card = page.select(".question.is-current");
 	assert.equal(card.dataset.question, questionWithReasons);
@@ -356,7 +360,9 @@ it("submitting a wrong choice puts the recorded reasons under their choices", as
 });
 
 it("the live question and answers have no kind or service icons, and search appears only after answering", async () => {
-	const page = madePage("?state=longstem&q=1");
+	const page = madePage(
+		"?screen=question&state=picked&example=longest-two-answer-question&question-number=1",
+	);
 	await page.ready;
 	const card = page.select(".question.is-current");
 	assert.equal(card.querySelectorAll("[data-web-search]").length, 0);

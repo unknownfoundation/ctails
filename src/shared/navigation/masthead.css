@@ -99,23 +99,19 @@ a.masthead-content:focus-visible {
 }
 
 /* the two weights of each display face */
-[data-product="cloudsoup"] .masthead-block,
-.masthead-block[data-dress="cloudsoup"] {
+[data-product="cloudsoup"] .masthead-block {
 	--masthead-light: 400;
 	--masthead-heavy: 900;
 } /* Besley */
-[data-product="cloudballoon"] .masthead-block,
-.masthead-block[data-dress="cloudballoon"] {
+[data-product="cloudballoon"] .masthead-block {
 	--masthead-light: 300;
 	--masthead-heavy: 700;
 } /* Fredoka */
-[data-product="cloudforest"] .masthead-block,
-.masthead-block[data-dress="cloudforest"] {
+[data-product="cloudforest"] .masthead-block {
 	--masthead-light: 300;
 	--masthead-heavy: 900;
 } /* Fraunces */
-[data-product="cloudsunset"] .masthead-block,
-.masthead-block[data-dress="cloudsunset"] {
+[data-product="cloudsunset"] .masthead-block {
 	--masthead-light: 300;
 	--masthead-heavy: 700;
 } /* Outfit */

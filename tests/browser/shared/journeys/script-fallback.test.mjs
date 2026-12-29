@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT } from "../../../../scripts/shared/testing/roots.mjs";
-import { PHONE_BELOW, viewsOf } from "../support/viewports.mjs";
+import { PHONE_TAG_BELOW, viewsOf } from "../support/viewports.mjs";
 
 const SITES = ["cloudballoon", "cloudforest", "cloudsoup", "cloudsunset"];
 
@@ -18,7 +18,7 @@ const FALLBACKS = [
 	{ site: "cloudballoon", layout: "html.script-not-ready", shown: "#home" },
 ];
 
-const deviceTag = (width) => (width < PHONE_BELOW ? "@phone" : "@desktop");
+const deviceTag = (width) => (width < PHONE_TAG_BELOW ? "@phone" : "@desktop");
 
 for (const [, width, height] of viewsOf("360,1440")) {
 	for (const { site, layout, shown } of FALLBACKS) {

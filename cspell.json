@@ -185,6 +185,7 @@
 				"src/cloudballoon/build/review-states/review-cases.mjs",
 				"src/cloudballoon/features/quiz/config/review-address.mjs",
 				"src/cloudballoon/features/quiz/managers/review-address.mjs",
+				"src/cloudballoon/features/quiz/managers/review-sitting.mjs",
 				"src/cloudballoon/page-registry.mjs",
 				"tests/browser/cloudballoon/journeys/journeys.json",
 				"tests/browser/cloudballoon/pages/key-states.json",
@@ -207,15 +208,6 @@
 				"tests/unit/cloudballoon/features/quiz/managers/review-address.test.mjs"
 			],
 			"words": ["longstem", "picktwo", "sentencepair"]
-		},
-		{
-			"description": "Existing sound cue names are part of the call contract used by the game and its browser journeys.",
-			"filename": [
-				"src/cloudforest/config/sounds.mjs",
-				"src/cloudforest/features/table/engine/table-scene.mjs",
-				"tests/browser/cloudforest/journeys/journeys.json"
-			],
-			"words": ["dealwon"]
 		},
 		{
 			"description": "Existing locale group key connecting the page, its word registry and its proof.",
@@ -333,6 +325,8 @@
 		"noscript",
 		"nositelinkssearchbox",
 		"nosystem",
+		"oklab",
+		"oklch",
 		"omics",
 		"ontap",
 		"opensearch",

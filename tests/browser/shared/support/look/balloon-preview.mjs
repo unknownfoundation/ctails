@@ -1,5 +1,5 @@
 import { browser } from "../browser-session.mjs";
-import { builtAddress, PORT } from "./catalogue-page.mjs";
+import { builtAddress, PORT } from "./built-pages.mjs";
 import { openPreviewFixture } from "../preview-fixture.mjs";
 
 export const openBalloonPreview = () => {

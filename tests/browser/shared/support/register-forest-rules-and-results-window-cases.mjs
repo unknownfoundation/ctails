@@ -139,7 +139,9 @@ const checkTestAtViews2 = ({
 				await page.open(address);
 				assert.deepEqual(await page.read(dashedControls), [], address);
 			}
-			await page.open("?step=3&game=ladder&seats=4&areas=identity");
+			await page.open(
+				"?screen=setup&step=game&game=ladder&seats=4&areas=identity",
+			);
 			const options = await page.read(() =>
 				[...document.querySelectorAll("#set input[name=length]")].map(
 					(input) => [input.value, input.disabled],
@@ -251,7 +253,7 @@ const registerResultsKeepDangerRoleNewCases = ({
 	});
 
 	test("the results keep the danger role on New game", async () => {
-		await page.open("?screen=end");
+		await page.open("?screen=end&game=last-card");
 		const [action, danger] = await page.read(() => {
 			const face = document.querySelector("#end-other > span");
 			const probe = document.createElement("span");

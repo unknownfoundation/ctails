@@ -34,6 +34,8 @@ const readRegisterAddress = (
 	const BLUE_WEIGHT = 0.0722;
 	const LUMINANCE_OFFSET = 0.05;
 	const url = new URL(address, location.href);
+	const dayMoved =
+		url.searchParams.has("day") || url.searchParams.has("day-moves-to");
 	const root = document.documentElement;
 	const dialStrip = document.querySelector(".dial");
 	const bottom = phone ? dialStrip.getBoundingClientRect().top : innerHeight;
@@ -78,9 +80,8 @@ const readRegisterAddress = (
 			(Math.min(foreground, background) + LUMINANCE_OFFSET)
 		);
 	};
-
 	const checkSearchLanding = () => {
-		if (url.searchParams.has("q")) {
+		if (url.searchParams.has("search")) {
 			check(
 				view(search, { action: true }),
 				"search did not land clear of the date strip",
@@ -182,7 +183,7 @@ const readRegisterAddress = (
 			...document.querySelectorAll(".plate-caption, .dial-slide"),
 		].find(painted);
 		// once the day is moved the slot on a phone holds the date and Back instead
-		if (!(url.searchParams.has("at") || url.searchParams.has("walk"))) {
+		if (!dayMoved) {
 			check(
 				Boolean(hint) &&
 					hint.textContent.trim() === (phone ? SLIDE_HINT : DRAG_HINT),
@@ -204,9 +205,8 @@ const readRegisterAddress = (
 			);
 		}
 	};
-
 	const checkOpeningView = () => {
-		if (!(url.hash || url.searchParams.has("q") || dialog.open)) {
+		if (!(url.hash || url.searchParams.has("search") || dialog.open)) {
 			const names = [...document.querySelectorAll(".next-name")].filter(
 				painted,
 			);
@@ -361,7 +361,7 @@ const readRegisterAddress = (
 	};
 	checkOpeningView();
 	const checkMovedDate = () => {
-		if (url.searchParams.has("at") || url.searchParams.has("walk")) {
+		if (dayMoved) {
 			const checkMovedDateControls = () => {
 				const dial = document.querySelector("#when");
 				const back = document.querySelector("#back");
@@ -388,7 +388,7 @@ const readRegisterAddress = (
 						"the moved date controls are covered",
 					);
 				}
-				if (phone && url.searchParams.get("at") === "2025-06") {
+				if (phone && url.searchParams.get("day") === "2025-06") {
 					for (const selector of [".hero-cloud", ".sun-zone"]) {
 						const box = document
 							.querySelector(selector)
@@ -418,7 +418,7 @@ const readRegisterAddress = (
 			);
 			const checkEndedBy = () => {
 				const goneBy = document.querySelector(".gone-by");
-				if (url.searchParams.get("at") !== "2025-06") {
+				if (url.searchParams.get("day") !== "2025-06") {
 					check(!goneBy.hidden, "Ended by is missing");
 					const start = scrollport.scrollTop;
 					const summary = goneBy.querySelector("summary");
@@ -429,7 +429,7 @@ const readRegisterAddress = (
 						goneBy.open && goneBy.querySelector(".row").checkVisibility(),
 						"Ended by rows cannot be reached",
 					);
-					if (url.searchParams.has("walk"))
+					if (url.searchParams.has("day-moves-to"))
 						check(
 							goneBy.querySelectorAll(".row").length === WALK_RETIREMENTS,
 							"Ended by does not contain seven entries",
@@ -448,7 +448,7 @@ const readRegisterAddress = (
 				}
 			};
 			checkEndedBy();
-			if (url.searchParams.get("at") === "2027-05") {
+			if (url.searchParams.get("day") === "2027-05") {
 				const tile = document.querySelector(".cell[data-passed]");
 				const month = tile?.querySelector(".cell-when");
 				const face = tile?.querySelector(".cell-press > span");

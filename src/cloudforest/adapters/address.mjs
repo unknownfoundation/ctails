@@ -1,25 +1,16 @@
-// Read review query inputs without acting on the page or changing the query.
-import { ACTION_ABANDON } from "../consts/game-vocabulary.mjs";
+// The same screen decides whether to prepare a table at build time and open one on a visit.
+export const hasReviewAddress = (address, parameterNames) =>
+	address.has(parameterNames.screen);
 
-export const listTableAddressParameters = (parameterNames) => {
-	return [
-		parameterNames.state,
-		parameterNames.screen,
-		parameterNames.game,
-		parameterNames.seats,
-		parameterNames.turn,
-		parameterNames.critter,
-	];
-};
+export const hasTableAddress = (query, parameters) =>
+	["table", "end"].includes(query.get(parameters.screen));
 
-export const hasTableAddress = (query, parameters) => {
-	return listTableAddressParameters(parameters).some((name) => query.has(name));
-};
-
-export const readReviewNormalization = (query, parameters, isKnownGame) => {
-	return {
-		invalidGame:
-			query.has(parameters.game) && !isKnownGame(query.get(parameters.game)),
-		legacyPause: query.get(parameters.state) === ACTION_ABANDON,
-	};
+// Sound and the frame of a ceremony or shuffle are applied after the position is restored.
+export const buildPreparedTableKey = (query, names) => {
+	const position = new URLSearchParams(query);
+	position.delete(names.sound);
+	position.delete(names.awards);
+	position.delete(names["shuffle-time"]);
+	position.sort();
+	return position.toString();
 };

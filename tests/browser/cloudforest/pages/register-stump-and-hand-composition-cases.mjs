@@ -12,7 +12,7 @@ const registerFitsPaintedStumpModelBoxCases = ({ liveBindings, read }) => {
 		]) {
 			await openTable({
 				page: liveBindings.page,
-				query: "?state=choose",
+				query: "?screen=table&game=last-card&state=your-turn",
 				width,
 				height: height + 53,
 			});
@@ -51,7 +51,11 @@ const registerFitsPaintedStumpModelBoxCases = ({ liveBindings, read }) => {
 			[391, 16, 12],
 			[392, 16, 12],
 		]) {
-			await openTable({ page: liveBindings.page, query: "?state=suit", width });
+			await openTable({
+				page: liveBindings.page,
+				query: "?screen=table&game=last-card&state=suit-choice",
+				width,
+			});
 			const suit = await read(() => {
 				const sheet = document.querySelector(".name-suit");
 				return [
@@ -73,7 +77,7 @@ const registerFitsPaintedStumpModelBoxCases = ({ liveBindings, read }) => {
 		]) {
 			await openTable({
 				page: liveBindings.page,
-				query: "?state=choose",
+				query: "?screen=table&game=last-card&state=your-turn",
 				width,
 			});
 			const measured = await read(() => {
@@ -104,10 +108,10 @@ export const registerStumpAndHandCompositionCases = ({
 		({ width, height }) =>
 		async () => {
 			for (const address of [
-				"?state=choose",
-				"?game=ladder&state=choose",
-				"?game=collect&state=ready",
-				"?game=flash&state=pick&seats=4",
+				"?screen=table&game=last-card&state=your-turn",
+				"?screen=table&game=ladder&state=your-turn",
+				"?screen=table&game=collect&state=your-turn",
+				"?screen=table&game=flash&state=your-turn&seats=4",
 			]) {
 				await openTable({
 					page: liveBindings.page,
@@ -221,7 +225,7 @@ export const registerStumpAndHandCompositionCases = ({
 					return { plates: plates.length, corners: corners.length, failures };
 				});
 				assert.equal(marks.plates, 4, address);
-				if (!address.includes("game=flash"))
+				if (!address.includes("screen=table&game=flash&state=your-turn"))
 					assert.ok(marks.corners > 1, address);
 				assert.deepEqual(marks.failures, [], address);
 			}

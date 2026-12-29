@@ -10,7 +10,7 @@ const registerShowsFooterUnderTableBelowCases = ({ liveBindings, read }) => {
 		async () => {
 			await openTable({
 				page: liveBindings.page,
-				query: `?state=${state}${game === "last-card" ? "" : `&game=${game}`}`,
+				query: `?screen=table&game=${game}&state=${state}`,
 				width,
 				height,
 			});
@@ -41,10 +41,10 @@ const registerShowsFooterUnderTableBelowCases = ({ liveBindings, read }) => {
 		[1440, 847],
 	]) {
 		for (const [game, state] of [
-			["last-card", "choose"],
-			["ladder", "choose"],
-			["collect", "ready"],
-			["flash", "pick"],
+			["last-card", "your-turn"],
+			["ladder", "your-turn"],
+			["collect", "your-turn"],
+			["flash", "your-turn"],
 		]) {
 			test(
 				"shows the footer under the " +
@@ -66,7 +66,7 @@ const registerShowsFooterUnderTableBelowCases = ({ liveBindings, read }) => {
 		async () => {
 			await openTable({
 				page: liveBindings.page,
-				query: `?game=${game}&state=${state}`,
+				query: `?screen=table&game=${game}&state=${state}`,
 				width: 360,
 				height: 780,
 			});
@@ -90,9 +90,9 @@ const registerShowsFooterUnderTableBelowCases = ({ liveBindings, read }) => {
 			assert.deepEqual(collisions, []);
 		};
 	for (const [game, state] of [
-		["collect", "ready"],
-		["collect", "must-take"],
-		["flash", "pick"],
+		["collect", "your-turn"],
+		["collect", "must-draw"],
+		["flash", "your-turn"],
 	]) {
 		test(
 			"keeps the owl clear of the title and plates in " +
@@ -205,10 +205,10 @@ export const registerTableFooterAndOwlCases = ({ read, liveBindings }) => {
 		[1440, 847],
 	]) {
 		for (const state of [
-			"?state=must-take",
-			"?state=king-take",
-			"?game=collect&state=must-take",
-			"?game=ladder&state=must-take",
+			"?screen=table&game=last-card&state=must-draw",
+			"?screen=table&game=last-card&state=king-debt",
+			"?screen=table&game=collect&state=must-draw",
+			"?screen=table&game=ladder&state=must-draw",
 		]) {
 			test(
 				"clears the title, tools, owl, speech and every plate through the deck arrow’s travel at " +

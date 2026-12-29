@@ -49,7 +49,7 @@ export const startPage = (settings) => {
 	bindScrollbarRoom();
 	bindFocusRing();
 	bindRegisterControls(buildLayout(), () => about.hide());
-	bindSceneReplay(reviewQuery.has(parameters.peck), {
+	bindSceneReplay(reviewQuery.get(parameters.heron) === "pecks", {
 		readFootHeron,
 		readGroupDrawings,
 	});
@@ -67,7 +67,7 @@ export const startPage = (settings) => {
 	if (hasPageSound()) paintSoundAvailable(root);
 	showDial();
 	showOpeningDay();
-	const addressedSearch = reviewQuery.get(parameters.q);
+	const addressedSearch = reviewQuery.get(parameters.search);
 	applyAddressedSearch(addressedSearch);
 	startLiveCounts();
 	scheduleAfterOpeningFonts(() => {
@@ -75,5 +75,7 @@ export const startPage = (settings) => {
 		showAddressedEntry();
 		paintPageLive(readPageRoot());
 	});
-	bindSceneEntrance(buildAddressedWalk(reviewQuery.get(parameters.walk)));
+	bindSceneEntrance(
+		buildAddressedWalk(reviewQuery.get(parameters["day-moves-to"])),
+	);
 };

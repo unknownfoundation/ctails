@@ -37,7 +37,10 @@ export const tableWithSeats = (query, seats) => {
 	// The Last card and Collect review catalogue uses its unqualified address for four seats.
 	if (
 		seats === 4 &&
-		["?state=choose", "?game=collect&state=ready"].includes(query)
+		[
+			"?screen=table&game=last-card&state=your-turn",
+			"?screen=table&game=collect&state=your-turn",
+		].includes(query)
 	)
 		return query;
 	return `${query}&seats=${seats}`;
@@ -99,7 +102,9 @@ export const openTable = async ({
 		query,
 	);
 	// Setup loads its dialog separately from the table. The review step selects its page after the parts arrive.
-	const setupPage = { 2: "1", 3: "2" }[new URLSearchParams(query).get("step")];
+	const setupPage = { players: "1", game: "2" }[
+		new URLSearchParams(query).get("step")
+	];
 	if (setupPage) {
 		const ready = `Boolean(document.querySelector('#set[open][data-page="${setupPage}"]')?.checkVisibility())`;
 		for (let i = 0; i < OPENING_TRIES && !(await page.js(ready)); i++)

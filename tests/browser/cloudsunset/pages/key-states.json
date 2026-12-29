@@ -6,27 +6,27 @@
 	},
 	{
 		"page": "cloudsunset/index.html",
-		"state": "?at=2027-03",
+		"state": "?day=2027-03",
 		"reasons": ["day moved ahead"]
 	},
 	{
 		"page": "cloudsunset/index.html",
-		"state": "?at=2025-06",
+		"state": "?day=2025-06",
 		"reasons": ["day moved back"]
 	},
 	{
 		"page": "cloudsunset/index.html",
-		"state": "?at=2027-05",
+		"state": "?day=2027-05",
 		"reasons": ["day moved to May 2027"]
 	},
 	{
 		"page": "cloudsunset/index.html",
-		"state": "?q=glacier",
+		"state": "?search=glacier",
 		"reasons": ["search with results"]
 	},
 	{
 		"page": "cloudsunset/index.html",
-		"state": "?q=zzzz",
+		"state": "?search=zzzz",
 		"reasons": ["search without results"]
 	},
 	{
@@ -56,7 +56,7 @@
 	},
 	{
 		"page": "cloudsunset/index.html",
-		"state": "?walk=2027-06",
+		"state": "?day-moves-to=2027-06",
 		"reasons": ["the walk"]
 	},
 	{

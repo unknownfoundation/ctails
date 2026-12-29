@@ -1,5 +1,5 @@
 // Checks tool folders, repository command contracts.
-// Usage: [--root=<folder>]
+// Usage: [site] [--root=<folder>]
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import {
 	basename,
@@ -36,6 +36,9 @@ const ROLES = new Set([
 	"serve",
 	"shared",
 ]);
+
+// The design system builds the sites, writes a page and serves both, so no single role holds it.
+const SYSTEMS = new Set(["design-system"]);
 
 const TEST_FILE = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.browser)?\.test\.mjs$/;
 
@@ -209,6 +212,7 @@ const readTools = (entries, findings) => {
 			checkTestShelf(children.get(role) ?? [], findings);
 			continue;
 		}
+		if (kind === "directory" && SYSTEMS.has(role)) continue;
 		if (!(kind === "directory" && ROLES.has(role))) {
 			findings.push(`${role} must be one of the scripts roles`);
 			continue;
@@ -376,6 +380,7 @@ export const checkToolLayout = (entries, repositoryFindings = []) => {
 
 if (import.meta.main) {
 	const { values } = parseArgs({
+		allowPositionals: true,
 		options: {
 			root: { type: "string", default: ROOT },
 			"review-build": { type: "boolean" },

@@ -11,7 +11,7 @@ import {
 } from "../../../../../fixtures/cloudsunset/register-fixture.mjs";
 
 test("an impossible addressed day falls back to the checked day", (t) => {
-	const page = setupRegister(t, { address: "?at=2027-02-29" });
+	const page = setupRegister(t, { address: "?day=2027-02-29" });
 	assert.equal(resolveAddressDay("2027-02-29"), null);
 	assert.equal(page.select("when").value, "1");
 });
@@ -30,7 +30,7 @@ test("a valid encoded public alias opens its current group’s row", (t) => {
 });
 
 test("a valid day is read and a later invalid fragment hides the context", (t) => {
-	const page = setupRegister(t, { address: "?at=2027-01-06#old-service" });
+	const page = setupRegister(t, { address: "?day=2027-01-06#old-service" });
 	assert.equal(page.select("when").value, "5");
 	const row = page.select("old-service");
 	page.find(".gone-by .rows").append(row.parentElement);

@@ -23,11 +23,14 @@ import {
 import { readDeferredGames } from "../../../../src/cloudforest/features/table/managers/deferred-board-views.mjs";
 import { buildPlaySession } from "../../../../src/cloudforest/features/table/managers/play-session.mjs";
 import {
+	applyLostTable,
 	applyPlayingCheckpointRecovery,
 	bindTableOpening,
+	playing,
 	startPlaying,
 } from "../../../../src/cloudforest/features/table/managers/table-opening.mjs";
 import { bindParts } from "../../../../src/cloudforest/features/table/managers/table-parts.mjs";
+import { startPlayingAgain } from "../../../../src/cloudforest/features/table/managers/table-session-actions.mjs";
 import { paintPlayingTable } from "../../../../src/cloudforest/features/table/views/playing-table.mjs";
 import {
 	act,
@@ -59,7 +62,11 @@ readPageInputs();
 
 const SAVED_RESULT_REVISION = 3;
 
-const openPlainForest = async (test, store, recover = false) => {
+const openPlainForest = async (
+	test,
+	store,
+	{ recover = false, history = { state: null } } = {},
+) => {
 	const { preferences } = visit(store);
 	const { page, notices, state } = setup("", test);
 	const keeper = recover
@@ -71,7 +78,6 @@ const openPlainForest = async (test, store, recover = false) => {
 				...startLostGameRecovery({
 					readAreas: readSetupAreas,
 					startTable: startGame,
-					isSetupReview: () => false,
 				}),
 			})
 		: buildCheckpointStore({
@@ -84,7 +90,7 @@ const openPlainForest = async (test, store, recover = false) => {
 	const noop = () => undefined;
 	test.after(() => Reflect.deleteProperty(globalThis, "getComputedStyle"));
 	globalThis.getComputedStyle = () => ({ getPropertyValue: () => "100ms" });
-	globalThis.window.history = { state: null };
+	globalThis.window.history = history;
 	globalThis.window.setTimeout = noop;
 	const surface = page.getElementById("table");
 	if (recover) {
@@ -152,6 +158,99 @@ const openPlainForest = async (test, store, recover = false) => {
 	};
 };
 
+const pressPlayOnAfterConflict = (test) => {
+	applyLostTable();
+	const reload = test.mock.fn();
+	test.after(() => Reflect.deleteProperty(globalThis, "location"));
+	globalThis.location = { reload };
+	startPlayingAgain();
+	assert.equal(reload.mock.callCount(), 1);
+};
+
+const buildVisitHistory = () => ({
+	state: { retained: true },
+	replaceState(state) {
+		this.state = structuredClone(state);
+	},
+});
+
+it("one Play on after another tab moves restores the newer question live and consumes the intent", async (test) => {
+	let now = 1000;
+	test.mock.method(performance, "now", () => now);
+	const { store, play } = await active({ test, way: "aloud", query: "" });
+	const history = buildVisitHistory();
+	await openPlainForest(test, store, { recover: true, history });
+	const stale = playing.table;
+	await act(play, "choose");
+	const newer = storedSnapshot(store);
+	assert.equal(stale.tableId, newer.tableId);
+	assert.ok(newer.revision > stale.revision);
+	assert.ok(newer.question);
+	now += 1000;
+
+	pressPlayOnAfterConflict(test);
+	await openPlainForest(test, store, { recover: true, history });
+
+	assert.equal(playing.table.tableId, newer.tableId);
+	assert.equal(playing.table.question.id, newer.question.id);
+	assert.deepEqual(playing.table.covers, []);
+	assert.equal(playing.table.runningSince, now);
+	assert.equal(playing.table.activeMs, newer.activeMs);
+	assert.equal(playing.table.answerLeftMs, newer.answerLeftMs);
+	assert.deepEqual(history.state, { retained: true });
+
+	await openPlainForest(test, store, { recover: true, history });
+	assert.deepEqual(playing.table.covers, ["pause"]);
+	assert.equal(playing.table.runningSince, null);
+});
+
+it("an ordinary reload restores the saved question paused", async (test) => {
+	const { store, play } = await active({ test, way: "aloud", query: "" });
+	await act(play, "choose");
+	const saved = storedSnapshot(store);
+	assert.ok(saved.question);
+
+	await openPlainForest(test, store, { recover: true });
+
+	assert.equal(playing.table.question.id, saved.question.id);
+	assert.deepEqual(playing.table.covers, ["pause"]);
+	assert.equal(playing.table.runningSince, null);
+	assert.equal(playing.table.answerLeftMs, saved.answerLeftMs);
+});
+
+it("Play on after another tab replaces the table opens the replacement paused", async (test) => {
+	const { store } = await active({ test, query: "" });
+	const history = buildVisitHistory();
+	await openPlainForest(test, store, { recover: true, history });
+	const replacement = {
+		...storedSnapshot(store),
+		tableId: "replacement-table",
+	};
+	storeSnapshot(store, replacement);
+
+	pressPlayOnAfterConflict(test);
+	await openPlainForest(test, store, { recover: true, history });
+
+	assert.equal(playing.table.tableId, replacement.tableId);
+	assert.deepEqual(playing.table.covers, ["pause"]);
+	assert.equal(playing.table.runningSince, null);
+	assert.deepEqual(history.state, { retained: true });
+});
+
+it("Play on after the table is removed opens game choice and consumes the intent", async (test) => {
+	const { store } = await active({ test, query: "" });
+	const history = buildVisitHistory();
+	await openPlainForest(test, store, { recover: true, history });
+	store.removeItem(current);
+
+	pressPlayOnAfterConflict(test);
+	const result = await openPlainForest(test, store, { recover: true, history });
+
+	assert.equal(result.screen, "setup");
+	assert.deepEqual(result.painted, []);
+	assert.deepEqual(history.state, { retained: true });
+});
+
 const assertOpensGameChoice = async (test, store) => {
 	assert.deepEqual(await openPlainForest(test, store), {
 		screen: "setup",
@@ -184,14 +283,14 @@ it("a checkpoint with a mismatched deck fingerprint starts a new Flash table and
 	await act(play, "show");
 	await act(play, "mark", { outcome: "right" });
 	const compatible = storedSnapshot(store);
-	const lawful = await openPlainForest(test, store, true);
+	const lawful = await openPlainForest(test, store, { recover: true });
 	assert.equal(lawful.notice, null);
 	assert.equal(lawful.painted[0].tableId, compatible.tableId);
 	assert.equal(compatible.results.length, 1);
 	const incompatible = { ...compatible, fingerprint: "previous-deck" };
 	storeSnapshot(store, incompatible);
 
-	const result = await openPlainForest(test, store, true);
+	const result = await openPlainForest(test, store, { recover: true });
 	assertReplacedGame(result, store, { game: "flash", key: flashKey });
 	assert.notEqual(result.painted[0].tableId, incompatible.tableId);
 });
@@ -311,7 +410,7 @@ it("an orphaned retired Ladder checkpoint is removed without a lost-game notice"
 	const store = storeFixture();
 	const retired = "cloudforest.game.v17.ladder";
 	store.setItem(retired, "{}");
-	const result = await openPlainForest(test, store, true);
+	const result = await openPlainForest(test, store, { recover: true });
 	assert.deepEqual(result, { screen: "setup", notice: null, painted: [] });
 	assert.equal(store.getItem(retired), null);
 });
@@ -321,7 +420,7 @@ it("a current pointer to a retired Ladder snapshot starts a fresh table with a l
 	const key = "cloudforest.game.v17.ladder";
 	store.setItem(current, key);
 	store.setItem(key, "{}");
-	const result = await openPlainForest(test, store, true);
+	const result = await openPlainForest(test, store, { recover: true });
 	assertReplacedGame(result, store, { game: "ladder", key: ladderKey });
 	assert.equal(store.getItem(key), null);
 });
@@ -330,7 +429,7 @@ it("a malformed Ladder checkpoint starts a fresh Ladder table and displays the l
 	const store = storeFixture();
 	store.setItem(current, ladderKey);
 	store.setItem(ladderKey, "{");
-	const result = await openPlainForest(test, store, true);
+	const result = await openPlainForest(test, store, { recover: true });
 	assertReplacedGame(result, store, { game: "ladder", key: ladderKey });
 });
 
@@ -342,7 +441,7 @@ it("a compatible current Flash record resumes the same table without a lost-game
 		query: "",
 	});
 	const tableId = play.table.tableId;
-	const result = await openPlainForest(test, store, true);
+	const result = await openPlainForest(test, store, { recover: true });
 	assert.equal(result.screen, "play");
 	assert.equal(result.notice, null);
 	assert.equal(result.painted.length, 1);
@@ -382,7 +481,7 @@ for (const [label, change] of [
 		assert.equal(prior.tableId, play.table.tableId);
 		change(prior);
 		storeSnapshot(store, prior);
-		const result = await openPlainForest(test, store, true);
+		const result = await openPlainForest(test, store, { recover: true });
 		assert.ok(
 			result.painted.every(
 				(table) => !table || table.tableId !== prior.tableId,

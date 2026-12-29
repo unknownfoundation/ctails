@@ -393,10 +393,6 @@ export default {
 						"translate(calc(var(--space-3) * -1), calc(var(--space-3) * -1))",
 				},
 				{
-					name: "--register-second-from",
-					$value: "translate(var(--space-3), var(--space-3))",
-				},
-				{
 					name: "--register-third-from",
 					$value: "translate(calc(var(--space-2) * -1), var(--space-1))",
 				},

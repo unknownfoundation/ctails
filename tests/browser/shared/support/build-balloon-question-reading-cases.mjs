@@ -12,7 +12,10 @@ export const buildBalloonQuestionReadingCases = ({
 	[
 		"the question and its verdict show no kind of question, and the line of progress stands whole",
 		async () => {
-			for (const state of ["?state=question", "?state=right"]) {
+			for (const state of [
+				"?screen=question",
+				"?screen=question&state=right",
+			]) {
 				await opened(at(state), questionShown);
 				const shown = await page.read((words) => {
 					const head = document.querySelector(
@@ -51,7 +54,7 @@ export const buildBalloonQuestionReadingCases = ({
 	[
 		"the text of a sentence choice stands beside its mark, not under it, at every width",
 		async () => {
-			await opened(at("?state=question"), questionShown);
+			await opened(at("?screen=question"), questionShown);
 			const choices = await page.read(() =>
 				[
 					...document.querySelectorAll(
@@ -89,7 +92,7 @@ export const buildBalloonQuestionReadingCases = ({
 	[
 		"a running question shows no control that changes the time",
 		async () => {
-			await opened(at("?state=question&signal=10"), questionShown);
+			await opened(at("?screen=question&seconds-left=10"), questionShown);
 			const controls = await page.read(() => ({
 				inTimer: document.querySelectorAll(".question.is-current .timer button")
 					.length,
@@ -105,7 +108,7 @@ export const buildBalloonQuestionReadingCases = ({
 		"Set the quiz holds no list of service groups and no fold",
 		async () => {
 			await opened(
-				at("?state=setup&area=storage"),
+				at("?screen=setup&area=storage"),
 				() =>
 					document.querySelector(
 						"#dialog-set [data-do=start]:not(:disabled)",

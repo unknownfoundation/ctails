@@ -16,12 +16,12 @@ const WIDTHS = [360, 1440];
 
 // a table of each game with its cards on show
 const AREA_TABLES = [
-	["Last card", "?state=choose"],
-	["Ladder", "?game=ladder&state=choose"],
-	["Flash", "?game=flash&state=pick"],
+	["Last card", "?screen=table&game=last-card&state=your-turn"],
+	["Ladder", "?screen=table&game=ladder&state=your-turn"],
+	["Flash", "?screen=table&game=flash&state=your-turn"],
 ];
 
-const SERVICE_TABLE = "?game=collect&state=ready";
+const SERVICE_TABLE = "?screen=table&game=collect&state=your-turn";
 
 const BARE_MARK = "?";
 
@@ -154,31 +154,31 @@ const CORNER_SCALE = tokenValue("--card-corner-scale");
 const TABLES = [
 	{
 		name: "Last card at 1440x900",
-		query: "?state=choose",
+		query: "?screen=table&game=last-card&state=your-turn",
 		width: 1440,
 		height: 900,
 	},
 	{
 		name: "Last card at 1440x780",
-		query: "?state=choose",
+		query: "?screen=table&game=last-card&state=your-turn",
 		width: 1440,
 		height: 780,
 	},
 	{
 		name: "Collect at 1440x900",
-		query: "?game=collect&state=ready",
+		query: "?screen=table&game=collect&state=your-turn",
 		width: 1440,
 		height: 900,
 	},
 	{
 		name: "Collect at 1440x780",
-		query: "?game=collect&state=ready",
+		query: "?screen=table&game=collect&state=your-turn",
 		width: 1440,
 		height: 780,
 	},
 	{
 		name: "Last card on a phone",
-		query: "?state=choose",
+		query: "?screen=table&game=last-card&state=your-turn",
 		width: 360,
 		height: 740,
 	},
@@ -302,7 +302,11 @@ test.describe("Service icons on the Forest table", () => {
 	const createMatchesCollectCardArtworkActingProfileCase =
 		({ width }) =>
 		async () => {
-			await openTable({ page, query: "?game=collect&state=ready", width });
+			await openTable({
+				page,
+				query: "?screen=table&game=collect&state=your-turn",
+				width,
+			});
 			const measured = await page.js(`(${measureHand})()`);
 			assert.ok(
 				measured.profileSize?.every((size) => size > 0),
@@ -336,7 +340,11 @@ test.describe("Service icons on the Forest table", () => {
 	const createKeepsLastCardRanksSuitSignsCase =
 		({ width }) =>
 		async () => {
-			await openTable({ page, query: "?state=choose", width });
+			await openTable({
+				page,
+				query: "?screen=table&game=last-card&state=your-turn",
+				width,
+			});
 			const measured = await page.js(`(${measureHand})()`);
 			assert.equal(measured.profileSize, null);
 			assert.deepEqual(measured.waiting, []);
@@ -436,11 +444,19 @@ test.describe("Free-standing suit signs", () => {
 			}
 		};
 	for (const [label, query, selector] of [
-		["suit buttons", "?state=suit", ".suits button svg"],
-		["named joker", "?state=suit", ".pile-stack .top-card .corner .sign"],
+		[
+			"suit buttons",
+			"?screen=table&game=last-card&state=suit-choice",
+			".suits button svg",
+		],
+		[
+			"named joker",
+			"?screen=table&game=last-card&state=suit-choice",
+			".pile-stack .top-card .corner .sign",
+		],
 		[
 			"missed answer in the end report",
-			"?screen=end&seats=3",
+			"?screen=end&game=last-card&seats=3",
 			".end-miss:first-child .end-rank svg",
 		],
 	]) {

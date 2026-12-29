@@ -42,7 +42,7 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 		name: "Collect keeps the lower-left service icon whole in a seven-card hand",
 		views: TABLE_VIEWPORTS,
 		run: async ({ mobile }) => {
-			await page.open("?game=collect&state=ready");
+			await page.open("?screen=table&game=collect&state=your-turn");
 			const opening = await page.read(() => {
 				const hand = document.querySelector(".seat.is-turn .hand");
 				const second = document.querySelector(
@@ -128,7 +128,9 @@ const checkViewportDesktopViewportPhoneViewport = ({
 				for (const step of viewport.mobile
 					? [GAME_STEP]
 					: [TABLE_STEP, GAME_STEP]) {
-					await page.open(`?step=${step}&game=collect&seats=4`);
+					await page.open(
+						`?screen=setup&step=${step === 2 || step === "2" ? "players" : "game"}&game=collect&seats=4`,
+					);
 					if (step === GAME_STEP)
 						await page.until(
 							() =>
@@ -218,7 +220,7 @@ const registerSuitPickerNamesSuitShapesCases = ({
 	assertFocus,
 }) => {
 	test("the suit picker names its suit shapes accessibly", async () => {
-		await page.open("?state=suit");
+		await page.open("?screen=table&game=last-card&state=suit-choice");
 		const shapes = await page.read(() =>
 			[...document.querySelectorAll(".suits button")].map((element) => {
 				const suit = element.querySelector("svg[role=img]");
@@ -241,13 +243,15 @@ const registerSuitPickerNamesSuitShapesCases = ({
 	});
 
 	test("the actual ask is the focused question heading", async () => {
-		await page.open("?state=played");
+		await page.open("?screen=table&game=last-card&state=question");
 		assert.equal((await page.active(HEADING)).text, "Name the service.");
 		await assertFocus(page, HEADING);
 	});
 
 	test("the answer retains its explanation and source without the repeated quote", async () => {
-		await page.open("?state=wrong&face=back");
+		await page.open(
+			"?screen=table&game=last-card&state=wrong&example=long-explanation",
+		);
 		assert.ok((await page.active(".why .from")).text.trim());
 		await page.active(".why .source-links a");
 		assert.equal(
@@ -257,21 +261,24 @@ const registerSuitPickerNamesSuitShapesCases = ({
 	});
 
 	for (const [query, selector] of [
-		["?state=choose", ".seat.is-turn .hand .caption"],
-		["?state=late", '[data-label="verdict.noAnswer"]'],
+		[
+			"?screen=table&game=last-card&state=your-turn",
+			".seat.is-turn .hand .caption",
+		],
+		[
+			"?screen=table&game=last-card&state=time-up",
+			'[data-label="verdict.noAnswer"]',
+		],
 	])
 		test(`displays the word at ${query} ${selector}`, async () => {
 			await page.open(query);
 			assert.ok((await page.active(selector)).text.trim());
 		});
 
-	test("starts and restores a live table with unrelated address parameters", async () => {
-		const query = "?game=unknown&sound=off&keep=reading";
+	test("starts and restores a live table and keeps the sound in its address", async () => {
+		const query = "?sound=off";
 		await page.open(query);
-		assert.equal(
-			await page.read(() => location.search),
-			"?sound=off&keep=reading",
-		);
+		assert.equal(await page.read(() => location.search), "?sound=off");
 		assert.equal(
 			await readSaved(page),
 			null,
@@ -283,10 +290,7 @@ const registerSuitPickerNamesSuitShapesCases = ({
 			"Ladder did not start",
 		);
 		await page.active("#pause");
-		assert.equal(
-			await page.read(() => location.search),
-			"?sound=off&keep=reading",
-		);
+		assert.equal(await page.read(() => location.search), "?sound=off");
 		assert.equal(table.game, "ladder");
 		await page.reload();
 		assert.equal(
@@ -314,9 +318,9 @@ const registerSuitPickerNamesSuitShapesCases = ({
 	});
 };
 
-const registerUnknownAddressStartsMemoryBrowserCases = ({ test, page }) => {
-	test("an unknown address starts in memory when browser storage cannot keep the table", async () => {
-		await page.open("?game=unknown");
+const registerTableStartsInMemoryBrowserCases = ({ test, page }) => {
+	test("a table starts in memory when browser storage cannot keep it", async () => {
+		await page.open();
 		await page.read((key) => {
 			const write = Storage.prototype.setItem;
 			Storage.prototype.setItem = {
@@ -377,11 +381,14 @@ const registerUnknownAddressStartsMemoryBrowserCases = ({ test, page }) => {
 
 	test("the remaining instructions still lead to choices, the spoken ask and Next", async () => {
 		for (const [query, control] of [
-			["?state=played", ".confirm"],
-			["?game=ladder&state=question", ".confirm"],
-			["?game=collect&state=question", ".confirm"],
-			["?state=played&answers=aloud", ".show-ans"],
-			["?game=collect&state=right", "[data-game-go=next]"],
+			["?screen=table&game=last-card&state=question", ".confirm"],
+			["?screen=table&game=ladder&state=question", ".confirm"],
+			["?screen=table&game=collect&state=question", ".confirm"],
+			[
+				"?screen=table&game=last-card&state=question&answers=aloud",
+				".show-ans",
+			],
+			["?screen=table&game=collect&state=right", "[data-game-go=next]"],
 		]) {
 			await page.open(query);
 			await page.active(`${QUESTION} ${control}`);
@@ -389,16 +396,18 @@ const registerUnknownAddressStartsMemoryBrowserCases = ({ test, page }) => {
 			const words = await page.words(QUESTION, { phase });
 			assert.ok(words.trim(), query);
 			assert.doesNotMatch(words, REMOVED_INSTRUCTIONS, query);
-			if (query.includes("aloud"))
+			const params = new URLSearchParams(query);
+			if (params.get("answers") === "aloud")
 				assert.match(words, SAY_YOUR_ANSWER_ALOUD_PATTERN);
-			if (query.includes("result")) assert.match(words, CORRECT_ANSWER_PATTERN);
+			if (params.get("state") === "right")
+				assert.match(words, CORRECT_ANSWER_PATTERN);
 		}
 	});
 };
 
 const registerPickedSpokenAnswersKeepLabelsCases = ({ test, page }) => {
 	test("picked and spoken answers keep the labels in the question window", async () => {
-		await page.open("?state=played&seats=2");
+		await page.open("?screen=table&game=last-card&state=question&seats=2");
 		assert.equal((await page.active(TABLE)).dataset.seats, "2");
 		await page.read(() => {
 			window.questionBeforeConfirm = document.querySelector("#question-window");
@@ -432,7 +441,9 @@ const registerPickedSpokenAnswersKeepLabelsCases = ({ test, page }) => {
 		assert.match(words, CORRECT_ANSWER_PATTERN);
 		await page.active(move("next"));
 
-		await page.open("?state=played&answers=aloud");
+		await page.open(
+			"?screen=table&game=last-card&state=question&answers=aloud",
+		);
 		await page.press(`${QUESTION} .show-ans`, answer);
 		assert.match(await page.words(QUESTION), CORRECT_ANSWER_PATTERN);
 		await page.active(`${QUESTION} [data-verdict-pick=right]`);
@@ -456,7 +467,7 @@ export const registerSetupAndAddressCases = ({
 
 	registerSuitPickerNamesSuitShapesCases({ test, page, assertFocus });
 
-	registerUnknownAddressStartsMemoryBrowserCases({ test, page });
+	registerTableStartsInMemoryBrowserCases({ test, page });
 
 	registerPickedSpokenAnswersKeepLabelsCases({ test, page });
 };

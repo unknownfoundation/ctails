@@ -7,7 +7,7 @@
 //                     copies of a site; or one twice, to prove that a page is the same picture on every load: a state
 //                     that differs from itself is named "unsteady" and judges nothing until it is made steady)
 //   <registry>        a site's page registry module or historical JSON registry; its "states" are compared: { "page": "cloudforest/index.html",
-//                     "state": "?game=collect&state=ask" }, the page a path relative to each root; a state that comes to
+//                     "state": "?screen=table&game=collect&state=question" }, the page a path relative to each root; a state that comes to
 //                     rest later than the others names its own wait in ms ("wait"), and is taken after it
 //   --sample          use all registered states of the pages in this sample file before filtering and sharding
 //   --only            keep states on the named pages (a list file or comma-separated paths)
@@ -71,7 +71,7 @@ const readViewportFrames = async (
 		: "document.documentElement";
 	const scroll = hasDateStrip ? "document.body" : "window";
 	const startsAtDestination =
-		state.includes("#") || (sunset && new URLSearchParams(state).has("q"));
+		state.includes("#") || (sunset && new URLSearchParams(state).has("search"));
 	const startY = startsAtDestination
 		? await page.js(
 				hasDateStrip
@@ -145,11 +145,11 @@ const captureStateFrames = async (
 		return { issue: "Sunset did not settle at its registered arrival" };
 	if (
 		site === "cloudballoon" &&
-		!url.searchParams.has("at") &&
+		!url.searchParams.has("day") &&
 		!(await page.js(
 			balloonArrivalExpression(
 				BALLOON_SETTLE_LIMIT,
-				url.searchParams.get("state"),
+				url.searchParams.get("script"),
 				mode,
 			),
 		))

@@ -34,7 +34,7 @@ A defect needs a test that fails before its correction and passes after it. A mo
 | A rule or saved position | Test the legal actions, endings, time, persistence and restore. For changed Forest engines, settings or data, run the full played-game matrix. |
 | A loader or part | Test concurrent request sharing, failure, retry and checksum rejection. Check first-load and part weights. |
 | A page, component, style, motion or sound | Test content, geometry and the applicable journeys and scenes. Compare frames with a prepared baseline, including reduced motion where applicable. |
-| A product or family address or state | Update its owning registry and run all affected registered addresses at the required widths. |
+| A product or family address or state | Update its record in the site's [page registry](build.md#design-system) and run all affected registered addresses at the required widths. |
 | Assembly | Prove destination ownership, complete delivery, local links and rollback. |
 
 ## Unit Tests
@@ -57,7 +57,7 @@ Acceptance needs exit zero, passing count lines and zero failures, cancellations
 
 ## The Checks
 
-The pre-commit hook formats and restages the staged files, then checks the working tree. CI checks the clean checkout. The full check gate runs Biome, unused-code, spelling, import and duplication tools, builds the site and runs the aggregate checks. The aggregate continues after a failed leaf. A nonzero exit, missing count line or empty required input fails the check. The required result is zero findings.
+The pre-commit hook formats and restages the staged files, then checks the working tree. CI checks the clean checkout. The full check gate runs Biome, unused-code, spelling, import and duplication tools and the build one after another. After a successful build, the aggregate checks run one after another. Each level starts one child at a time and prints results in declaration order. The aggregate continues after a failed leaf. A nonzero exit, missing count line or empty required input fails the check. The required result is zero findings.
 
 Each check declares its rule, usage and applicable product scope in its executable. Discover the checks from `scripts/check/`; use their opening synopses for selection and options. A selected check needs the build or source inputs it judges. The types check prints its finding count and the path of its detailed report. The collection follows declarations from the product registry and may omit checks outside the selected scope.
 
@@ -79,14 +79,14 @@ Prepare the ordinary and review builds required by the selected suite. Playwrigh
 
 | Kind | What it proves |
 |---|---|
-| Elements | Family design system and component specimens, their appearance, geometry and access. |
+| Elements | Family components and the states of the design system, their appearance, geometry and access. |
 | Pages | Registered states, geometry at the required widths, frames, accessibility and address observations. |
 | Journeys | User actions, focus and outcomes across steps. This includes keyboard and script fallback cases. |
 | Motion | Scene frames and the reduced-motion resting state. |
 
 Use `npm run test:browser -- --list` to see the selected cases without opening a browser. Supply the reference builds needed for frame and media comparisons. They must match the ordinary and review modes of the candidate. A missing reference prevents the comparison from proving appearance.
 
-For a visual change, review each touched screen from top to bottom at 360 and 1440 pixels, in each theme the screen supports and with the longest relevant content. Include a classic scrollbar where width matters. Judge the actual visual agreement against the [family contract](contract.md) and [design system](../design-system/index.html). Check focus, labels, alignment, buttons and windows, source placement, artwork and meaningful states. Record the address and width of each judgment. Motion, speech, sound and the feel on a phone require their own observation.
+For a visual change, review each touched screen from top to bottom at 360 and 1440 pixels, in each theme the screen supports and with the longest relevant content. Include a classic scrollbar where width matters. Judge the actual visual agreement against the [family contract](contract.md) and the states of the [design system](build.md#design-system). Check focus, labels, alignment, buttons and windows, source placement, artwork and meaningful states. Record the address and width of each judgment. Motion, speech, sound and the feel on a phone require their own observation.
 
 ## Page Comparisons
 

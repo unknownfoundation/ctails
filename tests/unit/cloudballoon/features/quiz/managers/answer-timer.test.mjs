@@ -30,7 +30,6 @@ import {
 import {
 	applyLiveCard,
 	applySitting,
-	stopReviewClockHold,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/sitting-state.mjs";
 import timerWords from "../../../../../../src/cloudballoon/locales/timer.mjs";
 import { resolveCountdownSignal } from "../../../../../../src/shared/controls/resolve-countdown-signal.mjs";
@@ -188,7 +187,6 @@ const clockVisit = (test) => {
 		(...args) => opened.push(args),
 	);
 	applyClockReturn();
-	stopReviewClockHold();
 	test.after(() => {
 		stopClock();
 		stopDialog();

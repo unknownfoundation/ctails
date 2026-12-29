@@ -42,7 +42,7 @@ const LONG_WRONG_REASON =
 
 const VERDICT_REASONS = [
 	[
-		"wrong140",
+		"screen=question&state=wrong&example=long-wrong-answer",
 		"object.json#questions[22]",
 		[
 			[
@@ -53,25 +53,31 @@ const VERDICT_REASONS = [
 		],
 	],
 	[
-		"right",
+		"screen=question&state=right",
 		"object.json#questions[2]",
 		[[0, "Sends notifications when certain events happen in an S3 bucket"]],
 	],
 	[
-		"late",
+		"screen=question&state=time-up",
 		"object.json#questions[2]",
 		[[0, "Sends notifications when certain events happen in an S3 bucket"]],
 	],
 	[
-		"statements",
-		"file-system.json#questions[45]",
+		"screen=question&state=wrong&example=type-answers",
+		"file-system.json#questions[18]",
 		[
-			[0, "A file system that scales out across many file servers and disks"],
-			[1, "File systems with snapshots, clones and replication"],
+			[
+				0,
+				"Base throughput follows Standard data size; credits accrue when use falls below that rate",
+			],
+			[
+				1,
+				"The default mode; it scales throughput by itself, so you provision none",
+			],
 		],
 	],
 	[
-		"evidence",
+		"screen=question&state=wrong&example=evidence",
 		"file-system.json#questions[8]",
 		[
 			[
@@ -85,7 +91,7 @@ const VERDICT_REASONS = [
 		],
 	],
 	[
-		"paired-services",
+		"screen=question&state=right&example=paired-services",
 		"query-and-search.json#questions[11]",
 		[
 			[

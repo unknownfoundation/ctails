@@ -158,19 +158,31 @@ const LIGHT_BOX =
 	"document.querySelector('.turn-light').getBoundingClientRect().toJSON()";
 
 const GAMES = [
-	{ name: "Last card", query: "?state=choose", most: 9 },
-	{ name: "Ladder", query: "?game=ladder&state=choose", most: 3 },
-	{ name: "Collect", query: "?game=collect&state=ready", most: 6 },
+	{
+		name: "Last card",
+		query: "?screen=table&game=last-card&state=your-turn",
+		most: 9,
+	},
+	{
+		name: "Ladder",
+		query: "?screen=table&game=ladder&state=your-turn",
+		most: 3,
+	},
+	{
+		name: "Collect",
+		query: "?screen=table&game=collect&state=your-turn",
+		most: 6,
+	},
 ];
 
 // the table in each of its kinds of state: a live table, a question, the pause, and every game's own table
 const EVERY_STATE = [
-	"?state=choose",
-	"?state=played",
-	"?state=paused",
-	"?game=collect&state=ready",
-	"?game=ladder&state=choose",
-	"?game=flash&state=pick",
+	"?screen=table&game=last-card&state=your-turn",
+	"?screen=table&game=last-card&state=question",
+	"?screen=table&game=last-card&state=question&pause=pressed",
+	"?screen=table&game=collect&state=your-turn",
+	"?screen=table&game=ladder&state=your-turn",
+	"?screen=table&game=flash&state=your-turn",
 ];
 
 const PRESSES_IN_A_ROUND = 40;

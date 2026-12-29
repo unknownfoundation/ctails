@@ -1,23 +1,23 @@
 // These are competition places. A shared first names its size only when another seat finishes behind it.
-import {
-	END_BOARD_EMPTY,
-	GAME,
-	PAGE_SCREEN,
-} from "../../consts/game-vocabulary.mjs";
+import { GAME, PAGE_SCREEN } from "../../consts/game-vocabulary.mjs";
 import { HOME_PAGE } from "../../consts/resource-addresses.mjs";
 import { readForestParameterNames } from "../content/page-addresses.mjs";
 import { ruleBook } from "../content/page-data.mjs";
 import { config } from "../content/page-settings.mjs";
 
-export const END_REVIEW = Object.freeze({ early: "early", decks: "decks" });
+export const END_REVIEW = Object.freeze({
+	early: "early",
+	decks: "decks-empty",
+	board: "board-empty",
+});
 
 export const END_OUTCOME = Object.freeze({
-	one: "one",
-	oneSeat: "one-seat",
-	sharedFirstTwo: "shared-first-2",
-	sharedFirstThree: "shared-first-3",
-	sharedSecond: "shared-second",
-	allTied: "all-tied",
+	one: "one-winner",
+	oneSeat: "one-player",
+	sharedFirstTwo: "two-share-first",
+	sharedFirstThree: "three-share-first",
+	sharedSecond: "two-share-second",
+	allTied: "all-share-first",
 });
 
 export const THREE_SEATS = 3;
@@ -41,7 +41,7 @@ export const buildEndReviewRecords = () => {
 	endReviews = config.games.flatMap((game) =>
 		ruleBook.games[game].seats.map(Number).flatMap((seats) =>
 			(game === GAME.flash
-				? [END_BOARD_EMPTY]
+				? [END_REVIEW.board]
 				: [END_REVIEW.early, END_REVIEW.decks]
 			).flatMap((end) =>
 				listEndOutcomes(seats).map((outcome) => ({
@@ -63,11 +63,11 @@ export const buildEndReviewRecords = () => {
 						"=" +
 						seats +
 						"&" +
-						names.end +
+						names.finish +
 						"=" +
 						end +
 						"&" +
-						names.outcome +
+						names.places +
 						"=" +
 						outcome,
 				})),

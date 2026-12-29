@@ -8,7 +8,7 @@ import {
 	buildQuestionView,
 	buildRenderedVerdictLinks,
 } from "../../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
-import { renderChoiceFace } from "../../../../../../src/shared/controls/render-choice-face.mjs";
+import { renderChoiceFace } from "../../../../../../src/cloudballoon/features/quiz/views/render-choice-face.mjs";
 import { formatHtmlText } from "../../../../../../src/shared/markup/escape.mjs";
 import { formatWord } from "../../../../../../src/cloudballoon/build/content/locales.mjs";
 import { checkBalloonVerdictLinks } from "../../../../../browser/cloudballoon/support/verdict-links.mjs";
@@ -92,9 +92,9 @@ it("accepts taller verdict faces and rejects a missed edge hit", async () => {
 		height: VERDICT_HEIGHT,
 		hits: [label, label, label],
 	}));
-	let openedState;
+	let openedExample;
 	const loadAddress = (address) => {
-		openedState = new URL(address).searchParams.get("state");
+		openedExample = new URL(address).searchParams.get("example");
 	};
 	const checkReady = (reachedState) => {
 		assert.ok(reachedState());
@@ -104,7 +104,7 @@ it("accepts taller verdict faces and rejects a missed edge hit", async () => {
 		until: checkReady,
 		read: () => targets,
 	};
-	const isReady = () => openedState === "evidence";
+	const isReady = () => openedExample === "evidence";
 	const [, run] = balloonActionCases({
 		page,
 		url: "file:///cloudballoon/index.html",

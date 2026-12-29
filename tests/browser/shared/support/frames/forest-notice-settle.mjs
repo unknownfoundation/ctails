@@ -23,7 +23,7 @@ export const isForestReplacementFrameReady = () =>
 export const forestNoticeFrameAddress = (url) => {
 	if (
 		!url.pathname.endsWith("/cloudforest/index.html") ||
-		url.searchParams.get("notice") !== "1"
+		url.searchParams.get("notice") !== "progress-lost"
 	)
 		return false;
 	if (!url.searchParams.has("seed")) url.searchParams.set("seed", "42");

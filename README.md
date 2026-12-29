@@ -28,7 +28,7 @@ Open the address the server prints. The four sites share the same distribution.
 | [Build and delivery](docs/development/build.md) | you build or serve the sites |
 | [Structure](docs/development/structure.md) | you decide where source files or tests belong |
 | [Family contract](docs/development/contract.md) | you change what the four sites share |
-| [Design system](docs/design-system/index.html) | you compare the sites' visual elements |
+| [Design system](docs/development/build.md#design-system) | you look at a site's states, animations, sounds and colours |
 | [Principles](docs/development/principles.md) | you write code or documents |
 | [Code](docs/development/code.md) | you write functions or handle errors |
 | [Names](docs/development/names.md) | you choose terms or name things in code |

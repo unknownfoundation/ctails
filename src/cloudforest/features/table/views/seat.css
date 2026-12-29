@@ -99,8 +99,7 @@
 	inset: var(--edge-play);
 }
 /* one dim for every card that waits, the same everywhere: a hand whose seat is not in turn, every hand while the deal is
-   laid, and a card of the hand in turn that cannot be played now. A card is dimmed once, however many of these it meets */
-.pick:disabled .card,
+   laid, and a card waiting to be chosen or removed. A card is dimmed once, however many of these it meets */
 .table[data-opening-deal] .dealing-card .card,
 :is(
 		.table[data-current-seat] .seat:not([aria-current]),
@@ -365,14 +364,4 @@
 	stroke-width: 1.5;
 	stroke-linejoin: round;
 	overflow: visible;
-}
-.double-badge {
-	display: inline-grid;
-	place-items: center;
-	min-inline-size: var(--space-7);
-	min-block-size: var(--chip-height);
-	border-radius: var(--radius-round);
-	background: var(--gold);
-	color: var(--gold-ink);
-	font: 800 var(--type-2) / 1 var(--display);
 }

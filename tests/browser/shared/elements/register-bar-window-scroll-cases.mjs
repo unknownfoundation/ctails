@@ -9,7 +9,7 @@ import {
 	where,
 } from "../../../../scripts/shared/testing/pixels.mjs";
 import { readFrameLayout } from "../support/frames/read-frame-layout.mjs";
-import { PHONE, builtAddress } from "../support/look/catalogue-page.mjs";
+import { PHONE, builtAddress } from "../support/look/built-pages.mjs";
 import { inspect } from "../support/look/measure-bar-overlap.mjs";
 
 const checkTypeMousePressedMouseReleasedLiveBindingsTab = async ({

@@ -9,13 +9,6 @@
 .card-surface > * {
 	margin: 0;
 }
-.card-head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--space-2) var(--space-4);
-	font-weight: var(--label-weight);
-}
 .stem {
 	font: var(--type-section);
 }

@@ -40,10 +40,7 @@ describe("Balloon locale rendering", () => {
 			},
 			getComputedStyle: () => ({}),
 		});
-		writeQuizPageBindings(
-			{ params: { state: "state" }, reviewQuery: new URLSearchParams() },
-			() => ({}),
-		);
+		writeQuizPageBindings(() => ({}));
 		for (const key of keys) {
 			for (const values of [
 				{},

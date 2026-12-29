@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";
-import { VIEWS } from "../support/look/catalogue-page.mjs";
+import { VIEWS } from "../support/look/built-pages.mjs";
 
 const registerReplaysCatalogueStarWithoutLeavingCases = ({
 	open,

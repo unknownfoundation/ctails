@@ -1,7 +1,7 @@
 // Selected review faces keep the authored position reproducible.
 const stressFaceText = {
-	clue: (page) => page.prompt.clue,
-	explanation: (page) => page.explanation,
+	"long-clue": (page) => page.prompt.clue,
+	"longest-explanation": (page) => page.explanation,
 };
 
 export const stressFaceNames = Object.keys(stressFaceText);

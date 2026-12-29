@@ -8,11 +8,11 @@ import {
 	PORT,
 	VIEWS,
 	builtAddress,
-} from "../../shared/support/look/catalogue-page.mjs";
+} from "../../shared/support/look/built-pages.mjs";
 import { openPreviewFixture } from "../../shared/support/preview-fixture.mjs";
 
 // Identity holds fewer questions than the two longer lengths ask for
-const AREA_WITH_SHORT_POOL = "index.html?state=setup&area=identity";
+const AREA_WITH_SHORT_POOL = "index.html?screen=setup&area=identity";
 
 const readChips = () => {
 	const face = (label) => label.querySelector(":scope > span");
@@ -30,7 +30,9 @@ const readChips = () => {
 				checked: label.querySelector("input").checked,
 				line: style.textDecorationLine,
 				shadow: style.boxShadow,
-				transform: style.transform,
+				atDepth:
+					face(label).getBoundingClientRect().bottom ===
+					label.getBoundingClientRect().bottom,
 				raised:
 					getComputedStyle(label, "::before").opacity !== "0" &&
 					getComputedStyle(label, "::before").display !== "none",
@@ -69,7 +71,7 @@ test.describe("The setup chip of a length that cannot be chosen", () => {
 			);
 			for (const chip of unavailable) {
 				assert.equal(chip.shadow, "none", `${chip.text} has no raised shadow`);
-				assert.equal(chip.transform, "none", `${chip.text} has a flat face`);
+				assert.ok(chip.atDepth, `${chip.text} rests at its pressed depth`);
 				assert.equal(chip.raised, false, `${chip.text} has no raised block`);
 				assert.equal(chip.line, "none", `${chip.text} is not struck through`);
 				assert.equal(

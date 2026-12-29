@@ -7,38 +7,33 @@ import {
 	clearPageInterval,
 	isPageHidden,
 	schedulePageInterval,
-	writePageReload,
 } from "../../../adapters/page-lifecycle.mjs";
 import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import {
 	ACTION_ABANDON,
 	ACTION_CLOCK,
 	ACTION_RESUME,
-	ACTION_VISIBLE,
-	ACTION_WAKE,
 	COVER_ACTIONS,
-	COVER_REASON_AWAY,
-	COVER_REASON_SLEEP,
 } from "../../../consts/game-vocabulary.mjs";
 import { bindPlayVisibility } from "../adapters/play-page.mjs";
 import { isQuestionReady, paintTableCover } from "../views/table-cover.mjs";
 import { answerPresses } from "./play-session.mjs";
 import { questionWindow } from "./question-window.mjs";
 import { isMotionBusy } from "./table-motion.mjs";
-import { isTableLost, playing } from "./table-opening.mjs";
+import { isTableLost, playing, writeCatchUpReload } from "./table-opening.mjs";
 
 let startAfterRules;
 
-let isSetupReview;
+let readResumeAction;
 
 export let playingClock;
 
 export const bindTableSessionActions = ({
 	startAfterRules: startAfterRulesInput,
-	isSetupReview: isSetupReviewInput,
+	readResumeAction: readResumeActionInput = () => ACTION_RESUME,
 }) => {
 	startAfterRules = startAfterRulesInput;
-	isSetupReview = isSetupReviewInput;
+	readResumeAction = readResumeActionInput;
 };
 
 export const stopPlayClock = () => {
@@ -80,23 +75,15 @@ export const startPlayClock = () => {
 
 export const startPlayingAgain = () => {
 	if (isTableLost) {
-		writePageReload();
+		writeCatchUpReload();
 		return;
 	}
 	const covers = playing.table.covers;
-	if (
-		isSetupReview() &&
-		!isPageHidden(pageDocument) &&
-		covers.includes(COVER_REASON_AWAY)
-	)
-		return applyPlayIntent(ACTION_VISIBLE);
-	if (isSetupReview() && covers.includes(COVER_REASON_SLEEP))
-		return applyPlayIntent(ACTION_WAKE);
 	if (!covers.length) {
 		paintTableCover(table, "");
 		return;
 	}
-	return applyPlayIntent(ACTION_RESUME);
+	return applyPlayIntent(readResumeAction(covers));
 };
 
 export const startAfterRulesOnPageReturn = async () => {

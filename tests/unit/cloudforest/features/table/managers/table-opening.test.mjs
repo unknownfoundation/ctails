@@ -8,7 +8,7 @@ import { setup } from "../../../../../fixtures/cloudforest/compose-pages-fixture
 
 it("declines an ending address that supplies only the end reason", async (test) => {
 	const reads = [];
-	setup("end=decks", test);
+	setup("screen=end&game=last-card&finish=decks-empty", test);
 	globalThis.window.CTales.parts.start = () => ({
 		retry: (name) => {
 			reads.push(name);
@@ -16,7 +16,14 @@ it("declines an ending address that supplies only the end reason", async (test) 
 		},
 	});
 	buildPartLoader();
-	assert.equal(await startPlayReview("last-card"), false);
+	const messages = [];
+	assert.equal(
+		await startPlayReview("last-card", (message) => messages.push(message)),
+		true,
+	);
+	assert.deepEqual(messages, [
+		"No prepared table for “screen=end&game=last-card&finish=decks-empty”.",
+	]);
 	assert.deepEqual(reads, []);
 });
 
@@ -35,7 +42,7 @@ it("accepts only decimal unsigned 32-bit review seeds and uses fresh entropy oth
 		const { play } = await active({
 			test,
 			gameId: "last-card",
-			query: `step=3&seed=${seed}`,
+			query: `screen=setup&step=game&game=last-card&seed=${seed}`,
 		});
 		assert.equal(play.table.seed, expected, seed);
 	}

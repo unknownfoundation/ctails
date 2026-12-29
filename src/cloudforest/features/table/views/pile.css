@@ -125,20 +125,9 @@
 }
 :is(
 	.lamp[aria-pressed="true"] .lantern,
-	.motion-light:not(.motion-lit) .heap .lantern,
-	.lantern.is-out
+	.motion-light:not(.motion-lit) .heap .lantern
 ) {
 	--glass: var(--glass-out);
-}
-.lantern.is-out {
-	--firefly-one: var(--firefly-off);
-	--firefly-two: var(--firefly-off);
-	--firefly-three: var(--firefly-off);
-	--firefly-four: var(--firefly-off);
-	--firefly-five: var(--firefly-off);
-	--firefly-six: var(--firefly-off);
-	--firefly-motion: none;
-	--shade-fill: var(--shade-night);
 }
 @scope (
 	:root:is([data-screen-class="small-desktop"], [data-screen-class="desktop"])

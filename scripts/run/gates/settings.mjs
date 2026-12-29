@@ -13,6 +13,9 @@ const build = {
 
 const reviewBuild = { ...build, name: "review-build" };
 
+// Gates, aggregate checks and test files run one at a time, and a tool that offers a thread setting
+// gets one thread: developers work in several sessions on one machine, and a run that takes every core
+// starves the others.
 export const SITE_GATES = {
 	check: [
 		{
@@ -23,6 +26,7 @@ export const SITE_GATES = {
 				"--config-path=biome.jsonc",
 				"--max-diagnostics=none",
 				"--error-on-warnings",
+				"--threads=1",
 				".",
 			],
 		},
@@ -67,7 +71,12 @@ export const SITE_GATES = {
 		},
 		{
 			name: "duplicates",
-			args: ["node_modules/jscpd/run-jscpd.js", "--config", ".jscpd.json"],
+			args: [
+				"node_modules/jscpd/run-jscpd.js",
+				"--config",
+				".jscpd.json",
+				"--workers=1",
+			],
 		},
 		build,
 		{
@@ -146,6 +155,7 @@ const GUIDE_COMMANDS = Object.freeze({
 		[null, "check:review-build"],
 	],
 	"Review Commands": [
+		[null, "design-system"],
 		[null, "report:frames"],
 		[null, "report:review-page"],
 		[null, "test:forest-matrix"],
@@ -153,7 +163,6 @@ const GUIDE_COMMANDS = Object.freeze({
 		[null, "test:mutation"],
 	],
 	"Generate Commands": [
-		[null, "build:design-system"],
 		[null, "build:fonts"],
 		[null, "build:schema"],
 		[null, "build:wordmarks"],
@@ -167,6 +176,6 @@ export const COMMAND_REGISTRY = Object.freeze({
 	standalone: Object.freeze([
 		"scripts/check/source-links/source-links.mjs",
 		"scripts/report/matrix-census.mjs",
-		"scripts/release/version-raised/version-raised.mjs",
+		"scripts/release/version-raised.mjs",
 	]),
 });

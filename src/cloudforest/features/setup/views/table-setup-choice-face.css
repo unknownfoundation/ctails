@@ -28,14 +28,6 @@
 	--press-ink: var(--chosen-ink);
 	--press-edge: var(--chosen);
 }
-.set-choice:has(input:disabled) {
-	--press-face: var(--paper);
-	--press-ink: var(--ink-muted);
-	box-shadow: none;
-}
-.set-choice input:disabled {
-	cursor: default;
-}
 .set-choice input:checked + span {
 	transform: translateY(var(--control-press-depth));
 }

@@ -1,11 +1,9 @@
 // Registered Flash scenes play legal picks on the same seeded opening board.
-import { SIGNAL_30_STATE } from "../../consts/resource-addresses.mjs";
 import {
 	ACTION_CHOOSE,
 	ACTION_NEXT,
 	ACTION_SHOW,
 	ANSWER_MODE_ALOUD,
-	END_BOARD_EMPTY,
 	PAGE_SCREEN,
 	VERDICT_LATE,
 	VERDICT_RIGHT,
@@ -18,12 +16,12 @@ import { readForestParameterNames } from "../content/page-addresses.mjs";
 import { forest } from "../content/page-data.mjs";
 import { flashGame } from "./deferred-games.mjs";
 import { listEndOutcomes } from "./end-reviews.mjs";
-import { buildReviewPosition, coverStates } from "./review-position.mjs";
+import { buildReviewPosition, readReviewMoment } from "./review-position.mjs";
 import { calculateScoreBands } from "./scripted-end.mjs";
 
 const BOARD_SEED = 2037;
 
-// The Flash question specimen exercises the longest clue that a legal opening pick can show.
+// The Flash question state shows the longest clue that a legal opening pick can show.
 const selectLongestClueSlot = (position, pages, reviewParameters) => {
 	const {
 		flash: { index, questions },
@@ -62,9 +60,9 @@ const selectLongestClueSlot = (position, pages, reviewParameters) => {
 const buildFlashEnding = (position, reviewParameters) => {
 	const opening = position.table;
 	const seatCount = opening.seats.length;
-	const outcome = reviewParameters.get(readForestParameterNames().outcome);
+	const outcome = reviewParameters.get(readForestParameterNames().places);
 	if (
-		reviewParameters.get(readForestParameterNames().end) !== END_BOARD_EMPTY ||
+		reviewParameters.get(readForestParameterNames().finish) !== "board-empty" ||
 		!listEndOutcomes(seatCount).includes(outcome)
 	)
 		throw new Error(`Unreachable Flash end ${reviewParameters}`);
@@ -105,7 +103,7 @@ const buildFlashEnding = (position, reviewParameters) => {
 };
 
 export const buildFlashReviewPosition = (reviewParameters) => {
-	const state = reviewParameters.get(readForestParameterNames().state);
+	const { state, pause, secondsLeft } = readReviewMoment(reviewParameters);
 	const openingParameters = new URLSearchParams(reviewParameters);
 	// Existing review addresses depict the spoken question, independently of setup's default.
 	if (!openingParameters.has(readForestParameterNames().answers))
@@ -121,8 +119,8 @@ export const buildFlashReviewPosition = (reviewParameters) => {
 		reviewParameters.get(readForestParameterNames().screen) === PAGE_SCREEN.end
 	) {
 		if (
-			reviewParameters.has(readForestParameterNames().end) ||
-			reviewParameters.has(readForestParameterNames().outcome)
+			reviewParameters.has(readForestParameterNames().finish) ||
+			reviewParameters.has(readForestParameterNames().places)
 		)
 			return buildFlashEnding(position, reviewParameters);
 		while (!position.table.endReason) {
@@ -132,7 +130,7 @@ export const buildFlashReviewPosition = (reviewParameters) => {
 		}
 		return position.table;
 	}
-	if (state === "board-two") {
+	if (state === "second-board") {
 		const { length } = position.table.zones[ZONE_LAID];
 		for (let turn = 0; turn < length; turn++) {
 			move(ACTION_CHOOSE);
@@ -141,14 +139,14 @@ export const buildFlashReviewPosition = (reviewParameters) => {
 		}
 		return position.table;
 	}
-	if (state === "pick") return position.table;
+	if (state === "your-turn") return position.table;
 	move(ACTION_CHOOSE, {
 		id: selectLongestClueSlot(position, forest.pages, reviewParameters),
 	});
-	if (state === SIGNAL_30_STATE) return position.warning(state);
-	if (coverStates.includes(state)) return position.cover(state);
-	if (state === VERDICT_LATE) answer(VERDICT_LATE);
-	if (state === "shown") move(ACTION_SHOW);
-	if (state === "marked") answer(VERDICT_RIGHT);
+	if (secondsLeft) return position.warning(secondsLeft);
+	if (pause) return position.cover(pause);
+	if (state === "time-up") answer(VERDICT_LATE);
+	if (state === "answer-shown") move(ACTION_SHOW);
+	if (state === VERDICT_RIGHT) answer(VERDICT_RIGHT);
 	return position.table;
 };

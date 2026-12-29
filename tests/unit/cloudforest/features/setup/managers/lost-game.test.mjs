@@ -33,13 +33,15 @@ for (const [game, title] of [
 ]) {
 	it(title, async (test) => {
 		const started = [];
-		const { page, dialog, notices } = setup("step=3", test);
+		const { page, dialog, notices } = setup(
+			"screen=setup&step=game&game=last-card",
+			test,
+		);
 		const opener = page.getElementById("setup-heading");
 		page.getElementById("table-style-end").before = (sheet) => sheet.onload();
 		startLostGameRecovery({
 			readAreas: readSetupAreas,
 			startTable: () => started.push(dialog.dataset.game),
-			isSetupReview: () => true,
 		});
 		opener.focus();
 		await startReplacementGame(game);
@@ -70,7 +72,6 @@ it("the supplied recovery clock decides retention and the saved timestamp", asyn
 	const recovery = startLostGameRecovery({
 		readAreas: () => [],
 		startTable: () => undefined,
-		isSetupReview: () => true,
 	});
 	const keeper = buildCheckpointStore({
 		...recovery,

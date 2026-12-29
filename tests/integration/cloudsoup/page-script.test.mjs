@@ -130,19 +130,34 @@ const checkStateIncludesQAssertEqual = ({
 	isNarrow,
 	stepState,
 }) => {
-	if (state.includes("?q=")) {
-		assert.equal(document.getElementById("drop").dataset.partState, "ready");
-		assert.ok(
-			document.getElementById("results").children.length ||
-				!document.getElementById("no-cards").hidden,
+	if (new URLSearchParams(state).get("search")) {
+		const load = new URLSearchParams(state).get("loading");
+		assert.equal(
+			document.getElementById("drop").dataset.partState,
+			load === "waiting" ? "loading" : (load ?? "ready"),
 		);
+		if (state === "?search=zzzz") {
+			assert.equal(document.getElementById("results").children.length, 0);
+			assert.equal(document.getElementById("no-cards").hidden, true);
+			assert.equal(document.getElementById("empty").hidden, false);
+		} else if (!load) {
+			assert.ok(
+				document.getElementById("results").children.length ||
+					!document.getElementById("no-cards").hidden,
+			);
+		} else {
+			assert.equal(
+				document.querySelector(".search-loading").hidden,
+				load === "failed",
+			);
+		}
 	}
 	if (state.includes("sound=off"))
 		assert.equal(
 			document.querySelector(".fam-sound").getAttribute("aria-pressed"),
 			"false",
 		);
-	if (state.includes("drawer=open")) {
+	if (state.includes("dialog=areas")) {
 		assert.equal(
 			document.getElementById("side").classList.contains("open"),
 			isNarrow,
@@ -327,7 +342,7 @@ it("starts the built Soup bundle on the markup for every registered address", as
 it("keeps a direct service destination keyboard-reachable from the phone drawer", () => {
 	const { document, window } = startPage({
 		page: "cloudsoup/storage/amazon-efs/index.html",
-		state: "?drawer=open",
+		state: "?dialog=areas",
 		isNarrow: true,
 	});
 	const link = document.querySelector('.side-rows a[aria-current="page"]');
@@ -388,7 +403,7 @@ it("a sidebar link requests one smooth scroll to a hidden heading and preserves 
 				async (observation) => {
 					const { window, document, events, pending } = startPage({
 						page,
-						state: isNarrow ? "?drawer=open" : "",
+						state: isNarrow ? "?dialog=areas" : "",
 						isNarrow,
 					});
 					const link = document.querySelector(selector);

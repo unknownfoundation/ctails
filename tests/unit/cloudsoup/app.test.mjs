@@ -11,7 +11,7 @@ import { bindScrollbarRoom } from "../../../src/shared/windows/bind-scrollbar-ro
 import { mountReference } from "../../fixtures/cloudsoup/mount-reference.mjs";
 import { installBrowserGlobals } from "../../support/shared/install-browser-globals.mjs";
 
-const params = { drawer: "drawer", dialog: "dialog", search: "search", q: "q" };
+const params = { loading: "loading", dialog: "dialog", search: "search" };
 
 const start = ({ window, services }, query = "") => {
 	startPage(
@@ -72,8 +72,8 @@ it("opens the addressed drawer, then lets the native About sheet take over", (co
 		{
 			familyBindings: [],
 			productBindings: [],
-			reviewQuery: new URLSearchParams("drawer=open&dialog=about"),
-			params: { drawer: "drawer", dialog: "dialog", search: "search", q: "q" },
+			reviewQuery: new URLSearchParams("dialog=about&dialog=areas"),
+			params,
 		},
 		window,
 		services,
@@ -92,8 +92,8 @@ it("opens and focuses search for an addressed query without a separate open flag
 		{
 			familyBindings: [{ action: "closeTopLayer", keys: ["Escape"] }],
 			productBindings: [],
-			reviewQuery: new URLSearchParams("q=archive"),
-			params: { drawer: "drawer", dialog: "dialog", search: "search", q: "q" },
+			reviewQuery: new URLSearchParams("search=archive"),
+			params,
 		},
 		window,
 		services,
@@ -135,7 +135,7 @@ it("the started page reserves scrollbar room and inhibits the family bar while t
 	});
 	services.bindScrollbarRoom = bindScrollbarRoom;
 	services.bindSiteBar = bindSiteBar;
-	start(fixture, "drawer=open");
+	start(fixture, "dialog=areas");
 	for (const observe of observers) observe();
 	assert.equal(root.hasAttribute("data-page-scrolls"), true);
 	const bar = document.querySelector(".fam > ul");
@@ -179,7 +179,7 @@ it("closes phone search when a result follows a local section", async (context) 
 		},
 	});
 	fixture.document.getElementById("drop").dataset.home = "index.html";
-	start(fixture, "q=archive");
+	start(fixture, "search=archive");
 	await setImmediate();
 	const { document } = fixture;
 	const search = document.getElementById("search");
@@ -199,7 +199,7 @@ it("keeps the addressed fragment from scrolling on load beneath an open drawer",
 	const scroll = [];
 	fixture.document.getElementById("section").scrollIntoView = (position) =>
 		scroll.push(position);
-	start(fixture, "drawer=open");
+	start(fixture, "dialog=areas");
 	scroll.length = 0;
 	fixture.events.get("load")[0]();
 	assert.deepEqual(scroll, []);
@@ -241,7 +241,7 @@ it("reprojects a query into the desktop column at a width change", (context) => 
 
 it("opens the phone search from its review address without a query", (context) => {
 	const fixture = mountReference(context, { isNarrow: true });
-	start(fixture, "search=open");
+	start(fixture, "search=");
 	assert.equal(
 		fixture.document.getElementById("search").hasAttribute("data-window-open"),
 		true,
@@ -256,13 +256,13 @@ for (const [layer, query, readIsOpen] of [
 	],
 	[
 		"the drawer",
-		"drawer=open",
+		"dialog=areas",
 		({ document }) =>
 			document.getElementById("drawer").hasAttribute("data-window-open"),
 	],
 	[
 		"phone Search",
-		"search=open",
+		"search=",
 		({ document }) =>
 			document.getElementById("search").hasAttribute("data-window-open"),
 	],
@@ -329,7 +329,7 @@ it("an addressed drawer opens only at the narrow width", (context) => {
 		[true, true],
 	]) {
 		const fixture = mountReference(context, { isNarrow });
-		start(fixture, "drawer=open");
+		start(fixture, "dialog=areas");
 		assert.equal(
 			fixture.document
 				.getElementById("drawer")
@@ -341,7 +341,7 @@ it("an addressed drawer opens only at the narrow width", (context) => {
 
 it("the open phone drawer stays open after a height-only resize", (context) => {
 	const fixture = mountReference(context, { isNarrow: true });
-	start(fixture, "drawer=open");
+	start(fixture, "dialog=areas");
 	const drawer = fixture.document.getElementById("drawer");
 	assert.equal(drawer.hasAttribute("data-window-open"), true);
 	fixture.window.innerHeight = 600;
@@ -439,5 +439,37 @@ it("the reading page leaves arrow presses to the browser", (test) => {
 			},
 		});
 		assert.equal(prevented, false, key);
+	}
+});
+
+it("the review search can keep a query loading or offer its failure notice", async (context) => {
+	for (const state of ["loading", "failed"]) {
+		const fixture = mountReference(context, {});
+		let notice;
+		fixture.window.notices = {
+			hasNoticeFrom: (owner) => notice?.owner === owner,
+			show: (offered) => {
+				notice = offered;
+			},
+		};
+		start(
+			fixture,
+			`search=s3&loading=${state === "loading" ? "waiting" : "failed"}`,
+		);
+		await setImmediate();
+		const { document } = fixture;
+		assert.equal(document.getElementById("find").value, "s3");
+		assert.equal(
+			document.querySelector(".search-loading").hidden,
+			state !== "loading",
+			state,
+		);
+		const drop = document.getElementById("drop");
+		assert.equal(drop.dataset.partState, state);
+		if (state === "failed") {
+			assert.equal(notice.label, "search.failed");
+			await notice.retry();
+			assert.equal(drop.dataset.partState, "ready");
+		}
 	}
 });

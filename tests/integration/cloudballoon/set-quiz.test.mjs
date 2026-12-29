@@ -22,7 +22,9 @@ const TWO_MINUTES = 120;
 const THREE_MINUTES = 180;
 
 it("Setup hides length choices when the area's pool falls below the shortest offer", async () => {
-	const short = madePage("?state=setup&area=compute&steps=19&load=loading");
+	const short = madePage(
+		"?screen=setup&area=compute&questions-available=19&loading=waiting",
+	);
 	await short.ready;
 	assert.equal(short.select(".setup-length").hidden, true);
 	assert.equal(
@@ -33,7 +35,7 @@ it("Setup hides length choices when the area's pool falls below the shortest off
 });
 
 it("Setup offers only the shortest length when the area's pool exactly fits it", async () => {
-	const exact = madePage("?state=setup&area=storage&load=loading", {
+	const exact = madePage("?screen=setup&area=storage&loading=waiting", {
 		catalogue: JSON.stringify({
 			...envelope,
 			areaIds: gzip({
@@ -51,7 +53,9 @@ it("Setup offers only the shortest length when the area's pool exactly fits it",
 });
 
 it("Setup carries the selected duration and length into a fresh sitting", async () => {
-	const page = madePage("?state=setup&area=compute&time=60&length=20");
+	const page = madePage(
+		"?screen=setup&area=compute&question-time=60&quiz-length=20",
+	);
 	await page.ready;
 	const radios = page.set.querySelectorAll('input[name="time"]');
 	assert.deepEqual(

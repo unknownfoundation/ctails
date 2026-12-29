@@ -162,7 +162,7 @@ it("uses the same browser plan when the gate already ran unit and review checks"
 			env: {
 				...process.env,
 				SITE_TEST_BUILD_READY: "1",
-				SITE_REVIEW_ADDRESSES: "1",
+				SITE_STATE_ADDRESSES_ENABLED: "1",
 			},
 		},
 	);

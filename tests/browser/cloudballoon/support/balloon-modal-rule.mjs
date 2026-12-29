@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 
 const MODALS = [
-	"state=setup",
-	"state=setup&load=loading",
-	"state=setup&load=failed",
-	"state=question&dialog=leave",
-	"state=question&dialog=away",
-	"state=home&dialog=about",
+	"screen=setup",
+	"screen=setup&loading=waiting",
+	"screen=setup&loading=failed",
+	"screen=question&dialog=leave",
+	"screen=question&pause=tab-hidden",
+	"screen=home&dialog=about",
 ];
 
 export const readModal = () => {

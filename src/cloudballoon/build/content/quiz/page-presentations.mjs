@@ -1,12 +1,12 @@
 import { resolveLetterTileInitial } from "../../../../shared/words/service-name.mjs";
 import { AWS_ICON_SUBDIRECTORY } from "../../../../shared/consts/icon-paths.mjs";
-import { renderChoiceFace } from "../../../../shared/controls/render-choice-face.mjs";
 import { formatHtmlText } from "../../../../shared/markup/escape.mjs";
 import { renderSourceLinks } from "../../../../shared/sources/source-links.mjs";
 import { ALL_AREAS_SCOPE } from "../../../consts/quiz-vocabulary.mjs";
 import {
 	buildMissedAnswersView,
 	buildQuestionView,
+	renderChoiceFace,
 } from "../../../features/quiz/quiz.mjs";
 import { buildReadingQuestion } from "./reading-question.mjs";
 

@@ -4,7 +4,7 @@ import { buildBrowserBundle } from "./build-browser-bundle.mjs";
 import { listBrowserModulePaths } from "./list-browser-modules.mjs";
 import {
 	buildReviewQuerySource,
-	isReviewAddressMode,
+	isStateAddressMode,
 } from "../../../src/shared/build/review-addresses.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import { readSiteRegistry } from "../../../src/shared/build/places.mjs";
@@ -88,7 +88,7 @@ export const buildSoundScript = (
 			relative(root, resolve(root, settingsFile)).split(sep).join("/") +
 			'";'
 		: `const settings = ${JSON.stringify(settings)};`;
-	const soundParameter = isReviewAddressMode(environment)
+	const soundParameter = isStateAddressMode(environment)
 		? readSoundParameter(root, support.soundPreference)
 		: null;
 	const call = `buildSoundPreference({ settings, apiName: ${JSON.stringify(api)}, soundQuery: ${buildReviewQuerySource(environment)}, soundParameter: ${JSON.stringify(soundParameter)} })`;

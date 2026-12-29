@@ -21,7 +21,9 @@ const runQuizScript = (bundle, sandbox) => {
 	const call = wrapper?.body?.body?.at(-1);
 	const isModule =
 		wrapper?.type === "ArrowFunctionExpression" &&
-		call?.expression?.callee?.name === "startPage";
+		call?.type === "ExpressionStatement" &&
+		(call.expression.callee?.name === "startPage" ||
+			call.expression.callee?.property?.name === "finally");
 	const observed = isModule
 		? script.slice(0, call.start) +
 			"globalThis.startup = " +
@@ -31,7 +33,7 @@ const runQuizScript = (bundle, sandbox) => {
 	return isModule ? sandbox.startup : completion;
 };
 
-const bindFixtureDialogs = (document) => {
+const bindFixtureDialogs = (document, openedDialogs) => {
 	const modals = new Set();
 	const query = document.querySelector.bind(document);
 	const queryAll = document.querySelectorAll.bind(document);
@@ -40,6 +42,7 @@ const bindFixtureDialogs = (document) => {
 		const close = dialog.close.bind(dialog);
 		dialog.showModal = () => {
 			showModal();
+			openedDialogs.push(dialog.id);
 			modals.add(dialog);
 			dialog.querySelector("[autofocus]")?.focus();
 		};
@@ -130,7 +133,8 @@ export const openQuizPage = ({
 	quizRows,
 }) => {
 	const document = builtDocument(html);
-	const modals = bindFixtureDialogs(document);
+	const openedDialogs = [];
+	const modals = bindFixtureDialogs(document, openedDialogs);
 	if (quizRows) {
 		for (const row of document.querySelectorAll(".quiz-row")) {
 			if (!quizRows.includes(row.dataset.area)) row.remove();
@@ -246,6 +250,7 @@ export const openQuizPage = ({
 			return Number(select(".world").style.getPropertyValue("--steps"));
 		},
 		ready,
+		openedDialogs,
 		logged,
 		requests,
 		intervals,

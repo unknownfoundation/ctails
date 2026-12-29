@@ -146,16 +146,6 @@ export default {
 					$type: "color",
 				},
 				{
-					name: "--warning",
-					$value: "#efbf55",
-					$type: "color",
-				},
-				{
-					name: "--warning-ink",
-					$value: "#1b1408",
-					$type: "color",
-				},
-				{
 					name: "--picked",
 					$value: "#efd38a",
 					$type: "color",
@@ -177,16 +167,6 @@ export default {
 				{
 					name: "--shadow",
 					$value: "#8a5a33",
-					$type: "color",
-				},
-				{
-					name: "--stamp",
-					$value: "#a8372a",
-					$type: "color",
-				},
-				{
-					name: "--stamp-ink",
-					$value: "#fbf6ea",
 					$type: "color",
 				},
 				{
@@ -263,11 +243,6 @@ export default {
 				},
 				{
 					name: "--face-text",
-					$value: '"Atkinson Hyperlegible", system-ui, sans-serif',
-					$type: "fontFamily",
-				},
-				{
-					name: "--face-quote",
 					$value: '"Atkinson Hyperlegible", system-ui, sans-serif',
 					$type: "fontFamily",
 				},

@@ -1,4 +1,4 @@
-// The quiz row and its specimen keep the complete artwork visible.
+// The quiz row keeps the complete artwork visible.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";

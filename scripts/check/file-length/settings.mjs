@@ -7,7 +7,7 @@ export const FILE_LENGTH_EXCEPTIONS = Object.freeze({
 		reason: "one function sent whole into the page, cannot import",
 	},
 	"tests/browser/shared/support/addresses/registered.mjs": {
-		lines: 860,
+		lines: 859,
 		reason: "one function sent whole into the page, cannot import",
 	},
 	"tests/browser/shared/support/family-rules/content.mjs": {

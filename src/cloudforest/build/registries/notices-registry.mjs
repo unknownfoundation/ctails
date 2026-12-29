@@ -3,20 +3,26 @@ export default {
 	states: [
 		{
 			page: "cloudforest/index.html",
-			state: "?notice=1",
-			shows: "A new game at the table with the lost-game notice",
+			state:
+				"?screen=table&game=last-card&state=your-turn&notice=progress-lost",
+			group: "table",
+			choice: "game-lost",
+			shows:
+				"The saved game is lost. A new deal is on the table behind the notice.",
 		},
 		{
 			page: "cloudforest/index.html",
-			state: "?notice=unavailable",
-			shows:
-				'"Choose a game" with the information notice about unavailable game storage',
+			state: "?screen=home&notice=storage-unavailable",
+			group: "main-page",
+			choice: "storage-unavailable",
+			shows: "A notice on Choose a game says the game cannot be saved.",
 		},
 		{
 			page: "cloudforest/index.html",
-			state: "?notice=tabs",
-			shows:
-				'"Choose a game" with the information notice about play in another tab',
+			state: "?screen=home&notice=other-tab",
+			group: "main-page",
+			choice: "other-tab",
+			shows: "The notice says the game is open in another tab.",
 		},
 	],
 };

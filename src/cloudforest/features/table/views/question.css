@@ -83,25 +83,6 @@
 	background: var(--paper-dark);
 	font-weight: 700;
 }
-.toggle {
-	min-block-size: var(--target);
-	min-inline-size: var(--target);
-	padding: 0 var(--space-2);
-	border: 0;
-	border-radius: var(--radius-2);
-	background: var(--paper-dark);
-	color: var(--paper-ink);
-	font-weight: 700;
-	box-shadow: 0 var(--control-press-depth) 0 0 var(--paper-edge);
-	transition: translate calc(var(--dur-press) * var(--motion-share))
-		var(--easing-out);
-}
-.toggle[aria-pressed="true"] {
-	translate: 0 var(--control-press-depth);
-	background: var(--paper-ink);
-	color: var(--paper);
-	box-shadow: none;
-}
 
 .question-window {
 	--dialog-sheet-width: var(--question-width);
@@ -239,8 +220,6 @@
 	--picked-edge: var(--paper-ink);
 	--choice-mark-fill: transparent;
 	--choice-mark-ink: currentColor;
-	--choice-disabled-ink: var(--paper-edge);
-	--choice-disabled-weight: var(--label-weight);
 }
 .question-window .question-verdict {
 	padding-block: var(--space-1);
@@ -283,7 +262,6 @@
 		);
 	}
 }
-/* every answer of Forest's question window keeps the label weight; a closed or capped answer fades only its colour */
-.question-window .choice:is([data-state="locked"], .is-capped) .choice-face {
+.question-window .choice[data-state="locked"] .choice-face {
 	font-weight: var(--label-weight);
 }

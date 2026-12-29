@@ -5,11 +5,11 @@ import { join } from "node:path";
 const SAMPLE_ADDRESS = "cloudballoon/index.html";
 
 const CATALOGUE =
-	'<article><h3><a href="?step=3&amp;game=ladder">Setup</a></h3></article><td><a href="../cloudballoon/index.html?state=review">Quiz</a></td><a href="credits.html">Foot</a>';
+	'<article><h3><a href="?screen=setup&amp;step=game&amp;game=ladder">Setup</a></h3></article><td><a href="../cloudballoon/index.html?screen=report">Quiz</a></td><a href="credits.html">Foot</a>';
 
 const REVIEW_CATALOGUE = CATALOGUE.replace(
-	'href="?step',
-	'href="index.html?step',
+	'href="?screen',
+	'href="index.html?screen',
 );
 
 export const PROFILE_SAMPLE = {
@@ -58,13 +58,18 @@ export const writeProfileComparisonSample = (
 		const app = join(work, "src", site);
 		const page = `${site}/index.html`;
 		const state =
-			site === "cloudforest" ? "?step=3&game=ladder" : "?state=review";
+			site === "cloudforest"
+				? "?screen=setup&step=game&game=ladder"
+				: "?screen=report";
 		writeFixtureFile(
 			join(app, "page-registry.json"),
 			JSON.stringify({
 				pages: {
 					[page]: {
-						params: { [site === "cloudforest" ? "step" : "state"]: "" },
+						params: {
+							screen: "",
+							...(site === "cloudforest" ? { step: "", game: "" } : {}),
+						},
 					},
 				},
 				states: [{ page, state, wait: PROFILE_SAMPLE.reviewWait }],

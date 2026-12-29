@@ -96,6 +96,7 @@ const build = (checkedOn, buildStamp, pageAssets) => {
 				),
 				buildStamp,
 				navigation: {
+					environment: process.env,
 					bar: readBarMarkup(PRODUCT_ID, pageAssets.bar),
 					foot: buildFootPresentation({ templatePath: pageAssets.foot }),
 				},

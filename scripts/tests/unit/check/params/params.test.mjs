@@ -295,8 +295,10 @@ it("diagnoses unregistered build query writes and allows the registered key", ()
 
 it("requires the parameter contract's values, readers and writers", () => {
 	const tree = buildTree();
-	tree["src/soup/page-registry.json"].pages["soup/index.html"].params.find =
-		"a query";
+	tree["src/soup/page-registry.json"].pages["soup/index.html"].params.find = {
+		...buildParameter("a query"),
+		values: undefined,
+	};
 	const planted = inspectParams(tree);
 	assert.equal(planted.code, 1);
 	assert.ok(
@@ -345,3 +347,39 @@ for (const [title, declaration, binding] of [
 		);
 	});
 }
+
+it("rejects unknown names and values on states and animations of their own page", () => {
+	const files = buildTree();
+	const registry = files["src/soup/page-registry.json"];
+	const page = "soup/index.html";
+	const contract = registry.pages[page].params.sound;
+	contract.values = { off: "Quiet" };
+	registry.states.push({ page, state: "?audio-setting=off" });
+	registry.animations = [{ page, state: "?sound=loud" }];
+	const result = inspectParams(files);
+	assert.equal(result.code, 1);
+	assert.ok(
+		result.lines.some((line) => line.includes("audio-setting")),
+		result.lines,
+	);
+	assert.ok(
+		result.lines.some((line) => line.includes("sound=loud")),
+		result.lines,
+	);
+	registry.states[0].state = "?find=";
+	registry.animations[0].state = "?sound=off";
+	assert.equal(inspectParams(files).code, 0);
+});
+
+it("rejects repeated fields and malformed counts on registered addresses", () => {
+	const files = buildTree();
+	const registry = files["src/soup/page-registry.json"];
+	const page = "soup/index.html";
+	registry.pages[page].params.find.whole = true;
+	for (const state of ["?find=", "?find=-2", "?find=2.3", "?find=1&find=2"]) {
+		registry.states = [{ page, state }];
+		assert.equal(inspectParams(files).code, 1, state);
+	}
+	registry.states = [{ page, state: "?find=0" }];
+	assert.equal(inspectParams(files).code, 0);
+});

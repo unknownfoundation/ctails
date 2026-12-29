@@ -50,12 +50,22 @@ const prepareCreateAlignsChoicesKeepsAreasFirstRowCase = () => {
 		async (caseContext) => {
 			const pane = "document.querySelector('.set-pages')";
 			if (width !== 360 && game !== "ladder")
-				await openTable({ page, query: "?step=3&game=ladder", width, height });
+				await openTable({
+					page,
+					query: "?screen=setup&step=game&game=ladder",
+					width,
+					height,
+				});
 			const ladderOverflow =
 				width !== 360 && game !== "ladder"
 					? await page.js(`${pane}.scrollHeight-${pane}.clientHeight`)
 					: null;
-			await openTable({ page, query: `?step=3&game=${game}`, width, height });
+			await openTable({
+				page,
+				query: `?screen=setup&step=game&game=${game}`,
+				width,
+				height,
+			});
 			const measured = await page.js(`(() => {
         const panel=document.querySelector('.set-pages');
         const foot=document.querySelector('.set-foot');
@@ -234,7 +244,7 @@ const registerSetsCollectSListCountCases = () => {
 		async () => {
 			await openTable({
 				page,
-				query: "?step=3&game=collect&services=3",
+				query: "?screen=setup&step=game&game=collect&services=3",
 				width,
 			});
 			const collect = await page.js(`(() => {
@@ -276,7 +286,7 @@ const registerSetsCollectSListCountCases = () => {
 			]) {
 				await openTable({
 					page,
-					query: `?step=3&game=collect&areas=${area}`,
+					query: `?screen=setup&step=game&game=collect&areas=${area}`,
 					width,
 				});
 				const supply = await page.js(`(() => ({
@@ -301,7 +311,7 @@ const registerSetsCollectSListCountCases = () => {
 			}
 			await openTable({
 				page,
-				query: "?game=collect&state=ready&services=5",
+				query: "?screen=table&game=collect&state=your-turn&services=5",
 				width,
 			});
 			assert.deepEqual(
@@ -330,8 +340,8 @@ const WIDTHS = [360, 1440];
 
 // the first step ("Your table") and the second ("The game"), each with the main action it ends in
 const STEPS = [
-	["Your table", "?step=2", ".set-next"],
-	["The game", "?step=3&game=last-card", ".set-start"],
+	["Your table", "?screen=setup&step=players&game=last-card", ".set-next"],
+	["The game", "?screen=setup&step=game&game=last-card", ".set-start"],
 ];
 
 const OPAQUE = /^rgb\(/;
@@ -390,7 +400,9 @@ test.describe("The chosen options of the setup", () => {
 		({ game, width }) =>
 		async () => {
 			const query =
-				game === "last-card" ? "?state=paused" : `?game=${game}&state=paused`;
+				game === "last-card"
+					? "?screen=table&game=last-card&state=question&pause=pressed"
+					: `?screen=table&game=${game}&state=question&pause=pressed`;
 			await openTable({ page, query, width });
 			assertPauseActions(await page.js(`(${readPauseActions})()`), width);
 		};

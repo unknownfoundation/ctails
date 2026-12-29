@@ -15,43 +15,43 @@ export const registerLanternAndClockCases = ({
 		async () => {
 			const states = {
 				"last-card": [
-					"choose",
-					"played",
-					"signal10",
+					"your-turn",
+					"question",
+					"question&seconds-left=10",
 					"right",
 					"wrong",
-					"late",
-					"paused",
-					"must-take",
+					"time-up",
+					"question&pause=pressed",
+					"must-draw",
 					"last-deck",
 				],
 				collect: [
-					"ready",
+					"your-turn",
 					"question",
-					"signal30",
+					"question&seconds-left=30",
 					"right",
 					"wrong",
-					"late",
-					"paused",
-					"must-take",
+					"time-up",
+					"question&pause=pressed",
+					"must-draw",
 					"last-deck",
 				],
 				ladder: [
-					"choose",
+					"your-turn",
 					"question",
-					"signal30",
-					"up",
-					"down",
-					"late",
-					"paused",
-					"must-take",
+					"question&seconds-left=30",
+					"rung-up",
+					"rung-down&seats=4",
+					"time-up",
+					"question&pause=pressed",
+					"must-draw",
 					"last-deck",
 				],
-				flash: ["pick", "question", "late", "paused"],
+				flash: ["your-turn", "question", "time-up", "question&pause=pressed"],
 			};
 			for (const [game, phases] of Object.entries(states))
 				for (const phase of phases) {
-					const query = `${game === "last-card" ? "?" : `?game=${game}&`}state=${phase}`;
+					const query = `?screen=table&game=${game}&state=${phase}`;
 					await openTable({ page: liveBindings.page, query, width, height });
 					const pool = await liveBindings.page.js(`(() => {
           const glow=document.querySelector('.heap .glow');
@@ -102,7 +102,7 @@ export const registerLanternAndClockCases = ({
 		)) {
 			await openTable({
 				page: liveBindings.page,
-				query: "?state=signal10",
+				query: "?screen=table&game=last-card&state=question&seconds-left=10",
 				width,
 				height,
 			});

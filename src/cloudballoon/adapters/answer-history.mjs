@@ -186,3 +186,29 @@ export const buildBrowserAnswerHistory = ({
 	};
 	return buildAnswerHistory({ ...catalogue, store, notice, unavailable });
 };
+
+// A prepared screen starts from the reader's saved answers and keeps its own in memory, so it leaves the reader's store as it was.
+export const buildAnswerMemory = (origin) => {
+	const entries = new Map();
+	try {
+		const { localStorage: saved } = origin;
+		for (let index = 0; index < saved.length; index++) {
+			const key = saved.key(index);
+			entries.set(key, saved.getItem(key));
+		}
+	} catch {
+		// A browser that refuses its store has no earlier answers to start from.
+	}
+
+	return {
+		localStorage: {
+			get length() {
+				return entries.size;
+			},
+			key: (index) => [...entries.keys()][index] ?? null,
+			getItem: (key) => entries.get(key) ?? null,
+			setItem: (key, value) => entries.set(key, value),
+			removeItem: (key) => entries.delete(key),
+		},
+	};
+};

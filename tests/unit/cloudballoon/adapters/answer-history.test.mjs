@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { buildAnswerMemory } from "../../../../src/cloudballoon/adapters/answer-history.mjs";
 import {
 	answerHistoryOf,
 	storeOf,
@@ -376,4 +377,29 @@ it("a malformed or legacy Balloon record opens a lawful visit without navigation
 		assert.ok(history.readAnsweredIds("A").includes("b"));
 		assert.deepEqual(navigation, []);
 	}
+});
+
+it("starts from the saved answers and keeps every change to itself", () => {
+	const saved = { first: "1", second: "2" };
+	const store = storeOf(saved);
+	const { localStorage: memory } = buildAnswerMemory({ localStorage: store });
+	assert.equal(memory.length, 2);
+	assert.equal(memory.key(1), "second");
+	assert.equal(memory.key(2), null);
+
+	memory.setItem("third", "3");
+	memory.removeItem("first");
+
+	assert.equal(memory.getItem("third"), "3");
+	assert.equal(memory.getItem("first"), null);
+	assert.deepEqual(Object.fromEntries(store.data), saved);
+});
+
+it("starts empty in a browser that refuses its store", () => {
+	const { localStorage: memory } = buildAnswerMemory({
+		get localStorage() {
+			throw new DOMException("Refused", "SecurityError");
+		},
+	});
+	assert.equal(memory.length, 0);
 });

@@ -100,9 +100,9 @@ export const registerPlateAndHoverCases = ({
 	testAtWidths("aligns the axis plates and hands", async (width) => {
 		for (const query of [
 			table,
-			"?state=choose&turn=2",
-			"?state=choose&seats=2",
-			"?state=choose&seats=3",
+			"?screen=table&game=last-card&state=your-turn&turn=2",
+			"?screen=table&game=last-card&state=your-turn&seats=2",
+			"?screen=table&game=last-card&state=your-turn&seats=3",
 		]) {
 			await open(query, width);
 			const seats =
@@ -158,7 +158,10 @@ export const registerPlateAndHoverCases = ({
 						touchPoints: [],
 					});
 				};
-			for (const query of [collect, "?game=flash&state=pick&seats=3"]) {
+			for (const query of [
+				collect,
+				"?screen=table&game=flash&state=your-turn&seats=3",
+			]) {
 				await open(query, width);
 				const selector =
 					query === collect

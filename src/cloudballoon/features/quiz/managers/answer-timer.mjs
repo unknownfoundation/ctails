@@ -36,7 +36,6 @@ import { hasOpenDialog } from "./dialog-state.mjs";
 import {
 	buildInputTag,
 	hasActiveSitting,
-	isReviewClockHeld,
 	sittingState,
 } from "./sitting-state.mjs";
 
@@ -95,11 +94,7 @@ export const stopClock = () => {
 
 export const startAnswerClock = () => {
 	stopClock();
-	if (
-		sittingState.sitting?.phase !== QUESTION_PHASE ||
-		!isClockAvailable() ||
-		isReviewClockHeld()
-	)
+	if (sittingState.sitting?.phase !== QUESTION_PHASE || !isClockAvailable())
 		return;
 	const tag = buildInputTag();
 	clockInterval = scheduleClockInterval(

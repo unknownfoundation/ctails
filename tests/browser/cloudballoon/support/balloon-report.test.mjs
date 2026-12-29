@@ -50,13 +50,13 @@ it("saves the five Balloon source captures under a run named for each viewport w
     import { balloonActionCases } from './tests/browser/cloudballoon/support/quiz-actions.mjs';
     const url = 'file:///cloudballoon/index.html';
     for (const width of [360, 1440]) {
-      let state;
+      let query;
       const page = {
-        open(address) { state = new URL(address).searchParams.get('state'); },
+        open(address) { query = new URL(address).search; },
         until() {},
         read(expression) { return expression.constructor.name === 'AsyncFunction' ? true : 1; },
       };
-      const tab = { captureFrame: () => Buffer.from(state + ' ' + width) };
+      const tab = { captureFrame: () => Buffer.from(query + ' ' + width) };
       const [, capture] = balloonActionCases({ tab, page, url, reachedState: () => true, width })
         .find(([name]) => name === 'Capture verdict and review source regions');
       await capture();
@@ -73,34 +73,34 @@ it("saves the five Balloon source captures under a run named for each viewport w
 	);
 	const folders = readdirSync(reports);
 	assert.equal(folders.length, 2);
-	const states = [
-		"end",
-		"evidence",
-		"paired-evidence",
-		"paired-services",
-		"sources",
-	];
+	const captures = {
+		end: "?screen=report",
+		evidence: "?screen=question&state=wrong&example=evidence",
+		"paired-evidence": "?screen=question&state=right&example=paired-evidence",
+		"paired-services": "?screen=question&state=right&example=paired-services",
+		sources: "?screen=question&state=right&example=sources",
+	};
 	for (const width of [360, 1440]) {
-		const name = folders.find((candidateFolder) =>
+		const runName = folders.find((candidateFolder) =>
 			candidateFolder.includes(`-cloudballoon-source-${width}-`),
 		);
 		assert.match(
-			name ?? "",
+			runName ?? "",
 			new RegExp(`Z-cloudballoon-source-${width}-[0-9]+$`),
 		);
-		const folder = join(reports, name);
+		const folder = join(reports, runName);
 		assert.ok(
 			run.stdout.includes(`Balloon source frames: ${folder}`),
 			run.stdout,
 		);
 		assert.deepEqual(
 			readdirSync(folder).sort(),
-			states.map((state) => `${state}-1.png`),
+			Object.keys(captures).map((name) => `${name}-1.png`),
 		);
-		for (const state of states)
+		for (const [name, query] of Object.entries(captures))
 			assert.equal(
-				readFileSync(join(folder, `${state}-1.png`), "utf8"),
-				`${state} ${width}`,
+				readFileSync(join(folder, `${name}-1.png`), "utf8"),
+				`${query} ${width}`,
 			);
 	}
 });

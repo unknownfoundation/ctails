@@ -77,9 +77,12 @@ it("Start restarts only the exhausted area and leaves both records in order", as
 });
 
 it("a drawn review verdict keeps the saved answer IDs in order", async () => {
-	const page = madePage("?state=right&area=storage&q=1", {
-		savedAnswers: { [answerKey]: reviewHistory },
-	});
+	const page = madePage(
+		"?screen=question&state=right&area=storage&question-number=1",
+		{
+			savedAnswers: { [answerKey]: reviewHistory },
+		},
+	);
 	await page.ready;
 	assert.equal(
 		page.select(".question.is-current.is-right")?.dataset.question,
@@ -89,9 +92,12 @@ it("a drawn review verdict keeps the saved answer IDs in order", async () => {
 });
 
 it("manually answering a review keeps the saved answer IDs in order", async () => {
-	const page = madePage("?state=question&area=storage&q=1&steps=2", {
-		savedAnswers: { [answerKey]: reviewHistory },
-	});
+	const page = madePage(
+		"?screen=question&area=storage&question-number=1&quiz-length=2",
+		{
+			savedAnswers: { [answerKey]: reviewHistory },
+		},
+	);
 	await page.ready;
 	for (const id of ["storage/000", "storage/001"]) {
 		const card = page.select(".question.is-current");
@@ -120,7 +126,7 @@ it("a correct ordinary answer is written to the live history", async () => {
 });
 
 it("keeps a saved answer out of the entire sitting while enough unanswered questions remain", async () => {
-	const address = "?state=setup&area=storage";
+	const address = "?screen=setup&area=storage";
 	const control = madePage(address);
 	await control.ready;
 	const baseline = await playQuiz(control, 20);

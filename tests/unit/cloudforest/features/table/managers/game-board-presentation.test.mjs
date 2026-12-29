@@ -8,6 +8,7 @@ import { readPageInputs } from "../../../../../../src/cloudforest/build/page-inp
 import {
 	buildCollectBoardPresentation,
 	buildLadderBoardPresentation,
+	buildLastCardBoardPresentation,
 	buildFlashBoardPresentation as renderFlashBoard,
 } from "../../../../../../src/cloudforest/features/table/managers/game-board-presentation.mjs";
 
@@ -30,6 +31,28 @@ it("names a Ladder timeout even when the timed attempt would move the rung down"
 		question: () => "prompt",
 	});
 	assert.deepEqual(board, { state: "late", html: "", question: "prompt" });
+});
+
+it("explains the clock's ruling only on a Last Card answer that came too late", () => {
+	const drawEffect = (outcome) =>
+		buildLastCardBoardPresentation({
+			tablePosition: {
+				phase: "answer",
+				cardPlaces: { slot: { id: "slot", kind: "number" } },
+				question: { placeId: "slot", seats: ["first"] },
+				zones: { "hand:first": ["slot", "other"] },
+				seats: [{ id: "first" }, { id: "second" }],
+				rules: { game: ruleBook.games["last-card"] },
+			},
+			activeQuestion: { placeId: "slot", picks: [] },
+			result: { outcome },
+			words: (key) => key,
+			question: ({ effect }) => effect,
+		}).question;
+	assert.ok(
+		drawEffect("late").startsWith('<p class="late-rule">verdict.lateRule</p>'),
+	);
+	assert.equal(drawEffect("right").includes("late-rule"), false);
 });
 
 it("uses the physical Collect card to decide who the question names", () => {

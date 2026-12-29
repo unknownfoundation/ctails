@@ -3,7 +3,10 @@
 
 import { END_OUTCOME, END_REVIEW } from "./end-reviews.mjs";
 import { formatPackedJson } from "../../../shared/build/packed-parts.mjs";
-import { listTableAddressParameters } from "../../adapters/address.mjs";
+import {
+	hasTableAddress,
+	buildPreparedTableKey,
+} from "../../adapters/address.mjs";
 import {
 	ACE_KIND,
 	JACK_KIND,
@@ -24,10 +27,7 @@ import {
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
 } from "../../consts/game-vocabulary.mjs";
-import {
-	REVIEW_PART_PREFIX,
-	SIGNAL_STATE_PREFIX,
-} from "../../consts/resource-addresses.mjs";
+import { REVIEW_PART_PREFIX } from "../../consts/resource-addresses.mjs";
 import { collectGame } from "../../features/table/table.mjs";
 import { configuredSeats } from "../content/content.mjs";
 import { readForestParameterNames } from "../content/page-addresses.mjs";
@@ -43,11 +43,11 @@ import { stressFaceNames } from "./review-faces.mjs";
 import {
 	applyReviewTableAction,
 	buildReviewPosition,
-	coverStates,
+	readReviewMoment,
 } from "./review-position.mjs";
 import { buildScriptedEnd } from "./scripted-end.mjs";
 
-const REVIEW_QUEEN = "queen";
+const REVIEW_QUEEN = "queen-answered";
 
 const reviewGames = {
 	[GAME.lastCard]: lastCardGame,
@@ -56,7 +56,7 @@ const reviewGames = {
 	[GAME.flash]: flashGame,
 };
 
-const RESUMED_STATE = "resumed";
+const RESUMED_STATE = "question-resumed";
 
 const SEED_SEARCH_LIMIT = 4096;
 
@@ -64,25 +64,25 @@ const SHARED_SECOND_SEATS = 3;
 
 let areaOrder, faceAreas, reviewAreas, reviewCards, stressAreas;
 
-const applyReviewState = (position, state) => {
+const applyReviewState = (position, { state, pause, secondsLeft }) => {
 	const outcome =
-		state === VERDICT_WRONG || state === "special-miss"
+		state === VERDICT_WRONG || state === "king-missed"
 			? VERDICT_WRONG
 			: VERDICT_RIGHT;
-	if (state === "suit" || state === "remove") {
+	if (state === "suit-choice" || state === "card-removal") {
 		position.answer(VERDICT_RIGHT);
 		position.move(ACTION_NEXT);
-	} else if (state.startsWith(SIGNAL_STATE_PREFIX)) {
-		position.warning(state);
-	} else if (coverStates.includes(state)) {
-		position.cover(state);
+	} else if (secondsLeft) {
+		position.warning(secondsLeft);
+	} else if (pause) {
+		position.cover(pause);
 	} else if (state === RESUMED_STATE) {
 		position.move(ACTION_PAUSE);
 		position.move(ACTION_RESUME);
-	} else if (state === VERDICT_LATE) {
+	} else if (state === "time-up") {
 		position.answer(VERDICT_LATE);
 	} else if (position.table.question.mode === ANSWER_MODE_ALOUD) {
-		if (state === "shown") position.move(ACTION_SHOW);
+		if (state === "answer-shown") position.move(ACTION_SHOW);
 		else position.answer(outcome);
 	} else if (state === "picked") {
 		position.pick(outcome);
@@ -91,10 +91,10 @@ const applyReviewState = (position, state) => {
 			VERDICT_RIGHT,
 			VERDICT_WRONG,
 			REVIEW_QUEEN,
-			"special-miss",
-			"jack",
-			"king",
-			"reverse",
+			"king-missed",
+			"jack-answered",
+			"king-answered",
+			"ace-answered",
 		].includes(state)
 	) {
 		position.answer(outcome);
@@ -125,9 +125,10 @@ const buildDeferredReviewTable = (gameId, parameters, screen) => {
 		});
 		return buildScriptedEnd(table, reviewGames[gameId], {
 			cards: reviewCards,
-			end: parameters.get(readForestParameterNames().end) ?? END_REVIEW.early,
+			end:
+				parameters.get(readForestParameterNames().finish) ?? END_REVIEW.early,
 			outcome:
-				parameters.get(readForestParameterNames().outcome) ??
+				parameters.get(readForestParameterNames().places) ??
 				(table.seats.length === 1 ? END_OUTCOME.oneSeat : END_OUTCOME.one),
 		});
 	}
@@ -138,11 +139,11 @@ const buildDeferredReviewTable = (gameId, parameters, screen) => {
 const readLastCardReviewInputs = (parameters) => {
 	const value =
 		parameters.get(readForestParameterNames().seats) ??
-		(parameters.has(readForestParameterNames().face)
+		(parameters.has(readForestParameterNames().example)
 			? config.seats.chosen
 			: String(configuredSeats.length));
 	const stressArea = stressAreas.get(
-		parameters.get(readForestParameterNames().face),
+		parameters.get(readForestParameterNames().example),
 	);
 	const areas =
 		stressArea && !faceAreas.has(stressArea)
@@ -211,24 +212,28 @@ const findReviewOpening = ({
 	return table;
 };
 
-const buildLastCardReviewTable = (gameId, parameters, { state, screen }) => {
+const buildLastCardReviewTable = (
+	gameId,
+	parameters,
+	{ state, screen, pause, secondsLeft },
+) => {
 	const { areas, cards, seatCount } = readLastCardReviewInputs(parameters);
 	const effectState =
 		{
-			suit: JOKER_KIND_ID,
-			remove: QUEEN_KIND,
-			queen: QUEEN_KIND,
-			"special-miss": KING_KIND,
-			jack: JACK_KIND,
-			king: KING_KIND,
-			reverse: ACE_KIND,
+			"suit-choice": JOKER_KIND_ID,
+			"card-removal": QUEEN_KIND,
+			"queen-answered": QUEEN_KIND,
+			"king-missed": KING_KIND,
+			"jack-answered": JACK_KIND,
+			"king-answered": KING_KIND,
+			"ace-answered": ACE_KIND,
 		}[state] ?? parameters.get(readForestParameterNames().card);
 	const face =
-		parameters.get(readForestParameterNames().face) ??
+		parameters.get(readForestParameterNames().example) ??
 		parameters.get(readForestParameterNames().card) ??
 		(!effectState ? config.cardReviews.defaultFace : null);
 	const wanted = face ? faceIds[face] : null;
-	const needsQuestion = state && !["choose", "joker-ready"].includes(state);
+	const needsQuestion = state && !["your-turn", "joker-ready"].includes(state);
 	const position = buildReviewPosition(reviewGames[gameId], parameters, {
 		cards,
 		areas,
@@ -248,26 +253,33 @@ const buildLastCardReviewTable = (gameId, parameters, { state, screen }) => {
 	if (screen === PAGE_SCREEN.end)
 		return buildScriptedEnd(position.table, reviewGames[gameId], {
 			cards,
-			end: parameters.get(readForestParameterNames().end) ?? END_REVIEW.early,
+			end:
+				parameters.get(readForestParameterNames().finish) ?? END_REVIEW.early,
 			outcome:
-				parameters.get(readForestParameterNames().outcome) ??
+				parameters.get(readForestParameterNames().places) ??
 				(seatCount === SHARED_SECOND_SEATS
 					? END_OUTCOME.sharedSecond
 					: END_OUTCOME.one),
 		});
-	if (needsQuestion && state !== "played") applyReviewState(position, state);
+	if (needsQuestion && (state !== "question" || pause || secondsLeft))
+		applyReviewState(position, { state, pause, secondsLeft });
 	return position.table;
 };
 
 const buildReviewTable = (gameId, parameters) => {
-	const state = parameters.get(readForestParameterNames().state),
+	const { state, pause, secondsLeft } = readReviewMoment(parameters),
 		screen = parameters.get(readForestParameterNames().screen);
 	if (gameId === GAME.flash) return buildFlashReviewPosition(parameters);
 	if (cycleReviewStates.includes(state))
 		return buildCycleReview(reviewGames[gameId], parameters, reviewCards);
 	if (gameId !== GAME.lastCard)
 		return buildDeferredReviewTable(gameId, parameters, screen);
-	return buildLastCardReviewTable(gameId, parameters, { state, screen });
+	return buildLastCardReviewTable(gameId, parameters, {
+		state,
+		screen,
+		pause,
+		secondsLeft,
+	});
 };
 
 export const buildTableReviewRecords = () => {
@@ -292,23 +304,11 @@ export const buildReviewTables = (rows) => {
 	const groups = {};
 	for (const { page, state: address } of rows) {
 		const parameters = new URLSearchParams(address);
-		const gameId =
-			parameters.get(readForestParameterNames().game) ?? GAME.lastCard;
-		if (
-			gameId !== GAME.lastCard &&
-			!parameters.has(readForestParameterNames().state) &&
-			parameters.get(readForestParameterNames().screen) !== PAGE_SCREEN.end
-		)
-			continue;
+		const gameId = parameters.get(readForestParameterNames().game);
 		if (
 			page !== HOME_ADDRESS ||
 			!Object.hasOwn(reviewGames, gameId) ||
-			parameters.has(readForestParameterNames().step) ||
-			parameters.get(readForestParameterNames().screen) === PAGE_SCREEN.setup ||
-			!listTableAddressParameters(readForestParameterNames()).some(
-				(name) =>
-					name !== readForestParameterNames().game && parameters.has(name),
-			)
+			!hasTableAddress(parameters, readForestParameterNames())
 		)
 			continue;
 		const table = buildReviewTable(gameId, parameters);
@@ -317,8 +317,7 @@ export const buildReviewTables = (rows) => {
 			group = { fields: {}, positions: {} };
 			groups[gameId] = group;
 		}
-		parameters.sort();
-		const key = gameId === GAME.lastCard ? address : parameters.toString();
+		const key = buildPreparedTableKey(parameters, readForestParameterNames());
 		group.positions[key] = buildPackedReviewPosition(table, group.fields);
 	}
 	return Object.fromEntries(

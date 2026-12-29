@@ -10,7 +10,7 @@ import {
 	PORT,
 	VIEWS,
 	builtAddress,
-} from "../support/look/catalogue-page.mjs";
+} from "../support/look/built-pages.mjs";
 import { inspect } from "../support/look/measure-bar-overlap.mjs";
 import { openPreviewFixture } from "../support/preview-fixture.mjs";
 import { registerBarWindowScrollCases } from "./register-bar-window-scroll-cases.mjs";
@@ -38,56 +38,56 @@ const CASES = [
 	{
 		product: "cloudballoon",
 		name: "leave",
-		state: "?state=question&dialog=leave",
+		state: "?screen=question&dialog=leave",
 		selector: "#dialog-leave:modal",
 	},
 	{
 		product: "cloudballoon",
 		name: "away",
-		state: "?state=question&dialog=away",
+		state: "?screen=question&pause=tab-hidden",
 		selector: "#dialog-away:modal",
 	},
 	{
 		product: "cloudballoon",
 		name: "notice",
-		state: "?state=home&notice=1",
+		state: "?screen=home&notice=progress-lost",
 		selector: ".page-notice:popover-open",
 	},
 	{
 		product: "cloudforest",
 		name: "notice",
-		state: "?notice=unavailable",
+		state: "?screen=home&notice=storage-unavailable",
 		selector: ".page-notice:popover-open",
 	},
 	{
 		product: "cloudforest",
 		name: "setup",
-		state: "?step=2",
+		state: "?screen=setup&step=players&game=last-card",
 		selector: "#set:modal",
 	},
 	{
 		product: "cloudforest",
 		name: "settings",
-		state: "?step=3",
+		state: "?screen=setup&step=game&game=last-card",
 		selector: "#set:modal",
 	},
 	{
 		product: "cloudforest",
 		name: "pause",
-		state: "?state=choose",
+		state: "?screen=table&game=last-card&state=your-turn",
 		selector: "[data-pause-window] #cover",
 		press: "#pause",
 	},
 	{
 		product: "cloudforest",
 		name: "question",
-		state: "?state=picked",
+		state: "?screen=table&game=last-card&state=picked",
 		selector: "#question-window[open]",
 	},
 	{
 		product: "cloudforest",
 		name: "suit",
-		state: "?state=suit",
+		state: "?screen=table&game=last-card&state=suit-choice",
 		selector: ".name-suit",
 	},
 	{

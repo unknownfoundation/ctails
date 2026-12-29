@@ -6,12 +6,6 @@
 		opacity: 0;
 	}
 }
-@keyframes rays-widen {
-	from {
-		opacity: 0;
-		transform: scale(0.12);
-	}
-}
 @keyframes stamp {
 	from {
 		opacity: 0;
@@ -40,19 +34,6 @@
 	}
 	65% {
 		transform: rotate(var(--owl-tilt-fore)) scaleX(0.96);
-	}
-}
-@keyframes eyelid-blink {
-	0%,
-	100% {
-		scale: 1 0;
-	}
-	18%,
-	30% {
-		scale: 1 1;
-	}
-	42% {
-		scale: 1 0;
 	}
 }
 /* The head tucks before the body curls, so the standing and curled drawings meet in one motion. */
@@ -119,20 +100,6 @@
 	100% {
 		opacity: 0;
 		transform: scale(0.86);
-	}
-}
-@keyframes curl-ground {
-	0%,
-	6% {
-		transform: none;
-	}
-	22%,
-	72% {
-		transform: translateX(var(--curl-ground-x)) scaleX(0.72);
-	}
-	86%,
-	100% {
-		transform: none;
 	}
 }
 

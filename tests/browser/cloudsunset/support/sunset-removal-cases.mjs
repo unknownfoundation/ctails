@@ -97,7 +97,7 @@ const checkSunsetRemovals = async (page) => {
 		"clearing a live search preserves other parameters",
 	);
 
-	const conflicting = new URL("?q=zzzz#amazon-chime", page.address);
+	const conflicting = new URL("?search=zzzz#amazon-chime", page.address);
 	await page.open(conflicting.href);
 	await page.until(
 		() => document.documentElement.classList.contains("is-live"),

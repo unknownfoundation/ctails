@@ -99,14 +99,16 @@ const FLASH_BOARD_CARDS = 20;
 
 it("every opening can render its scene from the shipped board script", () => {
 	for (const [rule, query, state] of [
-		[lastCardGame, "?state=choose", "choose"],
-		[ladder, "game=ladder&state=choose", "choose"],
-		[collect, "game=collect&state=ready", "ready"],
-		[flash, "game=flash&state=pick", "pick"],
+		[lastCardGame, "?screen=table&game=last-card&state=your-turn", "choose"],
+		[ladder, "screen=table&game=ladder&state=your-turn", "choose"],
+		[collect, "screen=table&game=collect&state=your-turn", "ready"],
+		[flash, "screen=table&game=flash&state=your-turn", "pick"],
 	]) {
 		const { positions, fields } = part(`review-${rule.id}`);
+		const tableAddress = new URLSearchParams(query);
+		tableAddress.sort();
 		const table = Object.fromEntries(
-			Object.entries(positions[query]).map(([key, index]) => [
+			Object.entries(positions[tableAddress.toString()]).map(([key, index]) => [
 				key,
 				fields[key][index],
 			]),

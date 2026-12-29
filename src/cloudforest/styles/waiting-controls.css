@@ -1,0 +1,33 @@
+/* The Rules link stays usable when a game's opener is unavailable. */
+/* The family choice rule has four classes for the cursor and five for its face. */
+:root
+	:is(
+		.portrait-option:disabled,
+		.game-open:disabled,
+		.pick:disabled,
+		.critter.critter-owl:disabled
+	),
+.game.is-off {
+	cursor: not-allowed;
+}
+:root[data-product="cloudforest"]
+	:is(.portrait-option:disabled, .game.is-off, .critter.critter-owl:disabled) {
+	background: var(--local-well);
+	color: var(--local-soft);
+	box-shadow: none;
+	outline: var(--surface-hair) solid var(--local-soft);
+	outline-offset: calc(var(--surface-hair) * -1);
+}
+/* An image keeps its identifying colours and the owner's badge stays legible. */
+.portrait-option:disabled img {
+	opacity: var(--waiting-portrait-opacity, 1);
+}
+.pick:disabled > .card {
+	filter: brightness(var(--waiting-brightness, 1));
+}
+.game.is-off h3 {
+	color: inherit;
+}
+.games > .game.is-off:is(:hover, :active) {
+	translate: none;
+}

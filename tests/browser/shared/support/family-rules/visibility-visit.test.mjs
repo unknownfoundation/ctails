@@ -220,11 +220,11 @@ it("reports each completed view and omits a view whose measurement fails", async
 it("measures the four Balloon narrow visits at their registered addresses and widths", async () => {
 	const product = "cloudballoon";
 	const states = [
-		"?state=right",
-		"?state=wrong",
-		"?state=longest-pair",
-		"?state=longest-pair&area=storage",
-		"?state=late",
+		"?screen=question&state=right",
+		"?screen=question&state=wrong",
+		"?screen=question&state=picked&example=longest-two-answers",
+		"?screen=question&state=picked&example=longest-two-answers&area=storage",
+		"?screen=question&state=time-up",
 	];
 	const result = await visit({ states, product, read: soundPage });
 	const narrow = result.observations.filter(
@@ -240,28 +240,30 @@ it("measures the four Balloon narrow visits at their registered addresses and wi
 	assert.deepEqual(narrow, [
 		{
 			product,
-			address: "cloudballoon/index.html?state=longest-pair",
+			address:
+				"cloudballoon/index.html?screen=question&state=picked&example=longest-two-answers",
 			width: 430,
 			height: 300,
 			action: "Balloon narrow view",
 		},
 		{
 			product,
-			address: "cloudballoon/index.html?state=longest-pair&area=storage",
+			address:
+				"cloudballoon/index.html?screen=question&state=picked&example=longest-two-answers&area=storage",
 			width: 430,
 			height: 300,
 			action: "Balloon narrow view",
 		},
 		{
 			product,
-			address: "cloudballoon/index.html?state=right",
+			address: "cloudballoon/index.html?screen=question&state=right",
 			width: 320,
 			height: 568,
 			action: "Balloon narrow view",
 		},
 		{
 			product,
-			address: "cloudballoon/index.html?state=wrong",
+			address: "cloudballoon/index.html?screen=question&state=wrong",
 			width: 320,
 			height: 568,
 			action: "Balloon narrow view",

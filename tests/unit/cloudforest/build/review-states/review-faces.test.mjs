@@ -13,7 +13,7 @@ it("chooses the two longest text faces and preserves configured faces", () => {
 	};
 	assert.deepEqual(selectReviewFaces(forest, { hero: "other" }), {
 		hero: "other",
-		clue: "beta",
-		explanation: "alpha",
+		"long-clue": "beta",
+		"longest-explanation": "alpha",
 	});
 });

@@ -6,13 +6,14 @@ import { REPORT_FOLDERS } from "../../shared/config/report-folders.mjs";
 import { SITE_GATES, GATE_RUN } from "./settings.mjs";
 import { findTestSummaryProblem } from "./find-test-summary-problem.mjs";
 import "../../shared/require-node-version.mjs";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import {
 	closeSync,
 	mkdirSync,
 	openSync,
 	readFileSync,
 	renameSync,
+	unlinkSync,
 	writeSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -30,12 +31,8 @@ const ONE_SUCCESSFUL_CHECK = /^all: 1 checks run, 0 failed$/;
 
 const node = process.execPath;
 
-const writeGateOutcome = (
-	gate,
-	result,
-	{ output, receipt: { count, results, writeRecord } },
-) => {
-	const { testSummary, browserSummary, name } = gate;
+const judgeGateOutcome = (gate, { result, output }, writeRecord) => {
+	const { testSummary, browserSummary, name, count } = gate;
 
 	const terminalLine = output.trimEnd().split("\n").at(-1);
 	let problem;
@@ -53,44 +50,53 @@ const writeGateOutcome = (
 		}
 	}
 
-	if (result.status === 0 && !problem) {
-		results.passed.push(name);
-	} else {
-		const failed = FAILED_CHECK_SUMMARY.exec(output)?.[1];
-		results.failed.push(failed ? `${name} (${failed})` : name);
-		if (problem) writeRecord(`${name}: ${problem}\n`);
-	}
+	if (result.status === 0 && !problem)
+		return { status: "passed", detail: name };
+	const failed = FAILED_CHECK_SUMMARY.exec(output)?.[1];
+
+	if (problem) writeRecord(`${name}: ${problem}\n`);
+
+	return { status: "failed", detail: failed ? `${name} (${failed})` : name };
 };
 
-const runGateCommand = (
-	command,
-	args,
-	{ root, name, journal: { file, readChildOutput, writeRecord } },
-) => {
+const runGateCommand = async (command, args, { root, name, temporary }) => {
 	const started = Date.now();
-
-	writeRecord(`\n$ ${[command, ...args].join(" ")}\n`);
-
 	const environment = buildTestChildEnvironment(process.env, {
 		reviewAddresses: ["review-build", "review-checks", "browser"].includes(
 			name,
 		),
 		buildReady: name === "integration-tests" || name === "browser",
 	});
-	const result = spawnSync(command, args, {
-		cwd: root,
-		env: environment,
-		stdio: ["ignore", file, file],
-	});
-	const output = readChildOutput();
+	const file = openSync(temporary, "wx");
+	let result;
+	let output;
 
-	process.stdout.write(output);
-	if (result.error) writeRecord(`${result.error.message}\n`);
-	writeRecord(
-		`${name}: exit ${result.status ?? result.signal ?? "error"}, ${Date.now() - started} ms\n`,
-	);
+	// Sharing one descriptor per child preserves the order of its two streams.
+	try {
+		result = await new Promise((resolve) => {
+			const child = spawn(command, args, {
+				cwd: root,
+				env: environment,
+				stdio: ["ignore", file, file],
+			});
 
-	return { result, output };
+			child.once("error", (error) => resolve({ error }));
+			child.once("close", (status, signal) => resolve({ status, signal }));
+		});
+		output = readFileSync(temporary, "utf8");
+	} finally {
+		closeSync(file);
+		unlinkSync(temporary);
+	}
+	const elapsed = Date.now() - started;
+	const exit = result.status ?? result.signal ?? "error";
+	const diagnostic = result.error ? `${result.error.message}\n` : "";
+
+	return {
+		result,
+		output,
+		transcript: `\n$ ${[command, ...args].join(" ")}\n${output}${diagnostic}${name}: exit ${exit}, ${elapsed} ms\n`,
+	};
 };
 
 const prepareGate = (command, root) => {
@@ -98,32 +104,27 @@ const prepareGate = (command, root) => {
 		requireBuildManifest(root, REPOSITORY_LAYOUT.packageManifest);
 };
 
-const runGate = (gate, { results, execute, prepare, writeRecord }) => {
-	const { name, command = node, requires } = gate;
-	const { args, count } = gate;
+const runGate = async (gate, { execute, prepare, writeRecord }, completed) => {
+	const { name, command = node, args, requires } = gate;
+	const missing = [requires ?? []]
+		.flat()
+		.filter((dependency) => completed.get(dependency)?.status !== "passed");
 
-	const required = [requires ?? []].flat();
-	const missing = required.filter(
-		(dependency) => !results.passed.includes(dependency),
-	);
 	if (missing.length) {
-		results.blocked.push(`${name} (requires ${missing.join(", ")})`);
-		return;
+		return {
+			status: "blocked",
+			detail: `${name} (requires ${missing.join(", ")})`,
+		};
 	}
 	try {
 		prepare(command);
 	} catch (error) {
-		results.blocked.push(`${name} (${error.message})`);
-
-		return;
+		return { status: "blocked", detail: `${name} (${error.message})` };
 	}
 
-	const { result, output } = execute(command, args, name);
-
-	writeGateOutcome(gate, result, {
-		output,
-		receipt: { count, results, writeRecord },
-	});
+	const receipt = await execute(command, args, name);
+	if (receipt.transcript) writeRecord(receipt.transcript);
+	return judgeGateOutcome(gate, receipt, writeRecord);
 };
 
 const readCheckNames = (root) =>
@@ -131,14 +132,26 @@ const readCheckNames = (root) =>
 		({ name }) => name,
 	);
 
-export const executeSiteGates = (gates, { execute, prepare, writeRecord }) => {
-	const results = { passed: [], failed: [], blocked: [], due: [] };
-	for (const gate of gates)
-		runGate(gate, { results, execute, prepare, writeRecord });
+export const executeSiteGates = async (
+	gates,
+	{ execute, prepare, writeRecord },
+) => {
+	const completed = new Map();
+	const results = { passed: [], failed: [], blocked: [] };
+	for (const gate of gates) {
+		const { status, detail } = await runGate(
+			gate,
+			{ execute, prepare, writeRecord },
+			completed,
+		);
+		completed.set(gate.name, { status });
+		results[status].push(detail);
+	}
+
 	return results;
 };
 
-export const runGates = (label, gates, { filename, root = ROOT }) => {
+export const runGates = async (label, gates, { filename, root = ROOT }) => {
 	const kind = label === "check" ? "checks" : "tests";
 	const reportFolder = REPORT_FOLDERS[kind];
 	const folder = resolveReportPath(join(root, reportFolder), {
@@ -152,35 +165,31 @@ export const runGates = (label, gates, { filename, root = ROOT }) => {
 	const temporary = join(folder, `${filename}.${process.pid}`);
 	const file = openSync(temporary, "wx");
 	let results;
-	let offset = 0;
+	let sequence = 0;
 	const writeRecord = (output) => {
-		offset += writeSync(file, output);
+		writeSync(file, output);
 		process.stdout.write(output);
 	};
-	const readChildOutput = () => {
-		const output = readFileSync(temporary).subarray(offset).toString("utf8");
 
-		offset += Buffer.byteLength(output);
-
-		return output;
-	};
-
-	const journal = { file, readChildOutput, writeRecord };
 	try {
-		results = executeSiteGates(gates, {
+		results = await executeSiteGates(gates, {
 			execute: (command, args, name) =>
-				runGateCommand(command, args, { root, name, journal }),
+				runGateCommand(command, args, {
+					root,
+					name,
+					temporary: `${temporary}.${sequence++}`,
+				}),
 			prepare: (command) => prepareGate(command, root),
 			writeRecord,
 		});
-		const { passed, failed, blocked, due } = results;
+		const { passed, failed, blocked } = results;
 		const names =
-			["failed", "blocked", "due"]
+			["failed", "blocked"]
 				.filter((status) => results[status].length)
 				.map((status) => `${status}: ${results[status].join(", ")}`)
 				.join(" / ") || "none";
 		writeRecord(
-			`${label} | ${passed.length} groups passed, ${failed.length} failed, ${blocked.length} blocked, ${due.length} due | ${names} | log ${relativeLog}\n`,
+			`${label} | ${passed.length} groups passed, ${failed.length} failed, ${blocked.length} blocked | ${names} | log ${relativeLog}\n`,
 		);
 	} finally {
 		closeSync(file);
@@ -239,5 +248,5 @@ export const runSiteGate = (
 };
 
 if (import.meta.main) {
-	process.exitCode = runSiteGate(process.argv.slice(2));
+	process.exitCode = await runSiteGate(process.argv.slice(2));
 }

@@ -14,8 +14,6 @@ let readSetupAreas;
 
 let startGame;
 
-let isSetupReview;
-
 export let isGameStorageUnavailable;
 
 export const startReplacementGame = async (game) => {
@@ -45,7 +43,7 @@ export const takeLostGame = () => {
 };
 
 export const showAnswerStorageNotice = () => {
-	if (!(isSetupReview() || isGameStorageUnavailable))
+	if (!isGameStorageUnavailable)
 		showForestNotice("notice.history", showAnswerStorageNotice);
 };
 
@@ -55,14 +53,9 @@ export const showGameStorageNotice = () => {
 	showForestNotice("notice.store", showGameStorageNotice);
 };
 
-export const startLostGameRecovery = ({
-	readAreas,
-	startTable,
-	isSetupReview: isSetupReviewInput,
-}) => {
+export const startLostGameRecovery = ({ readAreas, startTable }) => {
 	readSetupAreas = readAreas;
 	startGame = startTable;
-	isSetupReview = isSetupReviewInput;
 	lostGame = null;
 	isGameStorageUnavailable = false;
 
@@ -70,8 +63,6 @@ export const startLostGameRecovery = ({
 		lost: (game) => {
 			lostGame = game ?? gameData.firstGame;
 		},
-		notice: () => {
-			if (!isSetupReview()) showGameStorageNotice();
-		},
+		notice: showGameStorageNotice,
 	};
 };

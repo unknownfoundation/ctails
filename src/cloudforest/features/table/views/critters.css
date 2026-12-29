@@ -150,7 +150,7 @@
 	}
 }
 @media (--condition-precise-hover) {
-	.critter:hover .critter-body {
+	.critter:where(:enabled):hover .critter-body {
 		translate: 0 calc(var(--hop) * -1);
 		transition: translate calc(var(--dur-lift) * var(--motion-share))
 			var(--easing-out);

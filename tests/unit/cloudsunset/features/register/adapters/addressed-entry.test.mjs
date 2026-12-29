@@ -12,7 +12,7 @@ import { registerFixture } from "../../../../../fixtures/cloudsunset/register-fi
 test("reads selected day and fragment without decoding native location", (t) => {
 	const page = registerFixture(t, {
 		globals: true,
-		address: "?at=2027-01-05#public-%25",
+		address: "?day=2027-01-05#public-%25",
 	});
 	startRegisterPage(page.settings, () => undefined, page.browser);
 	assert.equal(readAddressDay(), "2027-01-05");
@@ -22,11 +22,11 @@ test("reads selected day and fragment without decoding native location", (t) => 
 test("clearing an entry address keeps the query and scrolls to the supplied group", (t) => {
 	const page = registerFixture(t, {
 		globals: true,
-		address: "?q=old#old-service",
+		address: "?search=old#old-service",
 	});
 	startRegisterPage(page.settings, () => undefined, page.browser);
 	scrollToRegisterGroup("end-date-set");
-	assert.equal(page.location.search + page.location.hash, "?q=old");
+	assert.equal(page.location.search + page.location.hash, "?search=old");
 	assert.deepEqual(page.landings, [["end-date-set", "start"]]);
 });
 

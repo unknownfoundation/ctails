@@ -174,8 +174,6 @@ const fileGroups = {
 		cloudforest/build/templates/foot-content cloudforest/build/templates/masthead
 
 		cloudforest/build/review-states/review-cases-page cloudforest/build/templates/render-script-words
-		 shared/controls/render-choice-face
-		shared/sources/render-source-address
 		shared/sources/source-links shared/sources/web-search-config
 		shared/sources/render-web-search shared/sources/web-search shared/windows/render-about-body
 		shared/windows/credits shared/windows/render-maker-link
@@ -200,7 +198,7 @@ const fileGroups = {
 
 		shared/addresses/addresses
 		shared/windows/bundled-credits shared/controls/clock-figure shared/markup/escape
-		shared/addresses/read-fragment-id
+		shared/addresses/read-calendar-day shared/addresses/read-fragment-id
 		shared/sources/source-addresses shared/sources/source-policy shared/adapters/build-seeded-random
 	`,
 };

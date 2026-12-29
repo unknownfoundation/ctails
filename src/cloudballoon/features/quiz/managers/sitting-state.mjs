@@ -5,16 +5,13 @@ import {
 	readQuizElement,
 } from "../../../adapters/page-elements.mjs";
 import { buildQuestionCardCopy } from "../adapters/quiz-elements.mjs";
-import { buildSittingOpening } from "../engine/sitting.mjs";
 import { paintQuestionList } from "../views/live-question.mjs";
 
 export const sittingState = {
 	sitting: null,
 	liveCard: null,
 	random: null,
-	isReviewClockHeld: false,
 	sittingNumber: 0,
-	reviewSittingId: null,
 };
 
 export let list, shell;
@@ -24,8 +21,6 @@ let lastAcceptedParts = [];
 let arePartsReady = false;
 
 export const hasActiveSitting = () => Boolean(sittingState.sitting);
-
-export const isReviewClockHeld = () => Boolean(sittingState.isReviewClockHeld);
 
 export const readActiveQuizParts = () =>
 	arePartsReady ? lastAcceptedParts : [];
@@ -75,17 +70,4 @@ export const stopSitting = () => {
 
 export const applyNextSittingId = () => {
 	return ++sittingState.sittingNumber;
-};
-
-export const startReviewClockHold = () => {
-	sittingState.isReviewClockHeld = true;
-};
-
-export const stopReviewClockHold = () => {
-	sittingState.isReviewClockHeld = false;
-};
-
-export const startReviewSitting = (options) => {
-	applySitting(buildSittingOpening(options).state);
-	sittingState.reviewSittingId = sittingState.sitting.sittingId;
 };

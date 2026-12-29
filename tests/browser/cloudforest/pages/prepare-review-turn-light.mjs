@@ -3,7 +3,7 @@ import { test } from "../../shared/support/register-case.mjs";
 import { runTableReviewAtWidths } from "../support/table-preview.mjs";
 
 export const prepareReviewTurnLight = ({ shadePattern: caseShadePattern }) => {
-	const collect = "?game=collect&state=ready";
+	const collect = "?screen=table&game=collect&state=your-turn";
 	const spotlight = () => {
 		const pool =
 			document.querySelector(".action-light") ??
@@ -40,7 +40,7 @@ export const prepareReviewTurnLight = ({ shadePattern: caseShadePattern }) => {
 						[collect, false],
 						[`${collect}&seats=2`, false],
 						[`${collect}&seats=3`, false],
-						["?game=collect&state=must-take", true],
+						["?screen=table&game=collect&state=must-draw", true],
 					]) {
 						await open(query, width);
 						const {

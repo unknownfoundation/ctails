@@ -22,9 +22,23 @@ Lazy loading keeps the first page small and lets it work both from disk and over
 
 ## Review Builds
 
-Enable review addresses with `SITE_REVIEW_ADDRESSES=1 npm run build` before the registered address suites. The plain build supports public addresses. Its publication check refuses review-only queries. Cloud Sunset's date query is public. The integration suite prepares its own review build when needed and restores the previous distribution.
+Set `SITE_STATE_ADDRESSES_ENABLED=1 npm run build` for registered cases. Publication checks reject review queries. Cloud Sunset's date query is public. The integration suite prepares its own review build when needed and restores the previous distribution.
 
 Keep independent plain and review distributions when comparing revisions. Use `npm run report:build-comparison -- compare` with the base and candidate revisions, or a revision and a working tree. Supply its required absolute scratch folder outside tracked files. The [build comparison tool](../../scripts/run/build-golden/build-golden.mjs) builds each input with its own sources, records hashes and reports added, removed and changed delivered files. An empty or missing build gives no evidence of preserved output. See [Commands](commands.md) for arguments and [Tests](tests.md#page-and-tree-comparisons) for the proof to select.
+
+## Design System
+
+`npm run design-system` serves Cloud Forest, Cloud Soup, Cloud Balloon and Cloud Sunset in `reports/design-system/`. Choose Desktop 1440 × 900, Tablet 768 × 1024 and Mobile 360 × 740. Orientation turns the last two to 1024 × 768 or 740 × 360. Share the menu address to reopen the same group, choice and device. The list scrolls beside the picture. Switch sites in the menu or the family bar to keep the same choice where available. Otherwise the new site opens at its first choice.
+
+Each site passes its parameter records to `buildReviewOpening` in the head. The transparent page measures controls and takes focus. `startPage` settles on the requested screen, even during loading or failure. The shared entry restores opacity and drops the hook. The last picture stays until the next page has loaded, released its screen and, for an animation with a press, received the click. A new frame fits under controls or uses the full height below stacked lists. Below half scale, scroll for height.
+
+Describe each new parameter in the site's `parameters.mjs`, including the allowed values and whether the page waits for it. In the page registry, give the address a `group` and a `choice` and write what the reader sees in `shows`. For example, Balloon opens a question with `?screen=question`. Give the group a title and its choice a label in `scripts/design-system/menu-labels.mjs`. Their order sets the menu order. A choice needs a unique name only within its group. Use `device: "mobile"` for a phone view.
+
+Animations use the same pair of keys with `plays`. With `press`, the menu ends short entrances and presses next frame. Otherwise it replays the entrance. `sounds` names sounds in `config/sounds.mjs`.
+
+Open again reloads a page. Play again restarts an animation. The menu allows three seconds from the choice through loading and release to the click. At the limit it keeps the last picture and names the page or the missing or disabled control. Opening a pressed animation in a new tab takes you to the starting page.
+
+The sound buttons play a sample without saving a preference. Forest groups them by the moment you hear them. Colours lists the colours each site uses, with headings from the menu labels. `scripts/design-system/samples/<site>/` feeds the scratch build. Soup shows one area and two cards.
 
 ## Browser Support
 
@@ -32,4 +46,4 @@ Use current Chrome, Edge, Safari or Firefox. The delivered styles require native
 
 ## Release
 
-GitHub Pages publishes on pushes to main or manual dispatch. After installing dependencies and checking the version against the base commit where applicable, the workflow runs the check gate, prepares a review build, runs the review-build checks and builds the plain distribution for upload. Pull requests run those checks and builds without publishing. The developers run the applicable tests by hand and the owners run the full browser wall before publication. Follow [Release Version](commands.md#release-version) before a release.
+GitHub Pages publishes on pushes to main or manual dispatch. After installing dependencies and checking the version against the base commit where applicable, the workflow runs the check gate, prepares a review build, runs the review-build checks and builds the plain distribution for upload. The developers run the applicable tests by hand and the owners run the full browser wall before publication. Follow [Release Version](commands.md#release-version) before a release.

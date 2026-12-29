@@ -1,6 +1,6 @@
 export default {
 	$description:
-		"The family's shared parts, drawn once. It comes after the faces and the scale's and the palettes'\n   tokens. Every length, radius, size and duration names a step of the scale; every colour is a role of the\n   palettes, read through the layer a part sits on (the --local-* names below). Motion is transform and opacity\n   only. Part one: the parts (carried into the products).\n   Part two, at the end: the design system's sheet itself, not for the products.",
+		"The family's shared parts, drawn once. It comes after the faces and the scale's and the palettes'\n   tokens. Every length, radius, size and duration names a step of the scale; every colour is a role of the\n   palettes, read through the layer a part sits on (the --local-* names below). Motion is transform and opacity\n   only.",
 	items: [
 		{
 			selector: ":root",
@@ -216,18 +216,6 @@ export default {
 					$value: "180deg",
 					$type: "dimension",
 					$description: "A half turn shows the other face of a card.",
-				},
-				{
-					name: "--pulse",
-					$value: "var(--duration-6)",
-					$description: "the slow pulse of the last ten seconds, once in 1.4 s",
-				},
-				{
-					name: "--pulse-to",
-					$value: "1.25",
-					$type: "number",
-					$description:
-						"The last-seconds pulse grows enough to catch the eye while leaving its surrounding controls in place.",
 				},
 				{
 					name: "--timer-bar-height",

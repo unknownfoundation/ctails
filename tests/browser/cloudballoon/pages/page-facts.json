@@ -1,7 +1,7 @@
 [
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=setup",
+		"state": "?screen=setup",
 		"steps": [
 			{
 				"press": ".length-choice:has(input[name=len][value=\"40\"])",
@@ -37,7 +37,7 @@
 	},
 	{
 		"page": "cloudballoon/index.html",
-		"state": "?state=evidence",
+		"state": "?screen=question&state=wrong&example=evidence",
 		"steps": [
 			{
 				"expect": ".is-current [data-explanation] .source-links a[data-stands-on]",

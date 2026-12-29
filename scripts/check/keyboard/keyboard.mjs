@@ -378,7 +378,8 @@ const readRefusedStartup = async (
 		settings: {
 			...settings,
 			reviewQuery: new URLSearchParams([
-				[settings.params.state ?? "state", "noscript"],
+				[settings.params.screen, "home"],
+				[settings.params.script, "off"],
 			]),
 		},
 		document: {

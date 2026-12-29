@@ -155,11 +155,11 @@ const settleProfileArrival = async ({
 		throw Error("Sunset did not settle");
 	if (
 		frame.address.startsWith("cloudballoon/") &&
-		!target.searchParams.has("at") &&
+		!target.searchParams.has("question-number") &&
 		!(await tab.js(
 			balloonArrivalExpression(
 				BALLOON_SETTLE_LIMIT,
-				target.searchParams.get("state"),
+				target.searchParams.get("script"),
 				frame.mode,
 			),
 		))

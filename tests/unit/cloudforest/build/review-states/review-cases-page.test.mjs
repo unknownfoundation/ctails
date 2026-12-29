@@ -37,8 +37,8 @@ it("only the review build lists the visible cases with their words, verdict and 
 	).states;
 	const addressOf = (id) =>
 		new URLSearchParams(cases.find((row) => row.id === id).state);
-	assert.equal(addressOf("S5.07").get("outcome"), "shared-first-2");
-	assert.equal(addressOf("S5.06").get("ceremony"), "1");
+	assert.equal(addressOf("S5.07").get("places"), "two-share-first");
+	assert.equal(addressOf("S5.06").get("awards"), "given");
 	// The five case sheets number their rows consecutively. The package test also reads the sheets themselves.
 	const expected = [19, 17, 15, 15, 14].flatMap((last, index) =>
 		Array.from(
@@ -54,7 +54,7 @@ it("only the review build lists the visible cases with their words, verdict and 
 			node.parent.parent.name === "article",
 	);
 	expected.unshift("P24");
-	assert.equal(addressOf("P24").get("notice"), "unavailable");
+	assert.equal(addressOf("P24").get("notice"), "storage-unavailable");
 	assert.deepEqual(
 		headings
 			.map((link) => readTextContent(link).trim().split(WHITESPACE_PATTERN)[0])
@@ -119,24 +119,30 @@ it("links every reachable end of all four games", () => {
 		.map((node) => node.attributes.href.replaceAll("&amp;", "&"));
 	assert.equal(new Set(matrix).size, 80);
 	for (const [index, outcomes] of [
-		["one-seat"],
-		["one", "all-tied"],
-		["one", "shared-first-2", "shared-second", "all-tied"],
-		["one", "shared-first-2", "shared-first-3", "shared-second", "all-tied"],
+		["one-player"],
+		["one-winner", "all-share-first"],
+		["one-winner", "two-share-first", "two-share-second", "all-share-first"],
+		[
+			"one-winner",
+			"two-share-first",
+			"three-share-first",
+			"two-share-second",
+			"all-share-first",
+		],
 	].entries()) {
 		for (const outcome of outcomes)
 			assert.ok(
 				matrix.includes(
 					"index.html?screen=end&game=flash&seats=" +
 						(index + 1) +
-						"&end=board-empty&outcome=" +
+						"&finish=board-empty&places=" +
 						outcome,
 				),
 			);
 	}
 	assert.ok(
 		matrix.includes(
-			"index.html?screen=end&game=collect&seats=4&end=decks&outcome=shared-first-2",
+			"index.html?screen=end&game=collect&seats=4&finish=decks-empty&places=two-share-first",
 		),
 	);
 });

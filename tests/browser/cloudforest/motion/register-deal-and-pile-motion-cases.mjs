@@ -77,7 +77,7 @@ const registerPointsDownOutlinedDeckHidesCases = ({ liveBindings, until }) => {
 		async () => {
 			await openTable({
 				page: liveBindings.page,
-				query: "?state=must-take",
+				query: "?screen=table&game=last-card&state=must-draw",
 				width,
 				height: width === 360 ? 780 : 847,
 			});
@@ -132,8 +132,12 @@ const registerPointsDownOutlinedDeckHidesCases = ({ liveBindings, until }) => {
         return [box.x+box.width/2,box.y+box.height/2,box.width];
       })`);
 			};
-			const last = await centres("?state=must-take"),
-				collectCentres = await centres("?game=collect&state=must-take");
+			const last = await centres(
+					"?screen=table&game=last-card&state=must-draw",
+				),
+				collectCentres = await centres(
+					"?screen=table&game=collect&state=must-draw",
+				);
 			for (const [deck, pile, lantern] of [last, collectCentres]) {
 				assert.ok(pile[2] > 0 && deck[0] < pile[0] && pile[0] < lantern[0]);
 			}

@@ -2,11 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";
 import { browser, sleep } from "../support/browser-session.mjs";
-import {
-	builtAddress,
-	DESKTOP,
-	PORT,
-} from "../support/look/catalogue-page.mjs";
+import { builtAddress, DESKTOP, PORT } from "../support/look/built-pages.mjs";
 import { openPreviewFixture } from "../support/preview-fixture.mjs";
 
 const PRODUCTS = ["cloudsoup", "cloudballoon", "cloudforest", "cloudsunset"];
@@ -40,7 +36,9 @@ test.describe("A family window reserves the page scrollbar", () => {
 			const loaded = await page.load(
 				builtAddress(
 					product,
-					forest ? "index.html?state=choose" : "index.html",
+					forest
+						? "index.html?screen=table&game=last-card&state=your-turn"
+						: "index.html",
 				),
 				DESKTOP,
 			);

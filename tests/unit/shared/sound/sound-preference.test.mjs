@@ -164,7 +164,7 @@ it("public and review sound visits share the stored preference across products",
 			{
 				bundle: BUNDLE_SETTINGS,
 				support: DELIVERY_SUPPORT,
-				environment: review ? { SITE_REVIEW_ADDRESSES: "1" } : {},
+				environment: review ? { SITE_STATE_ADDRESSES_ENABLED: "1" } : {},
 			},
 		);
 		runInNewContext(bundle, sandbox);

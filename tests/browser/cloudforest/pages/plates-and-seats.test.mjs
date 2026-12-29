@@ -39,15 +39,15 @@ readPageInputs();
 
 const games = ["last-card", "ladder", "collect", "flash"];
 
-const ready = ["choose", "choose", "ready", "pick"];
+const ready = games.map(() => "your-turn");
 
-const question = ["played", "question", "question", "question"];
+const question = games.map(() => "question");
 
-const verdict = ["special-miss", "up", "wrong", "late"];
+const verdict = ["king-missed", "rung-up", "wrong", "time-up"];
 
-const address = (game, state) => `?game=${game}&state=${state}`;
+const address = (game, state) => `?screen=table&game=${game}&state=${state}`;
 
-const table = "?state=choose";
+const table = "?screen=table&game=last-card&state=your-turn";
 
 const WINDOW_PAINT_TIME = 900;
 
@@ -229,7 +229,7 @@ test("the owl addresses the acting seat with a portrait and capitalised words at
 	try {
 		await openTable({
 			page: activePage,
-			query: "?game=collect&state=ready",
+			query: "?screen=table&game=collect&state=your-turn",
 			width: PHONE,
 		});
 		assert.ok(await activePage.press("document.querySelector('.critter-owl')"));
@@ -272,11 +272,11 @@ test("the owl addresses the acting seat with a portrait and capitalised words at
 // A seat's place mark on its portrait is drawn only when the seats' places differ.
 const WIDTHS = [360, 1440];
 
-const EQUAL_PLACES = "?state=choose";
+const EQUAL_PLACES = "?screen=table&game=last-card&state=your-turn";
 
-const DIFFERENT_PLACES = "?state=right";
+const DIFFERENT_PLACES = "?screen=table&game=last-card&state=right";
 
-const SETUP_OF_FOUR = "?step=3&game=last-card&seats=4";
+const SETUP_OF_FOUR = "?screen=setup&step=game&game=last-card&seats=4";
 
 const START_SETTLE = 600;
 

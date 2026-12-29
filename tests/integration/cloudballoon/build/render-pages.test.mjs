@@ -273,7 +273,7 @@ for (const fixtureCount of [1, 5, 19, 20, 21, 60]) {
 			return read(join(page, name));
 		};
 		const single = openBuiltQuiz(
-			"?state=setup&area=cost&length=60",
+			"?screen=setup&area=cost&quiz-length=60",
 			scratchBuilt,
 		);
 		await single.ready;
@@ -296,7 +296,7 @@ for (const fixtureCount of [1, 5, 19, 20, 21, 60]) {
 		assert.equal(new Set(dealt).size, expected);
 		assert.ok(dealt.every((id) => areas.cost.includes(id)));
 		const mixed = openBuiltQuiz(
-			"?state=setup&area=all&length=60",
+			"?screen=setup&area=all&quiz-length=60",
 			scratchBuilt,
 			4,
 		);

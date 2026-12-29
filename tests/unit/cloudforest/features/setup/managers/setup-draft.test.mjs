@@ -31,7 +31,7 @@ const setupPositionFor = async (
 	game,
 	{ height = 10, captions = true } = {},
 ) => {
-	const { dialog } = setup("step=3", test);
+	const { dialog } = setup("screen=setup&step=game&game=last-card", test);
 	await Promise.all([loadDecks(readSetupAreas()), applyAnswerIndex()]);
 	applySelectedGame(game);
 	showSetup(2);

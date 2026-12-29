@@ -80,7 +80,7 @@ const registerKeepPlayingEndGameRestoresCases = ({
 	});
 
 	test("Flash Next gives focus to the first live slot", async () => {
-		await page.open("?game=flash&state=marked&seats=1");
+		await page.open("?screen=table&game=flash&state=right&seats=1");
 		const card = ".flash-board button";
 		await page.press(move("next"), exists, card);
 		await assertFocus(page, card);
@@ -96,7 +96,7 @@ const checkTestAtViews3 = ({ testAtViews, page, playableHand }) => {
 		name: "show Ladder’s setup and clamped miss at both widths",
 		views: TABLE_VIEWPORTS,
 		run: async ({ width }) => {
-			await page.open("?step=3&game=ladder&seats=4");
+			await page.open("?screen=setup&step=game&game=ladder&seats=4");
 			await page.active("#set input[name=length]:checked");
 			const setup = await page.read(() => ({
 				heights: [...document.querySelectorAll("#set input[name=length]")].map(
@@ -119,7 +119,7 @@ const checkTestAtViews3 = ({ testAtViews, page, playableHand }) => {
 				},
 				String(width),
 			);
-			await page.open("?game=ladder&state=choose");
+			await page.open("?screen=table&game=ladder&state=your-turn");
 			const opening = await page.read(() => ({
 				rungs: [
 					...document.querySelectorAll(".seat:not([hidden]) progress"),
@@ -145,7 +145,7 @@ const checkTestAtViews3 = ({ testAtViews, page, playableHand }) => {
 				(await page.active(".owl-prompt")).text,
 				THIS_CARD_MOVES_YOU_PATTERN,
 			);
-			await page.open("?game=ladder&state=down");
+			await page.open("?screen=table&game=ladder&state=rung-down&seats=4");
 			await page.active("#question-window .verdict-wrong");
 			const affected = await page.read(
 				() => document.querySelector(".seat.is-turn").dataset.seat,
@@ -223,7 +223,7 @@ const registerCatalogueAboutDeckRemainReadableCases = ({
 		name: "End game holds the question under its confirmation at 320",
 		views: [NARROW_PHONE_VIEWPORT],
 		run: async () => {
-			await page.open("?state=played");
+			await page.open("?screen=table&game=last-card&state=question");
 			await page.press("#over", () => document.querySelector("#leave").open);
 			assert.deepEqual(
 				await page.read(() => [
@@ -247,7 +247,7 @@ const registerCatalogueAboutDeckRemainReadableCases = ({
 		name: "the four ending fireflies rise at distinct times inside the ceremony",
 		views: [DESKTOP_VIEWPORT],
 		run: async () => {
-			await page.open("?screen=end&ceremony=1");
+			await page.open("?screen=end&game=last-card&awards=given");
 			await page.until(
 				() =>
 					document
@@ -436,7 +436,7 @@ const checkTestAtViews2 = ({ testAtViews, page }) => {
 				),
 				"rules-ladder.html",
 			);
-			await page.open("?game=ladder&state=choose");
+			await page.open("?screen=table&game=ladder&state=your-turn");
 			assert.equal(
 				await page.read(() =>
 					document.querySelector("#rules-open").getAttribute("href"),

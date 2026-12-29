@@ -9,7 +9,7 @@ import { renderDocumentHead } from "../templates/document-head.mjs";
 import { renderPageFoot } from "../templates/foot-content.mjs";
 import { buildEndingReviewRows } from "./end-reviews.mjs";
 
-export const renderReviewCases = (buildStamp, pageAssets) => {
+export const renderReviewCases = (buildStamp, pageAssets, environment) => {
 	const { title, sections: groups, ends } = readReviewCases();
 	const sections = groups.map(
 		({ title: group, cases }) =>
@@ -66,6 +66,7 @@ export const renderReviewCases = (buildStamp, pageAssets) => {
 	);
 	return [
 		renderDocumentHead({
+			environment,
 			title: formatHtmlText(title),
 			description: formatHtmlText(title),
 		}),

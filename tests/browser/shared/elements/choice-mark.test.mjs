@@ -5,7 +5,7 @@ import { registerChoiceMarkObservations } from "../support/choice-mark-observati
 import assert from "node:assert/strict";
 import { test } from "../support/register-case.mjs";
 import { browser } from "../support/browser-session.mjs";
-import { PORT, VIEWS, builtAddress } from "../support/look/catalogue-page.mjs";
+import { PORT, VIEWS, builtAddress } from "../support/look/built-pages.mjs";
 import { openPreviewFixture } from "../support/preview-fixture.mjs";
 
 const PRODUCTS = ["cloudballoon", "cloudforest"];
@@ -16,9 +16,9 @@ const PRODUCTS_WITHOUT_MARKED_CHOICES = {
 	cloudsoup: [
 		"index.html",
 		"storage/amazon-efs/index.html",
-		"index.html?q=storage",
+		"index.html?search=storage",
 	],
-	cloudsunset: ["index.html", "index.html?q=glacier"],
+	cloudsunset: ["index.html", "index.html?search=glacier"],
 };
 
 const MARK =
@@ -37,11 +37,11 @@ const SHAPES = ["radio", "checkbox"];
 // the rows a product draws for itself, at the address that shows them
 const PRODUCT_ROWS = {
 	cloudballoon: [
-		"index.html?state=question",
-		"index.html?state=right",
-		"index.html?state=wrong",
+		"index.html?screen=question",
+		"index.html?screen=question&state=right",
+		"index.html?screen=question&state=wrong",
 	],
-	cloudforest: ["index.html?state=picked"],
+	cloudforest: ["index.html?screen=table&game=last-card&state=picked"],
 };
 
 // a mark within half a pixel of the middle is on the middle: the browser lays boxes on a fraction of a pixel

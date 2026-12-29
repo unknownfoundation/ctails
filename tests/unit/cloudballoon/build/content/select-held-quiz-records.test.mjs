@@ -7,7 +7,7 @@ import { readFixtureProductRecord } from "../../../../../scripts/shared/testing/
 import { formatWord } from "../../../../../src/cloudballoon/build/content/locales.mjs";
 import { buildQuestionView } from "../../../../../src/cloudballoon/features/quiz/managers/question-presentation.mjs";
 import { buildMissedAnswersView } from "../../../../../src/cloudballoon/features/quiz/managers/missed-answers-presentation.mjs";
-import { renderChoiceFace } from "../../../../../src/shared/controls/render-choice-face.mjs";
+import { renderChoiceFace } from "../../../../../src/cloudballoon/features/quiz/views/render-choice-face.mjs";
 import { formatHtmlText } from "../../../../../src/shared/markup/escape.mjs";
 import { renderSourceLinks } from "../../../../../src/shared/sources/source-links.mjs";
 import { builtDocument } from "../../../../fixtures/shared/built-document.mjs";

@@ -20,11 +20,11 @@ export const resolveReviewLength = (
 		: fallback;
 };
 
-export const findReviewQuestion = (questions, { example, state }) => {
+export const findReviewQuestion = (questions, { example, exampleName }) => {
 	if (example) {
 		return questions.find((candidate) => candidate.id === example.id);
 	}
-	if (state !== "wrong140") return null;
+	if (exampleName !== "long-wrong-answer") return null;
 	return [...questions].sort(
 		(first, second) =>
 			calculateLongestWrongStatementLength(second) -

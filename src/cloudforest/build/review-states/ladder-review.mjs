@@ -1,5 +1,4 @@
 // Registered Ladder scenes come from legal hands, turns and verdicts.
-import { SIGNAL_30_STATE } from "../../consts/resource-addresses.mjs";
 
 import { ACE_KIND, NUMBER_KIND } from "../../consts/deck-vocabulary.mjs";
 import {
@@ -7,6 +6,7 @@ import {
 	ACTION_PLAY,
 	ACTION_SHOW,
 	PAGE_SCREEN,
+	ANSWER_MODE_ALOUD,
 	VERDICT_LATE,
 	VERDICT_RIGHT,
 	VERDICT_WRONG,
@@ -14,7 +14,7 @@ import {
 import { readForestParameterNames } from "../content/page-addresses.mjs";
 import { maximumSeats } from "../content/page-settings.mjs";
 import { ladderGame } from "./deferred-games.mjs";
-import { buildReviewPosition, coverStates } from "./review-position.mjs";
+import { buildReviewPosition, readReviewMoment } from "./review-position.mjs";
 
 const HAND_SEED = 3;
 
@@ -30,7 +30,7 @@ const buildOpeningLadderReview = (parameters, state) => {
 	let position = buildReviewPosition(ladderGame, parameters, {
 		seed: HAND_SEED,
 	});
-	if (state === "down" && position.table.seats.length === maximumSeats) {
+	if (state === "rung-down" && position.table.seats.length === maximumSeats) {
 		for (
 			let seed = 0;
 			seed < REVIEW_SEED_LIMIT && !hasOpeningAce(position);
@@ -43,7 +43,8 @@ const buildOpeningLadderReview = (parameters, state) => {
 };
 
 export const buildLadderReviewPosition = (parameters) => {
-	const state = parameters.get(readForestParameterNames().state);
+	const names = readForestParameterNames();
+	const { state, pause, secondsLeft } = readReviewMoment(parameters);
 	const position = buildOpeningLadderReview(parameters, state);
 	const { move, answer } = position;
 	const playReviewCard = (kind) => {
@@ -59,19 +60,24 @@ export const buildLadderReviewPosition = (parameters) => {
 		answer(outcome);
 		move(ACTION_NEXT);
 	};
-	if (parameters.get(readForestParameterNames().screen) === PAGE_SCREEN.end) {
+	if (parameters.get(names.screen) === PAGE_SCREEN.end) {
 		while (!position.table.endReason) applyCompleteReviewTurn(VERDICT_RIGHT);
 		return position.table;
 	}
-	if (state === "choose") return position.table;
-	if (state === "down") {
+	if (state === "your-turn") return position.table;
+	const startsAboveBase =
+		state === "rung-down" ||
+		(state === "answer-shown" &&
+			parameters.get(names.answers) === ANSWER_MODE_ALOUD &&
+			parameters.get(names.seats) === "3");
+	if (startsAboveBase) {
 		applyCompleteReviewTurn(VERDICT_RIGHT, NUMBER_KIND);
 		for (const _seat of position.table.seats.slice(1))
 			applyCompleteReviewTurn(VERDICT_WRONG);
 	}
-	const rungChange = state === "down" || state === "up";
+	const rungChange = startsAboveBase || state === "rung-up";
 	const clampedMiss =
-		state === "down" && position.table.seats.length === maximumSeats;
+		state === "rung-down" && position.table.seats.length === maximumSeats;
 	const resolvePickKind = () => {
 		if (clampedMiss) {
 			return ACE_KIND;
@@ -81,11 +87,11 @@ export const buildLadderReviewPosition = (parameters) => {
 		}
 	};
 	playReviewCard(resolvePickKind());
-	if (state === SIGNAL_30_STATE) return position.warning(state);
-	if (coverStates.includes(state)) return position.cover(state);
-	if (state === "up") answer(VERDICT_RIGHT);
-	if (state === "down" || state === "stay") answer(VERDICT_WRONG);
-	if (state === VERDICT_LATE) answer(VERDICT_LATE);
-	if (state === "shown") move(ACTION_SHOW);
+	if (secondsLeft) return position.warning(secondsLeft);
+	if (pause) return position.cover(pause);
+	if (state === "rung-up") answer(VERDICT_RIGHT);
+	if (state === "rung-down" || state === "rung-same") answer(VERDICT_WRONG);
+	if (state === "time-up") answer(VERDICT_LATE);
+	if (state === "answer-shown") move(ACTION_SHOW);
 	return position.table;
 };

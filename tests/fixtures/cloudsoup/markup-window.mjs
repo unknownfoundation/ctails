@@ -54,6 +54,7 @@ const prepareNodeListMarkupNodesDocumentEnableNode = ({
 	document.emit = (type, event) => {
 		for (const listener of documentListeners.get(type) ?? []) listener(event);
 	};
+	const noticeOwners = new Set();
 	const window = {
 		document,
 		location,
@@ -100,8 +101,9 @@ const prepareNodeListMarkupNodesDocumentEnableNode = ({
 		addEventListener: (type, callback) =>
 			events.set(type, [...(events.get(type) ?? []), callback]),
 		notices: {
-			show: () => undefined,
-			withdraw: () => undefined,
+			show: ({ owner }) => noticeOwners.add(owner),
+			withdraw: (owner) => noticeOwners.delete(owner),
+			hasNoticeFrom: (owner) => noticeOwners.has(owner),
 			controls: () => [],
 		},
 		CTales: {

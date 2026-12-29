@@ -5,7 +5,7 @@ import { it } from "node:test";
 import { madePage } from "../../fixtures/cloudballoon/startup-fixture.mjs";
 
 it("offers the same radio markup for length and time", async () => {
-	const page = madePage("?state=setup&area=storage");
+	const page = madePage("?screen=setup&area=storage");
 	await page.ready;
 	const rendered = page.set.querySelectorAll(".length-choice");
 	assert.deepEqual(

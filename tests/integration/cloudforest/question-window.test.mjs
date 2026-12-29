@@ -389,7 +389,9 @@ it("registers the question window and its onward control in the frame and press 
 	const registry = readPageRegistry(
 		resolveSourcePath("src/cloudforest/page-registry.mjs"),
 	);
-	const shown = registry.states.find((row) => row.state === "?state=played");
+	const shown = registry.states.find(
+		(row) => row.state === "?screen=table&game=last-card&state=question",
+	);
 	assert.match(shown?.shows ?? "", QUESTION_WINDOW_ANSWERING_PORTRAIT_PATTERN);
 	const scenes = JSON.parse(
 		readFileSync(
@@ -397,7 +399,9 @@ it("registers the question window and its onward control in the frame and press 
 			"utf8",
 		),
 	);
-	const scene = scenes.find((row) => row.state === "?state=picked");
+	const scene = scenes.find(
+		(row) => row.state === "?screen=table&game=last-card&state=picked",
+	);
 	assert.equal(scene?.page, "cloudforest/index.html");
 	assert.deepEqual(
 		scene.steps.map((step) => step.press),

@@ -81,6 +81,7 @@ export default {
 	ignoreFiles: [
 		"src/**/{assets,locales,registries}/**",
 		"src/**/config/records/**",
+		"scripts/design-system/samples/**",
 		// Product keyboard maps are loaded by the keyboard check.
 		"src/cloudballoon/config/keyboard.mjs",
 		"src/cloudforest/config/keyboard.mjs",

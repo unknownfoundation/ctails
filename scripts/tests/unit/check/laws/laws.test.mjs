@@ -71,15 +71,15 @@ const workflow = [
 	"        run: npm run check",
 	"      - name: Build for review",
 	"        env:",
-	'          SITE_REVIEW_ADDRESSES: "1"',
+	'          SITE_STATE_ADDRESSES_ENABLED: "1"',
 	"        run: npm run build",
 	"      - name: Check review build",
 	"        env:",
-	'          SITE_REVIEW_ADDRESSES: "1"',
+	'          SITE_STATE_ADDRESSES_ENABLED: "1"',
 	"        run: npm run check:review-build",
 	"      - name: Build for publication",
 	"        env:",
-	'          SITE_REVIEW_ADDRESSES: "0"',
+	'          SITE_STATE_ADDRESSES_ENABLED: "0"',
 	"        run: npm run build",
 	"      - name: Upload the publication",
 	`        uses: actions/upload-pages-artifact@${"b".repeat(40)} # v3.0.1`,
@@ -103,6 +103,11 @@ const ACTION_FINDING =
 
 const RELEASE_ORDER =
 	"run the ordinary checks, review build, review checks and a plain build in order before uploading";
+
+const CHECK_UNCONDITIONAL =
+	"run npm run check unconditionally so that its failure fails the build job";
+
+const CHECK_STEP = "      - name: Check site\n        run: npm run check\n";
 
 for (const [title, source, finding] of [
 	["an unpinned action", workflow.replace(/a{40}/, "latest"), ACTION_FINDING],
@@ -151,6 +156,33 @@ for (const [title, source, finding] of [
 		RELEASE_ORDER,
 	],
 	[
+		"a disabled ordinary check",
+		workflow.replace(CHECK_STEP, `${CHECK_STEP}        if: false\n`),
+		CHECK_UNCONDITIONAL,
+	],
+	[
+		"an ordinary check that tolerates failure",
+		workflow.replace(
+			CHECK_STEP,
+			`${CHECK_STEP}        continue-on-error: true\n`,
+		),
+		CHECK_UNCONDITIONAL,
+	],
+	[
+		"an ordinary check that runs on a condition",
+		workflow.replace(
+			CHECK_STEP,
+			`${CHECK_STEP}        if: github.event_name == 'push'\n`,
+		),
+		CHECK_UNCONDITIONAL,
+	],
+	[
+		"a build job that tolerates failure",
+		workflow.replace("  build:\n", "  build:\n    continue-on-error: true\n"),
+		CHECK_UNCONDITIONAL,
+	],
+	["a missing ordinary check", workflow.replace(CHECK_STEP, ""), RELEASE_ORDER],
+	[
 		"the full test gate in place of the ordinary check",
 		workflow.replace("npm run check\n", "npm test -- all\n"),
 		RELEASE_ORDER,
@@ -166,16 +198,16 @@ for (const [title, source, finding] of [
 	[
 		"review checks on an ordinary build",
 		workflow.replace(
-			'SITE_REVIEW_ADDRESSES: "1"',
-			'SITE_REVIEW_ADDRESSES: "0"',
+			'SITE_STATE_ADDRESSES_ENABLED: "1"',
+			'SITE_STATE_ADDRESSES_ENABLED: "0"',
 		),
 		RELEASE_ORDER,
 	],
 	[
 		"review checks without the review mode",
 		workflow.replace(
-			'          SITE_REVIEW_ADDRESSES: "1"\n        run: npm run check:review-build',
-			'          SITE_REVIEW_ADDRESSES: "0"\n        run: npm run check:review-build',
+			'          SITE_STATE_ADDRESSES_ENABLED: "1"\n        run: npm run check:review-build',
+			'          SITE_STATE_ADDRESSES_ENABLED: "0"\n        run: npm run check:review-build',
 		),
 		RELEASE_ORDER,
 	],
@@ -187,15 +219,15 @@ for (const [title, source, finding] of [
 	[
 		"a review build in place of the publication build",
 		workflow.replace(
-			'SITE_REVIEW_ADDRESSES: "0"',
-			'SITE_REVIEW_ADDRESSES: "1"',
+			'SITE_STATE_ADDRESSES_ENABLED: "0"',
+			'SITE_STATE_ADDRESSES_ENABLED: "1"',
 		),
 		RELEASE_ORDER,
 	],
 	[
 		"upload without a final build",
 		workflow.replace(
-			'      - name: Build for publication\n        env:\n          SITE_REVIEW_ADDRESSES: "0"\n        run: npm run build\n',
+			'      - name: Build for publication\n        env:\n          SITE_STATE_ADDRESSES_ENABLED: "0"\n        run: npm run build\n',
 			"",
 		),
 		RELEASE_ORDER,

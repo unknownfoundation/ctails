@@ -71,7 +71,7 @@ export const startGame = async (
 ) => {
 	await openTable({
 		page,
-		query: `?step=3&game=${game}&seats=${seats}`,
+		query: `?screen=setup&step=game&game=${game}&seats=${seats}${seed === undefined ? "" : `&seed=${seed}`}`,
 		width,
 		height,
 	});
@@ -86,8 +86,6 @@ export const startGame = async (
 		await page.js("document.querySelector('#set').checkVisibility()"),
 		`the setup of ${game}`,
 	);
-	if (seed !== undefined)
-		await page.js(`crypto.getRandomValues = values => values.fill(${seed})`);
 	if (answers !== undefined) {
 		const selector = `#set label:has(input[name="answers"][value="${answers}"])`;
 		assert.ok(

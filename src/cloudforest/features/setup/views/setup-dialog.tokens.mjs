@@ -17,14 +17,6 @@ export default {
 				},
 				{ name: "--masthead-star-gap", $value: ".06em", $type: "dimension" },
 				{
-					name: "--picture-width-wide",
-					$value: "6rem",
-					$type: "dimension",
-					$description:
-						"a way of answering's picture, from 40rem and on a phone",
-				},
-				{ name: "--picture-width-phone", $value: "4rem", $type: "dimension" },
-				{
 					$comment:
 						"\"Set the table\", one width for both pages; a game's mark on its card and in the dialog's head",
 				},

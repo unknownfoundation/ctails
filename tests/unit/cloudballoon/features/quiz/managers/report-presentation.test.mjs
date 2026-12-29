@@ -5,7 +5,7 @@ import { madePage } from "../../../../../fixtures/cloudballoon/startup-fixture.m
 const DIGITS_PATTERN = /\d+/;
 
 it("selects the summit heading and publishes the full score for a perfect review", async () => {
-	const page = madePage("?state=summit");
+	const page = madePage("?screen=report&earlier-answers=all-right");
 	await page.ready;
 	const world = page.select(".world");
 	assert.equal(world.dataset.state, "summit");

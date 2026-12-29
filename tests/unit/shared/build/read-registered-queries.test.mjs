@@ -7,7 +7,14 @@ const registryPath = "example/pages.json";
 it("collects registered page paths and distinct query names in their two scopes", () => {
 	const registry = {
 		pages: {
-			"index.html": { params: { area: {}, view: {} } },
+			"index.html": {
+				params: {
+					area: {},
+					view: {
+						readers: ["src/forest/features/table/managers/prepared-table.mjs"],
+					},
+				},
+			},
 			"rules.html": {},
 		},
 		states: [
@@ -22,6 +29,7 @@ it("collects registered page paths and distinct query names in their two scopes"
 	assert.deepEqual(query, {
 		pages: ["index.html", "rules.html"],
 		pageParameters: new Set(["area", "view"]),
+		scriptParameters: new Set(["area"]),
 		stateParameters: new Set(["view", "focus", "chapter"]),
 	});
 });

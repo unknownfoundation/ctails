@@ -11,8 +11,8 @@ const GAMES = [
 	{
 		game: "last-card",
 		title: "Last card",
-		table: "?state=choose",
-		paused: "?state=paused",
+		table: "?screen=table&game=last-card&state=your-turn",
+		paused: "?screen=table&game=last-card&state=question&pause=pressed",
 		goal: "Empty your hand to win.",
 		cardRows: ["2 to 10", "Jack", "Queen", "King", "Ace", "Jokers"],
 		dealsSix: true,
@@ -20,8 +20,8 @@ const GAMES = [
 	{
 		game: "ladder",
 		title: "Ladder",
-		table: "?game=ladder&state=choose",
-		paused: "?game=ladder&state=paused",
+		table: "?screen=table&game=ladder&state=your-turn",
+		paused: "?screen=table&game=ladder&state=question&pause=pressed",
 		goal: "Reach the top to win.",
 		cardRows: ["2 to 10", "Jack", "Queen", "King", "Ace"],
 		dealsSix: true,
@@ -29,8 +29,8 @@ const GAMES = [
 	{
 		game: "collect",
 		title: "Collect",
-		table: "?game=collect&state=ready",
-		paused: "?game=collect&state=paused",
+		table: "?screen=table&game=collect&state=your-turn",
+		paused: "?screen=table&game=collect&state=question&pause=pressed",
 		goal: "Fill the 4 places on your list.",
 		cardRows: ["2 to 10", "Jack", "Queen", "King", "Ace", "Jokers"],
 		dealsSix: true,
@@ -38,8 +38,8 @@ const GAMES = [
 	{
 		game: "flash",
 		title: "Flash cards",
-		table: "?game=flash&state=pick&seats=4",
-		paused: "?game=flash&state=paused",
+		table: "?screen=table&game=flash&state=your-turn&seats=4",
+		paused: "?screen=table&game=flash&state=question&pause=pressed",
 		goal: "Finish with the most points.",
 		cardRows: ["100 points", "200 points", "300 points", "300 points"],
 		dealsSix: false,

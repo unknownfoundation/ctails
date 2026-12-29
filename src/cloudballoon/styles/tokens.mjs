@@ -6,8 +6,7 @@ export default {
 			selector: ":root",
 			tokens: [
 				{
-					$comment:
-						"colour: the picture's own: the sky, its clouds, the aerostat",
+					$comment: "the picture: the sky, its clouds, the aerostat",
 				},
 				{
 					name: "--color-sky-high",
@@ -178,6 +177,9 @@ export default {
 					$value: "6px",
 				},
 				{
+					$comment: "the main action: its face, words and edge",
+				},
+				{
 					name: "--main-face",
 					$value: "var(--here-ink)",
 					$description:
@@ -193,6 +195,9 @@ export default {
 					name: "--main-edge",
 					$value: "var(--here)",
 					$description: "the block under the main action",
+				},
+				{
+					$comment: "room kept for the question's actions, icons and masthead",
 				},
 				{
 					name: "--question-actions-height",

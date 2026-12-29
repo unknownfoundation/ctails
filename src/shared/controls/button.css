@@ -73,14 +73,14 @@
 		var(--button-padding, var(--button-default-padding))
 	);
 }
-.action-button:is(:hover, .is-hover) > span,
-.press-control:is(:hover, .is-hover) > .press-face {
+.action-button:hover > span,
+.press-control:hover > .press-face {
 	transform: translateY(var(--control-hover-lift));
 	background: var(--press-face-hover, var(--button-face));
 	color: var(--press-ink-hover, var(--button-ink));
 }
-.action-button:is(:active, .is-down) > span,
-.press-control:is(:active, .is-down) > .press-face {
+.action-button:active > span,
+.press-control:active > .press-face {
 	transform: translate(var(--button-shadow-x, 0px), var(--button-depth));
 	background: var(
 		--press-face-down,
@@ -88,44 +88,64 @@
 	);
 	color: var(--press-ink-down, var(--press-ink-hover, var(--button-ink)));
 }
-:is(.action-button, .press-control):is(:focus-visible, .is-focus) {
+:is(.action-button, .press-control):focus-visible {
 	outline: var(--line) solid var(--button-focus, var(--local-focus));
 	outline-offset: var(--ring-gap);
 }
-/* Keep the action label readable. A struck value identifies a choice that is unavailable. */
+/* A dialog opener with a press face waits for its script behind a native lock. It keeps its ready face.
+   A press with a separate face rests at its pressed depth. */
 :is(
-	.action-button:is(:disabled, [aria-disabled="true"]),
-	.press-control:has(> input:disabled)
-) {
+	:is(.action-button, .press-control, .chip):is(
+		:disabled:where(:not(.press-control[aria-haspopup="dialog"])),
+		[aria-disabled="true"],
+		:has(> input:disabled)
+	),
+	.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
+),
+.press-control > input:disabled,
+button.choice-mark:disabled {
 	cursor: not-allowed;
 }
 :is(
-	.action-button:is(:disabled, [aria-disabled="true"]),
-	.press-control:has(> input:disabled)
-)::before {
+	:is(.action-button, .press-control, .chip):is(
+		:disabled:where(:not(.press-control[aria-haspopup="dialog"])),
+		[aria-disabled="true"],
+		:has(> input:disabled)
+	),
+	.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
+)::before,
+.chip:is(:disabled, [aria-disabled="true"]) > span::after {
 	opacity: 0;
 }
 :is(
-	.action-button:is(:disabled, [aria-disabled="true"]) > span,
-	.press-control:has(> input:disabled) > .press-face
+	:is(.action-button, .press-control, .chip):is(
+			:disabled:where(:not(.press-control[aria-haspopup="dialog"])),
+			[aria-disabled="true"],
+			:has(> input:disabled)
+		)
+		> span,
+	.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
+		> .choice-face
 ) {
+	translate: none;
+	transform: translate(
+		var(--button-shadow-x, 0px),
+		var(--button-depth, var(--control-press-depth))
+	);
 	background: var(--local-well);
 	color: var(--local-soft);
-	transform: translate(var(--button-shadow-x, 0px), var(--button-depth));
+	box-shadow: none;
 	outline: var(--surface-hair) solid var(--local-soft);
 	outline-offset: calc(var(--surface-hair) * -1);
 }
-:is(
-	.action-button:is(:disabled, [aria-disabled="true"]):has(> input) > span,
-	.press-control:has(> input:disabled) > .press-face
-) {
+.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
+	> .choice-face {
+	font-weight: var(--text-weight);
+}
+/* A line through a value marks an unavailable choice. Keep action labels readable. */
+.chip:is(:disabled, [aria-disabled="true"]) > span,
+:is(.action-button, .press-control):has(> input:disabled) > span,
+.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
+	.choice-text {
 	text-decoration: line-through;
-}
-/* A decorative leading mark has an equal slot at the other end of the label. */
-.action-mark > span::after {
-	content: "";
-	flex: 0 0 var(--button-mark-width, var(--sign));
-}
-.wide-button {
-	--button-display: flex;
 }

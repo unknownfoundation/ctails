@@ -41,7 +41,7 @@ import {
 	startPause,
 } from "./managers/pause.mjs";
 import { bindPileMotion } from "./managers/pile-motion.mjs";
-import { applyPlayWake, bindPlayWake } from "./managers/play-wake.mjs";
+import { applyPlayWake } from "./managers/play-wake.mjs";
 import {
 	bindQuestionWindow,
 	bindQuestionWindowElements,
@@ -128,7 +128,6 @@ export {
 	applyStoredTableScene,
 	applyTableResources,
 	bindParts,
-	bindPlayWake,
 	bindTableLeaving,
 	bindTablePainting,
 	bindTableSessionActions,

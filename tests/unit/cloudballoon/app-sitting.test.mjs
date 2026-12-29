@@ -21,15 +21,18 @@ const COST_PATTERN = /Cost/;
 it("Start new keeps the selected topic, time and length and leaves the preceding questions out", async () => {
 	const prior = ["cost/000", "cost/001"];
 	const earlier = areas.cost.slice(2);
-	const page = madePage("?state=summit&area=cost&time=120&steps=2", {
-		savedAnswers: {
-			"cloudballoon.answered.cost": JSON.stringify({
-				v: 2,
-				fingerprint: "fixture",
-				ids: earlier,
-			}),
+	const page = madePage(
+		"?screen=report&earlier-answers=all-right&area=cost&question-time=120&quiz-length=2",
+		{
+			savedAnswers: {
+				"cloudballoon.answered.cost": JSON.stringify({
+					v: 2,
+					fingerprint: "fixture",
+					ids: earlier,
+				}),
+			},
 		},
-	});
+	);
 	await page.ready;
 	assert.equal(page.select(".world").dataset.state, "summit");
 	const again = page.select(".end-summit .again");
@@ -55,7 +58,7 @@ it("Start new keeps the selected topic, time and length and leaves the preceding
 });
 
 it("Start new starts a new draw of the completed sitting length", async () => {
-	const page = madePage("?state=setup&area=cost&length=60");
+	const page = madePage("?screen=setup&area=cost&quiz-length=60");
 	await page.ready;
 	await playQuiz(page, 18);
 	const world = page.select(".world");
@@ -220,7 +223,7 @@ it("modified family presses and report presses pass through while a plain verdic
 });
 
 it("keeps an exact-fit length available after confirming an answer", async () => {
-	const page = madePage("?state=setup&area=storage&length=40");
+	const page = madePage("?screen=setup&area=storage&quiz-length=40");
 	await page.ready;
 	assert.deepEqual(lengthChoices(page), [
 		[20, false, false],

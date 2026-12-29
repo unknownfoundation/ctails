@@ -48,6 +48,7 @@ export function* renderPages({
 	const html = renderPageWithRobotsMetadata(
 		renderPageWithContentPolicy(
 			renderQuizPage(buildStamp, readMastheadLogo(pageAssets.logos), {
+				environment: process.env,
 				bar: readBarMarkup(PRODUCT_ID, pageAssets.bar),
 				foot: buildFootPresentation({ templatePath: pageAssets.foot }),
 			}).replace(/>\n[ \t]+</g, ">\n<"),

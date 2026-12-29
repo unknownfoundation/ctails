@@ -175,48 +175,36 @@ const startAddressOpening = async (
 };
 
 it("releases startup when a requested part fails", async (test) => {
-	const result = await startAddressOpening("step=3&areas=storage", test, {
-		failedPart: true,
-	});
+	const result = await startAddressOpening(
+		"screen=setup&step=game&game=last-card&areas=storage",
+		test,
+		{
+			failedPart: true,
+		},
+	);
 	assert.equal(result.warnings[0][0].message, "deck did not load");
 	assert.equal(result.opened, false);
 	assert.equal(result.dialog.open, false);
 	assert.ok(result.notices.plate.matches(":popover-open"));
 });
 
-it("drops only the invalid game parameter", async (test) => {
-	const issued = await startAddressOpening(
-		"game=unknown&state=choose&sound=off",
-		test,
-		{ hash: "#anchor" },
-	);
-	assert.deepEqual(issued.routed, ["last-card"]);
-	assert.deepEqual(issued.replaced, [
-		"/cloudforest/index.html?state=choose&sound=off#anchor",
-	]);
-	assert.equal(issued.query, "state=choose&sound=off");
-});
-
 for (const game of games) {
-	it(`opens the old ${game} review at its canonical pause URL`, async (test) => {
-		const prefix = game === "last-card" ? "" : `game=${game}&`;
-		const issued = await startAddressOpening(
-			`${prefix}state=abandon&sound=off`,
-			test,
-			{ saved: true, hash: "#anchor" },
-		);
-		assert.deepEqual(issued.replaced, [
-			`/cloudforest/index.html?${prefix}state=paused&sound=off#anchor`,
-		]);
+	it(`opens a paused ${game} question and preserves its other parameters and fragment`, async (test) => {
+		const query = `screen=table&game=${game}&state=question&pause=pressed&sound=off`;
+		const issued = await startAddressOpening(query, test, {
+			saved: true,
+			hash: "#anchor",
+		});
+		assert.deepEqual(issued.replaced, []);
 		assert.deepEqual(issued.routed, [game]);
-		assert.equal(new URLSearchParams(issued.query).get("state"), "paused");
+		assert.equal(issued.query, query);
 	});
 }
 
 it("routes a supported game, the end view and a plain saved game to the table", async (test) => {
 	for (const game of games) {
 		const issued = await startAddressOpening(
-			`game=${game}&state=question`,
+			`screen=table&game=${game}&state=question`,
 			test,
 			{ saved: true },
 		);
@@ -225,9 +213,10 @@ it("routes a supported game, the end view and a plain saved game to the table", 
 		assert.equal(issued.opened, false);
 		assert.equal(issued.grows, 0);
 	}
-	assert.deepEqual((await startAddressOpening("screen=end", test)).routed, [
-		"last-card",
-	]);
+	assert.deepEqual(
+		(await startAddressOpening("screen=end&game=last-card", test)).routed,
+		["last-card"],
+	);
 	const plain = await startAddressOpening("", test, { saved: true });
 	assert.deepEqual(plain.routed, ["saved"]);
 	assert.equal(plain.opened, false);
@@ -250,7 +239,7 @@ it("opens the catalogue once on deliberate return, even while the old save is du
 
 it("opens About from its query or fragment and leaves it closed on ordinary arrival", async (test) => {
 	for (const [query, hash] of [
-		["dialog=about", ""],
+		["screen=home&dialog=about", ""],
 		["", "#about"],
 	]) {
 		const issued = await startAddressOpening(query, test, { hash });
@@ -269,13 +258,13 @@ it("opens About from its query or fragment and leaves it closed on ordinary arri
 
 it("opens the addressed setup step, game, allowed seats and areas", async (test) => {
 	for (const [query, page, game, seats] of [
-		["step=2", "1", "last-card", "2"],
-		["step=3&game=ladder&areas=storage", "2", "ladder", "2"],
-		["step=2&seats=1", "1", "last-card", "2"],
-		["step=2&seats=1&game=ladder", "1", "ladder", "1"],
-		["step=2&seats=4", "1", "last-card", "4"],
-		["step=2&seats=5", "1", "last-card", "2"],
-		["screen=setup&state=small", "1", "last-card", "4"],
+		["screen=setup&step=players&game=last-card", "1", "last-card", "2"],
+		["screen=setup&step=game&game=ladder&areas=storage", "2", "ladder", "2"],
+		["screen=setup&step=players&game=last-card&seats=1", "1", "last-card", "2"],
+		["screen=setup&step=players&game=ladder&seats=1", "1", "ladder", "1"],
+		["screen=setup&step=players&game=last-card&seats=4", "1", "last-card", "4"],
+		["screen=setup&step=players&game=last-card&seats=5", "1", "last-card", "2"],
+		["screen=setup&step=players&game=last-card&seats=3", "1", "last-card", "3"],
 	]) {
 		const opened = await startAddressOpening(query, test);
 		assert.equal(opened.dialog.open, true, query);
@@ -296,22 +285,32 @@ it("opens the addressed setup step, game, allowed seats and areas", async (test)
 				query,
 			);
 	}
-	const hidden = await startAddressOpening("step=2&seats=4", test, {
-		hiddenSeats: ["4"],
-	});
+	const hidden = await startAddressOpening(
+		"screen=setup&step=players&game=last-card&seats=4",
+		test,
+		{
+			hiddenSeats: ["4"],
+		},
+	);
 	assert.equal(
 		hidden.dialog.querySelector('input[name="seats"][value="4"]').checked,
 		false,
 	);
 	assert.equal(hidden.dialog.dataset.seats, "2");
-	await startAddressOpening("step=3&areas=storage", test);
+	await startAddressOpening(
+		"screen=setup&step=game&game=last-card&areas=storage",
+		test,
+	);
 	assert.deepEqual(readSelectedAreas(), ["storage"]);
-	assert.equal((await startAddressOpening("step=1", test)).dialog.open, false);
+	assert.equal(
+		(await startAddressOpening("screen=home", test)).dialog.open,
+		false,
+	);
 });
 
 it("keeps unsupported play and end addresses out of setup, and opens no rules on the game page, whose rules have pages of their own", async (test) => {
 	for (const query of [
-		"game=flash&state=question&seats=3",
+		"screen=table&game=flash&state=question&seats=3",
 		"screen=end&game=flash",
 	]) {
 		const unavailable = await startAddressOpening(query, test, {
@@ -322,27 +321,41 @@ it("keeps unsupported play and end addresses out of setup, and opens no rules on
 		assert.ok(unavailable.tasks.length > 0);
 		assert.equal(unavailable.opened, false);
 	}
-	const reading = await startAddressOpening("rules=collect", test);
+	const reading = await startAddressOpening("screen=home", test);
 	assert.equal(reading.dialog.open, false);
 	assert.equal(reading.page.getElementById("about").open, false);
 });
 
 it("applies the Say mode to an explicit or shown setup", async (test) => {
-	for (const query of ["step=2&answers=aloud", "step=2&state=shown"]) {
+	for (const query of [
+		"screen=setup&step=players&game=last-card&answers=aloud",
+		"screen=setup&step=players&game=last-card&answers=aloud&seats=3",
+	]) {
 		const addressed = await startAddressOpening(query, test);
 		assert.equal(addressed.way.checked, true, query);
 		assert.equal(addressed.table.dataset.answers, "aloud", query);
 	}
-	assert.equal((await startAddressOpening("step=2", test)).way.checked, false);
+	assert.equal(
+		(
+			await startAddressOpening(
+				"screen=setup&step=players&game=last-card",
+				test,
+			)
+		).way.checked,
+		false,
+	);
 });
 
 it("sets only the requested notice", async (test) => {
-	const lost = await startAddressOpening("notice=1", test);
+	const lost = await startAddressOpening(
+		"screen=table&game=last-card&state=your-turn&notice=progress-lost",
+		test,
+	);
 	assert.ok(lost.notices.plate.matches(":popover-open"));
 	assert.deepEqual(lost.started, ["last-card"]);
 	for (const [query, label] of [
-		["notice=unavailable", "notice.store"],
-		["notice=tabs", "notice.tabs"],
+		["screen=home&notice=storage-unavailable", "notice.store"],
+		["screen=home&notice=other-tab", "notice.tabs"],
 		["", null],
 	]) {
 		const addressed = await startAddressOpening(query, test);
@@ -351,26 +364,18 @@ it("sets only the requested notice", async (test) => {
 	}
 });
 
-it("focuses and wraps the sample name only in the named Your table fixture and releases its focus", async (test) => {
-	const named = await startAddressOpening("step=2&state=naming", test);
-	assert.equal(named.field.value, gameData.typing);
-	assert.equal(named.sampleFocus, true);
-	assert.deepEqual(named.field.selection, [
-		gameData.typing.length,
-		gameData.typing.length,
-	]);
-	assert.equal(named.held, true);
-	assert.equal(named.released, true);
-	for (const query of ["step=2", "step=3&state=naming", "step=3"])
-		assert.equal(
-			(await startAddressOpening(query, test)).sampleFocus,
-			false,
-			query,
-		);
+it("the players step leaves every name editable without inserting a sample or taking focus", async (test) => {
+	const opened = await startAddressOpening(
+		"screen=setup&step=players&game=last-card",
+		test,
+	);
+	assert.equal(opened.field.hasAttribute("data-sample"), false);
+	assert.equal(opened.sampleFocus, false);
+	assert.equal(opened.held, false);
 });
 
 it("unknown review keys, windows and out-of-range setup steps leave the game choice open", async (test) => {
-	for (const query of ["", "foo=bar", "dialog=nothing", "step=7"]) {
+	for (const query of ["", "foo=bar", "screen=home&dialog=nothing", "step=7"]) {
 		const result = await startAddressOpening(query, test);
 		assert.equal(result.main.dataset.screen, "setup", query);
 		assert.equal(result.dialog.open, false, query);
@@ -378,7 +383,10 @@ it("unknown review keys, windows and out-of-range setup steps leave the game cho
 		assert.deepEqual(result.warnings, [], query);
 		assert.equal(result.notices.plate.matches(":popover-open"), false, query);
 	}
-	const lawful = await startAddressOpening("step=2", test);
+	const lawful = await startAddressOpening(
+		"screen=setup&step=players&game=last-card",
+		test,
+	);
 	assert.equal(lawful.dialog.open, true);
 	assert.equal(lawful.dialog.dataset.page, "1");
 });
@@ -390,7 +398,10 @@ it("Your table offers one seat only for Ladder and Flash cards", async (test) =>
 		["collect", ["2", "3", "4"]],
 		["flash", ["1", "2", "3", "4"]],
 	]) {
-		const { dialog } = await startAddressOpening(`step=2&game=${game}`, test);
+		const { dialog } = await startAddressOpening(
+			`screen=setup&step=players&game=${game}`,
+			test,
+		);
 		const shown = dialog
 			.querySelectorAll('input[name="seats"]')
 			.filter((input) => !input.closest(".set-choice").hidden);

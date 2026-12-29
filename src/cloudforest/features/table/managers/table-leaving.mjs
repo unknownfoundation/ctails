@@ -23,7 +23,6 @@ import {
 	tableMotionDone,
 } from "./table-motion.mjs";
 import {
-	isReviewing,
 	isTableLost,
 	playDraft,
 	playing,
@@ -43,10 +42,7 @@ let openReplaySetup;
 
 const readReplayDraft = () => {
 	return (
-		(isReviewing
-			? null
-			: readPreferences().readSettingsForTable(playing.table.tableId)) ??
-		playDraft
+		readPreferences().readSettingsForTable(playing.table.tableId) ?? playDraft
 	);
 };
 
@@ -107,6 +103,6 @@ export const startReplayPosition = async () => {
 };
 
 export const showGameChoice = async () => {
-	if (!isReviewing) await playing.clearPlaySession();
+	await playing.clearPlaySession();
 	writePageAddress(HOME_PAGE);
 };

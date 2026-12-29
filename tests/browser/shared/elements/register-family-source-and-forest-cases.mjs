@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { PHONE } from "../support/look/catalogue-page.mjs";
+import { PHONE } from "../support/look/built-pages.mjs";
 import { subsectionGaps } from "../support/look/read-subsection-gaps.mjs";
 
 const registerRetirementAndSourceButtonCases = ({

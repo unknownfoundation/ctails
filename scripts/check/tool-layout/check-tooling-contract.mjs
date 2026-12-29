@@ -46,7 +46,7 @@ const PACKAGE_FIELDS = [
 ];
 
 const COMMAND_NAMES =
-	/^(?:build|check(?::review-build)?|serve|test|(?:build|release|report|setup|test):[a-z]+(?:-[a-z]+)*|test:browser:cloud(?:balloon|forest|soup|sunset)(?::(?:desktop|phone))?)$/;
+	/^(?:build|check(?::review-build)?|design-system|serve|test|(?:build|release|report|setup|test):[a-z]+(?:-[a-z]+)*|test:browser:cloud(?:balloon|forest|soup|sunset)(?::(?:desktop|phone))?)$/;
 
 const CI_COMMAND = /^npm (?:run ([a-z:-]+)|test)(?:\s|$)/;
 

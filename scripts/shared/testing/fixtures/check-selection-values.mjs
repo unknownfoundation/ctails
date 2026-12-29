@@ -1,10 +1,12 @@
-import { runCheckSelection } from "../../../check/all.mjs";
+import { selectCheckLeaves, writeCheckSummary } from "../../../check/all.mjs";
 
 export const collectCheckSelection = (request, readReport, readScope) => {
-	const lines = [];
-	const code = runCheckSelection(request, {
+	const lines = ["check\texit\tcount"];
+	const selection = selectCheckLeaves(request.leaves, request.scope, {
 		readScope,
-		runLeaf: () => {
+	});
+	const code = writeCheckSummary(selection, {
+		reportLeaf: () => {
 			const report = readReport();
 			lines.push(...report.lines);
 			return report.code !== 0;

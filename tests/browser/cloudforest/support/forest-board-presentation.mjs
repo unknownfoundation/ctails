@@ -60,7 +60,13 @@ export const checkForestBoardPresentation = ({
 	};
 
 	const checkLastCardPresentation = () => {
-		if (game === "last-card" && state === "choose" && !query.has("turn")) {
+		// A replaced lost game is a fresh deal, so its hands are not the prepared ones.
+		if (
+			game === "last-card" &&
+			state === "your-turn" &&
+			!query.has("turn") &&
+			!query.has("notice")
+		) {
 			const outer = rect(".glow");
 			const shade = find(".shade-ground")
 				? style(".shade-ground").fill
@@ -164,7 +170,7 @@ export const checkForestBoardPresentation = ({
 	};
 	checkLastCardPresentation();
 	const checkCollectPresentation = () => {
-		if (game === "collect" && ["ready", "exchanged"].includes(state)) {
+		if (game === "collect" && state === "your-turn") {
 			const aim = find(".collect-aim > li .icon-backing");
 			const matched = find(".collect-aim [data-matched]");
 			const open = find(".collect-aim > li:not([data-matched])");
@@ -178,7 +184,7 @@ export const checkForestBoardPresentation = ({
 				bar?.marginRight,
 				open && getComputedStyle(open, "::after").content,
 			];
-			if (state === "exchanged")
+			if (matched)
 				check(
 					"collect-aim-mark",
 					aimMeasure.join("|") === "24|rgba(0, 0, 0, 0)|3px|7px|2px|2px|none",
@@ -278,7 +284,7 @@ export const checkForestBoardPresentation = ({
 				icons.some((icon) => icon.acting) && invalidIcons.length === 0,
 				{ coveredLeft, invalidIcons },
 			);
-			if (phone && state === "ready") {
+			if (phone) {
 				const hand = find(".seat.is-turn .hand");
 				const cards = [...hand.children].map(box);
 				const steps = cards

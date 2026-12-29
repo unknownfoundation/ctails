@@ -26,17 +26,3 @@ export const paintReviewSeat = ({ dialog, selectElements, name, seats }) => {
 	);
 	if (field) field.checked = true;
 };
-
-export const paintNarrowReviewSeat = ({ dialog, findElement, name, seats }) => {
-	findElement(`input[name="${name}"][value="${seats}"]`, dialog).checked = true;
-};
-
-export const paintReviewName = (field, text) => {
-	field.value = text;
-	field.setAttribute("data-sample", "");
-};
-
-export const paintReviewNameFocus = (holder, focused) => {
-	if (focused) holder.classList.add("is-focus");
-	else holder.classList.remove("is-focus");
-};

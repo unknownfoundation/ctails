@@ -97,9 +97,9 @@ export const addressTree = (product, states, addressWork = {}) => {
             }
           },
           async read(operation) {
-            if (this.address.endsWith('?state=paused') && operation.toString().includes('dataset.cover')) return 'paused';
-            if (this.address.endsWith('?state=paused') && operation.toString().includes('.sleep.is-awake')) return true;
-            if (operation.name === 'forestBoardMeasures' && this.address.endsWith('?state=paused')) {
+            if (this.address.endsWith('?screen=table&game=last-card&state=question&pause=pressed') && operation.toString().includes('dataset.cover')) return 'paused';
+            if (this.address.endsWith('?screen=table&game=last-card&state=question&pause=pressed') && operation.toString().includes('.sleep.is-awake')) return true;
+            if (operation.name === 'forestBoardMeasures' && this.address.endsWith('?screen=table&game=last-card&state=question&pause=pressed')) {
               return ['pause-owl-and-clock','pause-bubble-placement','pause-actions','play-on-words'].map(id=>({id,holds:true}));
             }
             if (operation.name === 'plantWords') planted = true;
@@ -118,7 +118,7 @@ export const addressTree = (product, states, addressWork = {}) => {
 			"export const balloonAddressFindings = () => [];",
 		"tests/browser/cloudballoon/support/quiz-actions.mjs": `
       export const wholeBalloonControl = () => true;
-      export const balloonActionCases = ({ page, url, width }) => [['play a quiz', () => page.open(url + '?state=played')]];
+      export const balloonActionCases = ({ page, url, width }) => [['play a quiz', () => page.open(url + '?screen=table&game=last-card&state=question')]];
       export const checkBalloonReading = (_tab, page, url) => page.open(url);
     `,
 		"tests/browser/shared/support/windows.mjs":

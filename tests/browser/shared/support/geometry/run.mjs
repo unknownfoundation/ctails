@@ -39,19 +39,9 @@ const REVIEW_WIDTHS = new Set([360, 1440]);
 
 const SUNSET_SPACING = new Set(["", "#qldb", "#snowball-edge"]);
 
-const STATIC_BALLOON = "?state=noscript";
+const STATIC_BALLOON = "?screen=home&script=off";
 
-const BALLOON_SOURCES = new Set([
-	"right",
-	"wrong",
-	"wrong140",
-	"late",
-	"statements",
-	"evidence",
-	"paired-evidence",
-	"sources",
-	"noscript",
-]);
+const BALLOON_VERDICTS = new Set(["right", "wrong", "time-up"]);
 
 const MEASURE = `(${measurePage.toString()})()`; // the browser evaluates the function's own text
 
@@ -92,9 +82,12 @@ const measureSupplement = async ({
 		) {
 			result.findings.push("the page did not reach its registered quiz state");
 		}
-		const screen = new URLSearchParams(state.state).get("state");
+		const params = new URLSearchParams(state.state);
+		const verdict =
+			params.get("screen") === "question" &&
+			BALLOON_VERDICTS.has(params.get("state"));
 		const verdictSources = await checkVerdictSources(page, {
-			required: BALLOON_SOURCES.has(screen),
+			required: state.state === STATIC_BALLOON || verdict,
 			staticSources: state.state === STATIC_BALLOON,
 		});
 		counts.sourcesRead += verdictSources.read;

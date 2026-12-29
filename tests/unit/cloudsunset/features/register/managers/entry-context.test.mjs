@@ -34,7 +34,7 @@ test("hiding the context leaves the complete register accessible", (t) => {
 });
 
 test("clicking the address strip’s Back closes it and returns to the current group", (t) => {
-	const page = registerFixture(t, { address: "?q=old#old-service" });
+	const page = registerFixture(t, { address: "?search=old#old-service" });
 	startRegisterPage(page.settings, undefined, page.browser);
 	bindEntryContext();
 	showEntryContext(page.select("old-service"));

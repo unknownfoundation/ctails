@@ -42,7 +42,10 @@ it("starting from a review keeps its checkpoint in the visit", (test) => {
 		areas: [],
 		answerMs: 120000,
 	};
-	for (const query of ["step=3", "screen=end&game=flash"]) {
+	for (const query of [
+		"screen=setup&step=game&game=last-card",
+		"screen=end&game=flash",
+	]) {
 		const { state, storage } = setup(query, test);
 		const result = state.checkpointStore.saveOpeningCheckpoint({
 			start: () => ({ table, events: [] }),
@@ -85,7 +88,6 @@ it("the first-load sheets paint the whole forest banner, and hide the table shel
 		".firefly-four",
 		".firefly-five",
 		".firefly-six",
-		".verdict-mark",
 	]) {
 		assert.ok(css.includes(`\n${selector} {`), selector);
 	}
@@ -122,7 +124,11 @@ it("every registered address shows only first-load markup while its table styles
 			continue;
 		}
 		const address = new URLSearchParams(query);
-		const { runtime } = createBoardRuntime({ address, pendingStyles: true });
+		const { runtime } = createBoardRuntime({
+			address,
+			generated: true,
+			pendingStyles: true,
+		});
 		const document = runtime.page;
 		const pageRoot = document.documentElement;
 		for (
@@ -134,11 +140,8 @@ it("every registered address shows only first-load markup while its table styles
 		)
 			await setImmediate();
 		const home =
-			address.get("notice") !== "1" &&
-			(!address.has("step") || address.get("step") === "1") &&
-			(address.get("screen") === "setup" ||
-				!["screen", "game", "state"].some((key) => address.has(key)) ||
-				(address.size === 1 && address.get("game") === "all"));
+			!["table", "end", "setup"].includes(address.get("screen")) &&
+			address.get("notice") !== "progress-lost";
 		if (home) await runtime.opening();
 		assert.deepEqual(runtime.warnings, [], query);
 		assert.deepEqual(runtime.sheets, home ? [] : ["table.css"], query);

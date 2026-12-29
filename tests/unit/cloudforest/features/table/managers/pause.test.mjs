@@ -93,7 +93,7 @@ for (const firstReleased of ["away", "sleep"])
 
 it("sends Pause and then Play on from the table button to the live game", async (test) => {
 	const { page, play, table } = await probePauseCover(test);
-	bindTableSessionActions({ startAfterRules, isSetupReview: () => false });
+	bindTableSessionActions({ startAfterRules });
 	const press = () =>
 		onTablePress({
 			button: 0,
@@ -115,7 +115,7 @@ it("hands hiding and returning to the tab to the live game", async (test) => {
 	bindAbout({
 		isOpeningBlocked: () => false,
 	});
-	bindTableSessionActions({ startAfterRules, isSetupReview: () => false });
+	bindTableSessionActions({ startAfterRules });
 	startAboutSheet();
 	bindTableVisibility();
 	page.hidden = true;
@@ -163,7 +163,6 @@ for (const event of ["resume", "pageshow", "visibilitychange"]) {
 				bindTableVisibility();
 				bindTableSessionActions({
 					startAfterRules,
-					isSetupReview: () => false,
 				});
 				bindTablePainting({ observeViewportResize: () => undefined });
 				startTablePainting();
@@ -329,7 +328,7 @@ it("End game from active play shows the safe action first, with its focus and tw
 
 it("End game selects the leave line from the seeded table prompt", async (test) => {
 	const { page, play } = await probePauseCover(test, {
-		query: "step=3&seed=9",
+		query: "screen=setup&step=game&game=last-card&seed=9",
 	});
 	assert.equal(play.table.seed, 9);
 	assert.equal(play.table.completedTurns, 0);
@@ -343,7 +342,7 @@ it("End game selects the leave line from the seeded table prompt", async (test) 
 
 it("pressing the cover outside its owl and tools plays on", async (test) => {
 	const { cover, play, table } = await probePauseCover(test);
-	bindTableSessionActions({ startAfterRules, isSetupReview: () => false });
+	bindTableSessionActions({ startAfterRules });
 	await act(play, "pause");
 	assert.equal(table.dataset.cover, "paused");
 	assert.match(cover.textContent, PLAY_ON_PROMPT_PATTERN);
@@ -356,7 +355,7 @@ it("Rules holds both clocks for a minute and Back resumes the same question with
 	let now = 0;
 	test.mock.method(performance, "now", () => now);
 	const { play } = await probePauseCover(test);
-	bindTableSessionActions({ startAfterRules, isSetupReview: () => false });
+	bindTableSessionActions({ startAfterRules });
 	window.history = {
 		state: null,
 		replaceState(state) {

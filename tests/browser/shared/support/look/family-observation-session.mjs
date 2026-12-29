@@ -4,7 +4,7 @@ import { openPreviewFixture } from "../preview-fixture.mjs";
 import { addressPage } from "../addresses/page.mjs";
 import { reachedState } from "../addresses/registered.mjs";
 import { browser } from "../browser-session.mjs";
-import { PORT, VIEWS, builtAddress } from "./catalogue-page.mjs";
+import { PORT, VIEWS, builtAddress } from "./built-pages.mjs";
 
 export const registerFamilyObservations = (register) => {
 	let tab, page;

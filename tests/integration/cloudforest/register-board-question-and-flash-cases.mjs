@@ -38,7 +38,8 @@ const registerOpensLadderCollectQuestionsChoicesCases = ({
 	it("opens Ladder and Collect questions with choices and Choose, the setup's word, and without the removed lines", () => {
 		for (const game of [ladder, collect]) {
 			const group = part(`review-${game.id}`);
-			const indices = group.positions[`game=${game.id}&state=question`];
+			const indices =
+				group.positions[`game=${game.id}&screen=table&state=question`];
 			const table = Object.fromEntries(
 				Object.entries(indices).map(([key, index]) => [
 					key,
@@ -126,7 +127,7 @@ const registerCollectNamesCardAsksServiceCases = ({
 	it("Collect names the card it asks, by its service and how hard it asks, and its icon face by the service", () => {
 		const { fields, positions } = part("review-collect");
 		const table = Object.fromEntries(
-			Object.entries(positions["game=collect&state=question"]).map(
+			Object.entries(positions["game=collect&screen=table&state=question"]).map(
 				([key, index]) => [key, fields[key][index]],
 			),
 		);
@@ -160,14 +161,14 @@ const registerCollectNamesCardAsksServiceCases = ({
 		const { fields, positions } = part("review-last-card");
 		const engine = tableFor(lastCardGame, cards);
 		for (const [state, place] of [
-			["played", null],
-			["shown&answers=aloud", null],
-			["wrong", "wrong"],
-			["right", "right"],
-			["right&answers=aloud", "spoken"],
+			["game=last-card&screen=table&state=question", null],
+			["answers=aloud&game=last-card&screen=table&state=answer-shown", null],
+			["game=last-card&screen=table&state=wrong", "wrong"],
+			["game=last-card&screen=table&state=right", "right"],
+			["answers=aloud&game=last-card&screen=table&state=right", "spoken"],
 		]) {
 			const table = Object.fromEntries(
-				Object.entries(positions[`?state=${state}`]).map(([key, index]) => [
+				Object.entries(positions[state]).map(([key, index]) => [
 					key,
 					fields[key][index],
 				]),
@@ -214,8 +215,8 @@ const registerLaysFlashPlaceCardGameCases = ({
 					fields[key][index],
 				]),
 			);
-		const opening = load("game=flash&state=pick"),
-			settled = load("game=flash&seats=1&state=marked");
+		const opening = load("game=flash&screen=table&state=your-turn"),
+			settled = load("game=flash&screen=table&seats=1&state=right");
 		const engine = tableFor(flash, cards);
 		const view = draw({ table: opening, engine, deck: cards });
 		const renderedPlaces = (html) =>
@@ -361,9 +362,9 @@ export const registerBoardQuestionAndFlashCases = ({
 	it("keeps twenty Flash slots in place and puts just Right and Missed in the pinned actions", () => {
 		const { fields, positions } = part("review-flash");
 		const table = Object.fromEntries(
-			Object.entries(positions["game=flash&state=shown"]).map(
-				([key, index]) => [key, fields[key][index]],
-			),
+			Object.entries(
+				positions["game=flash&screen=table&state=answer-shown"],
+			).map(([key, index]) => [key, fields[key][index]]),
 		);
 		const view = draw({ table, engine: tableFor(flash, cards), deck: cards });
 		assert.doesNotMatch(view.question.body, caseDataVoteGameGoPattern);

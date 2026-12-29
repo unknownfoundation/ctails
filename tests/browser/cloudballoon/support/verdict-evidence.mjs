@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 
-export const VERDICT_QUESTIONS = ["state=right", "state=wrong", "state=late"];
+export const VERDICT_QUESTIONS = [
+	"screen=question&state=right",
+	"screen=question&state=wrong",
+	"screen=question&state=time-up",
+];
 
 const CHOICES_PER_QUESTION = 3;
 

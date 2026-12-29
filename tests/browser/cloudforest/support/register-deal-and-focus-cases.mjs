@@ -5,7 +5,7 @@ import { shownWaitingHand } from "./forest-page-observations.mjs";
 
 const registerLastCardOffersSuitButtonsCases = ({ test, page }) => {
 	test("Last card offers the suit buttons and suspends hand controls during a suit choice", async () => {
-		await page.open("?state=suit");
+		await page.open("?screen=table&game=last-card&state=suit-choice");
 		assert.equal(
 			await page.read(
 				() => document.querySelector("#table .seat.is-turn .hand").inert,
@@ -23,7 +23,7 @@ const registerLastCardOffersSuitButtonsCases = ({ test, page }) => {
 		);
 		await page.pointer('.suits button[data-suit="leaf"]');
 		await page.until(
-			() => document.querySelector("#table").dataset.state === "choose",
+			() => document.querySelector("#table").dataset.gameState === "choose",
 			"The suit choice did not finish",
 		);
 		assert.equal(
@@ -96,7 +96,7 @@ const registerWaitingHandDisclosesCardsPhoneCases = ({
 	testAtViews,
 }) => {
 	test("waiting hand discloses its cards on a phone and the acting hand stays in its slot", async () => {
-		await page.open("?state=choose");
+		await page.open("?screen=table&game=last-card&state=your-turn");
 		const waiting = "#table .seat:not(.is-turn):not([hidden])";
 		const toggle = `${waiting} .hand-toggle`;
 		assert.equal(
@@ -141,15 +141,18 @@ const registerWaitingHandDisclosesCardsPhoneCases = ({
 		views: TABLE_VIEWPORTS,
 		run: async ({ width }) => {
 			for (const state of [
-				"choose",
+				"your-turn",
 				"question",
-				"up",
-				"down",
-				"stay",
-				"late",
-				"paused",
+				"rung-up",
+				"rung-down",
+				"rung-same",
+				"time-up",
+				"question&pause=pressed",
 			]) {
-				await page.open(`?game=ladder&state=${state}`);
+				const query = `?screen=table&game=ladder&state=${state}`;
+				await page.open(
+					state === "rung-down" ? `${query}&seats=${FOUR_SEATS}` : query,
+				);
 				const reading = await page.read(() => {
 					const slots = [
 						...document.querySelectorAll(".seat:not([hidden]) .rung-bar"),
@@ -190,16 +193,7 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 		views: TABLE_VIEWPORTS,
 		run: async () => {
 			for (const game of ["last-card", "collect", "ladder", "flash"]) {
-				const state = (() => {
-					if (game === "flash") {
-						return "pick";
-					}
-					if (game === "collect") {
-						return "ready";
-					}
-					return "choose";
-				})();
-				await page.open(`?game=${game}&state=${state}`);
+				await page.open(`?screen=table&game=${game}&state=your-turn`);
 				const card =
 					game === "flash"
 						? ".flash-board button[data-move]"
@@ -229,7 +223,7 @@ const checkTestAtViews = ({ testAtViews, page }) => {
 					game,
 				);
 			}
-			await page.open("?game=ladder&state=choose");
+			await page.open("?screen=table&game=ladder&state=your-turn");
 			const second = await page.read(() => {
 				const card = document.querySelectorAll(
 					".seat.is-turn .pick:has([data-playable])",
@@ -264,7 +258,7 @@ export const registerDealAndFocusCases = ({ test, page, testAtViews }) => {
 	registerWaitingHandDisclosesCardsPhoneCases({ test, page, testAtViews });
 
 	test("Last card draws a place only after seats differ and keeps the joker controls clear", async () => {
-		await page.open("?state=choose&seats=2");
+		await page.open("?screen=table&game=last-card&state=your-turn&seats=2");
 		// the deck and the clock's plate carry count badges of the same class, which are no seat's place
 		assert.equal(
 			await page.read(
@@ -274,7 +268,7 @@ export const registerDealAndFocusCases = ({ test, page, testAtViews }) => {
 			),
 			0,
 		);
-		await page.open("?state=suit");
+		await page.open("?screen=table&game=last-card&state=suit-choice");
 		const result = await page.read(() => {
 			const suits = [...document.querySelectorAll(".suits button")].filter(
 				(button) => !button.disabled,

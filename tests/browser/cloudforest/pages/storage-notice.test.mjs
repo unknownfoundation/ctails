@@ -142,7 +142,11 @@ test.describe("The notice for a game the browser cannot save", () => {
 	const createShowsWordsActionFaceTheirOwnCase =
 		({ width }) =>
 		async () => {
-			await openTable({ page, query: "?notice=unavailable", width });
+			await openTable({
+				page,
+				query: "?screen=home&notice=storage-unavailable",
+				width,
+			});
 			await page.js(
 				"Promise.all(document.querySelector('.page-notice').getAnimations().map(motion => motion.finished))",
 			);

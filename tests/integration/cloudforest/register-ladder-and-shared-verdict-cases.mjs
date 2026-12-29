@@ -143,7 +143,8 @@ const registerSpokenLadderPutsCollectiveRightCases = ({
 		const ref = Object.entries(positions).find(([key]) => {
 			const params = new URLSearchParams(key);
 			return (
-				params.get("state") === "shown" && params.get("answers") === "aloud"
+				params.get("state") === "answer-shown" &&
+				params.get("answers") === "aloud"
 			);
 		})[1];
 		const table = Object.fromEntries(
@@ -170,10 +171,9 @@ const registerKeepsLadderVerdictQuestionWindowCases = ({
 	it("keeps the Ladder verdict in its question window while the plate carries the rung", () => {
 		const { fields, positions } = part("review-ladder");
 		const table = Object.fromEntries(
-			Object.entries(positions["game=ladder&state=up"]).map(([key, index]) => [
-				key,
-				fields[key][index],
-			]),
+			Object.entries(positions["game=ladder&screen=table&state=rung-up"]).map(
+				([key, index]) => [key, fields[key][index]],
+			),
 		);
 		const view = draw({ table, engine: tableFor(ladder, cards), deck: cards });
 		assert.equal(view.html, "");

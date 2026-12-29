@@ -22,26 +22,26 @@ readPageInputs();
 
 describe("Review addresses for the cycle", () => {
 	for (const [state, predicate] of [
-		["must-take", (t) => t.phase === "owing" && t.askedThisTurn],
+		["must-draw", (t) => t.phase === "owing" && t.askedThisTurn],
 		[
-			"king-take",
+			"king-debt",
 			(t) =>
 				t.phase === "owing" &&
 				!t.askedThisTurn &&
 				t.owed[t.turnSeat][0].reason === "king",
 		],
 		["no-deck", (t) => !t.zones.deck.length && t.phase === "choose"],
-		["shuffle", (t) => t.rebuilds === 1 && t.zones.deck.length > 0],
+		["deck-shuffled", (t) => t.rebuilds === 1 && t.zones.deck.length > 0],
 		[
 			"last-deck",
 			(t) => t.zones.deck.length && t.rules.game.deckCount - t.rebuilds === 1,
 		],
-		["round-finishing", (t) => t.finishingRound?.toPlay[0] === t.turnSeat],
+		["last-round", (t) => t.finishingRound?.toPlay[0] === t.turnSeat],
 	])
 		for (const game of ["last-card", "ladder", "collect"]) {
 			if (
-				(game !== "last-card" && state === "king-take") ||
-				(game === "ladder" && state === "must-take") ||
+				(game !== "last-card" && state === "king-debt") ||
+				(game === "ladder" && state === "must-draw") ||
 				(game === "collect" && state === "no-deck")
 			)
 				continue;

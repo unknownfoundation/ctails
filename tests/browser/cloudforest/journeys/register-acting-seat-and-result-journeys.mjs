@@ -7,41 +7,41 @@ const prepareActingSeats = ({ liveBindings }) => {
 	const actingSeats = {
 		// The seat whose question is open keeps the active plate until the answer window closes.
 		"last-card": {
-			choose: "turn",
-			reverse: "turn",
-			played: "turn",
+			"your-turn": "turn",
+			"ace-answered": "turn",
+			question: "turn",
 			picked: "turn",
-			shown: "turn",
+			"answer-shown": "turn",
 			right: "turn",
 			wrong: "turn",
-			late: "turn",
-			paused: null,
+			"time-up": "turn",
+			"question&pause=pressed": null,
 		},
 		ladder: {
-			choose: true,
+			"your-turn": true,
 			question: true,
-			shown: true,
-			up: true,
-			down: true,
-			stay: true,
-			late: true,
+			"answer-shown": true,
+			"rung-up": true,
+			"rung-down&seats=3": true,
+			"rung-same": true,
+			"time-up": true,
 		},
 		collect: {
-			ready: "turn",
+			"your-turn": "turn",
 			question: "turn",
-			shown: "turn",
+			"answer-shown": "turn",
 			right: "turn",
-			"must-take": "turn",
+			"must-draw": "turn",
 			wrong: "turn",
-			late: "turn",
+			"time-up": "turn",
 		},
 		flash: {
-			pick: true,
+			"your-turn": true,
 			question: true,
-			shown: true,
-			"marked&seats=1": true,
-			late: true,
-			paused: null,
+			"answer-shown": true,
+			"right&seats=1": true,
+			"time-up": true,
+			"question&pause=pressed": null,
 		},
 	};
 
@@ -99,11 +99,10 @@ const registerLightsActingPlateKeepsPortraitsCases = ({
 		async () => {
 			for (const [phase, seat] of Object.entries(phases)) {
 				const query =
-					"?" +
-					(game === "last-card" ? "" : `game=${game}&`) +
-					"state=" +
-					phase +
-					(phase === "shown" && game !== "flash" ? "&answers=aloud" : "");
+					`?screen=table&game=${game}&state=${phase}` +
+					(phase === "answer-shown" && game !== "flash"
+						? "&answers=aloud"
+						: "");
 				await open({ query, width: 1280, height: 720 });
 				const project = { ladder: ladderReview, flash: flashReview }[game];
 				let expected = seat;
@@ -128,7 +127,10 @@ const registerLightsActingPlateKeepsPortraitsCases = ({
 		);
 
 	test("keeps the Last card plate lit until the answer window closes and announces who goes next", async () => {
-		await open({ query: "?state=played", width: 1440 });
+		await open({
+			query: "?screen=table&game=last-card&state=question",
+			width: 1440,
+		});
 		// the seat that answers (the seat clockwise from the one that threw) is in turn while its question is open, and throws next
 		const { playingSeat, answerer } = await liveBindings.page.js(`(() => {
       const seats=[...document.querySelectorAll('#table .seat')].filter(row=>row.checkVisibility()).map(row=>row.dataset.seat);
@@ -166,7 +168,7 @@ const registerLightsActingPlateKeepsPortraitsCases = ({
 	});
 
 	test("keeps words whole within each four-seat result row at 360", async () => {
-		await open({ query: "?screen=end", width: 360 });
+		await open({ query: "?screen=end&game=last-card", width: 360 });
 		const names =
 			await liveBindings.page.js(`[...document.querySelectorAll('#end .end-seat-name')].map(name=>{
       const cell=name.closest('.end-seat').getBoundingClientRect();
@@ -210,7 +212,7 @@ export const registerActingSeatAndResultJourneys = ({
 	});
 
 	test("renders missed-card links as named family chips", async () => {
-		await open({ query: "?screen=end&seats=3", width: 1440 });
+		await open({ query: "?screen=end&game=last-card&seats=3", width: 1440 });
 		const links =
 			await liveBindings.page.js(`[...document.querySelectorAll('.end-miss .source-link')].filter(a=>a.checkVisibility() && a.getBoundingClientRect().width>0).map(a=>({
       label:a.getAttribute('aria-label'),safe:a.target==='_blank' && a.relList.contains('noopener')

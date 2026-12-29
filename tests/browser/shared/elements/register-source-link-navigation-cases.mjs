@@ -12,7 +12,7 @@ import {
 	PHONE,
 	VIEWS,
 	builtAddress,
-} from "../support/look/catalogue-page.mjs";
+} from "../support/look/built-pages.mjs";
 
 const registerOpensSeparateTabEnterMiddleCases = ({
 	casePages,

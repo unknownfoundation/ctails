@@ -1,20 +1,18 @@
 // Builds a scratch site with marked locale words so checks can find text with no locale source.
 import { spawnSync } from "node:child_process";
 import {
-	cpSync,
 	existsSync,
-	mkdirSync,
 	mkdtempSync,
 	realpathSync,
 	rmSync,
 	writeFileSync,
 } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { join, relative } from "node:path";
 import {
 	readPageSettings,
 	readSiteBuildLayout,
-	SITE_REGISTRY_PATH,
 } from "../../../src/shared/build/places.mjs";
+import { copyBuildInputs } from "../../shared/repository/copy-build-inputs.mjs";
 import { resolveScratchParent } from "../../shared/repository/repository-scratch.mjs";
 import { buildSourceFileReader } from "../../../src/shared/build/source-files.mjs";
 import { buildReviewEnvironment } from "../../../src/shared/build/review-addresses.mjs";
@@ -49,53 +47,6 @@ const runPseudoBuild = (scratch, settings, { product, reviewAddresses }) =>
 		env: buildReviewEnvironment(process.env, { reviewAddresses }),
 	});
 
-export const copyPseudoInputs = (
-	{ root, scratch, sources, settings, layout },
-	{ copy = cpSync, makeDirectory = mkdirSync } = {},
-) => {
-	const { sourceFolder, familyFolder, dataFolder, products } = layout;
-	const writeSourceFolder = (folder) => {
-		if (!sources.hasDirectory(folder)) {
-			copy(sources.resolvePhysicalFile(folder), join(scratch, folder), {
-				recursive: true,
-				dereference: true,
-			});
-
-			return;
-		}
-		makeDirectory(join(scratch, folder), { recursive: true });
-		for (const entry of sources.entries(folder)) {
-			const logical = join(folder, entry.name);
-			if (entry.isDirectory()) {
-				writeSourceFolder(logical);
-			} else {
-				const physical = sources.resolvePhysicalFile(logical);
-				const destination = join(scratch, relative(root, physical));
-				makeDirectory(dirname(destination), { recursive: true });
-				copy(physical, destination, { recursive: true, dereference: true });
-			}
-		}
-	};
-	for (const folder of [
-		familyFolder,
-		...products.map((registeredProduct) =>
-			join(sourceFolder, registeredProduct),
-		),
-		dataFolder,
-	]) {
-		if (sources.hasDirectory(folder)) writeSourceFolder(folder);
-	}
-	for (const input of [SITE_REGISTRY_PATH, ...settings.copiedFiles]) {
-		const shouldCopyBudget = (source) =>
-			source !== join(root, settings.budgetFile);
-		copy(join(root, input), join(scratch, input), {
-			recursive: true,
-			dereference: true,
-			filter: shouldCopyBudget,
-		});
-	}
-};
-
 export const buildPseudoLocaleTree = (
 	{
 		root,
@@ -111,7 +62,7 @@ export const buildPseudoLocaleTree = (
 		closeScratch = closePseudoScratch,
 		readSources = buildSourceFileReader,
 		readLayout = readSiteBuildLayout,
-		copyInputs = copyPseudoInputs,
+		copyInputs = copyBuildInputs,
 		hasPath = existsSync,
 		writeFile = writeFileSync,
 		runBuild = runPseudoBuild,
@@ -125,7 +76,13 @@ export const buildPseudoLocaleTree = (
 		const sources = readSources(root);
 		const layout = readLayout(root);
 		const { sourceFolder, familyFolder } = layout;
-		copyInputs({ root, scratch, sources, settings, layout });
+		copyInputs({
+			root,
+			scratch,
+			sources,
+			layout,
+			excludedFile: settings.budgetFile,
+		});
 		const copiedSources = readSources(scratch);
 		// Pseudo-marked words never ship, so their bytes must not prevent the locale check from reading them.
 		if (hasPath(join(root, settings.budgetFile)))

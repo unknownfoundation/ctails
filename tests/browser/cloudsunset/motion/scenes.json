@@ -2,7 +2,7 @@
 	{
 		"name": "the heron pecks and comes to rest",
 		"page": "cloudsunset/index.html",
-		"state": "?peck",
+		"state": "?heron=pecks",
 		"steps": [],
 		"at": [600, 1800, 3000, 5000]
 	},
@@ -25,7 +25,7 @@
 	{
 		"name": "the walk",
 		"page": "cloudsunset/index.html",
-		"state": "?walk=2027-06",
+		"state": "?day-moves-to=2027-06",
 		"steps": [],
 		"at": [0, 900, "settled"],
 		"settledDay": "2027-06-01"
