@@ -114,7 +114,7 @@ const renderChoice = (state, role = "radio") => {
 		? state.toLowerCase()
 		: "rest";
 	const variant = state === "Capped" ? " is-capped" : "";
-	const button = `<button type="button" class="choice${variant}" role="${role}" aria-checked="${picked}" data-state="${status}"${state === "Disabled" ? " disabled" : ""}>${renderChoiceFace({ text: "<span>Amazon S3</span>", note: state === "Answer" ? '<span class="choice-note">Answer</span>' : "" })}</button>`;
+	const button = `<button type="button" class="choice${variant}" role="${role}" aria-checked="${picked}" data-state="${status}"${state === "Disabled" ? " disabled" : ""}>${renderChoiceFace({ text: "<span>Amazon S3</span>" })}</button>`;
 	return `<svg width="0" height="0" aria-hidden="true"><defs>${QUIZ_VERDICT_GLYPHS}</defs></svg><ul class="choices"><li role="none">${renderState(button, state, FIRST_CLASS)}</li></ul>`;
 };
 
@@ -122,7 +122,7 @@ const renderNotice = (isError, hasRetry) =>
 	renderNoticeHost(readFamilyWord)
 		.replace(
 			'class="page-notice"',
-			`class="page-notice notice-specimen" data-kind="${isError ? "error" : "info"}"`,
+			`class="page-notice" data-kind="${isError ? "error" : "info"}"`,
 		)
 		.replace(
 			'id="notice-message"></p>',
@@ -143,7 +143,7 @@ const renderNotice = (isError, hasRetry) =>
 
 const renderTimer = (signal) => {
 	const figure = TIMER_FIGURES.get(signal);
-	return `<div class="timer is-still" data-signal="${signal}" style="--left:0.35"><div class="timer-top"><span class="timer-say"><span class="timer-glyph"><i></i><i></i></span>Time left</span><span class="timer-figure">${figure}</span></div><div class="bar" aria-hidden="true"><span class="bar-fill"></span><span class="pips"><i></i><i></i><i></i></span></div></div>`;
+	return `<div class="timer" data-signal="${signal}" style="--left:0.35"><div class="timer-top"><span class="timer-label">Time left</span><span class="timer-figure">${figure}</span></div><div class="bar" aria-hidden="true"><span class="bar-fill"></span></div></div>`;
 };
 
 const renderRow = (isOpen) =>
@@ -230,7 +230,7 @@ const renderSourceSpecimen = (state, kind) => {
 	return renderState(markup, state, SOURCE_CLASS);
 };
 
-const buildButtonRows = (read) => [
+const buildButtonRows = () => [
 	buildRow(
 		"Main button",
 		["controls/button.css", "keyboard/quiet-focus.css"],
@@ -259,34 +259,6 @@ const buildButtonRows = (read) => [
 		"Press row",
 		["controls/press.css"],
 		renderStates((state) => renderPress(state, true), [...STATES, "Disabled"]),
-	),
-	buildRow(
-		"Wide button",
-		["controls/button.css"],
-		renderStates(
-			(state) =>
-				renderAction(state).replace(
-					"action-button",
-					"action-button wide-button",
-				),
-			[...STATES, "Disabled"],
-		),
-	),
-	buildRow(
-		"Button with mark",
-		["controls/button.css"],
-		renderStates(
-			(state) =>
-				renderAction(state)
-					.replace("action-button", "action-button action-mark")
-					.replace(
-						"<span>Continue",
-						"<span>" +
-							read("src/cloudsoup/assets/drawings/arrow-next.svg") +
-							"Continue",
-					),
-			[...STATES, "Disabled"],
-		),
 	),
 	buildRow(
 		"Counter",
@@ -354,11 +326,6 @@ const buildControlRows = ({ icon, read, product }) => {
 			one(`<span class="named-service">${icon} Amazon S3</span>`),
 		),
 		buildRow(
-			"Small service label",
-			["controls/service.css"],
-			one(`<span class="named-service small">${icon} Amazon S3</span>`),
-		),
-		buildRow(
 			"Letter tile",
 			["controls/letter-tile.css"],
 			one(
@@ -379,13 +346,6 @@ const buildControlRows = ({ icon, read, product }) => {
 			),
 		),
 		buildRow(
-			"Kind signs",
-			["controls/service.css"],
-			one(
-				'<ul class="signs"><li><svg class="sign" viewBox="0 0 16 16"><circle class="what-symbol" cx="8" cy="8" r="7"/></svg>What</li><li><svg class="sign" viewBox="0 0 16 16"><rect class="when-symbol" width="16" height="16"/></svg>When</li><li><svg class="sign" viewBox="0 0 16 16"><path class="which-symbol" d="M8 0 16 16H0Z"/></svg>Which</li><li><svg class="sign" viewBox="0 0 16 16"><path class="how-symbol" d="M8 0 16 8 8 16 0 8Z"/></svg>How</li></ul>',
-			),
-		),
-		buildRow(
 			"Status mark",
 			["controls/status-marks.css"],
 			one(
@@ -401,27 +361,11 @@ const buildControlRows = ({ icon, read, product }) => {
 		),
 		buildRow(
 			"Timer",
-			["controls/timer.css", "controls/timer.motion.css"],
+			["controls/timer.css"],
 			["none", "60", "30", "10", "paused", "up"].map((signal) => ({
 				name: signal,
 				markup: renderTimer(signal),
 			})),
-		),
-		buildRow(
-			"Verdict mark",
-			["controls/verdict-mark.css"],
-			[
-				{
-					name: "Right",
-					markup:
-						'<svg class="verdict-mark" viewBox="0 0 24 24"><path d="M2 12 9 19 22 5 19 2 9 14 5 9Z"/></svg>',
-				},
-				{
-					name: "Wrong",
-					markup:
-						'<svg class="verdict-mark" viewBox="0 0 24 24"><path d="m3 0 9 9 9-9 3 3-9 9 9 9-3 3-9-9-9 9-3-3 9-9-9-9Z"/></svg>',
-				},
-			],
 		),
 	];
 };
@@ -571,7 +515,7 @@ const buildWindowRows = () => [
 					"li",
 					"credit",
 					"<h5>Fonts</h5><dl><dt>Licence</dt><dd>Open Font Licence</dd><dt>Source</dt><dd>" +
-						renderElement("em", "gap-mark", "Recorded source") +
+						"Recorded source" +
 						"</dd></dl>",
 				),
 			),
@@ -619,18 +563,12 @@ const buildSurfaceRows = (product) => [
 				markup: renderElement(
 					"div",
 					"card-surface",
-					"Card " +
-						renderElement("span", "soft", "Secondary text") +
-						renderElement("span", "visually-hidden", "Hidden words"),
+					`Card ${renderElement("span", "visually-hidden", "Hidden words")}`,
 				),
 			},
-			{
-				name: "Panel",
-				markup:
-					product === "cloudforest"
-						? '<section class="panel">Panel</section>'
-						: '<div class="panel-surface">Panel</div>',
-			},
+			...(product === "cloudforest"
+				? [{ name: "Panel", markup: '<section class="panel">Panel</section>' }]
+				: []),
 		],
 	),
 ];
@@ -743,7 +681,7 @@ export const buildSpecimens = ({ product, read, embedAsset }) => {
 		(_match, name) => `src="${embedAsset(`${ASSET_FOLDER}logos/${name}`)}"`,
 	);
 	return [
-		["Buttons and questions", buildButtonRows(read)],
+		["Buttons and questions", buildButtonRows()],
 		["Controls and marks", buildControlRows({ icon, read, product })],
 		["Windows and notices", buildWindowRows()],
 		["Source links", buildSourceRows()],

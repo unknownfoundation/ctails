@@ -15,8 +15,7 @@
 	/* a tap on a phone draws no box of the browser's over what it pressed; the ring is the keyboard's (:focus-visible) */
 	-webkit-tap-highlight-color: transparent;
 }
-.card-surface,
-.panel-surface {
+.card-surface {
 	--local-background: var(--raised);
 	--local-ink: var(--card-ink);
 	--local-soft: var(--card-soft);
@@ -56,7 +55,4 @@
 .fam-says,
 .foot-says {
 	white-space: pre;
-}
-.soft {
-	color: var(--local-soft);
 }

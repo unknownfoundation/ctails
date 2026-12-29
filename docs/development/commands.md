@@ -14,6 +14,7 @@ Run npm commands from the site folder using the Node version in [package.json](.
 | `npm run release:version-raised -- <base-commit>` | Compares the package version with the supplied revision. |
 | `npm run report:build-comparison -- compare --base=<revision> (--candidate=<revision>\|--candidate-tree=<absolute folder>) --scratch=<absolute folder>` | Builds the two inputs separately and reports differences in their delivered file hashes. |
 | `npm run report:changed-pages -- <site\|all> --against=<folder\|revision> [--root=<folder>] [--list=<file>]` | Lists added or changed pages, including pages with changed local resources, and reports removed pages. |
+| `npm run report:design-system` | Compares the generated design system with the stored one without writing, and names each stale or missing file. |
 | `npm run report:frames -- --out <folder> name=<path or address> ...` | Captures settled frames. To combine two PNGs, use `--pair <left.png> <right.png> <out.png>`. |
 | `npm run report:review-page -- <run out folder>` | Creates the offline frame review page from the captured index and PNGs. |
 | `npm run serve -- [--port=<port>]` | Serves the built sites on loopback. Use port zero to select an available port. |

@@ -3,7 +3,7 @@
 import { buildAnswerHistory } from "./answer-history.mjs";
 import { loadPart } from "./parts.mjs";
 import { ANSWER_INDEX_PART } from "../consts/resource-addresses.mjs";
-import { readPackedJson } from "./packed-json.mjs";
+import { readPackedJson } from "../../shared/adapters/packed-json.mjs";
 
 export let answerHistory;
 

@@ -69,6 +69,8 @@ const workflow = [
 	'        run: npm run release:version-raised -- "$PREVIOUS_COMMIT"',
 	"      - name: Check site",
 	"        run: npm run check",
+	"      - name: Report the design system",
+	"        run: npm run report:design-system",
 	"      - name: Build for review",
 	"        env:",
 	'          SITE_REVIEW_ADDRESSES: "1"',
@@ -102,7 +104,13 @@ const ACTION_FINDING =
 	"build step 1 needs an exact action revision and its version comment";
 
 const RELEASE_ORDER =
-	"run the ordinary checks, review build, review checks and a plain build in order before uploading";
+	"run the ordinary checks, the design-system report, review build, review checks and a plain build in order before uploading";
+
+const REPORT_UNCONDITIONAL =
+	"run npm run report:design-system unconditionally so that its failure fails the build job";
+
+const REPORT_STEP =
+	"      - name: Report the design system\n        run: npm run report:design-system\n";
 
 for (const [title, source, finding] of [
 	["an unpinned action", workflow.replace(/a{40}/, "latest"), ACTION_FINDING],
@@ -124,7 +132,7 @@ for (const [title, source, finding] of [
 	[
 		"a blank step name",
 		workflow.replace("name: Build for review", 'name: "  "'),
-		"build step 5 needs a name",
+		"build step 6 needs a name",
 	],
 	[
 		"an extra unit suite in CI",
@@ -148,6 +156,37 @@ for (const [title, source, finding] of [
 			"      - name: Check review build",
 			"      - name: Test integration\n        run: npm test -- integration\n      - name: Check review build",
 		),
+		RELEASE_ORDER,
+	],
+	[
+		"a disabled design-system report",
+		workflow.replace(REPORT_STEP, `${REPORT_STEP}        if: false\n`),
+		REPORT_UNCONDITIONAL,
+	],
+	[
+		"a design-system report that tolerates failure",
+		workflow.replace(
+			REPORT_STEP,
+			`${REPORT_STEP}        continue-on-error: true\n`,
+		),
+		REPORT_UNCONDITIONAL,
+	],
+	[
+		"a design-system report that runs on a condition",
+		workflow.replace(
+			REPORT_STEP,
+			`${REPORT_STEP}        if: github.event_name == 'push'\n`,
+		),
+		REPORT_UNCONDITIONAL,
+	],
+	[
+		"a build job that tolerates failure",
+		workflow.replace("  build:\n", "  build:\n    continue-on-error: true\n"),
+		REPORT_UNCONDITIONAL,
+	],
+	[
+		"a missing design-system report",
+		workflow.replace(REPORT_STEP, ""),
 		RELEASE_ORDER,
 	],
 	[

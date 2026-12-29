@@ -18,12 +18,6 @@ main[data-screen="setup"] > .table,
 main[data-screen="end"] > .table {
 	display: none;
 }
-.verdict-mark {
-	inline-size: var(--icon-large);
-	block-size: var(--icon-large);
-	flex: none;
-	fill: var(--ok);
-}
 :root:is(
 	[data-screen-class="tablet"],
 	[data-screen-class="small-desktop"],

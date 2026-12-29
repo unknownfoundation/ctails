@@ -12,7 +12,6 @@
 @import "../../shared/tokens/interaction.tokens.mjs";
 @import "../../shared/tokens/sound.tokens.mjs";
 @import "../../shared/styles/surfaces.css";
-@import "../../shared/controls/verdict-mark.css";
 @import "../../shared/controls/button.css";
 @import "../../shared/controls/choice.css";
 @import "../features/quiz/views/card.css";
@@ -21,7 +20,6 @@
 @import "../../shared/controls/service.css";
 @import "../../shared/controls/timer.css";
 @import "../../shared/controls/question-progress.css";
-@import "../../shared/controls/timer.motion.css";
 @import "../../shared/windows/credits.css";
 @import "../../shared/windows/notice.css";
 @import "../../shared/windows/notice.motion.css";

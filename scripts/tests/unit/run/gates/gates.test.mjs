@@ -10,6 +10,7 @@ import {
 	BUILTIN_RULE,
 	VIEW_RULE,
 	browserImportValues,
+	builtinImportValues,
 	readImportViolations,
 	viewImportValues,
 } from "./fixtures/import-values.mjs";
@@ -262,6 +263,127 @@ it("the import gate refuses a view that imports its manager", () => {
 		),
 		[],
 	);
+});
+
+const DESIGN_SYSTEM_CORE_RULE = "design-system-core-reads-nothing-outside";
+
+const DESIGN_SYSTEM_INPUT_RULE = "design-system-input-does-not-use-its-results";
+
+const DESIGN_SYSTEM_APART_RULE = "design-system-view-and-reconcile-stay-apart";
+
+const readSystemImports = (source, imported, ruleName) =>
+	readImportViolations(viewImportValues(source, imported), ruleName).map(
+		({ from, to, rule }) => [from, to, rule.name, rule.severity],
+	);
+
+it("the import gate keeps the design system's core inside its own folder", () => {
+	for (const layer of ["model", "view", "reconcile", "settings"]) {
+		const source = `scripts/design-system/${layer}/probe.mjs`;
+		for (const outside of [
+			"src/cloudforest/build/content/page-settings.mjs",
+			"src/sites.mjs",
+			"scripts/shared/delivery/css-declarations.mjs",
+			"src/cloudforest/adapters/packed-json.mjs",
+		])
+			assert.deepEqual(
+				readSystemImports(source, outside, DESIGN_SYSTEM_CORE_RULE),
+				[[source, outside, DESIGN_SYSTEM_CORE_RULE, "error"]],
+				`${layer} -> ${outside}`,
+			);
+		for (const allowed of [
+			"scripts/design-system/settings/catalogue-settings.mjs",
+			"scripts/shared/repository/calculate-text-order.mjs",
+			"src/shared/markup/escape.mjs",
+			"src/shared/build/packed-parts.mjs",
+			"src/shared/build/format-script-json.mjs",
+			"src/shared/adapters/packed-json.mjs",
+		])
+			assert.deepEqual(
+				readSystemImports(source, allowed, DESIGN_SYSTEM_CORE_RULE),
+				[],
+				`${layer} -> ${allowed}`,
+			);
+		assert.deepEqual(
+			readImportViolations(
+				builtinImportValues(source, "node:fs"),
+				DESIGN_SYSTEM_CORE_RULE,
+			),
+			[],
+		);
+	}
+	const input = "scripts/design-system/input/probe.mjs";
+	assert.deepEqual(
+		readSystemImports(input, "src/sites.mjs", DESIGN_SYSTEM_CORE_RULE),
+		[],
+	);
+});
+
+it("the import gate keeps the design system's input from importing its consumers", () => {
+	const input = "scripts/design-system/input/probe.mjs";
+	for (const layer of ["model", "view", "reconcile"]) {
+		const consumer = `scripts/design-system/${layer}/probe.mjs`;
+		assert.deepEqual(
+			readSystemImports(input, consumer, DESIGN_SYSTEM_INPUT_RULE),
+			[[input, consumer, DESIGN_SYSTEM_INPUT_RULE, "error"]],
+		);
+	}
+	assert.deepEqual(
+		readSystemImports(input, "src/sites.mjs", DESIGN_SYSTEM_INPUT_RULE),
+		[],
+	);
+});
+
+it("the import gate keeps the design system's view and reconcile layers apart", () => {
+	for (const [layer, refused] of [
+		["view", ["input", "reconcile"]],
+		["reconcile", ["input", "view"]],
+	])
+		for (const other of refused) {
+			const source = `scripts/design-system/${layer}/probe.mjs`;
+			const imported = `scripts/design-system/${other}/probe.mjs`;
+			assert.deepEqual(
+				readSystemImports(source, imported, DESIGN_SYSTEM_APART_RULE),
+				[[source, imported, DESIGN_SYSTEM_APART_RULE, "error"]],
+				`${layer} -> ${other}`,
+			);
+		}
+	assert.deepEqual(
+		readSystemImports(
+			"scripts/design-system/view/probe.mjs",
+			"scripts/design-system/model/probe.mjs",
+			DESIGN_SYSTEM_APART_RULE,
+		),
+		[],
+	);
+});
+
+it("the import gate puts a system above shared code and below the build tools", () => {
+	const shared = "scripts/shared/repository/probe.mjs";
+	const system = "scripts/design-system/probe.mjs";
+	const build = "scripts/build/probe/probe.mjs";
+	for (const [from, to, ruleName] of [
+		[shared, system, "script-dependencies-point-down-from-shared"],
+		[system, build, "script-dependencies-point-down-from-design-system"],
+	])
+		assert.deepEqual(
+			readSystemImports(from, to, ruleName),
+			[[from, to, ruleName, "error"]],
+			`${from} -> ${to}`,
+		);
+	for (const [from, to, ruleName] of [
+		[build, system, "script-dependencies-point-down-from-build"],
+		[system, shared, "script-dependencies-point-down-from-design-system"],
+		[
+			system,
+			"scripts/design-system/other.mjs",
+			"script-dependencies-point-down-from-design-system",
+		],
+	])
+		assert.deepEqual(
+			readSystemImports(from, to, ruleName),
+			[],
+			`${from} -> ${to}`,
+		);
 });
 
 it("refuses a runner and runner proof returned to the site test shelf", () => {

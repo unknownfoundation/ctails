@@ -17,11 +17,16 @@ const read = (file) => readFileSync(resolveSourceUrl(file), "utf8");
 
 const NUMBERED_ANCHOR = /\d/;
 
+// HTML separates class names by any of these, so a tab must not hide a name.
+const CLASS_SEPARATORS = /[\t\n\f\r ]+/;
+
 const nodes = (markup) => [...listMarkupNodes(parseHtml(markup))];
 
 const hasClasses = (markup, classes) =>
 	nodes(markup).some((node) =>
-		classes.every((name) => node.attributes?.class?.split(" ").includes(name)),
+		classes.every((name) =>
+			node.attributes?.class?.split(CLASS_SEPARATORS).includes(name),
+		),
 	);
 
 const pages = Object.fromEntries(
@@ -117,6 +122,47 @@ it("shows the Forest ending panel with the class the site draws", () => {
 	assert.equal(
 		hasClasses(model.markups[panel.markup], ["panel-surface"]),
 		false,
+	);
+});
+
+it("links Forest's panel shape to the Panel state Forest draws", () => {
+	const links = pages["sites.html"]
+		.filter((node) => node.name === "a")
+		.map(({ attributes }) => attributes.href);
+	assert.ok(
+		links.includes("family.html#surfaces-card-and-panel-surface-panel"),
+	);
+});
+
+it("credits the family sign rule to the Forest row that really draws it, not to a row made for the check", () => {
+	// Drawings are packed apart from their markup.
+	const drawing = /specimen-drawing:(\d+)/g;
+	const drawsSign = (state) =>
+		hasClasses(
+			model.markups[state.markup].replace(
+				drawing,
+				(_match, index) => model.drawings[Number(index)],
+			),
+			["sign"],
+		);
+	const claimsService = (entry) => entry.files.includes("controls/service.css");
+	for (const site of model.products)
+		for (const entry of site.rows.filter(
+			(row) => claimsService(row) && !row.product,
+		))
+			assert.equal(
+				entry.states.some(drawsSign),
+				false,
+				`${site.product}: the family row "${entry.name}" draws .sign`,
+			);
+	const forestModel = model.products.find(
+		(site) => site.product === "cloudforest",
+	);
+	assert.ok(
+		forestModel.rows.some(
+			(entry) =>
+				claimsService(entry) && entry.product && entry.states.some(drawsSign),
+		),
 	);
 });
 

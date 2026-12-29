@@ -286,7 +286,7 @@ it("Start uses admission even though Last card has no length menu", async (test)
 	assert.deepEqual(starts, [["last-card", "2"]]);
 });
 
-it("all four rules pages read the five family notices in their published order and load no external game script", () => {
+it("all four rules pages read the five family notices in their published order and load only the family press script", () => {
 	for (const game of ["last-card", "ladder", "collect", "flash"]) {
 		const nodes = [...listMarkupNodes(parseHtml(html[`rules-${game}.html`]))];
 		const notices = nodes.filter((node) =>
@@ -314,9 +314,11 @@ it("all four rules pages read the five family notices in their published order a
 				"AWS’s icons, unaltered, each only beside the service it names:",
 			],
 		);
-		assert.equal(
-			nodes.some((node) => node.name === "script" && node.attributes.src),
-			false,
+		assert.deepEqual(
+			nodes
+				.filter((node) => node.name === "script" && node.attributes.src)
+				.map((node) => node.attributes.src),
+			["../shared/sound/press.js"],
 		);
 	}
 });

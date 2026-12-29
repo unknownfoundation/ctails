@@ -14,8 +14,7 @@
 		border-color: Highlight;
 	}
 	.bar .bar-fill,
-	.timer[data-signal] .bar-fill,
-	.pips i {
+	.timer[data-signal] .bar-fill {
 		forced-color-adjust: none;
 		background: Highlight;
 	}

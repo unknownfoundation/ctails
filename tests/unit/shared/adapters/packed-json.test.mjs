@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { gzipSync } from "node:zlib";
-import { readPackedJson } from "../../../../src/cloudforest/adapters/packed-json.mjs";
+import { readPackedJson } from "../../../../src/shared/adapters/packed-json.mjs";
 
 it("reads a base64-encoded gzip part with ordered Unicode card IDs", async () => {
 	const packed = gzipSync('{"storage":["first","café"],"compute":[]}').toString(

@@ -135,7 +135,6 @@ export const LOCAL_COMPONENT_STYLES = {
 
 export const ROW_FRAMES = Object.freeze([
 	{ name: "Disclosure row", height: 200 },
-	{ name: "Kind signs", height: 160 },
 	{ name: "Reading window", height: 480, behavior: "modal" },
 	{ name: "Confirmation window", height: 480, behavior: "modal" },
 	{ name: "Setup window actions", height: 480, behavior: "modal" },

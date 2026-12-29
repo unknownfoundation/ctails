@@ -218,11 +218,6 @@ export default {
 					$description: "A half turn shows the other face of a card.",
 				},
 				{
-					name: "--pulse",
-					$value: "var(--duration-6)",
-					$description: "the slow pulse of the last ten seconds, once in 1.4 s",
-				},
-				{
 					name: "--pulse-to",
 					$value: "1.25",
 					$type: "number",

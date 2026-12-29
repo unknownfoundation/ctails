@@ -45,12 +45,6 @@ export default {
 				{ name: "--curl-back-x", $value: "2px", $type: "dimension" },
 				{ name: "--curl-back", $value: "4deg", $type: "dimension" },
 				{
-					name: "--curl-ground-x",
-					$value: "-10px",
-					$type: "dimension",
-					$description: "the ground's shade under the ball",
-				},
-				{
 					name: "--curl-origin",
 					$value: "46px 53px",
 					$type: "dimension",

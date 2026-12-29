@@ -121,11 +121,3 @@
 ) {
 	text-decoration: line-through;
 }
-/* A decorative leading mark has an equal slot at the other end of the label. */
-.action-mark > span::after {
-	content: "";
-	flex: 0 0 var(--button-mark-width, var(--sign));
-}
-.wide-button {
-	--button-display: flex;
-}

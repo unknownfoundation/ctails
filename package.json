@@ -17,6 +17,7 @@
 		"release:version-raised": "node scripts/release/version-raised/version-raised.mjs",
 		"report:build-comparison": "node scripts/run/build-golden/build-golden.mjs",
 		"report:changed-pages": "node scripts/report/changed-pages/changed-pages.mjs",
+		"report:design-system": "node scripts/report/design-system.mjs",
 		"report:frames": "node scripts/report/capture-frames.mjs",
 		"report:review-page": "node scripts/report/review-page/review-page.mjs",
 		"serve": "node scripts/serve/local-server/local-server.mjs",

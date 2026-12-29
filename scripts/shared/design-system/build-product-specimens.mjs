@@ -465,6 +465,8 @@ const buildForestRows = () => {
 		buildProductRow({
 			name: "Table and seats",
 			group: "Scenes",
+			// The family sign rule reaches the table through its suit marks.
+			files: ["controls/service.css"],
 			markup: board,
 		}),
 		buildProductRow({

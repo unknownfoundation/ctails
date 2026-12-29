@@ -21,8 +21,7 @@
 	text-align: start;
 }
 
-.page-notice:popover-open,
-.notice-specimen {
+.page-notice:popover-open {
 	display: grid;
 }
 .page-notice[popover] {

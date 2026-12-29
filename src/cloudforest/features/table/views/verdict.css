@@ -24,9 +24,6 @@
 .verdict-answer .verdict-name {
 	font: var(--type-title);
 }
-.verdict-said .verdict-mark {
-	color: var(--local-ink);
-}
 .stamp {
 	display: inline-block;
 	padding: 0 var(--space-2);

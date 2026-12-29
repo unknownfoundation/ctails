@@ -1,6 +1,7 @@
 // A live table and an addressed review both draw accepted engine positions.
 
 import { buildSeededRandom } from "../../../../shared/adapters/build-seeded-random.mjs";
+import { readPackedJson } from "../../../../shared/adapters/packed-json.mjs";
 import {
 	address,
 	findElement,
@@ -14,13 +15,21 @@ import {
 	hasValidSetupPortraits,
 	tableSeats,
 } from "../../../adapters/game-tables.mjs";
-import { schedulePageTask } from "../../../adapters/page-lifecycle.mjs";
-import { readPackedJson } from "../../../adapters/packed-json.mjs";
+import {
+	readVisitState,
+	writeCurrentVisit,
+} from "../../../adapters/page-history.mjs";
+import {
+	isPageHidden,
+	schedulePageTask,
+	writePageReload,
+} from "../../../adapters/page-lifecycle.mjs";
 import { readDeck, loadDecks, loadPart } from "../../../adapters/parts.mjs";
 import { buildRandomTableSeed } from "../../../adapters/table-seed.mjs";
 import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import { CHECKPOINT_INTERVAL_MS } from "../../../config/checkpoint.mjs";
 import {
+	ACTION_RESUME,
 	COVER_BACK,
 	COVER_SLEPT,
 	CRITTER_HEDGEHOG,
@@ -48,6 +57,8 @@ import { buildBoardNames } from "./seat-names.mjs";
 import { applyTableResources } from "./table-parts.mjs";
 
 const reviewSeedPattern = /^\d+$/;
+
+const CATCH_UP_TABLE = "forestCatchUpTable";
 
 let readDeferredGames;
 
@@ -362,14 +373,41 @@ export const startPlaying = async (gameId, draft) => {
 	startPlayClock();
 };
 
+export const writeCatchUpReload = () => {
+	writeCurrentVisit({
+		...readVisitState(),
+		[CATCH_UP_TABLE]: playing.table.tableId,
+	});
+	writePageReload();
+};
+
+const takeCatchUpTable = () => {
+	const state = readVisitState();
+	if (!Object.hasOwn(state ?? {}, CATCH_UP_TABLE)) return;
+	// A later visit must pause as usual, including after a failed recovery.
+	const { [CATCH_UP_TABLE]: tableId, ...rest } = state;
+	writeCurrentVisit(rest);
+	return tableId;
+};
+
+const applyCatchUpResume = async (tableId) => {
+	if (tableId !== playing.table.tableId || isPageHidden(pageDocument)) return;
+	const resume = playing.actions().find(({ type }) => type === ACTION_RESUME);
+	if (resume) await playing.applyPlayAction(resume);
+};
+
 export const applyPlayingCheckpointRecovery = async () => {
+	const catchUpTableId = takeCatchUpTable();
 	while (true) {
 		const checkpoints = readCheckpointStore();
 		const head = await checkpoints.readCurrentCheckpoint();
 		if (head) {
 			const restored = await applyPositionCheckpoint(head);
 			if (restored.changed) continue;
-			if (restored.table) return true;
+			if (restored.table) {
+				await applyCatchUpResume(catchUpTableId);
+				return true;
+			}
 		} else {
 			const result = await checkpoints.loadPlayCheckpoint(() => false, null);
 			if (result.changed) continue;

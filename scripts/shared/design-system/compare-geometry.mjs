@@ -9,7 +9,7 @@ import {
 } from "../delivery/css-declarations.mjs";
 
 const SHARED_TOKEN =
-	/^--(?:space-\d+|type-\d+|duration-[\w-]+|easing-[\w-]+|line-height-[\w-]+|target(?:-large)?|line|ring-gap|surface-hair|control-(?:press-depth|hover-lift|gap)|window-row-gap|panel-padding|list-gap|heading-gap|choice-height|icon-small|service-icon-base|verdict-mark-base|notice-(?:width|inset(?:-phone)?|padding|gap|close|close-mark|rise|enter|leave)|timer-bar-height(?:-late)?|sign|pulse(?:-to)?)$/;
+	/^--(?:space-\d+|type-\d+|duration-[\w-]+|easing-[\w-]+|line-height-[\w-]+|target(?:-large)?|line|ring-gap|surface-hair|control-(?:press-depth|hover-lift|gap)|window-row-gap|panel-padding|list-gap|heading-gap|choice-height|icon-small|service-icon-base|verdict-mark-base|notice-(?:width|inset(?:-phone)?|padding|gap|close|close-mark|rise|enter|leave)|timer-bar-height(?:-late)?|sign|pulse-to)$/;
 
 const SHARED_PROPERTY =
 	/^(?:min-|max-)?(?:inline-size|block-size|width|height)$|^(?:gap|row-gap|column-gap|line-height|font-size|outline-offset|outline-width|transform|transition(?:-duration|-timing-function)?|animation-duration|padding-block-start|border-block-start-width)$/;
@@ -39,7 +39,6 @@ const TARGET_TAG = /^[a-z]+/;
 
 const NON_ELEMENT_CLASSES = new Set([
 	"visually-hidden",
-	"soft",
 	"fam-says",
 	"foot-says",
 ]);

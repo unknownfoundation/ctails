@@ -16,9 +16,6 @@ a.action-button {
 	--local-ink: var(--paper-ink);
 	--local-edge: var(--paper-edge);
 }
-.action-mark {
-	--button-mark-width: var(--icon-large);
-}
 .action-button svg {
 	inline-size: var(--icon-large);
 	block-size: var(--icon-large);

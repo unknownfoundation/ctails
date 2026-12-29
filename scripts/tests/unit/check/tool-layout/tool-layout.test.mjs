@@ -99,6 +99,32 @@ for (const [file, problem] of [
 	});
 }
 
+it("accepts a listed system folder beside the roles and refuses an unlisted one", () => {
+	const system = checkToolLayout(
+		buildLayout({
+			"scripts/build/site/site.mjs": code,
+			"scripts/build/site/site.test.mjs": code,
+			"scripts/design-system/design-system.mjs": code,
+			"scripts/design-system/model/derive-catalogue.mjs": code,
+		}),
+	);
+	assert.equal(system.code, 0, system.lines.join("\n"));
+	const unlisted = checkToolLayout(
+		buildLayout({
+			"scripts/build/site/site.mjs": code,
+			"scripts/build/site/site.test.mjs": code,
+			"scripts/orchard-system/orchard-system.mjs": code,
+		}),
+	);
+	assert.equal(unlisted.code, 1, unlisted.lines.join("\n"));
+	assert.ok(
+		unlisted.lines.some((line) =>
+			line.includes("orchard-system must be one of the scripts roles"),
+		),
+		unlisted.lines.join("\n"),
+	);
+});
+
 it("counts a helper importer only when it is a production tool of the same role", () => {
 	const roles = buildLayout({
 		"scripts/check/first/first.mjs": 'import "../records/read.mjs";',

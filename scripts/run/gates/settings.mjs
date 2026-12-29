@@ -150,6 +150,7 @@ const GUIDE_COMMANDS = Object.freeze({
 		[null, "report:review-page"],
 		[null, "test:forest-matrix"],
 		[null, "report:changed-pages"],
+		[null, "report:design-system"],
 		[null, "test:mutation"],
 	],
 	"Generate Commands": [

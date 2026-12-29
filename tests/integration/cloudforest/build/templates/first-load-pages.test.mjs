@@ -85,7 +85,6 @@ it("the first-load sheets paint the whole forest banner, and hide the table shel
 		".firefly-four",
 		".firefly-five",
 		".firefly-six",
-		".verdict-mark",
 	]) {
 		assert.ok(css.includes(`\n${selector} {`), selector);
 	}

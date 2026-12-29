@@ -26,14 +26,22 @@ const check = "laws";
 
 const PAGES_WORKFLOW = ".github/workflows/pages.yml";
 
+const DESIGN_SYSTEM_REPORT = "npm run report:design-system";
+
 const RELEASE_COMMANDS = [
 	"npm ci",
 	'npm run release:version-raised -- "$PREVIOUS_COMMIT"',
 	"npm run check",
+	DESIGN_SYSTEM_REPORT,
 	"npm run build",
 	"npm run check:review-build",
 	"npm run build",
 ];
+
+// A report that a condition skips or a flag forgives would let a stale catalogue publish.
+const isRequiredStep = (holder) =>
+	holder?.if === undefined &&
+	[undefined, false, "false"].includes(holder?.["continue-on-error"]);
 
 const UPLOAD_PAGES = "actions/upload-pages-artifact@";
 
@@ -116,7 +124,12 @@ export const checkPagesWorkflow = (source, distributionFolder) => {
 	if (!checksBeforeUpload)
 		findings.push(
 			PAGES_WORKFLOW +
-				": run the ordinary checks, review build, review checks and a plain build in order before uploading",
+				": run the ordinary checks, the design-system report, review build, review checks and a plain build in order before uploading",
+		);
+	const report = steps.find((step) => step?.run === DESIGN_SYSTEM_REPORT);
+	if (report && !(isRequiredStep(report) && isRequiredStep(jobs.build)))
+		findings.push(
+			`${PAGES_WORKFLOW}: run ${DESIGN_SYSTEM_REPORT} unconditionally so that its failure fails the build job`,
 		);
 	if (steps[uploadAt]?.with?.path !== distributionFolder)
 		findings.push(

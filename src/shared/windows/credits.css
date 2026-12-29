@@ -30,10 +30,6 @@
 	margin: 0;
 	overflow-wrap: anywhere;
 }
-.gap-mark {
-	font-weight: var(--text-weight);
-	font-style: normal;
-}
 .credit dd a {
 	overflow-wrap: normal;
 	word-break: normal;

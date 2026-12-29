@@ -37,6 +37,9 @@ const ROLES = new Set([
 	"shared",
 ]);
 
+// A system has its own published output and layers; the import check holds its layer rules.
+const SYSTEMS = new Set(["design-system"]);
+
 const TEST_FILE = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.browser)?\.test\.mjs$/;
 
 const TEST_CANDIDATE = /(?:\.test|\.build)\.mjs$/;
@@ -209,6 +212,7 @@ const readTools = (entries, findings) => {
 			checkTestShelf(children.get(role) ?? [], findings);
 			continue;
 		}
+		if (kind === "directory" && SYSTEMS.has(role)) continue;
 		if (!(kind === "directory" && ROLES.has(role))) {
 			findings.push(`${role} must be one of the scripts roles`);
 			continue;

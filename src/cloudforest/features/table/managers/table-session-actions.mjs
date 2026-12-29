@@ -7,7 +7,6 @@ import {
 	clearPageInterval,
 	isPageHidden,
 	schedulePageInterval,
-	writePageReload,
 } from "../../../adapters/page-lifecycle.mjs";
 import { readMilliseconds } from "../../../adapters/token-reads.mjs";
 import {
@@ -25,7 +24,7 @@ import { isQuestionReady, paintTableCover } from "../views/table-cover.mjs";
 import { answerPresses } from "./play-session.mjs";
 import { questionWindow } from "./question-window.mjs";
 import { isMotionBusy } from "./table-motion.mjs";
-import { isTableLost, playing } from "./table-opening.mjs";
+import { isTableLost, playing, writeCatchUpReload } from "./table-opening.mjs";
 
 let startAfterRules;
 
@@ -80,7 +79,7 @@ export const startPlayClock = () => {
 
 export const startPlayingAgain = () => {
 	if (isTableLost) {
-		writePageReload();
+		writeCatchUpReload();
 		return;
 	}
 	const covers = playing.table.covers;

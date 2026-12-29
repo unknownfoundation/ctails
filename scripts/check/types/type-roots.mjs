@@ -463,6 +463,7 @@ export default Object.freeze({
 			files: [
 				"src/shared/*.mjs",
 				"src/shared/adapters/build-seeded-random.mjs",
+				"src/shared/adapters/packed-json.mjs",
 				"src/shared/adapters/read-stored-progress.mjs",
 				"src/shared/adapters/resolve-stored-progress-record.mjs",
 				"src/shared/adapters/style-tokens.mjs",

@@ -40,6 +40,7 @@ const browserEntryPaths = [
 const coreTargets = builtinModules.map((name) => `^${RegExp.escape(name)}$`);
 const scriptLayers = [
 	["shared"],
+	["design-system"],
 	["build"],
 	["check"],
 	["run"],
@@ -80,6 +81,17 @@ const proofCheckImports = {
 		"scripts/check/types/types.mjs",
 	],
 };
+// The design system's core reads only its own folder, built-ins and these pure leaf helpers.
+const designSystemFolder = "^scripts/design-system/";
+const designSystemLeafHelpers = [
+	"scripts/shared/repository/calculate-text-order.mjs",
+	"src/shared/markup/escape.mjs",
+	"src/shared/build/packed-parts.mjs",
+	"src/shared/build/format-script-json.mjs",
+	"src/shared/adapters/packed-json.mjs",
+]
+	.map((path) => `^${RegExp.escape(path)}$`)
+	.join("|");
 const products = Object.keys(SITES);
 const sitesWithFeatureBoundaries = products;
 const forestBoardFactory = "^src/cloudforest/features/table/board-views[.]mjs$";
@@ -162,6 +174,37 @@ export default {
 				];
 			});
 		}),
+		{
+			name: "design-system-core-reads-nothing-outside",
+			severity: "error",
+			comment:
+				"The design system's model, view, reconcile and settings layers import their own system, built-ins and named pure helpers; only input reads other systems.",
+			from: {
+				path: `${designSystemFolder}(?:model|view|reconcile|settings)/`,
+			},
+			to: {
+				pathNot: [designSystemFolder, designSystemLeafHelpers].join("|"),
+				dependencyTypesNot: ["core"],
+			},
+		},
+		{
+			name: "design-system-input-does-not-use-its-results",
+			severity: "error",
+			comment:
+				"Input readers hand records on and never import the layers that consume them.",
+			from: { path: `${designSystemFolder}input/` },
+			to: { path: `${designSystemFolder}(?:model|view|reconcile)/` },
+		},
+		{
+			name: "design-system-view-and-reconcile-stay-apart",
+			severity: "error",
+			comment:
+				"Drawing and comparison stay independent of input and of each other.",
+			from: { path: `${designSystemFolder}(view|reconcile)/` },
+			to: {
+				path: `${designSystemFolder}(?:input|(?!$1/)(?:view|reconcile))/`,
+			},
+		},
 		...products.map((product) => ({
 			name: `${product}-owns-its-source`,
 			severity: "error",

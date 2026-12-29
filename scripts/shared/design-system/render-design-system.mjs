@@ -3,7 +3,7 @@ import {
 	screenClasses,
 } from "../../../src/cloudforest/build/content/page-settings.mjs";
 import aboutWords from "../../../src/shared/locales/about.mjs";
-import { readPackedJson } from "../../../src/cloudforest/adapters/packed-json.mjs";
+import { readPackedJson } from "../../../src/shared/adapters/packed-json.mjs";
 import { bindViewportResize } from "../../../src/shared/adapters/screen.mjs";
 import { formatScriptJson } from "../../../src/shared/build/format-script-json.mjs";
 import { formatPackedJson } from "../../../src/shared/build/packed-parts.mjs";
@@ -97,8 +97,9 @@ const SPECIMEN_STYLE = `
 	body { margin: 0 !important; padding: 0 !important; display:block !important; min-block-size:0 !important; block-size:100%; background:var(--ground); }
 	#specimen { box-sizing:border-box; display:block; margin:0; width:100%; max-width:none; padding:16px; }
 	#specimen.edge { padding:0; }
-	#specimen .card-surface, #specimen .panel-surface { padding:var(--panel-padding); }
+	#specimen .card-surface { padding:var(--panel-padding); }
 	.specimen-wrapped { max-inline-size: 8rem; }
+	.page-notice { display:grid; }
 	.page-notice[data-enter] { animation-play-state:paused; animation-delay:calc(var(--notice-enter) / -2); }
 	.page-notice[data-leave] { animation-play-state:paused; animation-delay:calc(var(--notice-leave) / -2); }
 	`;
@@ -302,6 +303,11 @@ const renderShapeTarget = ({ name, state, selector }, rows) => {
 };
 
 const renderProductShapes = (products, rows) => {
+	// A shape links to a state its own site draws, so it reads the same combined states as the grid.
+	const listedRows = rows.map((row, rowIndex) => ({
+		...row,
+		states: listRowStates(products, rowIndex),
+	}));
 	const heading =
 		"<thead><tr><th>Site</th><th>Element and authored state</th><th>Shadow</th><th>Corner</th><th>Outline</th><th>Specimen</th></tr></thead>";
 	const counts = [];
@@ -321,7 +327,7 @@ const renderProductShapes = (products, rows) => {
 		);
 		for (const shape of shapes) {
 			const { selector, combination, file } = shape;
-			const specimen = renderShapeTarget(shape, rows);
+			const specimen = renderShapeTarget(shape, listedRows);
 			elements.push(
 				`<tr><td>${formatProduct(site.product)}</td><th scope="row"><code>${formatHtmlText(selector)}</code><br><code>${formatHtmlText(file)}</code></th>${combination.map((entries) => `<td><code>${entries.map(formatHtmlText).join("<br>") || "—"}</code></td>`).join("")}<td>${specimen}</td></tr>`,
 			);
@@ -337,6 +343,15 @@ const renderProductShapes = (products, rows) => {
 		"</tbody></table>"
 	);
 };
+
+// A state only some sites draw still has a line; the other sites' cells say so.
+const listRowStates = (products, rowIndex) => [
+	...new Map(
+		products
+			.flatMap((product) => product.rows[rowIndex].states)
+			.map((state) => [state.name, state]),
+	).values(),
+];
 
 const renderGrid = ({ products, rows, groups, isOwn, differences }) => {
 	const heading = `<thead>${renderColumns(products)}</thead>`;
@@ -354,9 +369,9 @@ const renderGrid = ({ products, rows, groups, isOwn, differences }) => {
 						? `<a class="mark" href="reference.html#${formatDifferenceAnchor(row.name)}" aria-label="${formatHtmlText(row.name)} · ${differenceCount}">● ${differenceCount}</a>`
 						: "";
 					const rowTitle = `<tr class="element" data-row="${rowIndex}" id="${formatElementAnchor(row)}"><th colspan="${products.length + 1}">${formatHtmlText(row.name)} ${mark}</th></tr>`;
-					const states = row.states
+					const states = listRowStates(products, rowIndex)
 						.map(
-							(state, stateIndex) =>
+							(state) =>
 								`<tr id="${formatStateAnchor(row, state)}"><th class="state">${formatHtmlText(state.name)}</th>${products
 									.map((product, productIndex) => {
 										if (row.product && row.product !== product.product)
@@ -364,6 +379,11 @@ const renderGrid = ({ products, rows, groups, isOwn, differences }) => {
 										if (
 											row.files.some((file) => product.missing.includes(file))
 										)
+											return '<td class="absent">Not used on this site</td>';
+										const stateIndex = product.rows[rowIndex].states.findIndex(
+											({ name }) => name === state.name,
+										);
+										if (stateIndex < 0)
 											return '<td class="absent">Not used on this site</td>';
 										return `<td><iframe loading="lazy" sandbox="allow-same-origin allow-scripts" tabindex="-1" title="${formatHtmlText(`${row.name} · ${state.name} · ${formatProduct(product.product)}`)}" data-frame="${frame++}" data-product="${productIndex}" data-row="${rowIndex}" data-state="${stateIndex}" height="${row.height ?? DEFAULT_FRAME_HEIGHT}"></iframe></td>`;
 									})
@@ -612,7 +632,10 @@ export const renderDesignSystem = ({
 		drawings,
 		markups,
 	};
-	const stateCount = rows.reduce((count, row) => count + row.states.length, 0);
+	const stateCount = rows.reduce(
+		(count, _row, rowIndex) => count + listRowStates(products, rowIndex).length,
+		0,
+	);
 	const counts = {
 		elements: rows.length,
 		sites: products.length,

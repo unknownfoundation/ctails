@@ -22,6 +22,8 @@ Pages load their fonts, scripts and artwork locally, with no cookies or analytic
 
 All actions work with the keyboard. State has a label or shape as well as color. Related native options use a fieldset and legend. Disclosure shows its current state, and tables keep their captions and headers at every width.
 
+Layout classes follow the window width: phone below 48rem, tablet from 48rem to below 64rem, desktop from 64rem. Device and orientation never change the class. A site may refine inside a class.
+
 A window uses the family's shape and solid shadow. A reading window closes through its footer. Confirmation puts the safe action first. Related gaps, button states and recurring component slots stay consistent. Titles, groups and lists align to one content edge inside the page frame. The question and its answers carry the visual emphasis in a quiz or game. Every setting changes something a player feels.
 
 The family's scale supplies the spacing, type, radii and motion. Each site owns its colors. Drawings use flat fills, depth by overlap, flat down-right shadows, rounded forms and the same animal and logo shapes throughout the family. A portrait beside a printed player name is decorative. Motion follows the system motion preference and comes from the family's scale.

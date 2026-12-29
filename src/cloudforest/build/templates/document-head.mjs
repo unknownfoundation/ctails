@@ -1,7 +1,10 @@
 // Render the shared head, keeping the game's early opening ahead of its styles and deferred scripts.
 
 import { PRODUCT_ID, LOGO, SCRIPT_FILE, STYLESHEET_FILE } from "../paths.mjs";
-import { FAMILY_FONTS_PATH } from "../../../shared/build/places.mjs";
+import {
+	FAMILY_FONTS_PATH,
+	FAMILY_PRESS_SOUND_PATH,
+} from "../../../shared/build/places.mjs";
 import { STYLE_END_ID } from "../../consts/page-markup.mjs";
 import {
 	DEFERRED_BOARD_FILE,
@@ -29,7 +32,7 @@ const renderDocumentHead = ({
 	reviewAddresses,
 }) => {
 	return `<!DOCTYPE html>
-<html style="${tableDimensionsStyle}" lang="en" class="script-not-ready" data-product="${PRODUCT_ID}"${isGamePage ? ` data-board-views="${DEFERRED_BOARD_FILE}" data-part-list=""` : ""}>
+<html style="${tableDimensionsStyle}" lang="en"${isGamePage ? ' class="script-not-ready"' : ""} data-product="${PRODUCT_ID}"${isGamePage ? ` data-board-views="${DEFERRED_BOARD_FILE}" data-part-list=""` : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,7 +45,7 @@ ${isGamePage ? `<script>${renderEarlyOpeningScript(reviewAddresses)}</script>\n`
 <link rel="stylesheet" href="${STYLESHEET_FILE}">
 <link rel="stylesheet" href="${COMPONENT_STYLE_FILE}">
 ${isGamePage ? "" : `<link rel="stylesheet" href="${TABLE_STYLE_FILE}">\n`}<link rel="stylesheet" href="${SCREEN_STYLE_FILE}">
-${isGamePage ? `<script id="${STYLE_END_ID}" src="${SOUND_FILE}" defer></script>\n<script src="${SCRIPT_FILE}" defer></script>\n` : ""}</head>
+${isGamePage ? `<script id="${STYLE_END_ID}" src="${SOUND_FILE}" defer></script>\n<script src="${SCRIPT_FILE}" defer></script>\n` : `<script src="../${FAMILY_PRESS_SOUND_PATH}" defer></script>\n`}</head>
 `;
 };
 

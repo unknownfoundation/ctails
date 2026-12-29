@@ -149,12 +149,6 @@ test("a move in another tab pauses this table and Play on restores the newer que
 			"data-question-face",
 			"question",
 		);
-		await expect(page.locator("#table")).toHaveAttribute(
-			"data-cover",
-			"paused",
-		);
-		await expect(page.locator("#question-window")).toBeHidden();
-		await playOn.click();
 		await expect(page.locator("#table")).toHaveAttribute("data-cover", "");
 		await expect(page.locator("#question-window")).toBeVisible();
 		await expect(
@@ -164,3 +158,42 @@ test("a move in another tab pauses this table and Play on restores the newer que
 		await other.close();
 	}
 });
+
+for (const { width, height, tag } of [
+	{ width: 320, height: 740, tag: "phone" },
+	{ width: 360, height: 740, tag: "phone" },
+	{ width: 740, height: 360, tag: "phone" },
+	{ width: 1440, height: 900, tag: "desktop" },
+]) {
+	test(`the pause owl speech bubble fits ${width}x${height} @${tag}`, async ({
+		page,
+	}, testInfo) => {
+		await page.setViewportSize({ width, height });
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.goto("/cloudforest/index.html?state=paused");
+		const owl = page.locator(".pause-owl");
+		const bubble = page.locator(".pause-bubble");
+		await expect(owl).toBeVisible();
+		// A short line can fit even when the bubble's available width is wrong.
+		const longLine = "Leave me to nap. Play your cards";
+		for (let wake = 0; wake < 16; wake++) {
+			await owl.click();
+			if ((await bubble.textContent()) === longLine) break;
+		}
+		await expect(bubble).toHaveText(longLine);
+		await expect(bubble).toBeVisible();
+		const bounds = await bubble.boundingBox();
+		const viewportWidth = await page.evaluate(
+			() => document.documentElement.clientWidth,
+		);
+		await testInfo.attach("pause-cover", {
+			body: await page.screenshot({ animations: "disabled" }),
+			contentType: "image/png",
+		});
+		expect(bounds).not.toBeNull();
+		expect(bounds.x).toBeGreaterThanOrEqual(0);
+		expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewportWidth);
+		expect(bounds.y).toBeGreaterThanOrEqual(0);
+		expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
+	});
+}

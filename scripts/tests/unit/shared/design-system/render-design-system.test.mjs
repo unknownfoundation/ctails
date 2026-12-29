@@ -149,3 +149,45 @@ it("names specimen links with their state and directs difference marks to the af
 	);
 	assert.equal(reference.split('id="difference-main-button"').length, 2);
 });
+
+it("links a site shape to the state its own site draws when the first site lacks that state", () => {
+	const surface = {
+		name: "Card and panel surface",
+		group: "Surfaces",
+		files: ["styles/surfaces.css"],
+	};
+	const card = { name: "Card", markup: '<div class="card-surface">Card</div>' };
+	const panel = {
+		name: "Panel",
+		markup: '<section class="panel">Panel</section>',
+	};
+	const forestRow = { ...surface, states: [card, panel] };
+	const sampleProducts = [
+		{ ...products[0], missing: [], rows: [{ ...surface, states: [card] }] },
+		{ ...products[1], missing: [], rows: [{ ...surface, states: [card] }] },
+		{
+			...products[2],
+			missing: [],
+			rows: [forestRow],
+			siteStyles: [
+				{
+					path: "src/cloudforest/styles/page.css",
+					css: ".panel { border-radius: var(--radius-2); }",
+				},
+			],
+		},
+	];
+	const { files } = buildPage({
+		products: sampleProducts,
+		rows: [{ ...surface, states: [card] }],
+		differences: [],
+	});
+	const family = files["docs/design-system/family.html"];
+	const sites = files["docs/design-system/sites.html"];
+	assert.ok(family.includes('id="surfaces-card-and-panel-surface-panel"'));
+	assert.ok(
+		sites.includes(
+			'href="family.html#surfaces-card-and-panel-surface-panel">Card and panel surface · Panel</a>',
+		),
+	);
+});
