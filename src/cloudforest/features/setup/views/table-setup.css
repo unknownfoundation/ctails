@@ -303,13 +303,6 @@ textarea.name-in {
 .portrait-option[aria-pressed="true"] img {
 	padding: var(--line);
 }
-.portrait-option:disabled {
-	outline: var(--underline) dashed var(--paper-edge);
-	outline-offset: calc(-1 * var(--underline));
-}
-.portrait-option:disabled img {
-	opacity: var(--waiting-portrait-opacity);
-}
 .portrait-owner:not(:empty) {
 	position: absolute;
 	inset: 0 0 auto auto;

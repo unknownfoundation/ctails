@@ -50,9 +50,6 @@ input {
 button {
 	cursor: pointer;
 }
-button:disabled {
-	cursor: default;
-}
 /* A hidden control label must not change the control's measured box. */
 .visually-hidden {
 	padding: 0;

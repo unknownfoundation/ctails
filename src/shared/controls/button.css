@@ -92,32 +92,93 @@
 	outline: var(--line) solid var(--button-focus, var(--local-focus));
 	outline-offset: var(--ring-gap);
 }
-/* Keep the action label readable. A struck value identifies a choice that is unavailable. */
+/* A dialog opener with a press face waits for its script behind a native lock. It keeps its ready face.
+   A press with a separate face rests at its pressed depth. A portrait, a game and a card
+   have no second face to move. The Rules link on a game stays usable when its opener is unavailable. */
 :is(
-	.action-button:is(:disabled, [aria-disabled="true"]),
-	.press-control:has(> input:disabled)
-) {
+	:is(.action-button, .press-control, .chip):is(
+		:disabled:where(:not(.press-control[aria-haspopup="dialog"])),
+		[aria-disabled="true"],
+		:has(> input:disabled)
+	),
+	.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled)),
+	.portrait-option:disabled,
+	.game-open:disabled,
+	.pick:disabled,
+	.critter.critter-owl:disabled
+),
+.press-control > input:disabled,
+button.choice-mark:disabled,
+.game.is-off {
 	cursor: not-allowed;
 }
 :is(
-	.action-button:is(:disabled, [aria-disabled="true"]),
-	.press-control:has(> input:disabled)
-)::before {
+	:is(.action-button, .press-control, .chip):is(
+		:disabled:where(:not(.press-control[aria-haspopup="dialog"])),
+		[aria-disabled="true"],
+		:has(> input:disabled)
+	),
+	.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
+)::before,
+.chip:is(:disabled, [aria-disabled="true"]) > span::after {
 	opacity: 0;
 }
 :is(
-	.action-button:is(:disabled, [aria-disabled="true"]) > span,
-	.press-control:has(> input:disabled) > .press-face
+	:is(.action-button, .press-control, .chip):is(
+			:disabled:where(:not(.press-control[aria-haspopup="dialog"])),
+			[aria-disabled="true"],
+			:has(> input:disabled)
+		)
+		> span,
+	.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
+		> .choice-face
+) {
+	translate: none;
+	transform: translate(
+		var(--button-shadow-x, 0px),
+		var(--button-depth, var(--control-press-depth))
+	);
+}
+:is(
+	:is(.action-button, .press-control, .chip):is(
+			:disabled:where(:not(.press-control[aria-haspopup="dialog"])),
+			[aria-disabled="true"],
+			:has(> input:disabled)
+		)
+		> span,
+	.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
+		> .choice-face,
+	.portrait-option:disabled,
+	.game.is-off,
+	.critter.critter-owl:disabled
 ) {
 	background: var(--local-well);
 	color: var(--local-soft);
-	transform: translate(var(--button-shadow-x, 0px), var(--button-depth));
+	box-shadow: none;
 	outline: var(--surface-hair) solid var(--local-soft);
 	outline-offset: calc(var(--surface-hair) * -1);
 }
-:is(
-	.action-button:is(:disabled, [aria-disabled="true"]):has(> input) > span,
-	.press-control:has(> input:disabled) > .press-face
-) {
+.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
+	> .choice-face {
+	font-weight: var(--text-weight);
+}
+/* A line through a value marks an unavailable choice. Keep action labels readable. */
+.chip:is(:disabled, [aria-disabled="true"]) > span,
+:is(.action-button, .press-control):has(> input:disabled) > span,
+.choice:is(.is-capped, :has(> .choice-face > .choice-mark:disabled))
+	.choice-text {
 	text-decoration: line-through;
+}
+/* An image keeps its identifying colours and the owner's badge stays legible. */
+.portrait-option:disabled img {
+	opacity: var(--waiting-portrait-opacity, 1);
+}
+.pick:disabled > .card {
+	filter: brightness(var(--waiting-brightness, 1));
+}
+.game.is-off h3 {
+	color: inherit;
+}
+.games > .game.is-off:is(:hover, :active) {
+	translate: none;
 }

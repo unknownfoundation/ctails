@@ -90,7 +90,7 @@
 	visibility: hidden;
 }
 /* The hidden face starts at its resting position when a day change reveals it. */
-.action-button.dial-back:disabled > span {
+:root:not([data-moved]) .action-button.dial-back:disabled > span {
 	transform: none;
 }
 input[type="range"] {

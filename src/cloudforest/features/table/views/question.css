@@ -220,8 +220,6 @@
 	--picked-edge: var(--paper-ink);
 	--choice-mark-fill: transparent;
 	--choice-mark-ink: currentColor;
-	--choice-disabled-ink: var(--paper-edge);
-	--choice-disabled-weight: var(--label-weight);
 }
 .question-window .question-verdict {
 	padding-block: var(--space-1);
@@ -264,7 +262,6 @@
 		);
 	}
 }
-/* every answer of Forest's question window keeps the label weight; a closed or capped answer fades only its colour */
-.question-window .choice:is([data-state="locked"], .is-capped) .choice-face {
+.question-window .choice[data-state="locked"] .choice-face {
 	font-weight: var(--label-weight);
 }

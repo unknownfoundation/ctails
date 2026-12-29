@@ -74,16 +74,3 @@
 .chip[aria-current] > span::after {
 	opacity: 1;
 }
-.chip[aria-disabled="true"] {
-	cursor: not-allowed;
-}
-.chip[aria-disabled="true"]::before {
-	opacity: 0;
-}
-.chip[aria-disabled="true"] > span {
-	color: var(--local-soft);
-	transform: translateY(var(--control-press-depth));
-	outline: var(--surface-hair) solid var(--local-soft);
-	outline-offset: calc(var(--surface-hair) * -1);
-	text-decoration: line-through;
-}

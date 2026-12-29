@@ -30,7 +30,9 @@ const readChips = () => {
 				checked: label.querySelector("input").checked,
 				line: style.textDecorationLine,
 				shadow: style.boxShadow,
-				transform: style.transform,
+				atDepth:
+					face(label).getBoundingClientRect().bottom ===
+					label.getBoundingClientRect().bottom,
 				raised:
 					getComputedStyle(label, "::before").opacity !== "0" &&
 					getComputedStyle(label, "::before").display !== "none",
@@ -69,7 +71,7 @@ test.describe("The setup chip of a length that cannot be chosen", () => {
 			);
 			for (const chip of unavailable) {
 				assert.equal(chip.shadow, "none", `${chip.text} has no raised shadow`);
-				assert.equal(chip.transform, "none", `${chip.text} has a flat face`);
+				assert.ok(chip.atDepth, `${chip.text} rests at its pressed depth`);
 				assert.equal(chip.raised, false, `${chip.text} has no raised block`);
 				assert.equal(chip.line, "none", `${chip.text} is not struck through`);
 				assert.equal(

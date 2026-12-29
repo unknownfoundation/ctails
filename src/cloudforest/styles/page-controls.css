@@ -8,10 +8,9 @@ svg.out {
 }
 @media (--condition-hover) {
 	/* The raised controls keep their face colour on hover so each one stays distinct from the paper beneath it. */
-	.suits button:hover:not(:active),
-	.choices
-		.choice-item:hover:not(:has(> button[aria-checked="true"])):not(:active),
-	.set-choice:hover input:not(:checked) + span {
+	.suits button:enabled:hover:not(:active),
+	.choices .choice-item:hover:not(:has(.choice-mark:disabled)):not(:active),
+	.set-choice:hover input:enabled:not(:checked) + span {
 		translate: 0 calc(var(--control-press-depth) * -1);
 		box-shadow: 0 calc(var(--control-press-depth) * 2) 0 0
 			var(--control-block, var(--paper-edge));

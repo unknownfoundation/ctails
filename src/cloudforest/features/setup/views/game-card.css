@@ -1,5 +1,7 @@
 /* a game's card: its picture, name, line, count and Rules on the card's own axis, one column on a phone */
 .game {
+	--local-well: var(--paper-dark);
+	--local-soft: var(--paper-muted);
 	position: relative;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);

@@ -91,11 +91,6 @@
 #dialog-set .length-choice:has(> input:disabled) > span {
 	text-decoration: none;
 }
-#dialog-set
-	.action-button:not(.notice-action):is(:disabled, [aria-disabled="true"])
-	> span {
-	transform: none;
-}
 .dialog-sheet a:not(.source-link) {
 	overflow-wrap: anywhere;
 }
